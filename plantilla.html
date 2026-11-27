@@ -77,9 +77,15 @@
     background: rgba(28, 33, 49, .55); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
     border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s, background .2s; }
   .barra.pegada { background: rgba(28, 33, 49, .82); border-bottom-color: var(--borde-vidrio); box-shadow: 0 10px 24px -14px var(--tinta); }
-  /* El logo, grande y sin cajita, con un halo de la aurora */
-  .barra img { width: 44px; height: 44px; border-radius: 12px; flex: none; display: block;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 20px -6px rgba(93, 52, 208, .9); }
+  /* Solo el logo, grande, con un halo de la aurora. Es el botón para recargar. */
+  .logo-link { display: block; flex: none; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+  .logo-link:active { transform: scale(.92); }
+  .logo-link:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .logo-link.cargando img { animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .barra img { width: 52px; height: 52px; border-radius: 14px; display: block;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 22px -6px rgba(93, 52, 208, .95); }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
   /* El nombre en dos tonos: «Atomic» en el amarillo del canal (con su brillo) y «Master Studio» en blanco */
   .barra h1 { margin: 0; min-width: 0; font-size: 21px; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
   .barra h1 .atomic, #puerta h1 .atomic { color: var(--acento); text-shadow: 0 0 18px rgba(255, 200, 26, .45); }
@@ -88,19 +94,11 @@
   .orbita { color: var(--acento); flex: none; display: block; }
   .estado.viejo .orbita { color: var(--texto3); }
   .estado.parado { border-color: var(--aviso); }
-  @media (max-width: 430px) {
-    .barra { gap: 10px; }
-    .barra img { width: 38px; height: 38px; border-radius: 10px; }
-    .barra h1 { font-size: 18px; }
-    .estado { padding: 5px 9px; gap: 6px; font-size: 12px; }
-    .estado .largo { display: none; }
-  }
   .sub { margin: -6px 0 0; color: var(--texto3); font-size: 13px; }
   .sub b { color: var(--texto2); font-weight: 600; }
   @media (min-width: 700px) {
     .barra { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; }
-    .barra img { width: 50px; height: 50px; border-radius: 14px; }
-    .barra h1 { font-size: 26px; }
+    .barra img { width: 56px; height: 56px; border-radius: 15px; }
   }
   .salir { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .04); border: 1px solid var(--borde-vidrio); border-radius: 999px;
     padding: 7px 13px; color: var(--texto2); font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
@@ -249,8 +247,8 @@
 
 <main id="tablero" hidden>
   <header class="barra" id="barra">
-    <img src="icono-96.png" alt="Atomic Castle" width="44" height="44">
-    <h1><span class="atomic">Atomic</span> Master Studio</h1>
+    <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
+    <h1 class="oculto">Atomic Master Studio</h1>
     <div class="estado" id="estado" role="status">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
@@ -305,6 +303,7 @@
 <script>
 "use strict";
 const CAJA = /*CAJA*/null;
+const VERSION = "/*VERSION*/";        // huella del diseño: si la página nueva trae otra, se recarga completa
 const REDES = ["facebook", "instagram", "tiktok", "youtube"];
 const NOMBRE = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
 const ZONA = "America/Mexico_City";
@@ -377,6 +376,10 @@ $("forma").addEventListener("submit", async e => {
   catch { $("error").textContent = "Esa contraseña no abre el tablero."; $("clave").select(); }
 });
 $("salir").addEventListener("click", async () => { await olvida(); location.reload(); });
+// El logo recarga la página pidiéndole a GitHub la versión más nueva (sin la copia guardada del navegador).
+const recargaFresca = () => { $("recargar").classList.add("cargando"); location.href = location.pathname + "?v=" + Date.now(); };
+$("recargar").addEventListener("click", e => { e.preventDefault(); recargaFresca(); });
+if (/[?&]v=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
 
 (async () => {
   if (!CAJA) { $("error").textContent = "Esta página todavía no tiene números."; return; }
@@ -404,7 +407,11 @@ async function refresca() {
   try {
     const r = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" });
     if (!r.ok) return;
-    const m = (await r.text()).match(/const CAJA = (\{.*?\});/);
+    const html = await r.text();
+    // Si cambió el diseño (no solo los números), se recarga completa para traer el código nuevo.
+    const v = (html.match(/const VERSION = "([^"]+)"/) || [])[1];
+    if (v && v !== VERSION) { recargaFresca(); return; }
+    const m = html.match(/const CAJA = (\{.*?\});/);
     if (!m) return;
     const c = JSON.parse(m[1]);
     if ((c.datos || c.abierto) === (CAJA_ACTUAL.datos || CAJA_ACTUAL.abierto)) return;

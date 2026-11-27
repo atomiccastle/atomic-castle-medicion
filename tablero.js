@@ -156,7 +156,9 @@ const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: 
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────
-const plantilla = fs.readFileSync(path.join(AQUI, 'plantilla.html'), 'utf8');
+// La huella del diseño: la página abierta la compara con la nueva y, si cambió, se recarga completa.
+const plantillaCruda = fs.readFileSync(path.join(AQUI, 'plantilla.html'), 'utf8');
+const plantilla = plantillaCruda.replace('/*VERSION*/', crypto.createHash('sha256').update(plantillaCruda).digest('hex').slice(0, 12));
 const crudo = zlib.gzipSync(Buffer.from(JSON.stringify(datos)));
 fs.mkdirSync(SALIDA, { recursive: true });
 
