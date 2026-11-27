@@ -138,6 +138,8 @@ const cifrado = Buffer.concat([c.update(crudo), c.final(), c.getAuthTag()]);
 const caja = { v: 1, it: ITERACIONES, sal: sal.toString('base64'), iv: iv.toString('base64'), datos: cifrado.toString('base64') };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), plantilla.replace('/*CAJA*/null', JSON.stringify(caja)));
 fs.writeFileSync(path.join(SALIDA, '.nojekyll'), '');
+// Los íconos (el logo del canal) van aparte, sin cifrar: son la marca, no números.
+for (const f of fs.readdirSync(path.join(AQUI, 'iconos'))) fs.copyFileSync(path.join(AQUI, 'iconos', f), path.join(SALIDA, f));
 
 if (process.argv.includes('--abierto'))
   fs.writeFileSync(path.join(SALIDA, 'abierto.html'), plantilla.replace('/*CAJA*/null', JSON.stringify({ abierto: crudo.toString('base64') })));

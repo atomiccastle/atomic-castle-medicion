@@ -7,6 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1C2131">
 <title>Atomic Master Studio</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Atomic Master">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
@@ -43,6 +49,7 @@
   #puerta form { width: min(360px, 100%); background: var(--caja); border: 1px solid var(--linea); border-radius: var(--r); padding: 28px 24px; display: grid; gap: 14px; }
   .marca { font-weight: 900; letter-spacing: .08em; color: var(--acento); font-size: 13px; }
   #puerta h1 { margin: 0; font-size: 22px; }
+  .logo-puerta { width: 64px; height: 64px; border-radius: 16px; border: 1px solid var(--linea); }
   #puerta input[type=password] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); font-size: 16px; }
   #puerta input[type=password]:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
   #puerta label.recordar { display: flex; gap: 8px; align-items: center; color: var(--texto2); font-size: 14px; }
@@ -50,14 +57,43 @@
   #puerta .error { color: var(--acento); font-size: 14px; min-height: 1.2em; margin: 0; }
 
   /* Tablero */
-  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 22px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; display: grid; gap: 18px; }
   main > * { min-width: 0; }
-  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; }
-  header h1 { margin: 2px 0 0; font-size: 24px; }
-  .medido { color: var(--texto2); font-size: 14px; text-align: right; }
-  .medido b { color: var(--texto); font-weight: 600; }
-  @media (max-width: 600px) { .medido { text-align: left; } }
-  .salir { background: none; border: 1px solid var(--linea); border-radius: 8px; padding: 4px 10px; color: var(--texto3); font-size: 12px; cursor: pointer; margin-top: 6px; }
+
+  /* Barra de arriba: compacta y fija al bajar, como una app. */
+  .barra { position: sticky; top: 0; z-index: 10; margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(28, 33, 49, .84); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s; }
+  .barra.pegada { border-bottom-color: var(--linea); box-shadow: 0 8px 18px -12px var(--tinta); }
+  .barra img { width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--linea); flex: none; display: block; }
+  .barra .nom { min-width: 0; }
+  .barra .marca { font-size: 10.5px; line-height: 1.2; }
+  .barra h1 { margin: 1px 0 0; font-size: 19px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .estado { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px;
+    background: var(--caja); border: 1px solid var(--linea); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .foco { width: 8px; height: 8px; border-radius: 50%; background: var(--acento); animation: latido 2.4s ease-out infinite; }
+  .estado.viejo .foco { background: var(--texto3); animation: none; }
+  .estado.parado { border-color: var(--aviso); }
+  .estado.parado .foco { background: var(--aviso); animation: none; }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(255, 200, 26, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(255, 200, 26, 0); } }
+  @media (prefers-reduced-motion: reduce) { .foco { animation: none; } }
+  @media (max-width: 430px) {
+    .barra { gap: 10px; }
+    .barra img { width: 36px; height: 36px; border-radius: 10px; }
+    .barra h1 { font-size: 17px; }
+    .estado { padding: 5px 9px; gap: 6px; font-size: 12px; }
+    .estado .largo { display: none; }
+  }
+  .sub { margin: -6px 0 0; color: var(--texto3); font-size: 13px; }
+  .sub b { color: var(--texto2); font-weight: 600; }
+  @media (min-width: 700px) {
+    .barra { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; }
+    .barra img { width: 46px; height: 46px; border-radius: 13px; }
+    .barra h1 { font-size: 24px; }
+    .barra .marca { font-size: 12px; }
+  }
+  .salir { background: none; border: 0; padding: 0; color: var(--texto3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
   .avisos { display: grid; gap: 8px; }
   .avisos div { border: 1px solid var(--aviso); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
   .avisos div::before { content: "⚠ "; color: var(--aviso); }
@@ -69,6 +105,7 @@
   .total .sube b { color: var(--texto); }
 
   .redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  @media (min-width: 760px) { .redes { grid-template-columns: repeat(4, 1fr); } }
   .red { background: var(--caja); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; border-top: 3px solid var(--color); }
   .red .nombre { display: flex; align-items: center; gap: 8px; font-weight: 700; }
   .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--color); flex: none; }
@@ -126,6 +163,7 @@
 
 <div id="puerta">
   <form id="forma" autocomplete="on">
+    <img class="logo-puerta" src="icono-180.png" alt="" width="64" height="64">
     <div class="marca">ATOMIC CASTLE</div>
     <h1>Atomic Master Studio</h1>
     <input type="text" name="usuario" value="tablero" autocomplete="username" hidden>
@@ -137,17 +175,15 @@
 </div>
 
 <main id="tablero" hidden>
-  <header>
-    <div>
+  <header class="barra" id="barra">
+    <img src="icono-96.png" alt="" width="40" height="40">
+    <div class="nom">
       <div class="marca">ATOMIC CASTLE</div>
       <h1>Atomic Master Studio</h1>
     </div>
-    <div class="medido">
-      <div>Medido <b id="medido">—</b></div>
-      <div id="hace" class="num">—</div>
-      <button class="salir" id="salir" type="button">Olvidar la contraseña aquí</button>
-    </div>
+    <div class="estado" id="estado" role="status"><span class="foco" aria-hidden="true"></span><span id="hace" class="num">—</span></div>
   </header>
+  <p class="sub" id="sub">—</p>
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
   <div class="redes" id="redes"></div>
@@ -169,9 +205,10 @@
   </section>
 
   <footer>
-    <div>Cada red se mide por separado, con su propia entrada oficial, cada hora. Nunca se resta ni se mezcla una red con otra. «Sin dato» quiere decir que no se pudo medir, no que sea cero.</div>
+    <div>Cada red se mide por separado, con su propia entrada oficial, cada 30 minutos. Nunca se resta ni se mezcla una red con otra. «Sin dato» quiere decir que no se pudo medir, no que sea cero.</div>
     <div>Lo que esta página no tiene (tiempo que ven, % que lo vio completo, público por edad y país) sigue en el tablero de Claude.</div>
     <div id="armado"></div>
+    <button class="salir" id="salir" type="button">Olvidar la contraseña en este aparato</button>
   </footer>
 </main>
 
@@ -236,19 +273,35 @@ $("salir").addEventListener("click", () => { olvida(); location.reload(); });
   $("clave").focus();
 })();
 
-// La nube mide cada hora: si la página lleva abierta mucho rato, se vuelve a cargar sola.
-setInterval(() => { if (window.DATOS && document.visibilityState === "visible" && Date.now() - Date.parse(DATOS.leido) > 72 * 6e4 && Date.now() - CARGADA > 15 * 6e4) location.reload(); }, 5 * 6e4);
+// La nube mide cada 30 minutos: si lo que se ve ya pasó de 40 minutos, la página se vuelve a cargar sola
+// (cada 5 minutos mientras está a la vista, y al volver a ella). GitHub tarda unos minutos en servir la página nueva.
 const CARGADA = Date.now();
-document.addEventListener("visibilitychange", () => { if (window.DATOS && document.visibilityState === "visible") pintaHace(); });
+const viejoYa = () => window.DATOS && Date.now() - Date.parse(DATOS.leido) > 40 * 6e4 && Date.now() - CARGADA > 4 * 6e4;
+setInterval(() => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) location.reload(); }, 60e3);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !window.DATOS) return; if (viejoYa()) location.reload(); else pintaHace(); });
+addEventListener("scroll", () => $("barra").classList.toggle("pegada", scrollY > 4), { passive: true });
 
 // ───────── dibujar ─────────
 let RANGO = 24;
+// La siguiente corrida de GitHub: a los minutos 7 y 37 de cada hora (hora universal), casi siempre con unos minutos de atraso.
+function proxima() {
+  const t = new Date(); t.setUTCSeconds(0, 0);
+  for (let i = 0; i < 70; i++) { t.setUTCMinutes(t.getUTCMinutes() + 1); if (t.getUTCMinutes() === 7 || t.getUTCMinutes() === 37) return t.getTime(); }
+  return null;
+}
 function pintaHace() {
-  const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4);
-  $("hace").textContent = min < 1 ? "hace un momento" : min < 60 ? "hace " + min + " min" : "hace " + (min / 60).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h";
+  const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4), h = $("hace");
+  // En el celular se esconde el «hace» para que quepa el nombre completo.
+  if (min < 1) h.textContent = "Al día";
+  else h.replaceChildren(el("span", "largo", "hace "), document.createTextNode(min < 60 ? min + " min" : (min / 60).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h"));
+  const e = $("estado");
+  e.classList.toggle("viejo", min >= 45 && min < 120);
+  e.classList.toggle("parado", min >= 120);
+  e.title = "Medido " + hora(DATOS.leido);
+  const p = proxima(), sub = $("sub"); sub.replaceChildren();
+  sub.append(document.createTextNode("Medido "), el("b", null, hora(DATOS.leido)), document.createTextNode(p ? " · la próxima, cerca de las " + soloHora(p) : ""));
 }
 function dibuja(d) {
-  $("medido").textContent = hora(d.leido);
   pintaHace();
   $("armado").textContent = "Página armada " + hora(d.armado) + " (hora del centro de México).";
 
@@ -281,7 +334,8 @@ function dibuja(d) {
     const fila = (a, b) => { const f = el("div", "fila"); f.append(el("span", null, a), el("b", "num", b)); c.append(f); };
     fila("Última hora", x && x.hora ? mas(x.hora.cambio) : "sin dato");
     fila("24 horas", x && x.dia ? mas(x.dia.cambio) : "sin dato");
-    fila(r === "youtube" ? "Suscriptores" : "Seguidores", x ? fmt(x.seguidores) + (x.seg_dia ? "  (" + mas(x.seg_dia.cambio) + " en 24 h)" : "") : "sin dato");
+    fila(r === "youtube" ? "Suscriptores" : "Seguidores", x ? fmt(x.seguidores) : "sin dato");
+    if (x && x.seg_dia) fila("Nuevos en 24 h", mas(x.seg_dia.cambio));
     cont.append(c);
   }
 
@@ -342,7 +396,7 @@ function dibujaGraficas(d) {
       const tx = sv("text", { x: m.l - 6, y: y + 4, "text-anchor": "end", fill: "var(--texto3)", "font-size": 11 });
       tx.textContent = (v / div).toLocaleString("es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; svg.append(tx);
     }
-    const marcas = 4;
+    const marcas = W < 420 ? 2 : 4;     // en el celular, menos horas para que no se encimen
     for (let i = 0; i <= marcas; i++) {
       const t = t0 + (t1 - t0) * (i / marcas);
       const tx = sv("text", { x: X(t), y: H - 5, "text-anchor": i === 0 ? "start" : i === marcas ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 });
