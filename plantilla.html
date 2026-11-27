@@ -535,6 +535,37 @@
   .u-atajo { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-weight: 600; font-size: 14.5px; }
   .u-atajo b { color: var(--amarillo); font-size: 17px; }
   .u-atajo .ico { margin-left: auto; color: var(--texto3); }
+  /* Las preguntas a fondo */
+  .f-cab { margin: 8px 0 2px; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+  .u-fondo { display: grid; gap: 10px; }
+  .f-item { border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); overflow: hidden; }
+  .f-item.nueva { border-color: #1F4D36; box-shadow: 0 0 0 1px rgba(61, 214, 140, .25); }
+  .f-arriba { display: grid; gap: 8px; padding: 14px 16px; list-style: none; cursor: default; }
+  details.f-item > summary { cursor: pointer; position: relative; padding-right: 38px; }
+  details.f-item > summary::-webkit-details-marker { display: none; }
+  details.f-item > summary::after { content: ""; position: absolute; right: 18px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--texto3); border-bottom: 2px solid var(--texto3); transform: rotate(45deg); transition: transform .2s; }
+  details.f-item[open] > summary::after { transform: rotate(-135deg); top: 24px; }
+  details.f-item[open] > summary { border-bottom: 1px solid var(--borde); }
+  .f-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .f-estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--texto2); }
+  .f-estado i { width: 8px; height: 8px; border-radius: 50%; }
+  .f-item.lista .f-estado i { background: var(--led-verde); box-shadow: 0 0 7px var(--led-verde); }
+  .f-item.cola .f-estado i { background: var(--led-naranja); box-shadow: 0 0 7px var(--led-naranja); animation: late 1.4s ease-in-out infinite; }
+  .f-nueva { padding: 1px 8px; border-radius: 999px; background: var(--led-verde); color: #0B1F15; font-size: 11.5px; font-weight: 700; }
+  .f-fecha { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--texto3); }
+  .f-pregunta { margin: 0; font: 700 16px/1.45 var(--lectura); color: var(--texto); }
+  .f-espera { margin: 0; padding: 0 16px 14px; font: 500 14px/1.5 var(--lectura); color: var(--texto3); }
+  .f-respuesta { padding: 14px 16px 16px; display: grid; gap: 12px; }
+  .f-quien b { font-size: 12.5px; font-weight: 700; color: #FFB24A; }
+  .f-respuesta .md { padding: 0; background: none; border: 0; box-shadow: none; font: 500 16px/1.65 var(--lectura); color: #E6E6E6; gap: 12px; max-width: 66ch; }
+  .f-respuesta .md h3, .f-respuesta .md h4, .f-respuesta .md h5 { font-family: var(--letra); color: var(--texto); margin: 10px 0 0; font-size: 17px; }
+  .f-respuesta .md b { color: #FFFFFF; }
+  .f-respuesta .md ol, .f-respuesta .md ul { gap: 8px; padding-left: 22px; }
+  .f-respuesta .md li::marker { color: var(--amarillo); font-weight: 700; }
+  .f-respuesta .md table { font-size: 13.5px; }
+  .f-respuesta .md th { color: var(--texto); background: #1E1F22; }
+  .f-respuesta .md .tabla-md { border: 1px solid var(--borde); border-radius: 10px; }
+  @media (prefers-reduced-motion: reduce) { .f-item.cola .f-estado i { animation: none; } }
   .u-ayuda { margin: 0; color: var(--texto2); font: 500 14.5px/1.55 var(--lectura); max-width: 60ch; }
   .vista-ultron-limpia .tarjeta { background: none; }
   @media (min-width: 760px) { .u-tabs { max-width: 480px; } }
@@ -1459,7 +1490,7 @@ function dibujaUltron(d) {
     el("p", "u-sub", j ? "Análisis del " + hora(j.fecha) : "Todavía no hay análisis de hoy"));
   cab.append(tc); f.append(cab);
 
-  const nFondo = (CHAT.aFondo || []).filter(p => p.estado === "lista").length;
+  const nFondo = fondoNuevas();
   const tabs = el("div", "u-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Ultron");
   const paneles = {};
   for (const [k, t] of [["hoy", "Hoy"], ["preguntar", "Preguntar"], ["fondo", "A fondo"]]) {
@@ -1693,18 +1724,53 @@ async function cargaAFondo() {
   catch { /* sin conexión: se queda la lista anterior */ }
   finally { cargandoFondo = false; }
   pintaAFondo();
+  // el globito de «A fondo» con las respuestas nuevas
+  const tab = $("u-tab-fondo"); if (tab) { const n = fondoNuevas(), viejo = tab.querySelector(".u-cuenta"); if (viejo) viejo.remove(); if (n) tab.append(el("span", "u-cuenta", String(n))); }
+}
+// Las preguntas a fondo: una tarjeta por pregunta, con su estado; la respuesta en letra cómoda.
+// La más nueva contestada viene abierta; las demás se abren al tocar. «Nueva» = contestada y todavía no la abres.
+const FONDO_VISTAS = "ams-fondo-vistas";
+const fondoVistas = () => { try { return new Set(JSON.parse(localStorage.getItem(FONDO_VISTAS) || "[]")); } catch { return new Set(); } };
+const marcaFondoVista = id => { try { const s = fondoVistas(); s.add(id); localStorage.setItem(FONDO_VISTAS, JSON.stringify([...s].slice(-200))); } catch {} };
+const NUEVAS_SESION = new Set();   // las que eran nuevas al abrir la página: conservan su etiqueta hasta recargar
+const fondoNuevas = () => { const v = fondoVistas(); return (CHAT.aFondo || []).filter(p => p.estado === "lista" && !v.has(p.id)).length; };
+// La tarea de Claude corre cada 4 horas a los :15 (0:15, 4:15, 8:15, 12:15, 16:15 y 20:15, hora de la compu: centro de México)
+function proximaVuelta() {
+  const ahora = new Date(), mx = new Date(ahora.toLocaleString("en-US", { timeZone: ZONA })), dif = ahora - mx;
+  const t = new Date(mx); t.setSeconds(0, 0);
+  for (let i = 0; i < 6 * 60; i++) { t.setMinutes(t.getMinutes() + 1); if (t.getMinutes() === 15 && t.getHours() % 4 === 0) break; }
+  return new Date(t.getTime() + dif);
 }
 function pintaAFondo() {
   const f = CHAT.aFondoNodo; if (!f) return; f.replaceChildren();
-  if (!CHAT.aFondo || !CHAT.aFondo.length) { f.append(el("p", "nota", "Todavía no has mandado preguntas a fondo.")); return; }
-  f.append(el("h3", null, "Tus preguntas"));
-  for (const p of CHAT.aFondo) {
-    const c = el("div", "u-fondo-item " + p.estado), cab = el("div", "j-cab2");
-    cab.append(el("b", null, p.pregunta), el("span", "pill" + (p.estado === "lista" ? " fuerte" : ""), p.estado === "lista" ? "contestada" : "en la cola"));
-    c.append(cab);
-    if (p.respuesta) { const q = el("div", "u-quien"); q.append(el("b", null, "Claude"), el("small", null, hora(p.respondida))); c.append(q, markdown(p.respuesta)); }
-    else c.append(el("small", "nota", "Mandada " + hora(p.creada) + ". Claude la contesta en su próxima vuelta (cada 4 horas, con la compu prendida)."));
-    f.append(c);
+  const lista = CHAT.aFondo || [];
+  if (!lista.length) { f.append(el("p", "nota", "Todavía no has mandado preguntas a fondo.")); return; }
+  const vistas = fondoVistas();
+  const cab = el("h3", "f-cab"); cab.append(document.createTextNode("Tus preguntas"), el("span", "u-avance", lista.filter(p => p.estado === "lista").length + " contestadas de " + lista.length));
+  f.append(cab);
+  const primeraLista = lista.find(p => p.estado === "lista");
+  for (const p of lista) {
+    const lista_ = p.estado === "lista", nueva = lista_ && (!vistas.has(p.id) || NUEVAS_SESION.has(p.id));
+    const tarjeta = el(lista_ ? "details" : "div", "f-item" + (lista_ ? " lista" : " cola") + (nueva ? " nueva" : ""));
+    const arriba = el(lista_ ? "summary" : "div", "f-arriba");
+    const estado = el("span", "f-estado"); estado.append(el("i"), document.createTextNode(lista_ ? "Contestada" : "En la cola"));
+    const meta = el("div", "f-meta"); meta.append(estado);
+    if (nueva) meta.append(el("span", "f-nueva", "Nueva"));
+    meta.append(el("span", "f-fecha", lista_ ? hora(p.respondida) : "mandada " + hora(p.creada)));
+    arriba.append(meta, el("p", "f-pregunta", p.pregunta));
+    tarjeta.append(arriba);
+    if (lista_) {
+      const cuerpo = el("div", "f-respuesta");
+      const quien = el("div", "f-quien"); quien.append(el("b", null, "Respuesta de Claude"));
+      cuerpo.append(quien, markdown(p.respuesta));
+      const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta)); cuerpo.append(acc);
+      tarjeta.append(cuerpo);
+      if (p === primeraLista) { tarjeta.open = true; if (nueva) { NUEVAS_SESION.add(p.id); marcaFondoVista(p.id); } }
+      tarjeta.addEventListener("toggle", () => { if (tarjeta.open) { marcaFondoVista(p.id); tarjeta.classList.remove("nueva"); const n = tarjeta.querySelector(".f-nueva"); if (n) n.remove(); } });
+    } else {
+      tarjeta.append(el("p", "f-espera", "Claude la contesta en su próxima vuelta, a las " + soloHora(proximaVuelta()) + " (con la compu prendida y la app de Claude abierta)."));
+    }
+    f.append(tarjeta);
   }
 }
 addEventListener("hashchange", () => { if (location.hash === "#ultron") cargaAFondo(); });
