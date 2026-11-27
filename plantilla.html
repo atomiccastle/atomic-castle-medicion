@@ -20,6 +20,10 @@
      El medidor dice cuánto sube esa red en la última hora contra lo normal de esa red: rojo abajo (flojo), naranja en medio (normal)
      y verde arriba (pegando), como lo pidió el usuario. El naranja del logo (#EE8A0E) es el acento. El rojo de Ultron solo en su sección. ═════ */
   @font-face { font-family: "Nunito"; src: url("Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+  /* Chakra Petch (licencia OFL: OFL-chakrapetch.txt), la letra de aparato: títulos, números, botones y etiquetas */
+  @font-face { font-family: "Chakra Petch"; src: url("ChakraPetch-Medium.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: "Chakra Petch"; src: url("ChakraPetch-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Chakra Petch"; src: url("ChakraPetch-Bold.ttf") format("truetype"); font-weight: 700 1000; font-display: swap; }
   :root {
     color-scheme: dark;
     --pared: #1B1C1F; --pared-alta: #232428; --pared-baja: #151618;
@@ -33,7 +37,8 @@
     /* nombres de antes que usa el código */
     --fondo: var(--pared); --caja: var(--panel); --caja2: var(--panel2); --linea: var(--borde); --rejilla: #34373C;
     --acento: var(--amarillo); --aviso: var(--amarillo); --borde-vidrio: var(--borde);
-    --letra: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --titulos: var(--letra);
+    --letra: "Chakra Petch", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --titulos: var(--letra);
+    --lectura: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --contorno: 0 1px 0 rgba(0, 0, 0, .55);
     --r: 12px;
   }
@@ -53,6 +58,8 @@
   .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
   .ico { display: inline-block; vertical-align: middle; flex: none; }
   :focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+  /* Lo que se lee de corrido va en Nunito; lo demás (números, títulos, botones) en Chakra Petch */
+  .md, .u-msg, .com p, .pc .comentado, .pc-texto, .ultron-inicio p, .j-hoy, .j-punto p, .j-resumen p, .bajada, .nota, .pie-dato, .riv-temas li, .respuesta p, .idea dd, .u-forma textarea, .u-vacio p { font-family: var(--lectura); }
 
   /* La pieza base: un módulo de la consola. Chasis gris, borde de metal fino y un brillo arriba. */
   .pieza, .grafica, .ficha-red, .meta-card, .tarjeta, .logros, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto, .despegues, .banco-ojo, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante {

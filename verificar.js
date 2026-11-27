@@ -71,7 +71,7 @@ if (d) {
 }
 
 // 4. Lo que va junto a la página
-for (const f of ['Nunito.ttf', 'icono-32.png', 'icono-96.png', 'icono-180.png', '.nojekyll'])
+for (const f of ['Nunito.ttf', 'ChakraPetch-Medium.ttf', 'ChakraPetch-SemiBold.ttf', 'ChakraPetch-Bold.ttf', 'icono-32.png', 'icono-96.png', 'icono-180.png', '.nojekyll'])
   revisa(fs.existsSync(path.join(SALIDA, f)), f + ' está', 'falta ' + f);
 
 console.log((fallas.length ? 'FALLA' : 'bien') + ' · ' + bien.length + ' revisiones bien' + (fallas.length ? ', ' + fallas.length + ' mal' : ''));

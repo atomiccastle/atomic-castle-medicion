@@ -302,7 +302,7 @@ const conReglas = html => {
 };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));
 fs.writeFileSync(path.join(SALIDA, '.nojekyll'), '');
-// El logo, los íconos y la letra Nunito (licencia OFL, con su texto) van junto a la página, sin cifrar: son la marca, no números.
+// El logo, los íconos y las letras Nunito y Chakra Petch (licencia OFL, con su texto) van junto a la página, sin cifrar: son la marca, no números.
 for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(path.join(AQUI, 'estaticos', f), path.join(SALIDA, f));
 
 if (process.argv.includes('--abierto'))
