@@ -29,12 +29,22 @@
     --facebook: #5A86DC; --instagram: #D06A90; --tiktok: #BA8726; --youtube: #A07AD6;
     --r: 14px;
     --titulos: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Lo que se toma del estilo Aurora: la aurora de violeta, rosa y cian sobre el azul noche del canal, cajas de vidrio y brillo */
+    --violeta: #5D34D0; --rosa: #D06A90; --cian: #1FB5D6;
+    --vidrio: rgba(42, 48, 71, .62); --borde-vidrio: rgba(166, 159, 211, .22);
+    --aurora: linear-gradient(125deg, #3B2A8F 0%, #5D34D0 28%, #A2448C 62%, #17809E 100%);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; color: var(--texto); }
   html { background: var(--pared-abajo); }
-  body { min-height: 100vh; background: linear-gradient(180deg, var(--pared-arriba) 0%, var(--fondo) 45%, var(--pared-abajo) 100%) fixed;
+  body { min-height: 100vh;
+    background:
+      radial-gradient(55% 38% at 12% -4%, rgba(93, 52, 208, .42), transparent 70%),
+      radial-gradient(45% 32% at 88% 0%, rgba(208, 106, 144, .30), transparent 70%),
+      radial-gradient(38% 26% at 52% -6%, rgba(31, 181, 214, .20), transparent 70%),
+      linear-gradient(180deg, var(--pared-arriba) 0%, var(--fondo) 45%, var(--pared-abajo) 100%);
+    background-attachment: fixed;
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
   h1, h2, .marca, .total .grande, .red .vistas { font-family: var(--titulos); }
   h1 { font-weight: 900; text-shadow: 0 2px 0 var(--tinta); }
@@ -62,24 +72,26 @@
   main > * { min-width: 0; }
 
   /* Barra de arriba: compacta y fija al bajar, como una app. */
-  .barra { position: sticky; top: 0; z-index: 10; margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  .barra { position: sticky; top: 0; z-index: 10; margin: 0 -16px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
     display: flex; align-items: center; gap: 12px;
-    background: rgba(28, 33, 49, .84); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
-    border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s; }
-  .barra.pegada { border-bottom-color: var(--linea); box-shadow: 0 8px 18px -12px var(--tinta); }
-  .barra img { width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--linea); flex: none; display: block; }
-  .barra .nom { min-width: 0; }
-  .barra .marca { font-size: 10.5px; line-height: 1.2; }
-  .barra h1 { margin: 1px 0 0; font-size: 19px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    background: rgba(28, 33, 49, .55); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+    border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s, background .2s; }
+  .barra.pegada { background: rgba(28, 33, 49, .82); border-bottom-color: var(--borde-vidrio); box-shadow: 0 10px 24px -14px var(--tinta); }
+  /* El logo, grande y sin cajita, con un halo de la aurora */
+  .barra img { width: 44px; height: 44px; border-radius: 12px; flex: none; display: block;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 20px -6px rgba(93, 52, 208, .9); }
+  /* El nombre en dos tonos: «Atomic» en el amarillo del canal (con su brillo) y «Master Studio» en blanco */
+  .barra h1 { margin: 0; min-width: 0; font-size: 21px; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+  .barra h1 .atomic, #puerta h1 .atomic { color: var(--acento); text-shadow: 0 0 18px rgba(255, 200, 26, .45); }
   .estado { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px;
-    background: var(--caja); border: 1px solid var(--linea); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    background: rgba(255, 255, 255, .06); border: 1px solid var(--borde-vidrio); color: var(--texto2); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .orbita { color: var(--acento); flex: none; display: block; }
   .estado.viejo .orbita { color: var(--texto3); }
   .estado.parado { border-color: var(--aviso); }
   @media (max-width: 430px) {
     .barra { gap: 10px; }
-    .barra img { width: 36px; height: 36px; border-radius: 10px; }
-    .barra h1 { font-size: 17px; }
+    .barra img { width: 38px; height: 38px; border-radius: 10px; }
+    .barra h1 { font-size: 18px; }
     .estado { padding: 5px 9px; gap: 6px; font-size: 12px; }
     .estado .largo { display: none; }
   }
@@ -87,30 +99,38 @@
   .sub b { color: var(--texto2); font-weight: 600; }
   @media (min-width: 700px) {
     .barra { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; }
-    .barra img { width: 46px; height: 46px; border-radius: 13px; }
-    .barra h1 { font-size: 24px; }
-    .barra .marca { font-size: 12px; }
+    .barra img { width: 50px; height: 50px; border-radius: 14px; }
+    .barra h1 { font-size: 26px; }
   }
-  .salir { background: none; border: 0; padding: 0; color: var(--texto3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+  .salir { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .04); border: 1px solid var(--borde-vidrio); border-radius: 999px;
+    padding: 7px 13px; color: var(--texto2); font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
+  .salir:hover, .salir:focus-visible { background: rgba(255, 255, 255, .1); color: var(--texto); }
+  .salir:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
   .avisos { display: grid; gap: 8px; }
   .avisos div { border: 1px solid var(--aviso); border-radius: 10px; padding: 10px 14px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
   .avisos .ico { color: var(--aviso); flex: none; margin-top: 2px; }
   .ico { display: inline-block; vertical-align: middle; }
 
-  .total { background: var(--caja); border-radius: var(--r); padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: baseline; }
+  /* El total, la pieza Aurora: la aurora como superficie, el número enorme con brillo */
+  .total { position: relative; overflow: hidden; background: var(--aurora); border-radius: 18px; padding: 20px 22px 18px;
+    display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: baseline; border: 1px solid rgba(255, 255, 255, .14) !important;
+    box-shadow: 0 18px 40px -18px rgba(93, 52, 208, .85) !important; }
+  .total::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 80% at 85% 10%, rgba(255, 255, 255, .18), transparent 60%), radial-gradient(50% 70% at 0% 100%, rgba(13, 17, 29, .35), transparent 70%); }
+  .total > * { position: relative; }
   /* De qué red vienen las vistas: una barra repartida, con su leyenda en palabras */
-  .reparto { flex-basis: 100%; margin-top: 8px; display: grid; gap: 8px; }
-  .reparto .barra-rep { display: flex; gap: 2px; height: 10px; }
+  .reparto { flex-basis: 100%; margin-top: 10px; display: grid; gap: 8px; }
+  .reparto .barra-rep { display: flex; gap: 2px; height: 10px; outline: 3px solid rgba(13, 17, 29, .45); border-radius: 5px; background: rgba(13, 17, 29, .45); }
   .reparto .barra-rep span { background: var(--color); min-width: 3px; }
   .reparto .barra-rep span:first-child { border-radius: 5px 0 0 5px; }
   .reparto .barra-rep span:last-child { border-radius: 0 5px 5px 0; }
-  .reparto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--texto2); }
+  .reparto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: rgba(255, 255, 255, .85); }
   .reparto li { display: flex; align-items: center; gap: 6px; }
-  .reparto li .punto { width: 8px; height: 8px; }
+  .reparto li .punto { width: 8px; height: 8px; box-shadow: 0 0 0 2px rgba(13, 17, 29, .45); }
   .reparto li b { color: var(--texto); font-weight: 600; }
-  .total .grande { font-size: clamp(30px, 7vw, 44px); font-weight: 800; line-height: 1.1; }
-  .total .etq { color: var(--texto2); }
-  .total .sube { color: var(--texto2); font-size: 14px; }
+  .total .grande { font-size: clamp(40px, 12vw, 66px); font-weight: 900; line-height: 1; letter-spacing: -.02em; text-shadow: 0 0 28px rgba(255, 255, 255, .35), 0 2px 0 rgba(13, 17, 29, .35); }
+  .total .etq { color: rgba(255, 255, 255, .85); margin-top: 4px; }
+  .total .sube { color: rgba(255, 255, 255, .85); font-size: 14px; background: rgba(13, 17, 29, .3); border-radius: 999px; padding: 4px 11px; }
   .total .sube b { color: var(--texto); }
 
   .redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
@@ -195,7 +215,22 @@
   .det dd { margin: 0; text-align: right; }
   .det svg { display: block; width: 100%; height: 36px; margin-top: 6px; }
 
-  footer { color: var(--texto3); font-size: 13px; display: grid; gap: 4px; }
+  /* Pie de página: una tarjeta de vidrio con la marca, cómo se mide y el botón para olvidar la contraseña */
+  footer.pie { margin-top: 10px; border-radius: 18px; padding: 18px 18px 14px; display: grid; gap: 16px; color: var(--texto2); font-size: 13px;
+    border: 1px solid var(--borde-vidrio); position: relative; overflow: hidden; }
+  footer.pie::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--violeta), var(--rosa), var(--cian)); }
+  .pie-marca { display: flex; align-items: center; gap: 10px; }
+  .pie-marca img { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+  .pie-marca b { font-family: var(--titulos); font-weight: 900; font-size: 16px; color: var(--texto); }
+  .pie-marca .atomic { color: var(--acento); }
+  .pie-datos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; }
+  .pie-datos li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+  .pie-datos .ico { color: var(--texto3); margin-top: 1px; flex: none; width: 18px; height: 18px; }
+  .pie-abajo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--borde-vidrio); color: var(--texto3); font-size: 12px; }
+
+  /* Cajas de vidrio (de Aurora): dejan ver la aurora del fondo. Van al final para ganarle a los fondos de arriba. */
+  .red, .grafica, .vcard, footer.pie, #puerta form { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); border-color: var(--borde-vidrio); }
+  .tabla-caja { border-color: var(--borde-vidrio); }
 </style>
 </head>
 <body>
@@ -203,8 +238,7 @@
 <div id="puerta">
   <form id="forma" autocomplete="on">
     <img class="logo-puerta" src="icono-180.png" alt="" width="64" height="64">
-    <div class="marca">ATOMIC CASTLE</div>
-    <h1>Atomic Master Studio</h1>
+    <h1><span class="atomic">Atomic</span> Master Studio</h1>
     <input type="text" name="usuario" value="tablero" autocomplete="username" hidden>
     <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
     <label class="recordar"><input id="recordar" type="checkbox" checked> Recordarla en este aparato</label>
@@ -215,11 +249,8 @@
 
 <main id="tablero" hidden>
   <header class="barra" id="barra">
-    <img src="icono-96.png" alt="" width="40" height="40">
-    <div class="nom">
-      <div class="marca">ATOMIC CASTLE</div>
-      <h1>Atomic Master Studio</h1>
-    </div>
+    <img src="icono-96.png" alt="Atomic Castle" width="44" height="44">
+    <h1><span class="atomic">Atomic</span> Master Studio</h1>
     <div class="estado" id="estado" role="status">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
@@ -254,11 +285,18 @@
     <div class="lista-videos" id="lista-videos"></div>
   </section>
 
-  <footer>
-    <div>Cada red se mide por separado, con su propia entrada oficial, cada 30 minutos. Nunca se resta ni se mezcla una red con otra. «Sin dato» quiere decir que no se pudo medir, no que sea cero.</div>
-    <div>Lo que esta página no tiene (tiempo que ven, % que lo vio completo, público por edad y país) sigue en el tablero de Claude.</div>
-    <div id="armado"></div>
-    <button class="salir" id="salir" type="button">Olvidar la contraseña en este aparato</button>
+  <footer class="pie">
+    <div class="pie-marca"><img src="icono-96.png" alt="" width="30" height="30"><b><span class="atomic">Atomic</span> Master Studio</b></div>
+    <ul class="pie-datos">
+      <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Se mide solo cada 30 minutos, en GitHub, sin la compu.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Cada red se mide por separado, con su entrada oficial. Nunca se restan ni se mezclan.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.01"/></svg><span>«Sin dato» es que no se pudo medir, no que sea cero.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Tiempo que ven, % que lo vio completo y público por edad y país: en el tablero de Claude.</span></li>
+    </ul>
+    <div class="pie-abajo">
+      <span id="armado"></span>
+      <button class="salir" id="salir" type="button"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Olvidar la contraseña en este aparato</button>
+    </div>
   </footer>
 </main>
 
