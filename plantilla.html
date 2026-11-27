@@ -1129,8 +1129,8 @@ function columnasLED(caja, cols, r, opciones) {
   const con = cols.filter(c => c.v != null && !c.parcial);
   if (con.length >= 2) {
     const prom = con.reduce((a, c) => a + c.v, 0) / con.length, y = m.t + plotH * (1 - Math.min(1, prom / vmax));
-    svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "#FFFFFF", "stroke-width": 1.5, "stroke-dasharray": "5 4", "stroke-opacity": .85 }));
-    const et = sv("text", { x: W - m.r - 2, y: y - 5, "text-anchor": "end", fill: "#FFFFFF", "font-size": 11, "font-weight": 700, stroke: "#1A1B1E", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round" }); et.textContent = "promedio"; svg.append(et);
+    // sin letrero: es del mismo naranja que el número «Promedio» de arriba
+    svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "#FFB24A", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
   }
   // etiquetas de abajo (sin encimarse)
   const cada = opciones.cadaEtq || 1;
