@@ -344,11 +344,11 @@
   .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
   .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
 
-  /* Jarvis */
-  .jarvis-inicio { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto);
+  /* Ultron */
+  .ultron-inicio { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto);
     background: linear-gradient(135deg, rgba(93, 52, 208, .35), rgba(31, 181, 214, .18)), var(--vidrio); border: 1px solid rgba(166, 159, 211, .35); }
-  .jarvis-inicio:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-  .jarvis-inicio p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+  .ultron-inicio:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .ultron-inicio p { margin: 0; font-size: 14.5px; line-height: 1.45; }
   .j-cab { display: flex; align-items: center; gap: 8px; }
   .j-cab .ico { color: var(--acento); width: 18px; height: 18px; }
   .j-cab b { font-family: var(--titulos); font-weight: 900; font-size: 16px; }
@@ -507,7 +507,7 @@
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
-  <a class="jarvis-inicio" id="jarvis-inicio" href="#jarvis" hidden></a>
+  <a class="ultron-inicio" id="ultron-inicio" href="#ultron" hidden></a>
   <div class="despegues" id="despegues"></div>
   <div class="redes" id="redes"></div>
 
@@ -536,7 +536,7 @@
   <div class="vista" data-vista="rivales" id="vista-rivales" hidden></div>
   <div class="vista" data-vista="metas" id="vista-metas" hidden></div>
   <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
-  <div class="vista" data-vista="jarvis" id="vista-jarvis" hidden></div>
+  <div class="vista" data-vista="ultron" id="vista-ultron" hidden></div>
   <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
   <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
@@ -805,7 +805,7 @@ function dibuja(d) {
   dibujaRivales(d);
   dibujaMetas(d);
   dibujaMas(d);
-  dibujaJarvis(d);
+  dibujaUltron(d);
   dibujaIdeas(d);
   dibujaComentarios(d);
   dibujaBuscar(d);
@@ -1039,7 +1039,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["mas", "jarvis", "ideas", "comentarios", "horas", "comparar", "buscar"];
+const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1173,7 +1173,7 @@ function dibujaMas(d) {
   const ico = (paths) => { const s = sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "grande" }); for (const p of paths) s.append(sv("path", { d: p })); return s; };
   const nPreg = d.comentarios ? d.comentarios.lista.filter(c => c.pregunta).length : 0;
   const op = [
-    ["#jarvis", "Jarvis", d.jarvis ? "Qué va bien, qué va mal, qué hacer hoy y " + (d.jarvis.borradores || []).length + " borradores" : "Todavía sin análisis", ["M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z", "M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z", "M5 16l.6 1.4 1.4.6-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"]],
+    ["#ultron", "Ultron", d.ultron ? "Qué va bien, qué va mal, qué hacer hoy y " + (d.ultron.borradores || []).length + " borradores" : "Todavía sin análisis", ["M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z", "M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z", "M5 16l.6 1.4 1.4.6-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"]],
     ["#ideas", "Ideas y radar", (d.ideas ? d.ideas.temas.length + " temas en el banco" : "Sin datos") + " y el radar más nuevo", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
     ["#comentarios", "Comentarios", d.comentarios ? d.comentarios.lista.length + " de Instagram y YouTube, " + nPreg + " preguntas" : "Sin datos", ["M4 5h16v11H8l-4 4z"]],
     ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],
@@ -1187,7 +1187,7 @@ function dibujaMas(d) {
   f.append(menu);
 }
 
-// ───────── Jarvis del día (lo escribe Claude en la revisión diaria) ─────────
+// ───────── Ultron del día (lo escribe Claude en la revisión diaria) ─────────
 // Botón para copiar un texto y botón que abre el comentario en su red para contestarlo (nada se publica desde aquí)
 function botonCopiar(texto) {
   const b = el("button", "boton-accion", "Copiar"); b.type = "button";
@@ -1205,19 +1205,19 @@ function botonResponder(enlace, red) {
   return a;
 }
 const enlaceComentario = (d, red, id) => { const c = d.comentarios && d.comentarios.lista.find(x => x.red === red && String(x.id) === String(id)); return c ? c.enlace : null; };
-function dibujaJarvis(d) {
-  const j = d.jarvis, ini = $("jarvis-inicio"), f = $("vista-jarvis");
+function dibujaUltron(d) {
+  const j = d.ultron, ini = $("ultron-inicio"), f = $("vista-ultron");
   // La tarjeta de Inicio
   ini.replaceChildren(); ini.hidden = !j;
   if (j) {
-    const cab = el("div", "j-cab"); cab.append(icono("chispa"), el("b", null, "Jarvis"), el("small", null, "análisis del " + hora(j.fecha)));
+    const cab = el("div", "j-cab"); cab.append(icono("chispa"), el("b", null, "Ultron"), el("small", null, "análisis del " + hora(j.fecha)));
     ini.append(cab, el("p", null, j.resumen || ""));
     if ((j.hoy || []).length) { const p = el("div", "j-hoy"); p.append(el("b", null, "Para hoy: "), document.createTextNode(j.hoy[0])); ini.append(p); }
-    ini.append(el("span", "j-ver", "Ver todo lo que dice Jarvis"));
+    ini.append(el("span", "j-ver", "Ver todo lo que dice Ultron"));
   }
   // La sección completa
   f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "Jarvis"));
+  f.append(el("h2", "titulo-vista", "Ultron"));
   if (!j) { f.append(el("p", "nota", "Todavía no hay análisis: lo escribe Claude en la revisión diaria de las 10:00.")); return; }
   f.append(el("p", "bajada", "Lo escribe Claude en la revisión diaria · análisis del " + hora(j.fecha) + " con los datos de las " + soloHora(j.con_datos_de || j.fecha)));
   const res = el("div", "tarjeta j-resumen"); res.append(el("p", null, j.resumen || "")); f.append(res);
@@ -1239,7 +1239,7 @@ function dibujaJarvis(d) {
     const c = el("div", "md"), ol = el("ol"); for (const h of j.hoy) ol.append(el("li", null, h)); c.append(ol); s.append(c); f.append(s);
   }
   if ((j.borradores || []).length) {
-    const s = el("section"); s.append(el("h2", null, "Borradores de respuesta"), el("p", "nota", "Revisa cada uno antes de enviarlo: Jarvis puede equivocarse. Nada se publica desde aquí: «Responder» abre el comentario en su red y lo envías tú."));
+    const s = el("section"); s.append(el("h2", null, "Borradores de respuesta"), el("p", "nota", "Revisa cada uno antes de enviarlo: Ultron puede equivocarse. Nada se publica desde aquí: «Responder» abre el comentario en su red y lo envías tú."));
     const l = el("div", "lista");
     for (const b of j.borradores) l.append(tarjetaBorrador(d, b));
     s.append(l); f.append(s);
@@ -1352,9 +1352,9 @@ function dibujaComentarios(d) {
     meta.append(p, document.createTextNode(NOMBRE[c.red] + (c.video ? " · " + c.video : "") + " · " + c.me_gusta + " me gusta" + (c.respuestas ? " · " + c.respuestas + " respuestas" : "") + " · " + dia(c.fecha)));
     if (c.pregunta) meta.append(el("span", "pill media", "pregunta"));
     k.append(el("p", null, c.texto), meta);
-    // Si Jarvis dejó un borrador para este comentario, va aquí con «Copiar»; «Responder» abre el comentario en su red
-    const bor = d.jarvis && (d.jarvis.borradores || []).find(x => x.red === c.red && String(x.comentario_id) === String(c.id));
-    if (bor) { const r = el("div", "respuesta"); r.append(el("small", null, "Borrador de Jarvis"), el("p", null, bor.respuesta)); k.append(r); }
+    // Si Ultron dejó un borrador para este comentario, va aquí con «Copiar»; «Responder» abre el comentario en su red
+    const bor = d.ultron && (d.ultron.borradores || []).find(x => x.red === c.red && String(x.comentario_id) === String(c.id));
+    if (bor) { const r = el("div", "respuesta"); r.append(el("small", null, "Borrador de Ultron"), el("p", null, bor.respuesta)); k.append(r); }
     const acc = el("div", "acciones"); if (bor) acc.append(botonCopiar(bor.respuesta)); const resp = botonResponder(c.enlace, c.red); if (resp) acc.append(resp);
     if (acc.children.length) k.append(acc);
     caja.append(k);
