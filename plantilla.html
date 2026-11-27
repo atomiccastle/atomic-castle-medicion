@@ -504,24 +504,20 @@
   .tema-ultron .nota, .tema-ultron .bajada { color: #9CA3AF; }
   @media (prefers-reduced-motion: reduce) { .u-ojos .u-ojo, .u-sistema::before { animation: none; } }
 
-  /* ───── Pie: el canto de la mesa de nogal ───── */
+  /* ───── Pie: la franja de tinta del canal, con el logo; el naranja solo en el botón ───── */
   body { overflow-x: clip; }
   main { padding-bottom: 0 !important; }
-  footer.pie { margin: 12px calc(50% - 50vw) 0; padding: 20px 16px calc(100px + env(safe-area-inset-bottom)); display: grid; gap: 12px; color: var(--hueso-claro); font-size: 13.5px; font-weight: 700;
-    border-top: 2px solid var(--tinta);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, .16), transparent 7px),
-      repeating-linear-gradient(91deg, rgba(13, 17, 29, .07) 0 2px, transparent 2px 11px),
-      repeating-linear-gradient(89.3deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 17px),
-      radial-gradient(60% 140% at 20% 0%, rgba(255, 217, 168, .16), transparent 70%),
-      linear-gradient(180deg, var(--nogal) 0%, var(--nogal-osc) 100%); }
-  .pie-dentro { max-width: 1080px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
-  .grabado { font-weight: 1000; font-size: 22px; color: rgba(40, 24, 13, .55); text-shadow: 0 1px 0 rgba(255, 230, 200, .22); letter-spacing: .01em; }
-  .pie-dato { margin: 0; max-width: 62ch; line-height: 1.5; }
+  footer.pie { margin: 12px calc(50% - 50vw) 0; padding: 22px 16px calc(100px + env(safe-area-inset-bottom)); display: grid; gap: 12px; color: var(--texto2); font-size: 13.5px; font-weight: 600;
+    background: var(--tinta); border-top: 2px solid #000; }
+  .pie-dentro { max-width: 1080px; width: 100%; margin: 0 auto; display: grid; gap: 14px; }
+  .pie-marca { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 17px; color: #fff; }
+  .pie-marca img { width: 30px; height: 30px; border-radius: 9px; }
+  .pie-marca .atomic { color: var(--amarillo); }
+  .pie-dato { margin: 0; max-width: 62ch; line-height: 1.55; color: var(--texto3); }
   .pie-dato b { color: #fff; font-weight: 900; }
-  .pie-abajo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: rgba(236, 230, 217, .75); font-size: 12px; }
-  .salir { display: inline-flex; align-items: center; gap: 7px; border: 2px solid var(--tinta); border-radius: 11px; padding: 8px 13px; font-size: 13px; font-weight: 900;
-    background: var(--hueso-claro); color: var(--tinta); cursor: pointer; box-shadow: 0 2px 0 var(--tinta); }
+  .pie-abajo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: var(--texto3); font-size: 12px; padding-top: 14px; border-top: 2px solid var(--panel); }
+  .salir { display: inline-flex; align-items: center; gap: 7px; border: 2px solid #000; border-radius: 11px; padding: 8px 13px; font-size: 13px; font-weight: 900;
+    background: var(--amarillo); color: var(--tinta); cursor: pointer; box-shadow: 0 2px 0 #000; }
   .salir:active { transform: translateY(2px); box-shadow: none; }
   @media (min-width: 700px) { footer.pie { padding-bottom: 26px; } }
 
@@ -635,10 +631,10 @@
   <div class="vista" data-vista="comparar" id="vista-comparar" hidden></div>
   <div class="vista" data-vista="buscar" id="vista-buscar" hidden></div>
 
-  <!-- El pie: el canto de la mesa de nogal, como en los videos -->
+  <!-- El pie: la franja de tinta del canal, con el logo -->
   <footer class="pie">
     <div class="pie-dentro">
-      <div class="grabado" aria-hidden="true">Atomic Castle</div>
+      <div class="pie-marca"><img src="icono-96.png" alt="" width="30" height="30"><span><span class="atomic">Atomic</span> Master Studio</span></div>
       <p class="pie-dato"><b id="medido">Medido —</b> Se mide solo cada 30 minutos en GitHub, cada red con su entrada oficial y por separado. «Sin dato» quiere decir que no se pudo medir, no que sea cero.</p>
       <div class="pie-abajo">
         <span id="armado"></span>
