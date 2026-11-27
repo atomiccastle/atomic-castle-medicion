@@ -203,8 +203,9 @@ async function publicar(req, env, cors) {
         headers: { authorization: "Bearer " + env.META_PAGE_TOKEN, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ message: mensaje }) });
       const j = await r.json();
       if (!r.ok || j.error) {
-        const m = String((j.error && j.error.message) || r.status);
-        throw new Error(/permission|#10|#200|#3\b/i.test(m) ? "Falta el permiso para contestar en " + (red === "facebook" ? "Facebook (pages_manage_engagement)" : "Instagram (instagram_manage_comments)") : "Meta contestó: " + m.slice(0, 160));
+        const m = String((j.error && j.error.message) || r.status), cod = Number(j.error && j.error.code);
+        // Falta de permiso: códigos 10 y 200-299 de Meta (el 100 es «ese comentario no existe»)
+        throw new Error(cod === 10 || (cod >= 200 && cod < 300) ? "Falta el permiso para contestar en " + (red === "facebook" ? "Facebook (pages_manage_engagement)" : "Instagram (instagram_manage_comments)") : "Meta contestó: " + m.slice(0, 160));
       }
       respuestaId = j.id;
     }

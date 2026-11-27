@@ -39,7 +39,7 @@ function pideCodigo(urlPermiso, puerto) {
     }).listen(puerto, '127.0.0.1', () => {
       const dir = urlPermiso(estado);
       console.log('Abriendo la página del permiso en tu navegador… (si no se abre, copia esta dirección: ' + dir + ')');
-      exec('start "" "' + dir + '"');
+      if (!process.argv.includes('--sin-abrir')) exec('start "" "' + dir + '"');
     });
     setTimeout(() => { s.close(); mal(new Error('pasaron 10 minutos sin respuesta')); }, 10 * 60e3);
   });

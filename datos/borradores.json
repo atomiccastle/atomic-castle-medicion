@@ -1,16 +1,6 @@
 {
- "actualizado": "2026-11-27T22:49:12.906Z",
+ "actualizado": "2026-11-27T23:14:54.241Z",
  "borradores": {
-  "instagram:18122221463054339": {
-   "texto": "¡Jajaja, probablemente muchísimas! Es un proceso de ensayo y error constante para encontrar el equilibrio entre eficiencia y protección. 🔌",
-   "saltado": false,
-   "creado": "2026-11-27T22:48:31.686Z"
-  },
-  "instagram:18103754594415283": {
-   "texto": "Esos funcionan de forma similar, pero en lugar de ser un tubo de aire, usan una membrana que se mueve para simular el efecto de un agujero más grande sin perder el control del bajo. 🔊",
-   "saltado": false,
-   "creado": "2026-11-27T22:48:31.686Z"
-  },
   "youtube:UgxdJi7b0bg6QGA6xJZ4AaABAg": {
    "texto": "Es una duda lógica, pero en estas máquinas el \"truco\" no es un algoritmo de azar, sino un regulador de fuerza que decide qué tan fuerte cae el gancho. 🕹️",
    "saltado": false,
@@ -49,11 +39,6 @@
   "youtube:UgzRV5jrPVoc8bu9TTt4AaABAg": {
    "texto": "¡Buena idea! Los motores sin escobillas son mejores porque eliminan la fricción y el calor de las piezas que rozan, lo que les da más vida útil y eficiencia. Lo haremos pronto 🛠️",
    "saltado": false,
-   "creado": "2026-11-27T22:49:02.309Z"
-  },
-  "instagram:18095263331197834": {
-   "texto": null,
-   "saltado": true,
    "creado": "2026-11-27T22:49:02.309Z"
   },
   "youtube:UgzRLAtC-NRMb7vKDv94AaABAg": {
@@ -150,6 +135,126 @@
    "texto": "Funciona exactamente igual, solo que el diseño cambia la dirección de la onda sonora para que el bajo se proyecte hacia atrás o se distribuya distinto en la habitación. 🔊",
    "saltado": false,
    "creado": "2026-11-27T22:49:12.906Z"
+  },
+  "facebook:1297720079878473_995883703108553": {
+   "texto": "¡Muchas gracias! Me alegra mucho que te haya gustado la explicación. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1298759789774502_1682021490032846": {
+   "texto": "Probablemente el sensor no la detectaría o simplemente la cortaría sin problemas, ya que el mecanismo suele buscar el grosor o la resistencia del hilo. ✂️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1298759789774502_1660050122254114": {
+   "texto": "Esa es una buena pregunta, pero depende de la configuración de la máquina. Algunas usan sensores ópticos para el grosor o la textura, pero no todas están preparadas para eso. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1298759789774502_1806580703949753": {
+   "texto": "Sería mucho más complejo, porque el mecanismo tendría que detectar el grosor o la textura del papel en lugar de solo la tensión del hilo. Depende mucho del diseño de la máquina. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1298759789774502_29594603180195303": {
+   "texto": "No, es un hilo de nailon o algún material sintético muy resistente, pero el sensor detecta la tensión o la resistencia al corte. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1293389310311550_1674504204301500": {
+   "texto": "Buena pregunta, en ese caso el volumen de aire dentro de la caja es tan pequeño que no logra generar la presión necesaria para que el tubo resuene. El efecto de afinación simplemente no se nota. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:48.461Z"
+  },
+  "facebook:1293389310311550_2115078549142074": {
+   "texto": "¡Me alegra que te haya servido el dato! 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_40119760087667885": {
+   "texto": "Depende del diseño de la caja, pero generalmente el de atrás aprovecha el rebote de la pared para reforzar el bajo, mientras que el de adelante proyecta el sonido más directo hacia ti. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_4755205564761661": {
+   "texto": "En realidad, el imán es el que genera el campo magnético para mover la bobina; si lo giras, el sonido se perdería o se escucharía muy distorsionado porque el cono no tendría la fuerza necesaria. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_1413446690564407": {
+   "texto": "¡Jajaja! Básicamente, ese puerto permite que el aire se mueva con la frecuencia justa para amplificar los graves. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_4130264447268542": {
+   "texto": "Exacto, el puerto de sintonía permite que el aire resuene a una frecuencia específica para reforzar los bajos, mientras que el diseño sellado ofrece un control más preciso y seco. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_1451805063736649": {
+   "texto": "En ese caso, el laberinto actúa como un puerto de sintonía mucho más largo y complejo. Al obligar al aire a recorrer todo ese camino, se logra controlar mejor la frecuencia de resonancia para que los bajos sean más profundos y controlados. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:50.835Z"
+  },
+  "facebook:1293389310311550_1105309829187930": {
+   "texto": "En realidad, por el cable viaja una señal eléctrica muy débil. Esa corriente hace que el imán y la bobina muevan el cono del parlante para empujar el aire y crear el sonido. ⚡",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "instagram:18376670314210257": {
+   "texto": "Sí, ese es el orden estándar de los componentes para filtrar el ruido eléctrico. El cilindro ayuda a estabilizar la señal antes de que llegue a tu dispositivo. 🔌",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "instagram:18109534385340615": {
+   "texto": "Exacto, por eso el circuito incluye ese puente de diodos para rectificar la corriente antes de que pase por las bobinas. ¡Buen ojo técnico! 🔌",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "instagram:17953770915344096": {
+   "texto": "Es cierto, hoy en día se busca reducir costos y el diseño sellado complica mucho las reparaciones. La ferrita ayuda a mitigar interferencias, pero en estos modelos económicos parece que se prioriza la miniaturización. 🔌",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "youtube:Ugw6mqdbNcDBlbLTmJl4AaABAg": {
+   "texto": "Ese sonido es parte de la magia, ¡imposible no quedarse hipnotizado! 🗿",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "facebook:1293337936983354_1142649741826014": {
+   "texto": "¡Qué bueno que te sirvió el dato! Es una pieza clave para limpiar el ruido eléctrico. 🔌",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:52.670Z"
+  },
+  "instagram:17961556674017915": {
+   "texto": "¡Exacto! Al sellar la caja eliminas el puerto de sintonía y cambias toda la respuesta acústica. 🔊",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "youtube:UgzLzrMTBplGXU5x2VR4AaABAg": {
+   "texto": "¡Jajaja, la lluvia lo arruina todo! 🌧️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "facebook:1293337936983354_1034713706325171": {
+   "texto": "¡Es la opción más segura! Esos cilindros ayudan a filtrar el ruido eléctrico, pero un cargador de calidad ya viene con todo eso bien controlado. 🔌",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "facebook:1293337936983354_1634287655162475": {
+   "texto": "Exacto, el transformador reduce el voltaje y luego el puente rectificador se encarga de convertir esa corriente alterna en continua. ⚡",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "facebook:1294625773521237_1900418877621161": {
+   "texto": "¡Exactamente! Es pura psicología y saber cuándo atacar. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "youtube:UgyhIap76bFkVOJI1Gh4AaABAg": {
+   "texto": "¡Cuidado con el detector de metales y los sensores de conductividad! Te va a costar más de lo que crees 😅",
+   "saltado": false,
+   "creado": "2026-11-27T23:14:54.241Z"
   }
  }
 }
