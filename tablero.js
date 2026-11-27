@@ -189,6 +189,19 @@ for (const r of REDES) {
 }
 if (REDES.every(r => ultima[r])) metas.total = meta(REDES.reduce((a, r) => a + ultima[r].vistas, 0), HITOS_VISTAS, ritmo(serieTotal));
 
+// ───────── logros: cuándo se cruzó un número redondo de seguidores o de vistas (para festejarlo en la página) ─────────
+// Sale de las mediciones de la nube: entre dos mediciones seguidas, si el número pasó un hito, el logro es de la segunda.
+const logros = [];
+const cruces = (puntos, hitos, tipo, red) => {
+  for (let i = 1; i < puntos.length; i++) {
+    const [ta, a] = puntos[i - 1], [tb, b] = puntos[i];
+    for (const h of hitos) if (a < h && b >= h) logros.push({ id: tipo + '-' + red + '-' + h, tipo, red, hito: h, cuando: new Date(tb).toISOString() });
+  }
+};
+for (const r of REDES) { cruces(serieDe(r, true), HITOS_SEG, 'seguidores', r); cruces(serieDe(r), HITOS_VISTAS, 'vistas', r); }
+cruces(serieTotal, HITOS_VISTAS, 'vistas', 'total');
+logros.sort((a, b) => b.cuando.localeCompare(a.cuando));
+
 // ───────── despegues: videos que en la última hora suben mucho más rápido que lo normal del canal en esa red ─────────
 const UMBRAL_HORA = { facebook: 2000, instagram: 2000, tiktok: 1000, youtube: 300 };   // menos que esto por hora no se cuenta como despegue
 const despegues = [];
@@ -211,7 +224,7 @@ try {
     recientes: rv.recientes.filter((x, i) => i < 40 || x.tema != null), virales: rv.virales.slice(0, 30) };
 } catch { /* todavía no hay rivales.json: la sección lo dice */ }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales,
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────

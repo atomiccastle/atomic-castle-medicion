@@ -344,8 +344,35 @@
   .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
   .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
 
+  /* Celebración al llegar a una meta: confeti en los colores del canal y una tarjeta con la aurora */
+  .fiesta { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(13, 17, 29, .62);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: aparece .25s ease-out; }
+  .fiesta-card { position: relative; overflow: hidden; width: min(360px, 100%); text-align: center; border-radius: 24px; padding: 26px 22px 20px;
+    background: var(--aurora); border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 24px 60px -18px rgba(93, 52, 208, .95);
+    display: grid; gap: 8px; justify-items: center; animation: salta .55s cubic-bezier(.2, 1.4, .4, 1); }
+  .fiesta-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 60% at 50% 0%, rgba(255, 255, 255, .25), transparent 70%); }
+  .fiesta-card > * { position: relative; }
+  .fiesta-card .ico-logro { width: 46px; height: 46px; color: var(--acento); filter: drop-shadow(0 0 12px rgba(255, 200, 26, .6)); }
+  .fiesta-card .lo-lograste { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+  .fiesta-card .hito { font-family: var(--titulos); font-weight: 900; font-size: 68px; line-height: 1; text-shadow: 0 0 26px rgba(255, 255, 255, .45); }
+  .fiesta-card .que { font-size: 17px; font-weight: 700; }
+  .fiesta-card .cuando { font-size: 13px; color: rgba(255, 255, 255, .8); }
+  .fiesta-card button { margin-top: 8px; padding: 11px 26px; border-radius: 999px; border: 0; background: var(--acento); color: var(--tinta); font-weight: 800; font-size: 15px; cursor: pointer; }
+  .fiesta-card button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 51; overflow: hidden; }
+  .confeti i { position: absolute; top: -24px; width: 8px; height: 14px; border-radius: 2px; animation: cae linear forwards; }
+  @keyframes cae { to { transform: translate3d(var(--dx), 112vh, 0) rotate(var(--giro)); } }
+  @keyframes salta { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .confeti { display: none; } .fiesta, .fiesta-card { animation: none; } }
+  .logros { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; border: 1px solid rgba(255, 200, 26, .35) !important; }
+  .logros h3 { margin: 0; font-size: 14px; color: var(--acento); display: flex; align-items: center; gap: 7px; }
+  .logro { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 4px 0; }
+  .logro small { color: var(--texto3); margin-left: auto; font-size: 12px; white-space: nowrap; }
+  .ejemplo { justify-self: start; color: var(--texto3); font-size: 13px; }
+
   /* Cajas de vidrio (de Aurora): dejan ver la aurora del fondo. Van al final para ganarle a los fondos de arriba. */
-  .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta,
+  .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta, .logros,
   .red, .grafica, .vcard, footer.pie, #puerta form { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); border-color: var(--borde-vidrio); }
   .tabla-caja { border-color: var(--borde-vidrio); }
 </style>
@@ -478,7 +505,8 @@ const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (c
 const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"],
   ojo: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"],
   ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"],
-  cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"] };
+  cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"],
+  trofeo: ["M8 21h8", "M12 17v4", "M7 4h10v5a5 5 0 0 1-10 0V4z", "M7 6H4v2a3 3 0 0 0 3 3", "M17 6h3v2a3 3 0 0 1-3 3"] };
 const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
 // ───────── abrir ─────────
@@ -680,6 +708,7 @@ function dibuja(d) {
   dibujaRivales(d);
   dibujaMetas(d);
   ruta();
+  revisaLogros(d);
 }
 
 // Rango de tiempo
@@ -1029,13 +1058,86 @@ function tarjetaRival(x, rv) {
   return c;
 }
 
+// ───────── celebración al llegar a una meta ─────────
+// Cada logro (lo detecta GitHub) se festeja una sola vez en cada aparato; los de más de 48 horas ya no saltan, solo se listan.
+const LOGROS_VISTOS = "ams-logros-vistos";
+const logrosVistos = () => { try { return JSON.parse(localStorage.getItem(LOGROS_VISTOS) || "[]"); } catch { return []; } };
+const marcaVisto = id => { try { const v = logrosVistos(); if (!v.includes(id)) { v.push(id); localStorage.setItem(LOGROS_VISTOS, JSON.stringify(v.slice(-300))); } } catch {} };
+const redondo = n => { const e = PREF.exacto; PREF.exacto = false; const t = compacto(n); PREF.exacto = e; return t; };
+const unidadDe = l => l.tipo === "seguidores" ? (l.red === "youtube" ? "suscriptores" : "seguidores") : "vistas";
+const textoLogro = l => (l.red === "total" ? "Las cuatro redes llegaron a " : NOMBRE[l.red] + " llegó a ") + redondo(l.hito) + " " + unidadDe(l);
+let colaFiesta = [], fiestaAbierta = false;
+function celebra(lista) {
+  colaFiesta.push(...lista);
+  if (!fiestaAbierta) siguienteFiesta();
+}
+function siguienteFiesta() {
+  const l = colaFiesta.shift(); if (!l) { fiestaAbierta = false; return; }
+  fiestaAbierta = true;
+  const antes = document.activeElement;
+  const capa = el("div", "fiesta"); capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", textoLogro(l));
+  const card = el("div", "fiesta-card");
+  card.append(icono("trofeo", "ico-logro"), el("div", "lo-lograste", "¡Lo lograste!"), el("div", "hito num", redondo(l.hito)),
+    el("div", "que", (l.red === "total" ? "vistas en las cuatro redes" : unidadDe(l) + " en " + NOMBRE[l.red])),
+    el("div", "cuando", l.demo ? "Así se verá cuando llegues a una meta" : "Llegaste el " + hora(l.cuando)));
+  const b = el("button", null, l.demo ? "Cerrar" : "¡Seguimos!"); b.type = "button";
+  const cierra = () => { capa.remove(); confeti.remove(); document.removeEventListener("keydown", esc); if (!l.demo) marcaVisto(l.id); if (antes && antes.focus) antes.focus(); siguienteFiesta(); };
+  const esc = e => { if (e.key === "Escape") cierra(); };
+  b.addEventListener("click", cierra);
+  capa.addEventListener("click", e => { if (e.target === capa) cierra(); });
+  document.addEventListener("keydown", esc);
+  card.append(b); capa.append(card);
+  // confeti: piezas que caen con los colores del canal
+  const confeti = el("div", "confeti"); confeti.setAttribute("aria-hidden", "true");
+  const colores = ["#FFC81A", "#5D34D0", "#D06A90", "#1FB5D6", "#A69FD3", "#FFFFFF"];
+  for (let i = 0; i < 90; i++) {
+    const p = el("i");
+    p.style.left = (Math.random() * 100) + "vw";
+    p.style.background = colores[i % colores.length];
+    p.style.setProperty("--dx", ((Math.random() - .5) * 30) + "vw");
+    p.style.setProperty("--giro", (Math.random() * 900 - 450) + "deg");
+    p.style.animationDuration = (2.6 + Math.random() * 2.4) + "s";
+    p.style.animationDelay = (Math.random() * 0.9) + "s";
+    if (i % 3 === 0) { p.style.width = "10px"; p.style.height = "10px"; p.style.borderRadius = "50%"; }
+    confeti.append(p);
+  }
+  document.body.append(capa, confeti);
+  setTimeout(() => confeti.remove(), 6500);
+  b.focus();
+}
+let demoHecha = false;
+function revisaLogros(d) {
+  if (location.hash === "#celebrar" && !demoHecha) {
+    demoHecha = true; history.replaceState(null, "", location.pathname + "#metas"); ruta();
+    celebra([{ id: "demo", tipo: "seguidores", red: "instagram", hito: 5000, cuando: new Date().toISOString(), demo: true }]);
+    return;
+  }
+  const vistos = logrosVistos();
+  const nuevos = (d.logros || []).filter(l => !vistos.includes(l.id) && !colaFiesta.some(x => x.id === l.id) && Date.now() - Date.parse(l.cuando) < 48 * 36e5);
+  if (nuevos.length) celebra(nuevos.reverse());
+}
+
 // Metas
 function dibujaMetas(d) {
   const f = $("vista-metas"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Metas"), el("p", "bajada", "El siguiente número redondo y cuándo llegarías al ritmo de las últimas horas."));
-  const tarjeta = (titulo, punto, m, unidad, extra, destacada) => {
+  // Logros recientes (los últimos 30 días)
+  if ((d.logros || []).length) {
+    const box = el("div", "logros"), h = el("h3"); h.append(icono("trofeo"), document.createTextNode("Logros recientes")); box.append(h);
+    for (const l of d.logros.slice(0, 8)) {
+      const r = el("div", "logro");
+      if (l.red !== "total") { const p = el("span", "punto"); p.style.setProperty("--color", `var(--${l.red})`); r.append(p); }
+      r.append(el("span", null, textoLogro(l)), el("small", null, hora(l.cuando)));
+      box.append(r);
+    }
+    f.append(box);
+  }
+  const reciente = (tipo, red) => (d.logros || []).find(l => l.tipo === tipo && l.red === red && Date.now() - Date.parse(l.cuando) < 24 * 36e5);
+  const tarjeta = (titulo, punto, m, unidad, extra, destacada, logro) => {
     const c = el("div", "meta-card" + (destacada ? " destacada" : ""));
-    const arriba = el("div", "arriba"); if (punto) { const p = el("span", "punto"); p.style.setProperty("--color", `var(--${punto})`); arriba.append(p); } arriba.append(document.createTextNode(titulo)); c.append(arriba);
+    const arriba = el("div", "arriba"); if (punto) { const p = el("span", "punto"); p.style.setProperty("--color", `var(--${punto})`); arriba.append(p); } arriba.append(document.createTextNode(titulo));
+    if (logro) { const n = el("span", "pill fuerte", "¡Llegaste a " + redondo(logro.hito) + "!"); n.style.marginLeft = "auto"; arriba.append(n); }
+    c.append(arriba);
     if (!m) { c.append(el("div", "nota-meta", "Sin dato.")); return c; }
     const num = el("div", "meta-num num", compacto(m.meta)); num.append(el("small", null, unidad)); c.append(num);
     const pct = Math.max(0, Math.min(100, (m.actual - m.desde) / (m.meta - m.desde) * 100));
@@ -1052,14 +1154,17 @@ function dibujaMetas(d) {
   const s1 = el("section"); s1.append(el("h2", null, "Seguidores"));
   const g1 = el("div", "metas");
   for (const r of REDES) g1.append(tarjeta(NOMBRE[r], r, (m.seguidores || {})[r], r === "youtube" ? "suscriptores" : "seguidores",
-    r === "youtube" ? "Los 1,000 suscriptores son uno de los requisitos del Programa de socios de YouTube." : null, r === "youtube" && (m.seguidores || {}).youtube && m.seguidores.youtube.meta === 1000));
+    r === "youtube" ? "Los 1,000 suscriptores son uno de los requisitos del Programa de socios de YouTube." : null, r === "youtube" && (m.seguidores || {}).youtube && m.seguidores.youtube.meta === 1000,
+    reciente("seguidores", r)));
   s1.append(g1);
   const s2 = el("section"); s2.append(el("h2", null, "Vistas"));
   const g2 = el("div", "metas");
-  g2.append(tarjeta("Las cuatro redes", null, m.total, "vistas"));
-  for (const r of REDES) g2.append(tarjeta(NOMBRE[r], r, (m.vistas || {})[r], "vistas"));
+  g2.append(tarjeta("Las cuatro redes", null, m.total, "vistas", null, false, reciente("vistas", "total")));
+  for (const r of REDES) g2.append(tarjeta(NOMBRE[r], r, (m.vistas || {})[r], "vistas", null, false, reciente("vistas", r)));
   s2.append(g2);
-  f.append(s1, s2);
+  const ej = el("a", "ejemplo", "Ver cómo se festeja una meta"); ej.href = "#celebrar";
+  ej.addEventListener("click", e => { e.preventDefault(); celebra([{ id: "demo", tipo: "seguidores", red: "instagram", hito: 5000, cuando: new Date().toISOString(), demo: true }]); });
+  f.append(s1, s2, ej);
 }
 
 // El detalle de un video: cada red con su título, sus números y cómo subió en las últimas 48 horas.
