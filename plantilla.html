@@ -72,12 +72,9 @@
   .barra h1 { margin: 1px 0 0; font-size: 19px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .estado { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px;
     background: var(--caja); border: 1px solid var(--linea); font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .foco { width: 8px; height: 8px; border-radius: 50%; background: var(--acento); animation: latido 2.4s ease-out infinite; }
-  .estado.viejo .foco { background: var(--texto3); animation: none; }
+  .orbita { color: var(--acento); flex: none; display: block; }
+  .estado.viejo .orbita { color: var(--texto3); }
   .estado.parado { border-color: var(--aviso); }
-  .estado.parado .foco { background: var(--aviso); animation: none; }
-  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(255, 200, 26, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(255, 200, 26, 0); } }
-  @media (prefers-reduced-motion: reduce) { .foco { animation: none; } }
   @media (max-width: 430px) {
     .barra { gap: 10px; }
     .barra img { width: 36px; height: 36px; border-radius: 10px; }
@@ -95,10 +92,21 @@
   }
   .salir { background: none; border: 0; padding: 0; color: var(--texto3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
   .avisos { display: grid; gap: 8px; }
-  .avisos div { border: 1px solid var(--aviso); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
-  .avisos div::before { content: "⚠ "; color: var(--aviso); }
+  .avisos div { border: 1px solid var(--aviso); border-radius: 10px; padding: 10px 14px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .avisos .ico { color: var(--aviso); flex: none; margin-top: 2px; }
+  .ico { display: inline-block; vertical-align: middle; }
 
   .total { background: var(--caja); border-radius: var(--r); padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: baseline; }
+  /* De qué red vienen las vistas: una barra repartida, con su leyenda en palabras */
+  .reparto { flex-basis: 100%; margin-top: 8px; display: grid; gap: 8px; }
+  .reparto .barra-rep { display: flex; gap: 2px; height: 10px; }
+  .reparto .barra-rep span { background: var(--color); min-width: 3px; }
+  .reparto .barra-rep span:first-child { border-radius: 5px 0 0 5px; }
+  .reparto .barra-rep span:last-child { border-radius: 0 5px 5px 0; }
+  .reparto ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--texto2); }
+  .reparto li { display: flex; align-items: center; gap: 6px; }
+  .reparto li .punto { width: 8px; height: 8px; }
+  .reparto li b { color: var(--texto); font-weight: 600; }
   .total .grande { font-size: clamp(30px, 7vw, 44px); font-weight: 800; line-height: 1.1; }
   .total .etq { color: var(--texto2); }
   .total .sube { color: var(--texto2); font-size: 14px; }
@@ -113,6 +121,14 @@
   .red .fila { display: flex; justify-content: space-between; gap: 10px; color: var(--texto2); font-size: 14px; }
   .red .fila b { color: var(--texto); font-weight: 600; }
   .red.sin { opacity: .7; }
+  /* En el celular, las cuatro redes de dos en dos */
+  @media (max-width: 600px) {
+    .redes { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .red { padding: 12px; gap: 3px; }
+    .red .nombre { font-size: 14px; gap: 6px; }
+    .red .vistas { font-size: 21px; }
+    .red .fila { font-size: 12.5px; gap: 6px; }
+  }
 
   section > h2 { font-size: 17px; margin: 0 0 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .nota { color: var(--texto3); font-size: 13px; font-weight: 400; }
@@ -147,8 +163,27 @@
   td.nom b { display: block; }
   td.nom .h { white-space: nowrap; }
   td.nada { color: var(--texto3); }
-  .flecha { display: inline-block; width: 1em; color: var(--texto3); transition: transform .15s; }
-  tr.abierto .flecha { transform: rotate(90deg); }
+  .flecha { display: inline-block; vertical-align: -3px; margin-right: 4px; color: var(--texto3); transition: transform .15s; }
+  tr.abierto .flecha, .vcard.abierto .flecha { transform: rotate(90deg); }
+
+  /* Videos en el celular: tarjetas en lugar de la tabla ancha */
+  .lista-videos { display: none; gap: 10px; }
+  @media (max-width: 640px) { .tabla-caja, .solo-tabla { display: none; } .lista-videos { display: grid; } }
+  .vcard { background: var(--caja); border: 1px solid var(--linea); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 10px; cursor: pointer; box-shadow: 0 8px 20px -10px var(--tinta); }
+  .vcard:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .vcard .arriba { display: flex; align-items: flex-start; gap: 10px; }
+  .vcard .quien { min-width: 0; flex: 1; }
+  .vcard .quien b { display: block; font-size: 15px; }
+  .vcard .h { display: block; font-size: 12px; color: var(--texto3); }
+  .vcard .tot { text-align: right; }
+  .vcard .tot b { font-family: var(--titulos); font-weight: 900; font-size: 18px; }
+  .vcard .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .vcard .chip { display: grid; gap: 1px; font-size: 13px; }
+  .vcard .chip .red-n { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--texto3); }
+  .vcard .chip .punto { width: 7px; height: 7px; }
+  .vcard .chip .nada { color: var(--texto3); }
+  .vdet { display: grid; }
+  .vdet[hidden] { display: none !important; }
   tr.detalle td { background: var(--fondo); text-align: left; padding: 12px; }
   .det { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
   .det > div { background: var(--caja); border-radius: 10px; padding: 10px 12px; border-left: 3px solid var(--color); }
@@ -183,7 +218,16 @@
       <div class="marca">ATOMIC CASTLE</div>
       <h1>Atomic Master Studio</h1>
     </div>
-    <div class="estado" id="estado" role="status"><span class="foco" aria-hidden="true"></span><span id="hace" class="num">—</span></div>
+    <div class="estado" id="estado" role="status">
+      <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
+      <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
+        <g transform="rotate(-16 13 8)">
+          <path d="M2 8a11 4.6 0 1 0 22 0a11 4.6 0 1 0 -22 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-opacity=".5"/>
+          <circle r="2.6" fill="currentColor"><animateMotion dur="2.6s" repeatCount="indefinite" path="M2 8a11 4.6 0 1 0 22 0a11 4.6 0 1 0 -22 0"/></circle>
+        </g>
+      </svg>
+      <span id="hace" class="num">—</span>
+    </div>
   </header>
   <p class="sub" id="sub">—</p>
   <div class="avisos" id="avisos"></div>
@@ -203,8 +247,9 @@
   </section>
 
   <section id="sec-videos">
-    <h2>Videos <span class="nota">Toca un video para ver sus detalles. «/h» es lo que subió en la última hora.</span></h2>
+    <h2>Videos <span class="nota">Toca un video para ver sus detalles.<span class="solo-tabla"> «/h» es lo que subió en la última hora.</span></span></h2>
     <div class="tabla-caja"><table id="tabla"></table></div>
+    <div class="lista-videos" id="lista-videos"></div>
   </section>
 
   <footer>
@@ -234,6 +279,9 @@ const soloHora = t => new Date(t).toLocaleTimeString("es-MX", { timeZone: ZONA, 
 const dia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric", month: "short" });
 const SVGNS = "http://www.w3.org/2000/svg";
 const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+// Íconos de trazo (no letras ni símbolos de texto)
+const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"] };
+const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
 // ───────── abrir ─────────
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -298,8 +346,11 @@ function pintaHace() {
   if (min < 1) h.textContent = "Al día";
   else h.replaceChildren(el("span", "largo", "hace "), document.createTextNode(min < 60 ? min + " min" : (min / 60).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h"));
   const e = $("estado");
-  e.classList.toggle("viejo", min >= 45 && min < 120);
+  e.classList.toggle("viejo", min >= 45);
   e.classList.toggle("parado", min >= 120);
+  // la órbita gira solo mientras el dato está al día (y nunca si la persona pidió menos movimiento)
+  const o = $("orbita"), quieto = min >= 45 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (o.pauseAnimations) { if (quieto) { o.pauseAnimations(); o.setCurrentTime(0.65); } else o.unpauseAnimations(); }
   e.title = "Medido " + hora(DATOS.leido);
   const p = proxima(), sub = $("sub"); sub.replaceChildren();
   sub.append(document.createTextNode("Medido "), el("b", null, hora(DATOS.leido)), document.createTextNode(p ? " · la próxima, cerca de las " + soloHora(p) : ""));
@@ -311,12 +362,12 @@ function dibuja(d) {
   // Avisos
   const av = $("avisos"); av.replaceChildren();
   const viejo = (Date.now() - Date.parse(d.leido)) / 36e5;
+  const aviso = (...partes) => { const div = el("div"), s = el("span"); s.append(...partes); div.append(icono("aviso"), s); av.append(div); };
   if (viejo > 2) {
-    const div = el("div", null, "La última medición es de hace " + Math.round(viejo) + " horas: GitHub dejó de medir. ");
     const a = el("a", null, "Ver las corridas"); a.href = "https://github.com/atomiccastle/atomic-castle-medicion/actions"; a.target = "_blank"; a.rel = "noopener";
-    div.append(a); av.append(div);
+    aviso(document.createTextNode("La última medición es de hace " + Math.round(viejo) + " horas: GitHub dejó de medir. "), a);
   }
-  for (const e of d.errores || []) av.append(el("div", null, e));
+  for (const e of d.errores || []) aviso(document.createTextNode(e));
 
   // Total (solo si se midieron las cuatro)
   const t = $("total"); t.replaceChildren();
@@ -324,9 +375,22 @@ function dibuja(d) {
   const sumaDe = k => REDES.every(r => d.redes[r] && d.redes[r][k]) ? REDES.reduce((a, r) => a + d.redes[r][k].cambio, 0) : null;
   const g = el("div"); g.append(el("div", "grande num", todas ? fmt(REDES.reduce((a, r) => a + d.redes[r].vistas, 0)) : "sin dato"), el("div", "etq", "vistas en las cuatro redes" + (todas ? "" : " (faltó una red)")));
   t.append(g);
-  const s1 = el("div", "sube"); s1.append(el("b", "num", mas(sumaDe("hora"))), document.createTextNode(" en la última hora"));
-  const s2 = el("div", "sube"); s2.append(el("b", "num", mas(sumaDe("dia"))), document.createTextNode(" en 24 horas"));
-  t.append(s1, s2);
+  // Lo que todavía no tiene dato (por ejemplo «24 horas» el primer día) no se pinta.
+  for (const [k, txt] of [["hora", " en la última hora"], ["dia", " en 24 horas"]]) {
+    const v = sumaDe(k); if (v == null) continue;
+    const s = el("div", "sube"); s.append(el("b", "num", mas(v)), document.createTextNode(txt)); t.append(s);
+  }
+  if (todas) {
+    const tot = REDES.reduce((a, r) => a + d.redes[r].vistas, 0), rep = el("div", "reparto"), barra = el("div", "barra-rep"), ul = el("ul");
+    barra.setAttribute("role", "img"); barra.setAttribute("aria-label", "De qué red vienen las vistas");
+    for (const r of REDES) {
+      const pct = d.redes[r].vistas / tot * 100, s = el("span"); s.style.setProperty("--color", `var(--${r})`); s.style.flex = pct + " 0 0"; s.title = NOMBRE[r] + ": " + fmt(d.redes[r].vistas);
+      barra.append(s);
+      const li = el("li"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
+      li.append(p, document.createTextNode(NOMBRE[r] + " "), el("b", "num", pct.toLocaleString("es-MX", { maximumFractionDigits: pct < 10 ? 1 : 0 }) + " %")); ul.append(li);
+    }
+    rep.append(barra, ul); t.append(rep);
+  }
 
   // Tarjetas por red
   const cont = $("redes"); cont.replaceChildren();
@@ -336,7 +400,7 @@ function dibuja(d) {
     c.append(el("div", "vistas num", x ? fmt(x.vistas) : "sin dato"));
     const fila = (a, b) => { const f = el("div", "fila"); f.append(el("span", null, a), el("b", "num", b)); c.append(f); };
     fila("Última hora", x && x.hora ? mas(x.hora.cambio) : "sin dato");
-    fila("24 horas", x && x.dia ? mas(x.dia.cambio) : "sin dato");
+    if (x && x.dia) fila("24 horas", mas(x.dia.cambio));
     fila(r === "youtube" ? "Suscriptores" : "Seguidores", x ? fmt(x.seguidores) : "sin dato");
     if (x && x.seg_dia) fila("Nuevos en 24 h", mas(x.seg_dia.cambio));
     cont.append(c);
@@ -514,10 +578,10 @@ function dibujaTabla(d) {
   cab.append(tr); tabla.append(cab);
   const cuerpo = el("tbody");
   const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
-  const lista = d.videos.slice().sort((a, b) => total(b) - total(a));
-  for (const v of lista) {
+  const ordenados = d.videos.slice().sort((a, b) => total(b) - total(a));
+  for (const v of ordenados) {
     const fila = el("tr", "video"); fila.tabIndex = 0; fila.id = "video-" + v.nombre.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-");
-    const tn = el("td", "nom"); const nb = el("b"); nb.append(el("span", "flecha", "›"), document.createTextNode(v.nombre)); tn.append(nb);
+    const tn = el("td", "nom"); const nb = el("b"); nb.append(icono("flecha", "flecha"), document.createTextNode(v.nombre)); tn.append(nb);
     tn.append(el("span", "h", v.publicado ? "publicado el " + dia(v.publicado) : "")); fila.append(tn);
     let hora1 = 0, conHora = false;
     for (const r of REDES) {
@@ -533,26 +597,58 @@ function dibujaTabla(d) {
     const tt = el("td"); tt.append(el("span", "v num", fmt(total(v)))); fila.append(tt);
     fila.append(el("td", "num", conHora ? mas(hora1) : "—"));
     const det = el("tr", "detalle"); det.hidden = true; const dtd = el("td"); dtd.colSpan = 7; det.append(dtd);
-    const caja = el("div", "det");
-    for (const r of REDES) {
-      const x = v.redes[r]; if (!x) continue;
-      const c = el("div"); c.style.setProperty("--color", `var(--${r})`);
-      const n = el("div", "nombre"); n.append(el("b", null, NOMBRE[r])); c.append(n, el("div", "t", x.titulo || ""));
-      const dl = el("dl");
-      const par = (a, b) => { if (b == null) return; dl.append(el("dt", null, a), el("dd", "num", typeof b === "number" ? fmt(b) : b)); };
-      par("Vistas", x.vistas); par("Personas", x.personas); par("Me gusta", x.me_gusta); par("Comentarios", x.comentarios);
-      par("Compartidos", x.compartidos); par("Guardados", x.guardados);
-      par("Última hora", x.hora ? mas(x.hora.cambio) : null); par("24 horas", x.dia ? mas(x.dia.cambio) : null);
-      c.append(dl, minilinea(x.serie || [], r, 48)); caja.append(c);
-    }
-    dtd.append(caja);
-    const abre = () => { det.hidden = !det.hidden; fila.classList.toggle("abierto", !det.hidden); fila.setAttribute("aria-expanded", String(!det.hidden)); };
-    fila.setAttribute("aria-expanded", "false");
-    fila.addEventListener("click", abre);
-    fila.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } });
+    dtd.append(detalleVideo(v));
+    desplegable(fila, det);
     cuerpo.append(fila, det);
   }
   tabla.append(cuerpo);
+
+  // En el celular: una tarjeta por video, con su total y lo de cada red; al tocarla se abre el mismo detalle.
+  const lista = $("lista-videos"); lista.replaceChildren();
+  for (const v of ordenados) {
+    const card = el("div", "vcard"); card.tabIndex = 0; card.setAttribute("role", "button");
+    const arriba = el("div", "arriba"), quien = el("div", "quien");
+    const nb = el("b"); nb.append(icono("flecha", "flecha"), document.createTextNode(v.nombre));
+    quien.append(nb, el("span", "h", v.publicado ? "publicado el " + dia(v.publicado) : ""));
+    let hora1 = 0, conHora = false;
+    for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { hora1 += x.hora.cambio; conHora = true; } }
+    const tot = el("div", "tot"); tot.append(el("b", "num", fmt(total(v))), el("span", "h num", conHora ? mas(hora1) + " en la última hora" : "vistas en total"));
+    arriba.append(quien, tot);
+    const chips = el("div", "chips");
+    for (const r of REDES) {
+      const x = v.redes[r], ch = el("div", "chip"), n = el("span", "red-n"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
+      n.append(p, document.createTextNode(NOMBRE[r])); ch.append(n);
+      ch.append(x ? el("span", "num", corto(x.vistas)) : el("span", "nada", "no está"));
+      chips.append(ch);
+    }
+    card.append(arriba, chips);
+    const det = el("div", "vdet"); det.hidden = true; det.append(detalleVideo(v));
+    desplegable(card, det);
+    lista.append(card, det);
+  }
+}
+
+// El detalle de un video: cada red con su título, sus números y cómo subió en las últimas 48 horas.
+function detalleVideo(v) {
+  const caja = el("div", "det");
+  for (const r of REDES) {
+    const x = v.redes[r]; if (!x) continue;
+    const c = el("div"); c.style.setProperty("--color", `var(--${r})`);
+    const n = el("div", "nombre"); n.append(el("b", null, NOMBRE[r])); c.append(n, el("div", "t", x.titulo || ""));
+    const dl = el("dl");
+    const par = (a, b) => { if (b == null) return; dl.append(el("dt", null, a), el("dd", "num", typeof b === "number" ? fmt(b) : b)); };
+    par("Vistas", x.vistas); par("Personas", x.personas); par("Me gusta", x.me_gusta); par("Comentarios", x.comentarios);
+    par("Compartidos", x.compartidos); par("Guardados", x.guardados);
+    par("Última hora", x.hora ? mas(x.hora.cambio) : null); par("24 horas", x.dia ? mas(x.dia.cambio) : null);
+    c.append(dl, minilinea(x.serie || [], r, 48)); caja.append(c);
+  }
+  return caja;
+}
+function desplegable(boton, det) {
+  const abre = () => { det.hidden = !det.hidden; boton.classList.toggle("abierto", !det.hidden); boton.setAttribute("aria-expanded", String(!det.hidden)); };
+  boton.setAttribute("aria-expanded", "false");
+  boton.addEventListener("click", abre);
+  boton.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } });
 }
 </script>
 </body>
