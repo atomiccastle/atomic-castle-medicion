@@ -264,7 +264,88 @@
   .pie-datos .ico { color: var(--texto3); margin-top: 1px; flex: none; width: 18px; height: 18px; }
   .pie-abajo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--borde-vidrio); color: var(--texto3); font-size: 12px; }
 
+  /* ───── Secciones del sitio ───── */
+  .vista { display: grid; gap: 18px; min-width: 0; }
+  .vista > * { min-width: 0; }
+  /* Barra de pestañas: abajo en el celular (como una app), debajo del encabezado en la compu */
+  .pestanas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(28, 33, 49, .86);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border-top: 1px solid var(--borde-vidrio); }
+  .pestanas a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; border-radius: 12px; color: var(--texto3);
+    text-decoration: none; font-size: 11.5px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .pestanas a svg { width: 22px; height: 22px; }
+  .pestanas a[aria-current="page"] { color: var(--acento); background: rgba(255, 200, 26, .08); }
+  .pestanas a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+  main { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+  @media (min-width: 700px) {
+    .pestanas { position: static; display: flex; gap: 6px; padding: 4px; border: 1px solid var(--borde-vidrio); border-radius: 999px; justify-self: start; background: var(--vidrio); }
+    .pestanas a { flex-direction: row; gap: 7px; padding: 8px 16px; border-radius: 999px; font-size: 14px; }
+    .pestanas a svg { width: 18px; height: 18px; }
+    main { padding-bottom: 48px !important; }
+  }
+  .titulo-vista { margin: 0; font-family: var(--titulos); font-weight: 900; font-size: 24px; }
+  .bajada { margin: -10px 0 0; color: var(--texto3); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    background: rgba(255, 255, 255, .08); color: var(--texto2); border: 1px solid var(--borde-vidrio); }
+  .pill.fuerte { background: rgba(255, 200, 26, .14); color: var(--acento); border-color: rgba(255, 200, 26, .4); }
+  .pill.media { background: rgba(160, 122, 214, .16); color: #CDB8F2; border-color: rgba(160, 122, 214, .4); }
+  .pill.en { background: rgba(31, 181, 214, .14); color: #9FE3F2; border-color: rgba(31, 181, 214, .35); }
+  .tarjeta { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; }
+  .lista { display: grid; gap: 10px; }
+
+  /* Despegando ahora (en Inicio) */
+  .despegues:empty { display: none; }
+  .despegues { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; border: 1px solid rgba(255, 200, 26, .35) !important; }
+  .despegues h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 7px; color: var(--acento); }
+  .despegue { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto); padding: 6px 4px; border-radius: 10px; }
+  .despegue:hover, .despegue:focus-visible { background: rgba(255, 255, 255, .06); }
+  .despegue .que { flex: 1; min-width: 0; font-size: 14px; }
+  .despegue .que small { display: block; color: var(--texto3); font-size: 12px; }
+
+  /* Ficha de un video */
+  .volver { justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: var(--texto2); text-decoration: none; font-size: 14px; padding: 6px 10px 6px 4px; border-radius: 999px; }
+  .volver:hover, .volver:focus-visible { color: var(--texto); background: rgba(255, 255, 255, .06); }
+  .ficha-cab { display: grid; gap: 4px; }
+  .ficha-cab .grande { font-family: var(--titulos); font-weight: 900; font-size: clamp(34px, 9vw, 52px); line-height: 1; }
+  .ficha-redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .ficha-red { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; border-top: 3px solid var(--color) !important; }
+  .ficha-red .arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ficha-red .arriba b { display: flex; align-items: center; }
+  .ficha-red .vistas { font-family: var(--titulos); font-weight: 900; font-size: 26px; }
+  .ficha-red .t { font-size: 12px; color: var(--texto3); }
+  .ficha-red dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 13.5px; }
+  .ficha-red dt { color: var(--texto2); }
+  .ficha-red dd { margin: 0; text-align: right; font-weight: 600; }
+  .ficha-red svg.curva { width: 100%; height: 56px; display: block; }
+
+  /* Rivales */
+  .riv { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; }
+  .riv .canal { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--texto3); }
+  .riv a.tit { color: var(--texto); text-decoration: none; font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+  .riv a.tit:hover, .riv a.tit:focus-visible { text-decoration: underline; }
+  .riv .datos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; color: var(--texto2); }
+  .riv .tema { font-size: 12.5px; color: var(--acento); }
+  .banco-ojo { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; border: 1px solid rgba(255, 200, 26, .35) !important; }
+  .banco-ojo h3 { margin: 0; font-size: 14px; color: var(--acento); }
+  .banco-ojo li { font-size: 13.5px; color: var(--texto2); }
+  .banco-ojo ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .banco-ojo b { color: var(--texto); }
+
+  /* Metas */
+  .metas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .meta-card { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; }
+  .meta-card .arriba { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .meta-card .meta-num { font-family: var(--titulos); font-weight: 900; font-size: 26px; }
+  .meta-card .meta-num small { font-family: system-ui, sans-serif; font-weight: 500; font-size: 13px; color: var(--texto3); margin-left: 6px; }
+  .barra-meta { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+  .barra-meta span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--violeta), var(--rosa)); }
+  .meta-card .fila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--texto2); }
+  .meta-card .fila b { color: var(--texto); }
+  .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
+  .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
+
   /* Cajas de vidrio (de Aurora): dejan ver la aurora del fondo. Van al final para ganarle a los fondos de arriba. */
+  .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta,
   .red, .grafica, .vcard, footer.pie, #puerta form { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); border-color: var(--borde-vidrio); }
   .tabla-caja { border-color: var(--borde-vidrio); }
 </style>
@@ -299,8 +380,19 @@
       <span class="horas num"><span id="cuenta-et">Próxima en</span><span id="cuenta">–:––</span></span>
     </div>
   </header>
+
+  <!-- Las cuatro secciones del sitio. En el celular la barra va abajo, como en una app. -->
+  <nav class="pestanas" id="pestanas" aria-label="Secciones">
+    <a href="#inicio" data-vista="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Inicio</span></a>
+    <a href="#videos" data-vista="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Videos</span></a>
+    <a href="#rivales" data-vista="rivales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 4.8a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.3c2 .8 3.5 2.9 3.5 5.7"/></svg><span>Rivales</span></a>
+    <a href="#metas" data-vista="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg><span>Metas</span></a>
+  </nav>
+
+  <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
+  <div class="despegues" id="despegues"></div>
   <div class="redes" id="redes"></div>
 
   <section id="sec-graficas">
@@ -314,12 +406,19 @@
     <p class="nota" id="nota-graficas"></p>
     <div class="graficas" id="graficas"></div>
   </section>
+  </div>
 
+  <div class="vista" data-vista="videos" hidden>
   <section id="sec-videos">
-    <h2>Videos <span class="nota">Toca un video para ver sus detalles.<span class="solo-tabla"> «/h» es lo que subió en la última hora.</span></span></h2>
+    <h2>Videos <span class="nota">Toca un video para ver su ficha.<span class="solo-tabla"> «/h» es lo que subió en la última hora.</span></span></h2>
     <div class="tabla-caja"><table id="tabla"></table></div>
     <div class="lista-videos" id="lista-videos"></div>
   </section>
+  </div>
+
+  <div class="vista" data-vista="video" id="ficha" hidden></div>
+  <div class="vista" data-vista="rivales" id="vista-rivales" hidden></div>
+  <div class="vista" data-vista="metas" id="vista-metas" hidden></div>
 
   <footer class="pie">
     <div class="pie-marca"><img src="icono-96.png" alt="" width="30" height="30"><b><span class="atomic">Atomic</span> Master Studio</b></div>
@@ -378,7 +477,8 @@ const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (c
 // Íconos de trazo (no letras ni símbolos de texto)
 const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"],
   ojo: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"],
-  ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"] };
+  ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"],
+  cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"] };
 const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
 // ───────── abrir ─────────
@@ -574,8 +674,12 @@ function dibuja(d) {
     cont.append(c);
   }
 
+  dibujaDespegues(d);
   dibujaGraficas(d);
   dibujaTabla(d);
+  dibujaRivales(d);
+  dibujaMetas(d);
+  ruta();
 }
 
 // Rango de tiempo
@@ -765,10 +869,8 @@ function dibujaTabla(d) {
     }
     const tt = el("td"); tt.append(cifra("span", "v num", total(v))); fila.append(tt);
     fila.append(conHora ? cifra("td", "num", hora1, true) : el("td", "num", "—"));
-    const det = el("tr", "detalle"); det.hidden = true; const dtd = el("td"); dtd.colSpan = 7; det.append(dtd);
-    dtd.append(detalleVideo(v));
-    desplegable(fila, det);
-    cuerpo.append(fila, det);
+    abreFichaAl(fila, v);
+    cuerpo.append(fila);
   }
   tabla.append(cuerpo);
 
@@ -791,10 +893,173 @@ function dibujaTabla(d) {
       chips.append(ch);
     }
     card.append(arriba, chips);
-    const det = el("div", "vdet"); det.hidden = true; det.append(detalleVideo(v));
-    desplegable(card, det);
-    lista.append(card, det);
+    abreFichaAl(card, v);
+    lista.append(card);
   }
+}
+
+// ───────── secciones (Inicio, Videos, Rivales, Metas y la ficha de cada video), por la dirección: #videos, #video/bocina… ─────────
+const slug = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function abreFichaAl(elemento, v) {
+  const ir = () => { location.hash = "#video/" + slug(v.nombre); };
+  elemento.addEventListener("click", ir);
+  elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
+}
+let VISTA = null;
+function ruta() {
+  if (!window.DATOS) return;
+  const h = location.hash.replace(/^#/, "");
+  let [vista, arg] = h.split("/");
+  if (!["inicio", "videos", "video", "rivales", "metas"].includes(vista)) vista = "inicio";
+  if (vista === "video" && !DATOS.videos.some(v => slug(v.nombre) === arg)) vista = "videos";
+  const cambio = vista !== VISTA || vista === "video";
+  for (const s of document.querySelectorAll(".vista")) s.hidden = s.dataset.vista !== vista;
+  for (const a of document.querySelectorAll("#pestanas a")) {
+    const activa = a.dataset.vista === vista || (vista === "video" && a.dataset.vista === "videos");
+    if (activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  if (vista === "video") dibujaFicha(DATOS, arg);
+  if (vista === "inicio" && VISTA !== "inicio") dibujaGraficas(DATOS);    // las gráficas se miden al verse
+  if (cambio && VISTA !== null) scrollTo({ top: 0 });
+  VISTA = vista;
+}
+addEventListener("hashchange", ruta);
+
+// Despegando ahora: los videos que en la última hora suben mucho más rápido que lo normal del canal en esa red.
+function dibujaDespegues(d) {
+  const caja = $("despegues"); caja.replaceChildren();
+  const l = (d.despegues || []).slice(0, 3); if (!l.length) return;
+  const h = el("h3"); h.append(icono("cohete"), document.createTextNode("Despegando ahora")); caja.append(h);
+  for (const x of l) {
+    const a = el("a", "despegue"); a.href = "#video/" + slug(x.video);
+    const p = el("span", "punto"); p.style.setProperty("--color", `var(--${x.red})`);
+    const q = el("span", "que"); q.append(document.createTextNode(x.video + " en " + NOMBRE[x.red]), el("small", "num", masC(x.por_hora) + " vistas por hora"));
+    const v = el("span", "pill " + (x.nivel === "despegando" ? "fuerte" : "media"), (x.veces >= 100 ? Math.round(x.veces) : x.veces) + "× lo normal");
+    v.title = "Lo que subió en la última hora contra lo que suben normalmente tus otros videos en " + NOMBRE[x.red];
+    a.append(p, q, v); caja.append(a);
+  }
+}
+
+// La ficha de un video
+function dibujaFicha(d, arg) {
+  const v = d.videos.find(x => slug(x.nombre) === arg), f = $("ficha"); f.replaceChildren(); if (!v) return;
+  const volver = el("a", "volver"); volver.href = "#videos"; const fl = icono("flecha"); fl.style.transform = "rotate(180deg)"; volver.append(fl, document.createTextNode("Videos"));
+  const cab = el("div", "ficha-cab");
+  const total = REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+  let hora1 = 0, conHora = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { hora1 += x.hora.cambio; conHora = true; } }
+  const edad = (Date.now() - Date.parse(v.publicado)) / 36e5;
+  cab.append(el("h2", "titulo-vista", v.nombre),
+    el("div", "nota", "Publicado el " + dia(v.publicado) + " · " + (edad < 48 ? Math.round(edad) + " horas" : Math.round(edad / 24) + " días") + " al aire"),
+    cifra("div", "grande num", total), el("div", "nota num", "vistas en las cuatro redes" + (conHora ? " · " + masC(hora1) + " en la última hora" : "")));
+  const redes = el("div", "ficha-redes");
+  for (const r of REDES) {
+    const x = v.redes[r]; if (!x) continue;
+    const c = el("div", "ficha-red"); c.style.setProperty("--color", `var(--${r})`);
+    const arriba = el("div", "arriba"), n = el("b"); const p = el("span", "punto"); p.style.marginRight = "7px"; n.append(p, document.createTextNode(NOMBRE[r]));
+    arriba.append(n);
+    if (x.outlier != null) {
+      const o = el("span", "pill " + (x.outlier >= 3 ? "fuerte" : x.outlier >= 1.5 ? "media" : ""), (x.outlier >= 100 ? Math.round(x.outlier) : x.outlier) + "× lo normal");
+      o.title = "Sus vistas contra lo normal de tus otros videos en " + NOMBRE[r] + " (" + compacto(x.normal) + ")"; arriba.append(o);
+    }
+    c.append(arriba, cifra("div", "vistas num", x.vistas), el("div", "t", x.titulo || ""));
+    const dl = el("dl");
+    const par = (a, b, explica) => { if (b == null) return; const dt = el("dt", null, a); if (explica) dt.title = explica; dl.append(dt, typeof b === "string" ? el("dd", "num", b) : cifra("dd", "num", b.n, b.signo)); };
+    par("Última hora", x.hora ? { n: x.hora.cambio, signo: true } : null);
+    par("24 horas", x.dia ? { n: x.dia.cambio, signo: true } : null);
+    par("Por hora, desde que salió", x.por_hora_prom != null ? { n: x.por_hora_prom } : null, "Sus vistas entre las horas que lleva publicado");
+    par("Interacción", x.interaccion_pct != null ? x.interaccion_pct.toLocaleString("es-MX") + " %" : null, "Me gusta, comentarios, compartidos y guardados, entre sus vistas");
+    par("Personas", x.personas != null ? { n: x.personas } : null);
+    par("Me gusta", x.me_gusta != null ? { n: x.me_gusta } : null);
+    par("Comentarios", x.comentarios != null ? { n: x.comentarios } : null);
+    par("Compartidos", x.compartidos != null ? { n: x.compartidos } : null);
+    par("Guardados", x.guardados != null ? { n: x.guardados } : null);
+    c.append(dl);
+    const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
+    redes.append(c);
+  }
+  f.append(volver, cab, redes, el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red. La comparación por edad (cómo iba a las 6, 12 y 24 horas contra los demás) se arma sola con los videos que salgan desde ahora, porque la nube mide desde el 27 de noviembre."));
+}
+
+// Rivales y virales
+let ORDEN_RIV = "hora";
+const sinHashtags = s => (s || "").replace(/(^|\s)#[^\s#]+/g, " ").replace(/\s+/g, " ").trim();
+function dibujaRivales(d) {
+  const f = $("vista-rivales"); f.replaceChildren();
+  const rv = d.rivales;
+  f.append(el("h2", "titulo-vista", "Rivales y virales"));
+  if (!rv) { f.append(el("p", "nota", "Todavía no hay datos de rivales: se miden cada 2 horas en GitHub.")); return; }
+  f.append(el("p", "bajada", rv.canales + " canales del nicho · se miden cada 2 horas · últimos datos: " + hora(rv.leido)));
+  // Temas del banco que alguien ya sacó
+  const ya = new Map();
+  for (const x of [...rv.recientes, ...rv.virales]) if (x.tema != null && !ya.has(x.id)) ya.set(x.id, x);
+  if (ya.size) {
+    const b = el("div", "banco-ojo"), ul = el("ul");
+    b.append(el("h3", null, "Temas de tu banco que alguien ya sacó"));
+    for (const x of ya.values()) {
+      const li = el("li"); li.append(el("b", null, "#" + x.tema + " " + (rv.temas[x.tema] || "")), document.createTextNode(" — " + x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + "× lo normal de su canal" : "")));
+      ul.append(li);
+    }
+    b.append(ul); f.append(b);
+  }
+  // Lo que subieron (72 horas), con orden a escoger
+  const cab = el("h2"); cab.append(document.createTextNode("Lo que subieron en 72 horas"));
+  const orden = el("span", "rango"); orden.setAttribute("role", "group"); orden.setAttribute("aria-label", "Ordenar");
+  for (const [k, t] of [["hora", "Por hora"], ["veces", "Veces lo normal"]]) {
+    const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(ORDEN_RIV === k));
+    b.addEventListener("click", () => { ORDEN_RIV = k; dibujaRivales(DATOS); }); orden.append(b);
+  }
+  cab.append(orden);
+  const sec1 = el("section"); sec1.append(cab);
+  const recientes = rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25);
+  const l1 = el("div", "lista"); for (const x of recientes) l1.append(tarjetaRival(x, rv)); sec1.append(l1); f.append(sec1);
+  const sec2 = el("section"); sec2.append(el("h2", null, "Virales del mes"), el("p", "nota", "Los Shorts de los últimos 30 días que sacaron 5 veces o más lo normal de su canal."));
+  const l2 = el("div", "lista"); for (const x of rv.virales.slice(0, 15)) l2.append(tarjetaRival(x, rv)); sec2.append(l2); f.append(sec2);
+  if (rv.errores && rv.errores.length) f.append(el("p", "nota", "No se pudieron leer: " + rv.errores.join(" · ")));
+}
+function tarjetaRival(x, rv) {
+  const c = el("div", "riv");
+  const canal = el("div", "canal"); canal.append(document.createTextNode(x.canal)); if (x.idioma === "en") canal.append(el("span", "pill en", "inglés"));
+  const a = el("a", "tit", sinHashtags(x.titulo)); a.title = x.titulo; a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
+  const datos = el("div", "datos");
+  datos.append(el("span", null, x.horas < 48 ? "hace " + Math.round(x.horas) + " h" : "hace " + Math.round(x.horas / 24) + " días"), cifra("span", "num", x.vistas));
+  if (x.por_hora != null) { const s = el("span", "num", compacto(x.por_hora) + "/h"); s.title = fmt(x.por_hora) + " vistas por hora desde que salió"; datos.append(s); }
+  if (x.outlier != null) { const o = el("span", "pill " + (x.outlier >= 10 ? "fuerte" : x.outlier >= 3 ? "media" : ""), x.outlier + "× lo normal"); o.title = "Sus vistas contra la mediana de su canal"; datos.append(o); }
+  c.append(canal, a, datos);
+  if (x.tema != null) c.append(el("div", "tema", "Es un tema de tu banco: #" + x.tema + " " + (rv.temas[x.tema] || "")));
+  return c;
+}
+
+// Metas
+function dibujaMetas(d) {
+  const f = $("vista-metas"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Metas"), el("p", "bajada", "El siguiente número redondo y cuándo llegarías al ritmo de las últimas horas."));
+  const tarjeta = (titulo, punto, m, unidad, extra, destacada) => {
+    const c = el("div", "meta-card" + (destacada ? " destacada" : ""));
+    const arriba = el("div", "arriba"); if (punto) { const p = el("span", "punto"); p.style.setProperty("--color", `var(--${punto})`); arriba.append(p); } arriba.append(document.createTextNode(titulo)); c.append(arriba);
+    if (!m) { c.append(el("div", "nota-meta", "Sin dato.")); return c; }
+    const num = el("div", "meta-num num", compacto(m.meta)); num.append(el("small", null, unidad)); c.append(num);
+    const pct = Math.max(0, Math.min(100, (m.actual - m.desde) / (m.meta - m.desde) * 100));
+    const barra = el("div", "barra-meta"), s = el("span"); s.style.width = pct.toFixed(1) + "%"; barra.append(s); barra.title = Math.round(pct) + " % del camino desde " + compacto(m.desde); c.append(barra);
+    const fila = (a, b) => { const r = el("div", "fila"); r.append(el("span", null, a), b); c.append(r); };
+    fila("Vas en", cifra("b", "num", m.actual)); fila("Faltan", cifra("b", "num", m.faltan));
+    if (m.por_dia != null && m.por_dia > 0) fila("Al día", cifra("b", "num", m.por_dia, true));
+    if (m.llega) fila("Llegarías", el("b", null, new Date(m.llega).toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" })));
+    else c.append(el("div", "nota-meta", m.por_dia != null && m.por_dia <= 0 ? "En las últimas horas no subió: no hay fecha." : "La fecha sale cuando haya 6 horas de mediciones de la nube."));
+    if (extra) c.append(el("div", "nota-meta", extra));
+    return c;
+  };
+  const m = d.metas || {};
+  const s1 = el("section"); s1.append(el("h2", null, "Seguidores"));
+  const g1 = el("div", "metas");
+  for (const r of REDES) g1.append(tarjeta(NOMBRE[r], r, (m.seguidores || {})[r], r === "youtube" ? "suscriptores" : "seguidores",
+    r === "youtube" ? "Los 1,000 suscriptores son uno de los requisitos del Programa de socios de YouTube." : null, r === "youtube" && (m.seguidores || {}).youtube && m.seguidores.youtube.meta === 1000));
+  s1.append(g1);
+  const s2 = el("section"); s2.append(el("h2", null, "Vistas"));
+  const g2 = el("div", "metas");
+  g2.append(tarjeta("Las cuatro redes", null, m.total, "vistas"));
+  for (const r of REDES) g2.append(tarjeta(NOMBRE[r], r, (m.vistas || {})[r], "vistas"));
+  s2.append(g2);
+  f.append(s1, s2);
 }
 
 // El detalle de un video: cada red con su título, sus números y cómo subió en las últimas 48 horas.

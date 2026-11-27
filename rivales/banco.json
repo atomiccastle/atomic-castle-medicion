@@ -1,0 +1,27 @@
+{
+ "_nota": "Los temas PROPUESTOS del banco de temas (analisis/crecimiento/banco de temas.md, al 27-nov-2026), con las palabras que se buscan en los títulos de los rivales para avisar si alguien ya sacó uno. Al cambiar el banco, se actualiza aquí.",
+ "temas": [
+  {"n": 1, "tema": "El cajero automático", "palabras": ["cajero"]},
+  {"n": 2, "tema": "La alarma de la ropa", "palabras": ["alarma de la ropa", "etiqueta antirrobo", "antirrobo", "security tag", "clothing alarm"]},
+  {"n": 4, "tema": "La revolvedora de cemento", "palabras": ["revolvedora", "mezcladora de cemento", "camion de cemento", "cement mixer", "concrete mixer"]},
+  {"n": 5, "tema": "El gato hidráulico", "palabras": ["gato hidraulico", "hydraulic jack"]},
+  {"n": 6, "tema": "El flexómetro", "palabras": ["flexometro", "cinta metrica", "tape measure"]},
+  {"n": 7, "tema": "La olla exprés", "palabras": ["olla expres", "olla de presion", "pressure cooker"]},
+  {"n": 8, "tema": "La palanca del carro automático", "palabras": ["transmision automatica", "palanca de cambios", "automatic transmission"]},
+  {"n": 9, "tema": "El candado de combinación", "palabras": ["candado de combinacion", "combination lock"]},
+  {"n": 10, "tema": "La escalera eléctrica", "palabras": ["escalera electrica", "escalera mecanica", "escalator"]},
+  {"n": 11, "tema": "La lavadora", "palabras": ["lavadora", "washing machine"]},
+  {"n": 12, "tema": "El torniquete del metro", "palabras": ["torniquete", "turnstile"]},
+  {"n": 13, "tema": "La caja de autocobro", "palabras": ["autocobro", "self checkout", "self-checkout"]},
+  {"n": 14, "tema": "El futbolito de monedas", "palabras": ["futbolito", "foosball"]},
+  {"n": 15, "tema": "Las luces de Navidad", "palabras": ["luces de navidad", "serie de luces", "christmas lights"]},
+  {"n": 16, "tema": "La barrera del tren", "palabras": ["barrera del tren", "paso a nivel", "railroad crossing"]},
+  {"n": 17, "tema": "El semáforo", "palabras": ["semaforo", "traffic light"]},
+  {"n": 18, "tema": "La caja fuerte", "palabras": ["caja fuerte", "safe lock"]},
+  {"n": 19, "tema": "La sierra para quitar el yeso", "palabras": ["sierra de yeso", "quitar el yeso", "cast saw"]},
+  {"n": 20, "tema": "El ancla de un barco", "palabras": ["ancla", "anchor"]},
+  {"n": 21, "tema": "El sacapuntas", "palabras": ["sacapuntas", "pencil sharpener"]},
+  {"n": 22, "tema": "El hervidor de agua", "palabras": ["hervidor", "tetera electrica", "electric kettle"]},
+  {"n": 23, "tema": "La tostadora", "palabras": ["tostadora", "toaster"]}
+ ]
+}

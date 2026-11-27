@@ -152,7 +152,66 @@ const diario = {
 };
 for (const r of REDES) for (const x of diario[r].dias) if (x.v != null && x.v < 0) x.v = null;   // un video borrado podría dar negativo: mejor «sin dato»
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario,
+// ───────── ficha de cada video: cómo va contra los otros videos del canal en esa red ─────────
+// outlier = sus vistas entre la mediana de los OTROS videos del canal en esa red (como el «outlier» de vidIQ, pero contra ti mismo).
+const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+for (const v of videos) for (const r of REDES) {
+  const x = v.redes[r]; if (!x) continue;
+  const m = mediana(videos.filter(o => o !== v && o.redes[r]).map(o => o.redes[r].vistas));
+  const edadH = (ahoraMs - Date.parse(x.publicado)) / 36e5;
+  const inter = (x.me_gusta || 0) + (x.comentarios || 0) + (x.compartidos || 0) + (x.guardados || 0);
+  Object.assign(x, { outlier: m ? Math.round(x.vistas / m * 10) / 10 : null, normal: m, edad_h: Math.round(edadH * 10) / 10,
+    por_hora_prom: edadH > 0.5 ? Math.round(x.vistas / edadH) : null, interaccion_pct: x.vistas ? Math.round(inter / x.vistas * 1000) / 10 : null });
+}
+
+// ───────── metas: el siguiente número redondo de seguidores y de vistas, y cuándo llegarías a este ritmo ─────────
+// El ritmo sale de las mediciones de la nube de las últimas 72 horas, y solo si cubren 6 horas o más.
+const HITOS_SEG = [100, 250, 500, 1e3, 2.5e3, 5e3, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7];
+const HITOS_VISTAS = [1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6, 1e7, 1.5e7, 2e7, 2.5e7, 5e7, 1e8, 2.5e8, 5e8, 1e9, 2.5e9];
+const ritmo = puntos => {
+  const p = puntos.filter(x => x[0] >= ahoraMs - 72 * 36e5); if (p.length < 2) return null;
+  const a = p[0], b = p[p.length - 1], h = (b[0] - a[0]) / 36e5; if (h < 6) return null;
+  return { por_dia: (b[1] - a[1]) / h * 24, horas: h };
+};
+const meta = (actual, hitos, rit) => {
+  const sig = hitos.find(h => h > actual); if (sig == null || actual == null) return null;
+  const desde = [...hitos].reverse().find(h => h <= actual) || 0, faltan = sig - actual;
+  const dias = rit && rit.por_dia > 0 ? faltan / rit.por_dia : null;
+  return { meta: sig, desde, actual, faltan, por_dia: rit ? Math.round(rit.por_dia) : null, horas_medidas: rit ? Math.round(rit.horas) : null,
+    llega: dias != null && dias < 3650 ? new Date(ahoraMs + dias * 864e5).toISOString() : null };
+};
+const serieTotal = serie.filter(p => !p.antes && REDES.every(r => p[r] != null)).map(p => [p.t, REDES.reduce((a, r) => a + p[r], 0)]);
+const metas = { seguidores: {}, vistas: {}, total: null };
+for (const r of REDES) {
+  if (!ultima[r]) continue;
+  metas.seguidores[r] = meta(ultima[r].seguidores, HITOS_SEG, ritmo(serieDe(r, true)));
+  metas.vistas[r] = meta(ultima[r].vistas, HITOS_VISTAS, ritmo(serieDe(r)));
+}
+if (REDES.every(r => ultima[r])) metas.total = meta(REDES.reduce((a, r) => a + ultima[r].vistas, 0), HITOS_VISTAS, ritmo(serieTotal));
+
+// ───────── despegues: videos que en la última hora suben mucho más rápido que lo normal del canal en esa red ─────────
+const UMBRAL_HORA = { facebook: 2000, instagram: 2000, tiktok: 1000, youtube: 300 };   // menos que esto por hora no se cuenta como despegue
+const despegues = [];
+for (const r of REDES) {
+  const ph = v => v.redes[r] && v.redes[r].hora && v.redes[r].hora.horas > 0 ? v.redes[r].hora.cambio / v.redes[r].hora.horas : null;
+  const normal = mediana(videos.map(ph));
+  for (const v of videos) {
+    const x = ph(v); if (x == null || x < UMBRAL_HORA[r] || !normal || x < 3 * normal) continue;
+    despegues.push({ video: v.nombre, red: r, por_hora: Math.round(x), veces: Math.round(x / normal * 10) / 10, nivel: x >= 10 * normal ? 'despegando' : 'subiendo bien' });
+  }
+}
+despegues.sort((a, b) => b.por_hora - a.por_hora);
+
+// ───────── rivales y virales (los mide rivales.js cada 2 horas) ─────────
+let rivales = null;
+try {
+  const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8'));
+  const banco = JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')).temas;
+  rivales = { leido: rv.leido, canales: rv.canales.length, errores: rv.errores || [], temas: Object.fromEntries(banco.map(b => [b.n, b.tema])),
+    recientes: rv.recientes.filter((x, i) => i < 40 || x.tema != null), virales: rv.virales.slice(0, 30) };
+} catch { /* todavía no hay rivales.json: la sección lo dice */ }
+
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales,
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────

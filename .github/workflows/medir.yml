@@ -36,6 +36,12 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      # Rivales y virales del nicho: solo cada 2 horas (el programa se salta las corridas de en medio). Si falla, no detiene nada.
+      - name: Rivales y virales
+        continue-on-error: true
+        run: node rivales.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Guardar los números
         if: always()
         run: |

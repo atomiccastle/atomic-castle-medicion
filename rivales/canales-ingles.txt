@@ -1,0 +1,9 @@
+# Canales en inglés del nicho (aparatos por dentro). Sirven para ver qué todavía no se hace en español.
+# Lo usa: node scripts/yt.js virales references/canales-ingles.txt
+UCm_XDrw8OdZ_pjDKKYCPU2g   # NORION
+UC8GY44e3JQW-WZpVwUsxOUg   # Cutaway
+UCU_IwIS37nbuObyzg5qlSLg   # One Hidden Part
+UCQCdUOZje-dgkkjEQPu_5-Q   # 8BitEngineering
+UCfh8E79mS1I1DjjfiJQ6o0w   # Bloop Explains (descubierto el 27-nov-2026 con un solo video; confirmar que sea constante)
+UC5S8KZXsu-34r-6SBm9wQHw   # motion C (descubierto el 27-nov-2026 con un solo video; confirmar que sea constante)
+UCNBfZx_e2mr_MxzZ8Nj73Cg   # Inner Workings (descubierto el 27-nov-2026 con un solo video; confirmar que sea constante)
