@@ -1,0 +1,5 @@
+# Nunca subir llaves ni archivos de la compu
+.env
+*.env
+*.log
+node_modules/

@@ -1,0 +1,44 @@
+# Mide las cuatro redes de Atomic Castle cada hora y guarda los números en datos/.
+# Corre en GitHub, gratis, sin la compu y sin Claude. Las llaves están en Settings → Secrets and variables → Actions.
+name: Medir las cuatro redes
+
+on:
+  schedule:
+    - cron: '7 * * * *'      # cada hora, al minuto 7 (hora universal). GitHub a veces se atrasa unos minutos.
+  workflow_dispatch:          # para correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write             # solo para guardar datos/ en este mismo repositorio
+
+concurrency:
+  group: medir
+  cancel-in-progress: false
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Medir
+        run: node medir.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      - name: Guardar los números
+        if: always()
+        run: |
+          git config user.name "medicion-atomic"
+          git config user.email "medicion-atomic@users.noreply.github.com"
+          git add datos
+          git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash
+          git push
