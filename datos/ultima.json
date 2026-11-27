@@ -1,14 +1,14 @@
 {
- "leido": "2026-11-27T19:43:30.138Z",
+ "leido": "2026-11-27T19:50:58.772Z",
  "youtube": {
-  "seguidores": 917,
-  "vistas": 232597,
+  "seguidores": 919,
+  "vistas": 233444,
   "videos": [
    {
     "id": "x4h2Ra2wioI",
     "titulo": "Por qué NO debes confiar en el botón rojo de tu pavo #thanksgiving #curiosidades",
     "publicado": "2026-11-26T23:57:27Z",
-    "vistas": 5820,
+    "vistas": 5852,
     "me_gusta": 187,
     "comentarios": 2
    },
@@ -16,7 +16,7 @@
     "id": "Zjo0OQAZ2Uk",
     "titulo": "Esto pasa realmente con la gasolina dentro de tu motor #ingenieria #carros #curiosidades",
     "publicado": "2026-11-26T20:54:16Z",
-    "vistas": 4137,
+    "vistas": 4142,
     "me_gusta": 109,
     "comentarios": 5
    },
@@ -24,24 +24,24 @@
     "id": "CJmcgZwaCoE",
     "titulo": "Por qué NO puedes engañar a una máquina expendedora con una moneda falsa #curiosidades",
     "publicado": "2026-11-26T20:01:17Z",
-    "vistas": 24495,
-    "me_gusta": 1260,
+    "vistas": 25009,
+    "me_gusta": 1271,
     "comentarios": 32
    },
    {
     "id": "rou755b0GXU",
     "titulo": "¿Por qué chispea tu taladro? Explicado fácil #taller #herramientas #tips",
     "publicado": "2026-11-25T21:42:21Z",
-    "vistas": 30496,
-    "me_gusta": 1286,
+    "vistas": 30541,
+    "me_gusta": 1287,
     "comentarios": 16
    },
    {
     "id": "K2NRJYvO8_o",
     "titulo": "La verdad sobre el agujero de tu lata #sabiasque #ingenieria",
     "publicado": "2026-11-25T02:53:57Z",
-    "vistas": 4280,
-    "me_gusta": 155,
+    "vistas": 4296,
+    "me_gusta": 157,
     "comentarios": 10
    },
    {
@@ -56,29 +56,29 @@
     "id": "GsINV-RvPRY",
     "titulo": "El secreto oculto detrás del puerto de bajos",
     "publicado": "2026-11-22T02:27:15Z",
-    "vistas": 109865,
-    "me_gusta": 4238,
+    "vistas": 110086,
+    "me_gusta": 4240,
     "comentarios": 41
    },
    {
     "id": "DSs0fus_NO0",
     "titulo": "Esto pasa dentro de tu cargador, y el cilindro del cable NO está de adorno",
     "publicado": "2026-11-19T02:31:58Z",
-    "vistas": 33806,
-    "me_gusta": 1308,
+    "vistas": 33820,
+    "me_gusta": 1309,
     "comentarios": 17
    }
   ]
  },
  "facebook": {
-  "seguidores": 19409,
-  "vistas": 6453970,
+  "seguidores": 19427,
+  "vistas": 6475708,
   "videos": [
    {
     "id": "982711417867616",
     "titulo": "El botón rojo de tu pavo salta cuando la pechuga ya se pasó 🦃🌡️ Por dentro solo trae un resorte y una gotita",
     "publicado": "2026-11-26T23:50:32+0000",
-    "vistas": 8482,
+    "vistas": 8510,
     "me_gusta": 87,
     "comentarios": 1
    },
@@ -86,7 +86,7 @@
     "id": "1009687068854197",
     "titulo": "Pagas diez litros de gasolina y a tus llantas solo les llega la energía de unos dos ⛽🔥 Los otros se pierden e",
     "publicado": "2026-11-26T20:55:06+0000",
-    "vistas": 5675,
+    "vistas": 5680,
     "me_gusta": 99,
     "comentarios": 1
    },
@@ -94,15 +94,15 @@
     "id": "1162240833024646",
     "titulo": "A la moneda con hilo, la máquina de refrescos le corta el hilo ✂️🪙 Y a la falsa la descubre sin mirarle el di",
     "publicado": "2026-11-26T19:49:59+0000",
-    "vistas": 3498868,
-    "me_gusta": 36684,
+    "vistas": 3520176,
+    "me_gusta": 36846,
     "comentarios": 147
    },
    {
     "id": "29504579189161391",
     "titulo": "Tu taladro echa chispas por dentro, y está bien ⚡ Son su motor volteando la corriente en cada vuelta.",
     "publicado": "2026-11-25T21:39:52+0000",
-    "vistas": 6632,
+    "vistas": 6636,
     "me_gusta": 129,
     "comentarios": 3
    },
@@ -110,7 +110,7 @@
     "id": "1816328212936500",
     "titulo": "El hoyito de la lengüeta de tu lata no es para el popote 🥤 Es el agarradero de tu dedo que quedó de las latas",
     "publicado": "2026-11-25T03:02:38+0000",
-    "vistas": 7208,
+    "vistas": 7212,
     "me_gusta": 117,
     "comentarios": 1
    },
@@ -118,7 +118,7 @@
     "id": "1830948117950138",
     "titulo": "La garra de la máquina de peluches está floja a propósito 🧸 Una perilla decide cuánta fuerza tiene, y la máqu",
     "publicado": "2026-11-23T02:53:25+0000",
-    "vistas": 490197,
+    "vistas": 490213,
     "me_gusta": 7243,
     "comentarios": 63
    },
@@ -126,31 +126,85 @@
     "id": "4898360847057923",
     "titulo": "Ese agujero de tu bocina no está de adorno 🔊 Es un tubo afinado que saca los bajos. Tápalo y se van.",
     "publicado": "2026-11-22T02:14:53+0000",
-    "vistas": 1833133,
-    "me_gusta": 40819,
+    "vistas": 1833448,
+    "me_gusta": 40834,
     "comentarios": 86
    },
    {
     "id": "1124031217091382",
     "titulo": "Esto pasa dentro de tu cargador, y el cilindro del cable NO está de adorno 🔌",
     "publicado": "2026-11-22T01:34:41+0000",
-    "vistas": 603775,
+    "vistas": 603833,
     "me_gusta": 19210,
     "comentarios": 31
+   }
+  ],
+  "diario": [
+   {
+    "dia": "2026-11-15",
+    "vistas": 52
+   },
+   {
+    "dia": "2026-11-16",
+    "vistas": 0
+   },
+   {
+    "dia": "2026-11-17",
+    "vistas": 1
+   },
+   {
+    "dia": "2026-11-18",
+    "vistas": 4
+   },
+   {
+    "dia": "2026-11-19",
+    "vistas": 24
+   },
+   {
+    "dia": "2026-11-20",
+    "vistas": 11
+   },
+   {
+    "dia": "2026-11-21",
+    "vistas": 3169
+   },
+   {
+    "dia": "2026-11-22",
+    "vistas": 1430791
+   },
+   {
+    "dia": "2026-11-23",
+    "vistas": 532177
+   },
+   {
+    "dia": "2026-11-24",
+    "vistas": 402752
+   },
+   {
+    "dia": "2026-11-25",
+    "vistas": 355713
+   },
+   {
+    "dia": "2026-11-26",
+    "vistas": 1643387
+   },
+   {
+    "dia": "2026-11-27",
+    "vistas": 1835596
    }
   ]
  },
  "instagram": {
-  "seguidores": 4740,
-  "vistas": 2501228,
+  "seguidores": 4751,
+  "vistas": 2515677,
   "videos": [
    {
     "id": "17957800218292900",
     "titulo": "El botón rojo de tu pavo salta cuando la pechuga ya se pasó 🦃🌡️ Por dentro solo trae un resorte y una gotita",
     "publicado": "2026-11-26T23:57:34+0000",
-    "vistas": 15402,
+    "vistas": 15459,
     "personas": 12418,
-    "me_gusta": 625,
+    "me_gusta": 629,
     "comentarios": 0,
     "compartidos": 19,
     "guardados": 33
@@ -159,29 +213,29 @@
     "id": "18136735156667024",
     "titulo": "Pagas diez litros de gasolina y a tus llantas solo les llega la energía de unos dos ⛽🔥 Los otros se pierden e",
     "publicado": "2026-11-26T21:06:42+0000",
-    "vistas": 2306,
+    "vistas": 2316,
     "personas": 1900,
-    "me_gusta": 75,
+    "me_gusta": 76,
     "comentarios": 2,
     "compartidos": 2,
-    "guardados": 14
+    "guardados": 15
    },
    {
     "id": "17913736512317812",
     "titulo": "A la moneda con hilo, la máquina de refrescos le corta el hilo ✂️🪙 Y a la falsa la descubre sin mirarle el di",
     "publicado": "2026-11-26T19:57:23+0000",
-    "vistas": 1914187,
+    "vistas": 1928410,
     "personas": 1627128,
-    "me_gusta": 56237,
+    "me_gusta": 56777,
     "comentarios": 115,
-    "compartidos": 1823,
-    "guardados": 4508
+    "compartidos": 1683,
+    "guardados": 4539
    },
    {
     "id": "18135478705706206",
     "titulo": "Tu taladro echa chispas por dentro, y está bien ⚡ Son su motor volteando la corriente en cada vuelta.",
     "publicado": "2026-11-25T21:43:45+0000",
-    "vistas": 3059,
+    "vistas": 3063,
     "personas": 2507,
     "me_gusta": 142,
     "comentarios": 0,
@@ -192,19 +246,19 @@
     "id": "18038059907903325",
     "titulo": "El hoyito de la lengüeta de tu lata no es para el popote 🥤 Es el agarradero de tu dedo que quedó de las latas",
     "publicado": "2026-11-25T03:08:26+0000",
-    "vistas": 3083,
+    "vistas": 3088,
     "personas": 2444,
-    "me_gusta": 143,
+    "me_gusta": 144,
     "comentarios": 1,
-    "compartidos": 6,
+    "compartidos": 23,
     "guardados": 8
    },
    {
     "id": "17981516835137585",
     "titulo": "La garra de la máquina de peluches está floja a propósito 🧸 Una perilla decide cuánta fuerza tiene, y la máqu",
     "publicado": "2026-11-23T02:59:09+0000",
-    "vistas": 14918,
-    "personas": 11849,
+    "vistas": 14927,
+    "personas": 11850,
     "me_gusta": 985,
     "comentarios": 2,
     "compartidos": 197,
@@ -214,38 +268,92 @@
     "id": "18134040430759034",
     "titulo": "Ese agujero de tu bocina no está de adorno 🔊 Es un tubo afinado que saca los bajos. Tápalo y se van.",
     "publicado": "2026-11-22T02:28:51+0000",
-    "vistas": 316207,
-    "personas": 254265,
-    "me_gusta": 18012,
+    "vistas": 316273,
+    "personas": 254328,
+    "me_gusta": 18019,
     "comentarios": 18,
-    "compartidos": 705,
-    "guardados": 2687
+    "compartidos": 706,
+    "guardados": 2690
    },
    {
     "id": "18104849000425086",
     "titulo": "Esto pasa dentro de tu cargador, y el cilindro del cable NO está de adorno 🔌",
     "publicado": "2026-11-22T01:50:56+0000",
-    "vistas": 232066,
+    "vistas": 232141,
     "personas": 180148,
-    "me_gusta": 20297,
+    "me_gusta": 20304,
     "comentarios": 49,
-    "compartidos": 813,
+    "compartidos": 817,
     "guardados": 2896
+   }
+  ],
+  "diario": [
+   {
+    "dia": "2026-11-15",
+    "alcance": 1406
+   },
+   {
+    "dia": "2026-11-16",
+    "alcance": 36
+   },
+   {
+    "dia": "2026-11-17",
+    "alcance": 5
+   },
+   {
+    "dia": "2026-11-18",
+    "alcance": 1946
+   },
+   {
+    "dia": "2026-11-19",
+    "alcance": 30
+   },
+   {
+    "dia": "2026-11-20",
+    "alcance": 11
+   },
+   {
+    "dia": "2026-11-21",
+    "alcance": 37973
+   },
+   {
+    "dia": "2026-11-22",
+    "alcance": 293021
+   },
+   {
+    "dia": "2026-11-23",
+    "alcance": 44786
+   },
+   {
+    "dia": "2026-11-24",
+    "alcance": 21652
+   },
+   {
+    "dia": "2026-11-25",
+    "alcance": 20508
+   },
+   {
+    "dia": "2026-11-26",
+    "alcance": 794734
+   },
+   {
+    "dia": "2026-11-27",
+    "alcance": 887581
    }
   ]
  },
  "tiktok": {
   "seguidores": 26995,
-  "vistas": 1277342,
+  "vistas": 1279101,
   "videos": [
    {
     "id": "7712631027453218078",
     "titulo": "El botón rojo de tu pavo salta cuando la pechuga ya se pasó 🦃🌡️ Por dentro solo trae un resorte y una gotita",
     "publicado": "2026-11-26T23:47:38.000Z",
-    "vistas": 176859,
-    "me_gusta": 4247,
+    "vistas": 178491,
+    "me_gusta": 4315,
     "comentarios": 11,
-    "compartidos": 254
+    "compartidos": 255
    },
    {
     "id": "7712585222751145247",
@@ -260,8 +368,8 @@
     "id": "7712569211096223007",
     "titulo": "A la moneda con hilo, la máquina de refrescos le corta el hilo ✂️🪙 Y a la falsa la descubre sin mirarle el di",
     "publicado": "2026-11-26T19:47:45.000Z",
-    "vistas": 658849,
-    "me_gusta": 17660,
+    "vistas": 658909,
+    "me_gusta": 17662,
     "comentarios": 57,
     "compartidos": 597
    },
@@ -287,10 +395,10 @@
     "id": "7711402056803814687",
     "titulo": "La garra de la máquina de peluches está floja a propósito 🧸 Una perilla decide cuánta fuerza tiene, y la máqu",
     "publicado": "2026-11-23T16:18:52.000Z",
-    "vistas": 417343,
-    "me_gusta": 12693,
+    "vistas": 417410,
+    "me_gusta": 12698,
     "comentarios": 180,
-    "compartidos": 5252
+    "compartidos": 5253
    },
    {
     "id": "7710807572286065933",
