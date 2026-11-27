@@ -4,7 +4,8 @@ name: Medir las cuatro redes
 
 on:
   schedule:
-    - cron: '7 * * * *'      # cada hora, al minuto 7 (hora universal). GitHub a veces se atrasa unos minutos.
+    - cron: '7,37 * * * *'   # cada 30 minutos, a los minutos 7 y 37 (hora universal). GitHub a veces se atrasa unos minutos.
+                              # Cada 30 min son unas 1,440 corridas al mes: caben en los 2,000 minutos gratis de un repositorio privado.
   workflow_dispatch:          # para correrlo a mano desde la pestaña Actions
 
 permissions:
@@ -42,3 +43,23 @@ jobs:
           git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase --autostash
           git push
+      # Arma el tablero cifrado y lo deja en el repositorio público atomiccastle/tablero (GitHub Pages).
+      # Allá solo va la página cifrada: sin la contraseña no se ve ningún número.
+      - name: Publicar el tablero
+        if: always() && hashFiles('datos/ultima.json') != ''
+        env:
+          TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+          LLAVE_PUBLICAR: ${{ secrets.TABLERO_LLAVE_PUBLICAR }}
+        run: |
+          node tablero.js
+          mkdir -p ~/.ssh
+          printf '%s\n' "$LLAVE_PUBLICAR" > ~/.ssh/tablero
+          chmod 600 ~/.ssh/tablero
+          cd publicar
+          git init -q -b main
+          git config user.name "medicion-atomic"
+          git config user.email "medicion-atomic@users.noreply.github.com"
+          git add -A
+          git commit -qm "Tablero $(date -u +%Y-%m-%dT%H:%MZ)"
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/tablero -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push -qf git@github.com:atomiccastle/tablero.git main
+          rm -f ~/.ssh/tablero

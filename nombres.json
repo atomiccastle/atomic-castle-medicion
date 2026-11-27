@@ -1,0 +1,13 @@
+{
+ "_nota": "Nombre corto de cada video y su número en cada red. Un video nuevo que no esté aquí se empareja solo (por palabras del título y la hora) y sale con el inicio de su título; para darle nombre corto se agrega aquí.",
+ "videos": [
+  {"nombre": "Máquina expendedora", "facebook": "1162240833024646", "instagram": "17913736512317812", "tiktok": "7712569211096223007", "youtube": "CJmcgZwaCoE"},
+  {"nombre": "Bocina", "facebook": "4898360847057923", "instagram": "18134040430759034", "tiktok": "7710807572286065933", "youtube": "GsINV-RvPRY"},
+  {"nombre": "Cargador", "facebook": "1124031217091382", "instagram": "18104849000425086", "tiktok": null, "youtube": "DSs0fus_NO0"},
+  {"nombre": "Garra de peluches", "facebook": "1830948117950138", "instagram": "17981516835137585", "tiktok": "7711402056803814687", "youtube": "hVIsfK4LdFk"},
+  {"nombre": "Pavo", "facebook": "982711417867616", "instagram": "17957800218292900", "tiktok": "7712631027453218078", "youtube": "x4h2Ra2wioI"},
+  {"nombre": "Lata", "facebook": "1816328212936500", "instagram": "18038059907903325", "tiktok": "7711937619919260959", "youtube": "K2NRJYvO8_o"},
+  {"nombre": "Taladro", "facebook": "29504579189161391", "instagram": "18135478705706206", "tiktok": "7712226198251769101", "youtube": "rou755b0GXU"},
+  {"nombre": "Gasolina", "facebook": "1009687068854197", "instagram": "18136735156667024", "tiktok": "7712585222751145247", "youtube": "Zjo0OQAZ2Uk"}
+ ]
+}

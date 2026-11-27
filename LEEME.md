@@ -1,13 +1,24 @@
 # Medición de Atomic Castle en la nube
 
-Cada hora, GitHub corre `medir.js` y guarda en `datos/` las vistas y los seguidores de Facebook, Instagram, TikTok y YouTube. No usa la compu ni a Claude, y es gratis.
+Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los seguidores de Facebook, Instagram, TikTok y YouTube, y pone al día el tablero **Atomic Master Studio**. No usa la compu ni a Claude, y es gratis (unas 1,440 corridas al mes; el plan gratis da 2,000 minutos).
+
+## El tablero: https://atomiccastle.github.io/tablero/
+
+- Es una sola página cifrada en el repositorio **público** `atomiccastle/tablero` (GitHub Pages solo es gratis en repositorios públicos). Quien abra la dirección sin la contraseña solo ve la caja para escribirla: los números van cifrados (AES-256-GCM).
+- **La contraseña** está en el archivo de llaves de la compu (`films/.env`, línea `TABLERO_CLAVE=`) y en los secretos de este repositorio. Para abrirlo directo en el celular se puede guardar la dirección con `#clave=<contraseña>` al final (lo que va después de `#` no sale del aparato).
+- La página se recarga sola cuando llega una medición nueva. GitHub guarda una copia unos 10 minutos, así que puede tardar ese rato en verse.
+- `tablero.js` arma la página con `plantilla.html`; `nombres.json` da el nombre corto de cada video y su número en cada red (un video nuevo se empareja solo; para darle nombre corto se agrega ahí). `datos/antes.csv` son las mediciones de la compu de antes de la nube (solo salen en las gráficas).
+- `node tablero.js --abierto` arma además `publicar/abierto.html` sin cifrar, para revisarlo en la compu. `publicar/` nunca se sube a este repositorio.
+- **Cambiar la contraseña:** cambiar `TABLERO_CLAVE` en `films/.env` y en los secretos (`gh secret set TABLERO_CLAVE --repo atomiccastle/atomic-castle-medicion`, con el valor por la entrada).
+- Publica con una llave que solo sirve para `atomiccastle/tablero` (secreto `TABLERO_LLAVE_PUBLICAR`; su otra mitad está en Settings → Deploy keys de ese repositorio).
 
 ## Qué hay aquí
 
 | Archivo | Qué es |
 |---|---|
 | `medir.js` | El programa que mide. Cada red con su entrada oficial, por separado |
-| `.github/workflows/medir.yml` | El horario: cada hora, al minuto 7 |
+| `tablero.js` · `plantilla.html` · `nombres.json` | Arman el tablero cifrado (ver arriba) |
+| `.github/workflows/medir.yml` | El horario: cada 30 minutos, a los minutos 7 y 37 (hora universal) |
 | `datos/ultima.json` | La última medición completa, video por video |
 | `datos/historial.csv` | Una fila por hora: vistas y seguidores de cada red |
 | `datos/por_video.csv` | Una fila por hora, por red y por video |
@@ -16,9 +27,9 @@ Si una red falla, su casilla queda vacía («sin dato»), nunca en cero, y el mo
 
 ## Las llaves
 
-Están en GitHub, en **Settings → Secrets and variables → Actions**. Ahí quedan cifradas: ni GitHub las enseña después de guardarlas. Son siete:
+Están en GitHub, en **Settings → Secrets and variables → Actions**. Ahí quedan cifradas: ni GitHub las enseña después de guardarlas. Son nueve:
 
-`YOUTUBE_API_KEY` · `META_PAGE_TOKEN` · `META_PAGE_ID` · `META_IG_ID` · `TIKTOK_CLIENT_KEY` · `TIKTOK_CLIENT_SECRET` · `TIKTOK_REFRESH_TOKEN`
+`YOUTUBE_API_KEY` · `META_PAGE_TOKEN` · `META_PAGE_ID` · `META_IG_ID` · `TIKTOK_CLIENT_KEY` · `TIKTOK_CLIENT_SECRET` · `TIKTOK_REFRESH_TOKEN` · `TABLERO_CLAVE` · `TABLERO_LLAVE_PUBLICAR`
 
 Nunca se escriben en ningún archivo de este repositorio.
 

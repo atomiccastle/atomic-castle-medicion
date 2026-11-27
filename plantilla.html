@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1C2131">
+<title>Atomic Master Studio</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #1C2131; --caja: #252B3F; --caja2: #2A3047; --linea: #3A4568; --rejilla: #333B55;
+    --texto: #FFFFFF; --texto2: #C9C1B3; --texto3: #8F97B3; --acento: #FFC81A; --tinta: #0D111D;
+    --aviso: #FFC81A;
+    --facebook: #5B8DEF; --instagram: #BF6FCB; --tiktok: #2BAA96; --youtube: #BC7F1E;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--fondo); color: var(--texto); }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--acento); }
+  button { font: inherit; color: inherit; }
+
+  /* Puerta (contraseña) */
+  #puerta { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  #puerta form { width: min(360px, 100%); background: var(--caja); border: 1px solid var(--linea); border-radius: var(--r); padding: 28px 24px; display: grid; gap: 14px; }
+  .marca { font-weight: 900; letter-spacing: .08em; color: var(--acento); font-size: 13px; }
+  #puerta h1 { margin: 0; font-size: 22px; }
+  #puerta input[type=password] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--linea); background: var(--fondo); color: var(--texto); font-size: 16px; }
+  #puerta input[type=password]:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  #puerta label.recordar { display: flex; gap: 8px; align-items: center; color: var(--texto2); font-size: 14px; }
+  #puerta button { padding: 12px; border-radius: 10px; border: 0; background: var(--acento); color: var(--tinta); font-weight: 800; cursor: pointer; }
+  #puerta .error { color: var(--acento); font-size: 14px; min-height: 1.2em; margin: 0; }
+
+  /* Tablero */
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 22px; }
+  main > * { min-width: 0; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; }
+  header h1 { margin: 2px 0 0; font-size: 24px; }
+  .medido { color: var(--texto2); font-size: 14px; text-align: right; }
+  .medido b { color: var(--texto); font-weight: 600; }
+  @media (max-width: 600px) { .medido { text-align: left; } }
+  .salir { background: none; border: 1px solid var(--linea); border-radius: 8px; padding: 4px 10px; color: var(--texto3); font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .avisos { display: grid; gap: 8px; }
+  .avisos div { border: 1px solid var(--aviso); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+  .avisos div::before { content: "⚠ "; color: var(--aviso); }
+
+  .total { background: var(--caja); border-radius: var(--r); padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: baseline; }
+  .total .grande { font-size: clamp(30px, 7vw, 44px); font-weight: 800; line-height: 1.1; }
+  .total .etq { color: var(--texto2); }
+  .total .sube { color: var(--texto2); font-size: 14px; }
+  .total .sube b { color: var(--texto); }
+
+  .redes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .red { background: var(--caja); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; border-top: 3px solid var(--color); }
+  .red .nombre { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--color); flex: none; }
+  .red .vistas { font-size: 26px; font-weight: 800; }
+  .red .fila { display: flex; justify-content: space-between; gap: 10px; color: var(--texto2); font-size: 14px; }
+  .red .fila b { color: var(--texto); font-weight: 600; }
+  .red.sin { opacity: .7; }
+
+  section > h2 { font-size: 17px; margin: 0 0 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .nota { color: var(--texto3); font-size: 13px; font-weight: 400; }
+  .rango { display: inline-flex; background: var(--caja); border-radius: 9px; padding: 3px; gap: 2px; }
+  .rango button { border: 0; background: none; padding: 5px 11px; border-radius: 7px; cursor: pointer; color: var(--texto2); font-size: 13px; }
+  .rango button[aria-pressed=true] { background: var(--caja2); color: var(--texto); font-weight: 700; }
+
+  .graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .grafica { background: var(--caja); border-radius: var(--r); padding: 12px 14px 8px; position: relative; }
+  .grafica .tit { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .grafica .tit span.nota { margin-left: auto; }
+  .grafica svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+  .grafica .vacia { color: var(--texto3); font-size: 13px; padding: 40px 0; text-align: center; }
+  .tip { position: absolute; pointer-events: none; background: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; z-index: 5; display: none; }
+  .tip b { font-size: 13px; }
+  .tip .gris { color: var(--texto3); }
+
+  .tabla-caja { background: var(--caja); border-radius: var(--r); overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 720px; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--rejilla); vertical-align: top; }
+  th { font-size: 12px; color: var(--texto2); font-weight: 600; white-space: nowrap; position: sticky; top: 0; background: var(--caja); }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--caja); z-index: 1; }
+  th .punto { display: inline-block; width: 8px; height: 8px; margin-right: 5px; }
+  tr.video { cursor: pointer; }
+  tr.video:hover td, tr.video:focus-visible td { background: var(--caja2); }
+  tr.video:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+  td .v { font-weight: 600; }
+  td .h { display: block; font-size: 12px; color: var(--texto3); }
+  td .h.sube { color: var(--texto2); }
+  td.nom b { display: block; }
+  td.nom .h { white-space: nowrap; }
+  td.nada { color: var(--texto3); }
+  .flecha { display: inline-block; width: 1em; color: var(--texto3); transition: transform .15s; }
+  tr.abierto .flecha { transform: rotate(90deg); }
+  tr.detalle td { background: var(--fondo); text-align: left; padding: 12px; }
+  .det { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .det > div { background: var(--caja); border-radius: 10px; padding: 10px 12px; border-left: 3px solid var(--color); }
+  .det .t { font-size: 12px; color: var(--texto2); margin: 2px 0 6px; }
+  .det dl { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; font-size: 13px; }
+  .det dt { color: var(--texto3); }
+  .det dd { margin: 0; text-align: right; }
+  .det svg { display: block; width: 100%; height: 36px; margin-top: 6px; }
+
+  footer { color: var(--texto3); font-size: 13px; display: grid; gap: 4px; }
+</style>
+</head>
+<body>
+
+<div id="puerta">
+  <form id="forma" autocomplete="on">
+    <div class="marca">ATOMIC CASTLE</div>
+    <h1>Atomic Master Studio</h1>
+    <input type="text" name="usuario" value="tablero" autocomplete="username" hidden>
+    <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <label class="recordar"><input id="recordar" type="checkbox" checked> Recordarla en este aparato</label>
+    <button type="submit">Abrir</button>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+</div>
+
+<main id="tablero" hidden>
+  <header>
+    <div>
+      <div class="marca">ATOMIC CASTLE</div>
+      <h1>Atomic Master Studio</h1>
+    </div>
+    <div class="medido">
+      <div>Medido <b id="medido">—</b></div>
+      <div id="hace" class="num">—</div>
+      <button class="salir" id="salir" type="button">Olvidar la contraseña aquí</button>
+    </div>
+  </header>
+  <div class="avisos" id="avisos"></div>
+  <div class="total" id="total"></div>
+  <div class="redes" id="redes"></div>
+
+  <section id="sec-graficas">
+    <h2>Cómo van subiendo las vistas
+      <span class="rango" id="rango" role="group" aria-label="Periodo">
+        <button type="button" data-h="24" aria-pressed="true">24 h</button>
+        <button type="button" data-h="168" aria-pressed="false">7 días</button>
+        <button type="button" data-h="0" aria-pressed="false">Todo</button>
+      </span>
+    </h2>
+    <div class="graficas" id="graficas"></div>
+  </section>
+
+  <section id="sec-videos">
+    <h2>Videos <span class="nota">Toca un video para ver sus detalles. «/h» es lo que subió en la última hora.</span></h2>
+    <div class="tabla-caja"><table id="tabla"></table></div>
+  </section>
+
+  <footer>
+    <div>Cada red se mide por separado, con su propia entrada oficial, cada hora. Nunca se resta ni se mezcla una red con otra. «Sin dato» quiere decir que no se pudo medir, no que sea cero.</div>
+    <div>Lo que esta página no tiene (tiempo que ven, % que lo vio completo, público por edad y país) sigue en el tablero de Claude.</div>
+    <div id="armado"></div>
+  </footer>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const CAJA = /*CAJA*/null;
+const REDES = ["facebook", "instagram", "tiktok", "youtube"];
+const NOMBRE = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
+const ZONA = "America/Mexico_City";
+const GUARDA = "atomic-tablero-clave";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const fmt = n => n == null ? "sin dato" : Math.round(n).toLocaleString("es-MX");
+const mas = n => n == null ? "sin dato" : (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("es-MX");
+const corto = n => { if (n == null) return "—"; const a = Math.abs(n); return a >= 1e6 ? (n / 1e6).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " M" : a >= 1e4 ? Math.round(n / 1e3).toLocaleString("es-MX") + " mil" : Math.round(n).toLocaleString("es-MX"); };
+const hora = t => new Date(t).toLocaleString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const soloHora = t => new Date(t).toLocaleTimeString("es-MX", { timeZone: ZONA, hour: "2-digit", minute: "2-digit" });
+const dia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric", month: "short" });
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+
+// ───────── abrir ─────────
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function descomprime(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(s).text());
+}
+async function abre(clave) {
+  if (CAJA && CAJA.abierto) return descomprime(b64(CAJA.abierto));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(CAJA.sal), iterations: CAJA.it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(CAJA.iv) }, k, b64(CAJA.datos));
+  return descomprime(new Uint8Array(claro));
+}
+const guardada = () => { try { return localStorage.getItem(GUARDA) || sessionStorage.getItem(GUARDA); } catch { return null; } };
+function guarda(clave, siempre) { try { (siempre ? localStorage : sessionStorage).setItem(GUARDA, clave); } catch {} }
+function olvida() { try { localStorage.removeItem(GUARDA); sessionStorage.removeItem(GUARDA); } catch {} }
+
+async function entra(clave, recordar) {
+  const d = await abre(clave);
+  if (clave) guarda(clave, recordar);
+  $("puerta").hidden = true; $("tablero").hidden = false;
+  window.DATOS = d; dibuja(d);
+}
+$("forma").addEventListener("submit", async e => {
+  e.preventDefault(); $("error").textContent = "Abriendo…";
+  try { await entra($("clave").value, $("recordar").checked); $("error").textContent = ""; }
+  catch { $("error").textContent = "Esa contraseña no abre el tablero."; $("clave").select(); }
+});
+$("salir").addEventListener("click", () => { olvida(); location.reload(); });
+
+(async () => {
+  if (!CAJA) { $("error").textContent = "Esta página todavía no tiene números."; return; }
+  if (CAJA.abierto) return entra("", false);
+  // Una dirección con #clave=… abre directo (lo que va después de # no sale del aparato).
+  const m = location.hash.match(/clave=([^&]+)/);
+  if (m) { history.replaceState(null, "", location.pathname + location.search); try { return await entra(decodeURIComponent(m[1]), true); } catch {} }
+  const g = guardada();
+  if (g) { try { return await entra(g, true); } catch { olvida(); } }
+  $("clave").focus();
+})();
+
+// La nube mide cada hora: si la página lleva abierta mucho rato, se vuelve a cargar sola.
+setInterval(() => { if (window.DATOS && document.visibilityState === "visible" && Date.now() - Date.parse(DATOS.leido) > 72 * 6e4 && Date.now() - CARGADA > 15 * 6e4) location.reload(); }, 5 * 6e4);
+const CARGADA = Date.now();
+document.addEventListener("visibilitychange", () => { if (window.DATOS && document.visibilityState === "visible") pintaHace(); });
+
+// ───────── dibujar ─────────
+let RANGO = 24;
+function pintaHace() {
+  const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4);
+  $("hace").textContent = min < 1 ? "hace un momento" : min < 60 ? "hace " + min + " min" : "hace " + (min / 60).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h";
+}
+function dibuja(d) {
+  $("medido").textContent = hora(d.leido);
+  pintaHace();
+  $("armado").textContent = "Página armada " + hora(d.armado) + " (hora del centro de México).";
+
+  // Avisos
+  const av = $("avisos"); av.replaceChildren();
+  const viejo = (Date.now() - Date.parse(d.leido)) / 36e5;
+  if (viejo > 2) {
+    const div = el("div", null, "La última medición es de hace " + Math.round(viejo) + " horas: GitHub dejó de medir. ");
+    const a = el("a", null, "Ver las corridas"); a.href = "https://github.com/atomiccastle/atomic-castle-medicion/actions"; a.target = "_blank"; a.rel = "noopener";
+    div.append(a); av.append(div);
+  }
+  for (const e of d.errores || []) av.append(el("div", null, e));
+
+  // Total (solo si se midieron las cuatro)
+  const t = $("total"); t.replaceChildren();
+  const todas = REDES.every(r => d.redes[r]);
+  const sumaDe = k => REDES.every(r => d.redes[r] && d.redes[r][k]) ? REDES.reduce((a, r) => a + d.redes[r][k].cambio, 0) : null;
+  const g = el("div"); g.append(el("div", "grande num", todas ? fmt(REDES.reduce((a, r) => a + d.redes[r].vistas, 0)) : "sin dato"), el("div", "etq", "vistas en las cuatro redes" + (todas ? "" : " (faltó una red)")));
+  t.append(g);
+  const s1 = el("div", "sube"); s1.append(el("b", "num", mas(sumaDe("hora"))), document.createTextNode(" en la última hora"));
+  const s2 = el("div", "sube"); s2.append(el("b", "num", mas(sumaDe("dia"))), document.createTextNode(" en 24 horas"));
+  t.append(s1, s2);
+
+  // Tarjetas por red
+  const cont = $("redes"); cont.replaceChildren();
+  for (const r of REDES) {
+    const x = d.redes[r], c = el("div", "red" + (x ? "" : " sin")); c.style.setProperty("--color", `var(--${r})`); c.id = "red-" + r;
+    const n = el("div", "nombre"); n.append(el("span", "punto"), document.createTextNode(NOMBRE[r])); c.append(n);
+    c.append(el("div", "vistas num", x ? fmt(x.vistas) : "sin dato"));
+    const fila = (a, b) => { const f = el("div", "fila"); f.append(el("span", null, a), el("b", "num", b)); c.append(f); };
+    fila("Última hora", x && x.hora ? mas(x.hora.cambio) : "sin dato");
+    fila("24 horas", x && x.dia ? mas(x.dia.cambio) : "sin dato");
+    fila(r === "youtube" ? "Suscriptores" : "Seguidores", x ? fmt(x.seguidores) + (x.seg_dia ? "  (" + mas(x.seg_dia.cambio) + " en 24 h)" : "") : "sin dato");
+    cont.append(c);
+  }
+
+  dibujaGraficas(d);
+  dibujaTabla(d);
+}
+
+// Rango de tiempo
+$("rango").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  RANGO = Number(b.dataset.h);
+  for (const x of $("rango").children) x.setAttribute("aria-pressed", String(x === b));
+  dibujaGraficas(DATOS);
+});
+let ancho = 0;
+new ResizeObserver(() => { const w = $("graficas").clientWidth; if (window.DATOS && Math.abs(w - ancho) > 4) { ancho = w; dibujaGraficas(DATOS); } }).observe($("graficas"));
+
+const tip = $("tip");
+function muestraTip(caja, x, y, partes) {
+  tip.replaceChildren(...partes); tip.style.display = "block";
+  const r = caja.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = r.left + window.scrollX + x + 12, top = r.top + window.scrollY + y - h - 10;
+  if (left + w > window.scrollX + document.documentElement.clientWidth - 6) left = r.left + window.scrollX + x - w - 12;
+  if (top < window.scrollY + 4) top = r.top + window.scrollY + y + 14;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+const escondeTip = () => { tip.style.display = "none"; };
+
+function dibujaGraficas(d) {
+  const cont = $("graficas"); cont.replaceChildren();
+  const fin = Date.parse(d.leido), ini = RANGO ? fin - RANGO * 36e5 : -Infinity;
+  // Primero las cuatro cajas (la rejilla reparte el ancho), luego se mide cada una y se dibuja.
+  const cajas = REDES.map(r => { const c = el("div", "grafica"); c.id = "grafica-" + r; c.dataset.red = r; cont.append(c); return c; });
+  for (const [i, r] of REDES.entries()) {
+    const caja = cajas[i];
+    const tit = el("div", "tit"); tit.append(el("span", "punto"), document.createTextNode(NOMBRE[r])); tit.style.setProperty("--color", `var(--${r})`);
+    const pts = d.serie.filter(p => p[r] != null && p.t >= ini).map(p => ({ t: p.t, v: p[r], antes: p.antes }));
+    const subio = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : null;
+    tit.append(el("span", "nota num", subio != null ? mas(subio) + " en el periodo" : ""));
+    caja.append(tit);
+    if (pts.length < 2) { caja.append(el("div", "vacia", "Todavía no hay suficientes mediciones en este periodo.")); continue; }
+
+    const W = Math.max(260, caja.clientWidth - 28), H = 150, m = { l: 46, r: 8, t: 10, b: 22 };
+    const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+    let v0 = Math.min(...pts.map(p => p.v)), v1 = Math.max(...pts.map(p => p.v));
+    if (v1 === v0) { v1 += 1; v0 -= 1; }
+    const pad = (v1 - v0) * 0.08; v0 -= pad; v1 += pad;
+    const X = t => m.l + (t1 === t0 ? 0 : (t - t0) / (t1 - t0)) * (W - m.l - m.r);
+    const Y = v => m.t + (1 - (v - v0) / (v1 - v0)) * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas de " + NOMBRE[r] + " a lo largo del tiempo" });
+    // rejilla y eje
+    // Marcas del eje con los decimales que hagan falta para que no se repitan («1.21 M», «1.24 M»).
+    const paso = (v1 - v0) / 3, div = v1 >= 1e6 ? 1e6 : v1 >= 1e4 ? 1e3 : 1, suf = div === 1e6 ? " M" : div === 1e3 ? " mil" : "";
+    const dec = Math.min(3, Math.max(0, Math.ceil(-Math.log10(paso / div))));
+    for (let i = 0; i <= 3; i++) {
+      const v = v0 + paso * i, y = Y(v);
+      svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "var(--rejilla)", "stroke-width": 1 }));
+      const tx = sv("text", { x: m.l - 6, y: y + 4, "text-anchor": "end", fill: "var(--texto3)", "font-size": 11 });
+      tx.textContent = (v / div).toLocaleString("es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; svg.append(tx);
+    }
+    const marcas = 4;
+    for (let i = 0; i <= marcas; i++) {
+      const t = t0 + (t1 - t0) * (i / marcas);
+      const tx = sv("text", { x: X(t), y: H - 5, "text-anchor": i === 0 ? "start" : i === marcas ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 });
+      tx.textContent = (t1 - t0) > 36 * 36e5 ? dia(t) : soloHora(t); svg.append(tx);
+    }
+    const dPath = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    svg.append(sv("path", { d: dPath + ` L ${X(t1).toFixed(1)} ${H - m.b} L ${X(t0).toFixed(1)} ${H - m.b} Z`, fill: `var(--${r})`, "fill-opacity": 0.12 }));
+    svg.append(sv("path", { d: dPath, fill: "none", stroke: `var(--${r})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const ult = pts[pts.length - 1];
+    svg.append(sv("circle", { cx: X(ult.t), cy: Y(ult.v), r: 4, fill: `var(--${r})`, stroke: "var(--caja)", "stroke-width": 2 }));
+    // capa de puntero
+    const guia = sv("line", { y1: m.t, y2: H - m.b, stroke: "var(--texto3)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" });
+    const bola = sv("circle", { r: 5, fill: `var(--${r})`, stroke: "var(--texto)", "stroke-width": 2, visibility: "hidden" });
+    svg.append(guia, bola);
+    const capa = sv("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent" });
+    svg.append(capa);
+    const mueve = ev => {
+      const rr = svg.getBoundingClientRect(), x = (ev.clientX - rr.left) * (W / rr.width);
+      let i = 0, best = Infinity; pts.forEach((p, j) => { const dd = Math.abs(X(p.t) - x); if (dd < best) { best = dd; i = j; } });
+      const p = pts[i], px = X(p.t), py = Y(p.v);
+      guia.setAttribute("x1", px); guia.setAttribute("x2", px); guia.setAttribute("visibility", "visible");
+      bola.setAttribute("cx", px); bola.setAttribute("cy", py); bola.setAttribute("visibility", "visible");
+      const partes = [el("div", "gris", hora(p.t)), el("b", "num", fmt(p.v) + " vistas")];
+      if (i > 0) { const h = (p.t - pts[i - 1].t) / 36e5; partes.push(el("div", "gris num", mas(p.v - pts[i - 1].v) + " en " + (h < 1.6 ? "esa hora" : h.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h"))); }
+      if (p.antes) partes.push(el("div", "gris", "medido desde la compu"));
+      muestraTip(svg, px * (rr.width / W), py * (rr.height / H), partes);
+    };
+    capa.addEventListener("pointermove", mueve); capa.addEventListener("pointerdown", mueve);
+    capa.addEventListener("pointerleave", () => { guia.setAttribute("visibility", "hidden"); bola.setAttribute("visibility", "hidden"); escondeTip(); });
+    caja.append(svg);
+  }
+}
+
+function minilinea(serie, red, horasAtras) {
+  const fin = serie.length ? serie[serie.length - 1][0] : 0, pts = serie.filter(p => p[0] >= fin - horasAtras * 36e5);
+  const s = sv("svg", { viewBox: "0 0 200 36", preserveAspectRatio: "none", "aria-hidden": "true" });
+  if (pts.length < 2) return s;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  let a = Math.min(...pts.map(p => p[1])), b = Math.max(...pts.map(p => p[1])); if (a === b) { a -= 1; b += 1; }
+  const d = pts.map((p, i) => (i ? "L" : "M") + (2 + (p[0] - t0) / (t1 - t0) * 196).toFixed(1) + " " + (33 - (p[1] - a) / (b - a) * 30).toFixed(1)).join(" ");
+  s.append(sv("path", { d, fill: "none", stroke: `var(--${red})`, "stroke-width": 2, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
+  return s;
+}
+
+function dibujaTabla(d) {
+  const tabla = $("tabla"); tabla.replaceChildren();
+  const cab = el("thead"), tr = el("tr");
+  tr.append(el("th", null, "Video"));
+  for (const r of REDES) { const th = el("th"); const p = el("span", "punto"); p.style.background = `var(--${r})`; th.append(p, document.createTextNode(NOMBRE[r])); tr.append(th); }
+  tr.append(el("th", null, "Total"), el("th", null, "Última hora"));
+  cab.append(tr); tabla.append(cab);
+  const cuerpo = el("tbody");
+  const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+  const lista = d.videos.slice().sort((a, b) => total(b) - total(a));
+  for (const v of lista) {
+    const fila = el("tr", "video"); fila.tabIndex = 0; fila.id = "video-" + v.nombre.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-");
+    const tn = el("td", "nom"); const nb = el("b"); nb.append(el("span", "flecha", "›"), document.createTextNode(v.nombre)); tn.append(nb);
+    tn.append(el("span", "h", v.publicado ? "publicado el " + dia(v.publicado) : "")); fila.append(tn);
+    let hora1 = 0, conHora = false;
+    for (const r of REDES) {
+      const x = v.redes[r], td = el("td", x ? null : "nada");
+      if (!x) td.textContent = "no está";
+      else {
+        td.append(el("span", "v num", fmt(x.vistas)));
+        if (x.hora) { hora1 += x.hora.cambio; conHora = true; }
+        td.append(el("span", "h num" + (x.hora && x.hora.cambio > 0 ? " sube" : ""), x.hora ? mas(x.hora.cambio) + "/h" : "—"));
+      }
+      fila.append(td);
+    }
+    const tt = el("td"); tt.append(el("span", "v num", fmt(total(v)))); fila.append(tt);
+    fila.append(el("td", "num", conHora ? mas(hora1) : "—"));
+    const det = el("tr", "detalle"); det.hidden = true; const dtd = el("td"); dtd.colSpan = 7; det.append(dtd);
+    const caja = el("div", "det");
+    for (const r of REDES) {
+      const x = v.redes[r]; if (!x) continue;
+      const c = el("div"); c.style.setProperty("--color", `var(--${r})`);
+      const n = el("div", "nombre"); n.append(el("b", null, NOMBRE[r])); c.append(n, el("div", "t", x.titulo || ""));
+      const dl = el("dl");
+      const par = (a, b) => { if (b == null) return; dl.append(el("dt", null, a), el("dd", "num", typeof b === "number" ? fmt(b) : b)); };
+      par("Vistas", x.vistas); par("Personas", x.personas); par("Me gusta", x.me_gusta); par("Comentarios", x.comentarios);
+      par("Compartidos", x.compartidos); par("Guardados", x.guardados);
+      par("Última hora", x.hora ? mas(x.hora.cambio) : null); par("24 horas", x.dia ? mas(x.dia.cambio) : null);
+      c.append(dl, minilinea(x.serie || [], r, 48)); caja.append(c);
+    }
+    dtd.append(caja);
+    const abre = () => { det.hidden = !det.hidden; fila.classList.toggle("abierto", !det.hidden); fila.setAttribute("aria-expanded", String(!det.hidden)); };
+    fila.setAttribute("aria-expanded", "false");
+    fila.addEventListener("click", abre);
+    fila.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(); } });
+    cuerpo.append(fila, det);
+  }
+  tabla.append(cuerpo);
+}
+</script>
+</body>
+</html>

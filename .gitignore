@@ -3,3 +3,5 @@
 *.env
 *.log
 node_modules/
+# El tablero armado no se guarda aquí: se publica aparte
+publicar/
