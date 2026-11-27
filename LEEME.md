@@ -12,7 +12,14 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
   - **Ficha de cada video:** al tocar un video. De cada red: vistas, cuántas veces lo normal va contra tus otros videos en esa red (la mediana de los demás), lo de la última hora y 24 horas, el promedio por hora desde que salió, la interacción (me gusta + comentarios + compartidos + guardados entre vistas) y la curva de las últimas 48 horas. La comparación por edad (a las 6, 12 y 24 horas) se arma con los videos que salgan desde ahora.
   - **Despegando ahora** (en Inicio): los videos que en la última hora suben 3 veces o más lo normal del canal en esa red (y al menos 2,000 por hora en Facebook e Instagram, 1,000 en TikTok, 300 en YouTube). Con 10 veces o más dice «despegando».
   - **Rivales:** `rivales.js` lee cada 2 horas los Shorts de los canales de `rivales/canales.txt` y `rivales/canales-ingles.txt` (unas 50 unidades de la llave de YouTube por vuelta) y deja `datos/rivales.json`: lo que subieron en 72 horas (vistas por hora y veces lo normal de su canal), los virales del mes (5 veces o más) y los que coinciden con un tema del banco (`rivales/banco.json`, que hay que poner al día cuando cambie el banco de temas). `node rivales.js --forzar` mide ya.
-  - **Ultron** (en Inicio y en «Más»): `ultron/dia.json`, que escribe Claude en la revisión diaria de las 10:00: qué va bien y qué va mal (con números y qué tan seguro es), qué hacer hoy y borradores de respuesta para las preguntas de los comentarios. Los borradores salen también en «Comentarios», con «Copiar» y «Responder» (abre el comentario en YouTube o el reel en Instagram; nada se publica desde el sitio). Pendiente: el chat en vivo con la IA gratis de Cloudflare y la cola de preguntas que Claude contesta cada 4 horas, cuando esté la cuenta de Cloudflare.
+  - **Ultron** (en Inicio y en «Más»): `ultron/dia.json`, que escribe Claude en la revisión diaria de las 10:00: qué va bien y qué va mal (con números y qué tan seguro es), qué hacer hoy y borradores de respuesta para las preguntas de los comentarios. Los borradores salen también en «Comentarios», con «Copiar» y «Responder» (abre el comentario en YouTube o el reel en Instagram; nada se publica desde el sitio).
+  - **Chat de Ultron (desde el 27-nov-2026)**, arriba en su sección (el botón con sus ojos junto a «Atomic Studio»):
+    - **«Preguntar»** contesta en 3 a 5 segundos con la IA gratis de Cloudflare (Workers AI, modelo Gemma 4 de Google, sin «pensar»). El tablero le manda un resumen de sus números (redes, videos, despegues, metas, días, preguntas de comentarios, rivales, banco y el análisis del día). Tope: 150 preguntas al día (lo gratis da unas 200). Puede equivocarse.
+    - **«A fondo»** deja la pregunta en una cola; la tarea programada «Ultron a fondo» (Claude, cada 4 horas a los :15, con la compu prendida y la app abierta) la contesta con el skill crecimiento-canal y la respuesta sale en «Preguntas a fondo». Se guardan 30 días.
+    - El Worker está en `ultron-worker/` (`https://ultron.ultron-worker.workers.dev`, cuenta de Cloudflare del usuario). Para cambiarlo: editar `src/index.js` o `wrangler.toml` y correr `npx wrangler deploy` dentro de esa carpeta (la sesión de wrangler ya está abierta en la compu; si se vence, `npx wrangler login`).
+    - Dos llaves: `SITIO_TOKEN` (va dentro de la página cifrada, así que solo quien abre el tablero puede preguntar) y `CLAUDE_TOKEN` (solo en `films/.env`, para `ultron_cola.js`). Solo acepta llamadas del navegador desde `atomiccastle.github.io`.
+    - `node ultron_cola.js ver` enseña la cola; `node ultron_cola.js responder <id> <archivo>` guarda una respuesta.
+    - La conversación se guarda en el aparato (las últimas 30); «Borrar conversación» la quita.
   - **Más** (pestaña): las herramientas.
     - **Ideas y radar:** el banco de temas (con su número, de dónde salió, el «ojo» y qué rival ya lo sacó) y el radar más nuevo. Vienen de la compu: `node sincronizar_ideas.js` copia `banco de temas.md` a `rivales/banco.json` y el radar a `ideas/`; después hay que subirlo (`git add rivales/banco.json ideas && git commit -m "Ideas al día" && git push`).
     - **Comentarios:** `comentarios.js` lee cada 2 horas los de Instagram y YouTube (sin nombres; solo texto, me gusta y fecha) y marca las preguntas. Facebook no se lee: falta el permiso `pages_read_user_content`. TikTok no deja leerlos.
@@ -43,6 +50,8 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 | `medir.js` | El programa que mide. Cada red con su entrada oficial, por separado |
 | `tablero.js` · `plantilla.html` · `nombres.json` · `estaticos/` | Arman el tablero cifrado (ver arriba) |
 | `verificar.js` | Revisa el tablero antes de publicarlo |
+| `ultron-worker/` | El chat de Ultron en Cloudflare (Worker, IA gratis y la cola a fondo) |
+| `ultron_cola.js` | Lee y contesta la cola a fondo (lo usa la tarea de Claude, solo en la compu) |
 | `rellenar_youtube.js` | Trae los días de YouTube Analytics (solo en la compu) |
 | `.github/workflows/medir.yml` | El horario: cada 30 minutos, a los minutos 7 y 37 (hora universal) |
 | `datos/ultima.json` | La última medición completa, video por video |
@@ -53,9 +62,11 @@ Si una red falla, su casilla queda vacía («sin dato»), nunca en cero, y el mo
 
 ## Las llaves
 
-Están en GitHub, en **Settings → Secrets and variables → Actions**. Ahí quedan cifradas: ni GitHub las enseña después de guardarlas. Son nueve:
+Están en GitHub, en **Settings → Secrets and variables → Actions**. Ahí quedan cifradas: ni GitHub las enseña después de guardarlas. Son once:
 
-`YOUTUBE_API_KEY` · `META_PAGE_TOKEN` · `META_PAGE_ID` · `META_IG_ID` · `TIKTOK_CLIENT_KEY` · `TIKTOK_CLIENT_SECRET` · `TIKTOK_REFRESH_TOKEN` · `TABLERO_CLAVE` · `TABLERO_LLAVE_PUBLICAR`
+`YOUTUBE_API_KEY` · `META_PAGE_TOKEN` · `META_PAGE_ID` · `META_IG_ID` · `TIKTOK_CLIENT_KEY` · `TIKTOK_CLIENT_SECRET` · `TIKTOK_REFRESH_TOKEN` · `TABLERO_CLAVE` · `TABLERO_LLAVE_PUBLICAR` · `ULTRON_URL` · `ULTRON_SITIO_TOKEN`
+
+Las del Worker de Ultron (`SITIO_TOKEN`, `CLAUDE_TOKEN`) están además en Cloudflare (`npx wrangler secret put …` en `ultron-worker/`) y en `films/.env` (`ULTRON_URL`, `ULTRON_SITIO_TOKEN`, `ULTRON_CLAUDE_TOKEN`). Para cambiarlas hay que ponerlas igual en los tres lados.
 
 Nunca se escriben en ningún archivo de este repositorio.
 
