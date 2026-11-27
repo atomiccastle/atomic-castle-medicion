@@ -94,6 +94,16 @@
   .orbita { color: var(--acento); flex: none; display: block; }
   .estado.viejo .orbita { color: var(--texto3); }
   .estado.parado { border-color: var(--aviso); }
+  /* «Studio» junto al logo, con el degradado de la aurora */
+  .palabra { font-family: var(--titulos); font-weight: 900; font-size: 24px; letter-spacing: -.01em; line-height: 1;
+    background: linear-gradient(100deg, #FFFFFF 0%, #CFC6FF 40%, #F3A9C8 75%, #8FE3F2 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(93, 52, 208, .55)); }
+  @media (min-width: 700px) { .palabra { font-size: 28px; } }
+  /* La pastilla: a qué hora se midió y cuándo es la próxima, en dos renglones */
+  .estado .horas { display: grid; line-height: 1.2; text-align: left; }
+  .estado #medido-h { color: var(--texto); font-weight: 700; font-size: 13px; }
+  .estado #proxima-h { color: var(--texto3); font-weight: 500; font-size: 11.5px; }
+  .estado { border-radius: 14px !important; padding: 6px 11px 6px 9px !important; }
   .sub { margin: -6px 0 0; color: var(--texto3); font-size: 13px; }
   .sub b { color: var(--texto2); font-weight: 600; }
   @media (min-width: 700px) {
@@ -127,7 +137,19 @@
   .reparto li .punto { width: 8px; height: 8px; box-shadow: 0 0 0 2px rgba(13, 17, 29, .45); }
   .reparto li b { color: var(--texto); font-weight: 600; }
   .total .grande { font-size: clamp(40px, 12vw, 66px); font-weight: 900; line-height: 1; letter-spacing: -.02em; text-shadow: 0 0 28px rgba(255, 255, 255, .35), 0 2px 0 rgba(13, 17, 29, .35); }
-  .total .etq { color: rgba(255, 255, 255, .85); margin-top: 4px; }
+  .total .etq { color: rgba(255, 255, 255, .85); }
+  .total .grande { flex-basis: 100%; }
+  .total .oculto-num { letter-spacing: .12em; }
+  .total > .total-arriba { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .total-botones { display: flex; gap: 6px; flex: none; }
+  .boton-mini { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .24); background: rgba(13, 17, 29, .28); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background .15s, transform .1s; }
+  .boton-mini.solo-icono { padding: 0; width: 34px; }
+  .boton-mini:hover { background: rgba(13, 17, 29, .45); }
+  .boton-mini:active { transform: scale(.94); }
+  .boton-mini:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .boton-mini[aria-pressed=true] { background: rgba(255, 255, 255, .2); }
   .total .sube { color: rgba(255, 255, 255, .85); font-size: 14px; background: rgba(13, 17, 29, .3); border-radius: 999px; padding: 4px 11px; }
   .total .sube b { color: var(--texto); }
 
@@ -249,6 +271,7 @@
   <header class="barra" id="barra">
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
+    <span class="palabra" aria-hidden="true">Studio</span>
     <div class="estado" id="estado" role="status">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
@@ -257,10 +280,9 @@
           <circle r="2.6" fill="currentColor"><animateMotion dur="2.6s" repeatCount="indefinite" path="M2 8a11 4.6 0 1 0 22 0a11 4.6 0 1 0 -22 0"/></circle>
         </g>
       </svg>
-      <span id="hace" class="num">—</span>
+      <span class="horas num"><span id="medido-h">Medido —</span><span id="proxima-h">Próxima —</span></span>
     </div>
   </header>
-  <p class="sub" id="sub">—</p>
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
   <div class="redes" id="redes"></div>
@@ -312,9 +334,15 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const fmt = n => n == null ? "sin dato" : Math.round(n).toLocaleString("es-MX");
 const mas = n => n == null ? "sin dato" : (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("es-MX");
+// Preferencias de este aparato (no son datos del canal): ocultar el número grande y ver los números exactos.
+const PREF = { oculto: false, exacto: false };
+try { PREF.oculto = localStorage.getItem("ams-oculto") === "1"; PREF.exacto = localStorage.getItem("ams-exacto") === "1"; } catch {}
+const guardaPref = () => { try { localStorage.setItem("ams-oculto", PREF.oculto ? "1" : "0"); localStorage.setItem("ams-exacto", PREF.exacto ? "1" : "0"); } catch {} };
 // Números como en las redes: 921 · 19.5K · 234K · 6.5M · 10.6M (un decimal mientras sea menor de 100 de su unidad).
+// Con «Exacto» puesto, salen completos (10,613,631).
 const compacto = n => {
   if (n == null) return "sin dato";
+  if (PREF.exacto) return (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("es-MX");
   const a = Math.abs(n), s = n < 0 ? "−" : "";
   const f = (v, u) => { let t = v.toFixed(v < 100 ? 1 : 0); if (t.endsWith(".0")) t = t.slice(0, -2); return s + t + u; };
   if (a < 1000) return s + Math.round(a);
@@ -332,7 +360,9 @@ const dia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, day: 
 const SVGNS = "http://www.w3.org/2000/svg";
 const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
 // Íconos de trazo (no letras ni símbolos de texto)
-const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"] };
+const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"],
+  ojo: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"],
+  ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"] };
 const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
 // ───────── abrir ─────────
@@ -433,19 +463,21 @@ function proxima() {
   return null;
 }
 function pintaHace() {
-  const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4), h = $("hace");
-  // En el celular se esconde el «hace» para que quepa el nombre completo.
-  if (min < 1) h.textContent = "Al día";
-  else h.replaceChildren(el("span", "largo", "hace "), document.createTextNode(min < 60 ? min + " min" : (min / 60).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " h"));
+  const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4);
+  // La hora en que se midió y la de la próxima corrida (hora del centro de México); si no es de hoy, lleva el día.
+  const corta = t => new Date(t).toLocaleTimeString("es-MX", { timeZone: ZONA, hour: "numeric", minute: "2-digit" });
+  const delDia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA });
+  const conDia = t => (delDia(t) === delDia(Date.now()) ? "" : new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric" }) + " ") + corta(t);
+  $("medido-h").textContent = "Medido " + conDia(DATOS.leido);
+  const p = proxima();
+  $("proxima-h").textContent = p ? "Próxima " + corta(p) : "";
   const e = $("estado");
   e.classList.toggle("viejo", min >= 45);
   e.classList.toggle("parado", min >= 120);
   // la órbita gira solo mientras el dato está al día (y nunca si la persona pidió menos movimiento)
   const o = $("orbita"), quieto = min >= 45 || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (o.pauseAnimations) { if (quieto) { o.pauseAnimations(); o.setCurrentTime(0.65); } else o.unpauseAnimations(); }
-  e.title = "Medido " + hora(DATOS.leido);
-  const p = proxima(), sub = $("sub"); sub.replaceChildren();
-  sub.append(document.createTextNode("Medido "), el("b", null, hora(DATOS.leido)), document.createTextNode(p ? " · la próxima, cerca de las " + soloHora(p) : ""));
+  e.title = "Medido " + hora(DATOS.leido) + (min >= 45 ? " (se atrasó la medición)" : "");
 }
 function dibuja(d) {
   pintaHace();
@@ -465,8 +497,21 @@ function dibuja(d) {
   const t = $("total"); t.replaceChildren();
   const todas = REDES.every(r => d.redes[r]);
   const sumaDe = k => REDES.every(r => d.redes[r] && d.redes[r][k]) ? REDES.reduce((a, r) => a + d.redes[r][k].cambio, 0) : null;
-  const g = el("div"); g.append(todas ? cifra("div", "grande num", REDES.reduce((a, r) => a + d.redes[r].vistas, 0)) : el("div", "grande num", "sin dato"), el("div", "etq", "vistas en las cuatro redes" + (todas ? "" : " (faltó una red)")));
-  t.append(g);
+  // Arriba: la etiqueta y los dos botoncitos (redondeado/exacto y ocultar), luego el número grande.
+  const arriba = el("div", "total-arriba"), botones = el("div", "total-botones");
+  arriba.append(el("div", "etq", "Vistas en las cuatro redes" + (todas ? "" : " (faltó una red)")));
+  const bExacto = el("button", "boton-mini", PREF.exacto ? "Redondear" : "Exacto");
+  bExacto.type = "button"; bExacto.setAttribute("aria-pressed", String(PREF.exacto));
+  bExacto.title = PREF.exacto ? "Ver los números redondeados (10.6M)" : "Ver los números exactos";
+  bExacto.addEventListener("click", () => { PREF.exacto = !PREF.exacto; guardaPref(); dibuja(DATOS); });
+  const bOjo = el("button", "boton-mini solo-icono");
+  bOjo.type = "button"; bOjo.setAttribute("aria-pressed", String(PREF.oculto));
+  bOjo.title = PREF.oculto ? "Mostrar el número" : "Ocultar el número"; bOjo.setAttribute("aria-label", bOjo.title);
+  bOjo.append(icono(PREF.oculto ? "ojoNo" : "ojo"));
+  bOjo.addEventListener("click", () => { PREF.oculto = !PREF.oculto; guardaPref(); dibuja(DATOS); });
+  botones.append(bExacto, bOjo); arriba.append(botones); t.append(arriba);
+  if (PREF.oculto) { const o = el("div", "grande num oculto-num", "••••••"); o.setAttribute("aria-label", "Número oculto"); t.append(o); }
+  else t.append(todas ? cifra("div", "grande num", REDES.reduce((a, r) => a + d.redes[r].vistas, 0)) : el("div", "grande num", "sin dato"));
   // Lo que todavía no tiene dato (por ejemplo «24 horas» el primer día) no se pinta.
   for (const [k, txt] of [["hora", " en la última hora"], ["dia", " en 24 horas"]]) {
     const v = sumaDe(k); if (v == null) continue;
