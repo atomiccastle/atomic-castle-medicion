@@ -205,7 +205,7 @@ async function publicar(req, env, cors) {
       if (!r.ok || j.error) {
         const m = String((j.error && j.error.message) || r.status), cod = Number(j.error && j.error.code);
         // Falta de permiso: códigos 10 y 200-299 de Meta (el 100 es «ese comentario no existe»)
-        throw new Error(cod === 10 || (cod >= 200 && cod < 300) ? "Falta el permiso para contestar en " + (red === "facebook" ? "Facebook (pages_manage_engagement)" : "Instagram (instagram_manage_comments)") : "Meta contestó: " + m.slice(0, 160));
+        throw new Error(cod === 10 || (cod >= 200 && cod < 300) ? "Falta el permiso para contestar en " + (red === "facebook" ? "Facebook (pages_manage_engagement)" : "Instagram (instagram_manage_comments)") : "Meta contestó: " + m.slice(0, 160) + (cod ? " (código " + cod + ")" : ""));
       }
       respuestaId = j.id;
     }
