@@ -344,6 +344,49 @@
   .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
   .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
 
+  /* ───── Estilo Ultron: solo en su tarjeta de Inicio y en su sección. Metal oscuro, rojo encendido, mira y escaneo.
+     (El rojo como acento está fuera de la paleta del canal a propósito: es la identidad de Ultron y no sale de aquí.) ───── */
+  .tema-ultron { --u-rojo: #FF3B2F; --u-brasa: #FF7A45; --u-metal: #14161C; --u-metal2: #1E2129; --u-borde: rgba(255, 59, 47, .38); }
+  .tema-ultron .titulo-vista { letter-spacing: .14em; color: #F3F4F6; text-shadow: 0 0 18px rgba(255, 59, 47, .55); }
+  .tema-ultron section > h2 { text-transform: uppercase; letter-spacing: .12em; font-size: 14px; color: var(--u-brasa); }
+  .tema-ultron .bajada, .tema-ultron .nota { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #9CA3AF; }
+  .u-cabeza { display: flex; align-items: center; gap: 14px; }
+  .u-sistema { font-family: ui-monospace, Consolas, monospace; font-size: 12px; letter-spacing: .08em; color: var(--u-brasa); text-transform: uppercase; }
+  .u-sistema::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--u-rojo); box-shadow: 0 0 8px var(--u-rojo); margin-right: 7px; vertical-align: 1px; animation: u-late 1.6s ease-in-out infinite; }
+  .u-ojos { flex: none; filter: drop-shadow(0 0 10px rgba(255, 59, 47, .45)); }
+  .u-ojos .u-placa { fill: #2A2E37; stroke: #4B5160; stroke-width: 1.5; }
+  .u-ojos .u-ojo { fill: var(--u-rojo); filter: drop-shadow(0 0 4px var(--u-rojo)); animation: u-ojo 3.2s ease-in-out infinite; }
+  .u-ojos .u-boca { stroke: #4B5160; stroke-width: 2; stroke-linecap: round; }
+  @keyframes u-ojo { 0%, 100% { opacity: 1; } 46% { opacity: .55; } 50% { opacity: 1; } 52% { opacity: .2; } 54% { opacity: 1; } }
+  @keyframes u-late { 50% { opacity: .35; } }
+  /* Tarjetas de metal con esquinas de mira y líneas de escaneo */
+  .tema-ultron .tarjeta, .tema-ultron .md, .tema-ultron.ultron-inicio {
+    position: relative; overflow: hidden; background: linear-gradient(160deg, var(--u-metal2), var(--u-metal)) !important;
+    border: 1px solid var(--u-borde) !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 12px 30px -16px rgba(255, 59, 47, .5) !important; }
+  .tema-ultron .tarjeta::before, .tema-ultron .md::before, .tema-ultron.ultron-inicio::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px); }
+  .tema-ultron .tarjeta::after, .tema-ultron .md::after, .tema-ultron.ultron-inicio::after {
+    content: ""; position: absolute; inset: 6px; pointer-events: none;
+    background:
+      linear-gradient(var(--u-rojo), var(--u-rojo)) top left / 12px 2px no-repeat, linear-gradient(var(--u-rojo), var(--u-rojo)) top left / 2px 12px no-repeat,
+      linear-gradient(var(--u-rojo), var(--u-rojo)) top right / 12px 2px no-repeat, linear-gradient(var(--u-rojo), var(--u-rojo)) top right / 2px 12px no-repeat,
+      linear-gradient(var(--u-rojo), var(--u-rojo)) bottom left / 12px 2px no-repeat, linear-gradient(var(--u-rojo), var(--u-rojo)) bottom left / 2px 12px no-repeat,
+      linear-gradient(var(--u-rojo), var(--u-rojo)) bottom right / 12px 2px no-repeat, linear-gradient(var(--u-rojo), var(--u-rojo)) bottom right / 2px 12px no-repeat;
+    opacity: .75; }
+  .tema-ultron .tarjeta > *, .tema-ultron .md > *, .tema-ultron.ultron-inicio > * { position: relative; }
+  .tema-ultron .j-punto.bien { border-left: 3px solid #4FD1A5 !important; }
+  .tema-ultron .j-punto.mal { border-left: 3px solid var(--u-rojo) !important; }
+  .tema-ultron .pill.fuerte { background: rgba(255, 59, 47, .14); color: #FFB4A8; border-color: rgba(255, 59, 47, .45); }
+  .tema-ultron .pill.media { background: rgba(255, 122, 69, .12); color: #FFC7A8; border-color: rgba(255, 122, 69, .4); }
+  .tema-ultron .respuesta { background: rgba(255, 59, 47, .07); border-color: rgba(255, 59, 47, .3); }
+  .tema-ultron .respuesta small { color: var(--u-brasa); }
+  .tema-ultron .boton-accion.principal { background: var(--u-rojo); color: #fff; }
+  .tema-ultron .md ol li::marker { color: var(--u-rojo); font-weight: 800; }
+  .tema-ultron.ultron-inicio .j-cab b { letter-spacing: .14em; color: #F3F4F6; text-shadow: 0 0 12px rgba(255, 59, 47, .6); }
+  .tema-ultron.ultron-inicio .j-hoy b, .tema-ultron.ultron-inicio .j-ver { color: var(--u-brasa); }
+  @media (prefers-reduced-motion: reduce) { .u-ojos .u-ojo, .u-sistema::before { animation: none; } }
+
   /* Ultron */
   .ultron-inicio { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto);
     background: linear-gradient(135deg, rgba(93, 52, 208, .35), rgba(31, 181, 214, .18)), var(--vidrio); border: 1px solid rgba(166, 159, 211, .35); }
@@ -462,11 +505,77 @@
   .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta, .logros, .menu-mas a, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto,
   .red, .grafica, .vcard, footer.pie, #puerta form { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); border-color: var(--borde-vidrio); }
   .tabla-caja { border-color: var(--borde-vidrio); }
+
+  /* ═════ Todo el sitio con el estilo Ultron (lo pidió el usuario el 27-nov-2026): metal oscuro, rojo encendido, mira y escaneo.
+     Deja la paleta del canal a propósito. Los colores de cada red en las gráficas no cambian: sirven para distinguirlas. ═════ */
+  :root {
+    --fondo: #0E1015; --pared-arriba: #171A21; --pared-abajo: #0A0B0F;
+    --caja: #16181F; --caja2: #22262F; --linea: #2C313C; --rejilla: #232731;
+    --texto2: #C7CAD1; --texto3: #9CA3AF; --acento: #FF3B2F; --aviso: #FF7A45;
+    --vidrio: rgba(22, 24, 31, .86); --borde-vidrio: rgba(255, 59, 47, .26);
+    --violeta: #FF3B2F; --rosa: #FF7A45; --cian: #FFB199;
+    --aurora: linear-gradient(150deg, #22252E 0%, #15171D 55%, #2B1513 100%);
+  }
+  html { background: #0A0B0F; }
+  body { background:
+      radial-gradient(60% 40% at 50% -8%, rgba(255, 59, 47, .22), transparent 70%),
+      radial-gradient(40% 30% at 100% 0%, rgba(255, 122, 69, .10), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 48px),
+      linear-gradient(180deg, #171A21 0%, #0E1015 45%, #0A0B0F 100%);
+    background-attachment: fixed; }
+  .barra, .barra.pegada, .pestanas { background: rgba(10, 11, 15, .86); }
+  .barra.pegada, .pestanas { border-color: rgba(255, 59, 47, .3); }
+  .barra h1 .atomic, #puerta h1 .atomic, .nombre-corto .atomic, .pie-marca .atomic { color: #FF3B2F; text-shadow: 0 0 16px rgba(255, 59, 47, .6); }
+  .palabra { background: linear-gradient(100deg, #FFFFFF 0%, #E5E7EB 45%, #FFB4A8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 12px rgba(255, 59, 47, .45)); }
+  .barra img, .logo-puerta { box-shadow: 0 0 0 1px rgba(255, 59, 47, .35), 0 6px 22px -6px rgba(255, 59, 47, .7) !important; }
+  .pestanas a[aria-current="page"] { color: #FF3B2F; background: rgba(255, 59, 47, .1); }
+  .estado { border-color: rgba(255, 59, 47, .3); background: rgba(255, 59, 47, .06); }
+  .rango { background: #16181F; border: 1px solid rgba(255, 59, 47, .2); }
+  .rango button[aria-pressed=true] { background: rgba(255, 59, 47, .18); color: #fff; }
+  .despegues, .logros, .banco-ojo { border-color: rgba(255, 59, 47, .45) !important; }
+  .despegues h3, .logros h3, .banco-ojo h3, .riv .tema, .idea .ya { color: #FF7A45; }
+  .menu-mas a svg.grande { color: #FF3B2F; filter: drop-shadow(0 0 6px rgba(255, 59, 47, .5)); }
+  .boton-mini { border-color: rgba(255, 255, 255, .2); }
+  #puerta form { border-color: rgba(255, 59, 47, .35); }
+  #puerta button { background: #FF3B2F; color: #fff; }
+  /* El total: metal con un núcleo rojo detrás del número */
+  .tema-ultron .total { background: var(--aurora) !important; }
+  .tema-ultron .total::before { background: radial-gradient(55% 90% at 85% 20%, rgba(255, 59, 47, .28), transparent 65%), repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px) !important; }
+  .total .grande { text-shadow: 0 0 26px rgba(255, 59, 47, .55), 0 2px 0 rgba(0, 0, 0, .5); }
+  /* Todas las tarjetas: metal, escaneo y esquinas de mira (las de las redes conservan su línea de color arriba) */
+  .tema-ultron :is(.red, .grafica, .vcard, .riv, .meta-card, .idea, .com, .horas-red, .ficha-red, .despegues, .banco-ojo, .logros, .veredicto, footer.pie),
+  .tema-ultron .menu-mas a, .tema-ultron#puerta form {
+    position: relative; overflow: hidden; background: linear-gradient(160deg, #1E2129, #14161C) !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 12px 30px -18px rgba(255, 59, 47, .45) !important; }
+  .tema-ultron :is(.grafica, .vcard, .riv, .meta-card, .idea, .com, .horas-red, .veredicto, footer.pie), .tema-ultron .menu-mas a { border: 1px solid rgba(255, 59, 47, .26) !important; }
+  .tema-ultron :is(.red, .grafica, .vcard, .riv, .meta-card, .idea, .com, .horas-red, .ficha-red, .despegues, .banco-ojo, .logros, .veredicto, footer.pie)::before,
+  .tema-ultron .menu-mas a::before, .tema-ultron#puerta form::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; height: auto;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px); }
+  .tema-ultron :is(.red, .grafica, .vcard, .riv, .meta-card, .idea, .com, .horas-red, .ficha-red, .despegues, .banco-ojo, .logros, .veredicto, footer.pie)::after,
+  .tema-ultron .menu-mas a::after, .tema-ultron#puerta form::after {
+    content: ""; position: absolute; inset: 5px; pointer-events: none;
+    background:
+      linear-gradient(#FF3B2F, #FF3B2F) top left / 10px 2px no-repeat, linear-gradient(#FF3B2F, #FF3B2F) top left / 2px 10px no-repeat,
+      linear-gradient(#FF3B2F, #FF3B2F) top right / 10px 2px no-repeat, linear-gradient(#FF3B2F, #FF3B2F) top right / 2px 10px no-repeat,
+      linear-gradient(#FF3B2F, #FF3B2F) bottom left / 10px 2px no-repeat, linear-gradient(#FF3B2F, #FF3B2F) bottom left / 2px 10px no-repeat,
+      linear-gradient(#FF3B2F, #FF3B2F) bottom right / 10px 2px no-repeat, linear-gradient(#FF3B2F, #FF3B2F) bottom right / 2px 10px no-repeat;
+    opacity: .6; }
+  .tema-ultron :is(.red, .grafica, .vcard, .riv, .meta-card, .idea, .com, .horas-red, .ficha-red, .despegues, .banco-ojo, .logros, .veredicto, footer.pie) > *,
+  .tema-ultron .menu-mas a > *, .tema-ultron#puerta form > * { position: relative; }
+  .tema-ultron .tabla-caja, .tema-ultron .cmp-tabla { background: linear-gradient(160deg, #1E2129, #14161C); border: 1px solid rgba(255, 59, 47, .26) !important; }
+  .tema-ultron th { background: #1A1D24; }
+  .tema-ultron th:first-child, .tema-ultron td:first-child { background: #181B22; }
+  .tema-ultron tr.video:hover td, .tema-ultron tr.video:focus-visible td { background: rgba(255, 59, 47, .08); }
+  .barra-meta span { background: linear-gradient(90deg, #8A1C14, #FF3B2F); box-shadow: 0 0 10px rgba(255, 59, 47, .5); }
+  .tema-ultron .reparto .barra-rep { outline-color: rgba(0, 0, 0, .5); background: rgba(0, 0, 0, .5); }
+  .tema-ultron .ejemplo, .tema-ultron .volver { color: #C7CAD1; }
+  .tema-ultron footer.pie::before { height: auto; }
 </style>
 </head>
 <body>
 
-<div id="puerta">
+<div id="puerta" class="tema-ultron">
   <form id="forma" autocomplete="on">
     <img class="logo-puerta" src="icono-180.png" alt="" width="64" height="64">
     <h1><span class="atomic">Atomic</span> Master Studio</h1>
@@ -478,7 +587,7 @@
   </form>
 </div>
 
-<main id="tablero" hidden>
+<main id="tablero" class="tema-ultron" hidden>
   <header class="barra" id="barra">
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
@@ -507,7 +616,7 @@
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
-  <a class="ultron-inicio" id="ultron-inicio" href="#ultron" hidden></a>
+  <a class="ultron-inicio tema-ultron" id="ultron-inicio" href="#ultron" hidden></a>
   <div class="despegues" id="despegues"></div>
   <div class="redes" id="redes"></div>
 
@@ -536,7 +645,7 @@
   <div class="vista" data-vista="rivales" id="vista-rivales" hidden></div>
   <div class="vista" data-vista="metas" id="vista-metas" hidden></div>
   <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
-  <div class="vista" data-vista="ultron" id="vista-ultron" hidden></div>
+  <div class="vista tema-ultron" data-vista="ultron" id="vista-ultron" hidden></div>
   <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
   <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
@@ -582,10 +691,11 @@ const compacto = n => {
   if (n == null) return "sin dato";
   if (PREF.exacto) return (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("es-MX");
   const a = Math.abs(n), s = n < 0 ? "−" : "";
-  const f = (v, u) => { let t = v.toFixed(v < 100 ? 1 : 0); if (t.endsWith(".0")) t = t.slice(0, -2); return s + t + u; };
-  if (a < 1000) return s + Math.round(a);
-  if (a < 999500) return f(a / 1e3, "K");          // desde 999,500 ya sería «1000K»: pasa a M
-  if (a < 999500000) return f(a / 1e6, "M");
+  // Corta hacia abajo, como las redes: 4,958 es «4.9K» (no «5K», que haría creer que ya se llegó a la meta)
+  const f = (v, u) => { const d = v < 100 ? 1 : 0, p = 10 ** d; let t = (Math.floor(v * p + 1e-9) / p).toFixed(d); if (t.endsWith(".0")) t = t.slice(0, -2); return s + t + u; };
+  if (a < 1000) return s + Math.floor(a);
+  if (a < 1e6) return f(a / 1e3, "K");
+  if (a < 1e9) return f(a / 1e6, "M");
   return f(a / 1e9, "B");
 };
 const masC = n => n == null ? "sin dato" : (n >= 0 ? "+" : "") + compacto(n);
@@ -1187,6 +1297,16 @@ function dibujaMas(d) {
   f.append(menu);
 }
 
+// Los «ojos» de Ultron: dos ranuras rojas en ángulo sobre una placa de metal (dibujo propio, no es la cara de la película)
+function ojosUltron(t) {
+  const s = sv("svg", { viewBox: "0 0 64 64", width: t, height: t, class: "u-ojos", "aria-hidden": "true" });
+  s.append(sv("path", { d: "M10 14 L32 6 L54 14 L58 36 L46 56 L32 60 L18 56 L6 36 Z", class: "u-placa" }));
+  s.append(sv("path", { d: "M14 26 L28 31 L27 35 L15 31 Z", class: "u-ojo" }));
+  s.append(sv("path", { d: "M50 26 L36 31 L37 35 L49 31 Z", class: "u-ojo" }));
+  s.append(sv("path", { d: "M22 46 L42 46", class: "u-boca" }));
+  return s;
+}
+
 // ───────── Ultron del día (lo escribe Claude en la revisión diaria) ─────────
 // Botón para copiar un texto y botón que abre el comentario en su red para contestarlo (nada se publica desde aquí)
 function botonCopiar(texto) {
@@ -1210,16 +1330,16 @@ function dibujaUltron(d) {
   // La tarjeta de Inicio
   ini.replaceChildren(); ini.hidden = !j;
   if (j) {
-    const cab = el("div", "j-cab"); cab.append(icono("chispa"), el("b", null, "Ultron"), el("small", null, "análisis del " + hora(j.fecha)));
+    const cab = el("div", "j-cab"); cab.append(ojosUltron(30), el("b", null, "ULTRON"), el("small", null, "análisis del " + hora(j.fecha)));
     ini.append(cab, el("p", null, j.resumen || ""));
     if ((j.hoy || []).length) { const p = el("div", "j-hoy"); p.append(el("b", null, "Para hoy: "), document.createTextNode(j.hoy[0])); ini.append(p); }
     ini.append(el("span", "j-ver", "Ver todo lo que dice Ultron"));
   }
   // La sección completa
   f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "Ultron"));
-  if (!j) { f.append(el("p", "nota", "Todavía no hay análisis: lo escribe Claude en la revisión diaria de las 10:00.")); return; }
-  f.append(el("p", "bajada", "Lo escribe Claude en la revisión diaria · análisis del " + hora(j.fecha) + " con los datos de las " + soloHora(j.con_datos_de || j.fecha)));
+  const cabU = el("div", "u-cabeza"); cabU.append(ojosUltron(64)); const tU = el("div");
+  tU.append(el("h2", "titulo-vista", "ULTRON"), el("div", "u-sistema", j ? "Análisis del " + hora(j.fecha) : "Sin análisis todavía")); cabU.append(tU); f.append(cabU);
+  if (!j) { f.append(el("p", "nota", "El análisis sale cada día a las 10:00.")); return; }
   const res = el("div", "tarjeta j-resumen"); res.append(el("p", null, j.resumen || "")); f.append(res);
   const lista = (titulo, items, clase) => {
     if (!(items || []).length) return;
