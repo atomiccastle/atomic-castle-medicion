@@ -121,7 +121,38 @@ for (const r of REDES) {
     seg_dia: subio(serieDe(r, true), m.seguidores, 24), seg_hora: subio(serieDe(r, true), m.seguidores, 1) } : null;
 }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos,
+// ───────── vistas de cada día (para «7 días» y «Todo») ─────────
+// Días de la hora del Pacífico, como los cuentan Meta y YouTube. Cada red con su propia fuente, sin mezclar cosas distintas:
+//   Facebook: Meta, vistas de todo lo de la página por día · Instagram: Meta, cuentas alcanzadas por día (no da vistas por día)
+//   YouTube: YouTube Analytics (datos/por_dia_antes.csv) y, donde no hay, lo que subió entre dos mediciones de la nube
+//   TikTok: lo que subió entre dos mediciones de la nube (su entrada oficial no da días)
+const DIA0 = '2026-11-18';                                   // el primer video del canal de ahora
+const fmtP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' });
+const diaP = ms => fmtP.format(new Date(ms));
+const sigDia = d => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+const medianoche = d => { for (const h of [8, 7]) { const t = Date.parse(d + 'T0' + h + ':00:00Z'); if (diaP(t) === d && diaP(t - 1) !== d) return t; } return Date.parse(d + 'T08:00:00Z'); };
+const hoyP = diaP(ahoraMs);
+const dias = []; for (let d = DIA0; d <= hoyP; d = sigDia(d)) dias.push(d);
+const nube = serie.filter(p => !p.antes);
+const cerca = (r, t) => { let m = null; for (const p of nube) if (p[r] != null && Math.abs(p.t - t) <= 45 * 6e4 && (!m || Math.abs(p.t - t) < Math.abs(m.t - t))) m = p; return m; };
+const deNube = (r, d) => {
+  const a = cerca(r, medianoche(d)); if (!a) return null;
+  if (d === hoyP) return ultima[r] ? { v: ultima[r].vistas - a[r], f: 'mediciones de la nube', parcial: true } : null;
+  const b = cerca(r, medianoche(sigDia(d))); return b ? { v: b[r] - a[r], f: 'mediciones de la nube' } : null;
+};
+const antesDia = {};
+for (const f of leeCsv(path.join(DATOS, 'por_dia_antes.csv'))) (antesDia[f.red] ||= {})[f.dia_pacifico] = { v: num(f.vistas), f: f.fuente };
+const deMeta = (r, campo, fuente) => { const m = {}; for (const x of ((ultima[r] || {}).diario || [])) m[x.dia] = x[campo]; return d => m[d] == null ? null : { v: m[d], f: fuente, parcial: d === hoyP }; };
+const fb = deMeta('facebook', 'vistas', 'Meta: vistas de la página'), ig = deMeta('instagram', 'alcance', 'Meta: cuentas alcanzadas');
+const diario = {
+  facebook: { tipo: 'vistas', nota: 'Vistas de toda la página por día (Meta)', dias: dias.map(d => ({ d, ...(fb(d) || { v: null }) })) },
+  instagram: { tipo: 'alcance', nota: 'Cuentas alcanzadas por día: Instagram no da vistas por día', dias: dias.map(d => ({ d, ...(ig(d) || { v: null }) })) },
+  youtube: { tipo: 'vistas', nota: 'Vistas por día (YouTube Analytics, y la nube donde aún no llega)', dias: dias.map(d => ({ d, ...((antesDia.youtube || {})[d] || deNube('youtube', d) || { v: null }) })) },
+  tiktok: { tipo: 'vistas', nota: 'Vistas por día, desde que mide la nube (TikTok no da días)', dias: dias.map(d => ({ d, ...((antesDia.tiktok || {})[d] || deNube('tiktok', d) || { v: null }) })) },
+};
+for (const r of REDES) for (const x of diario[r].dias) if (x.v != null && x.v < 0) x.v = null;   // un video borrado podría dar negativo: mejor «sin dato»
+
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario,
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────

@@ -29,6 +29,17 @@ async function json(url, opc = {}) {
   return j;
 }
 const suma = (l, k = 'vistas') => l.reduce((a, v) => a + (v[k] || 0), 0);
+// Números por día de Meta: desde antes del primer video del canal de ahora (18-nov-2026). Meta deja pedir hasta 93 días.
+const DESDE_DIARIO = Math.max(Math.floor(Date.parse('2026-11-15') / 1000), Math.floor(Date.now() / 1000) - 90 * 86400);
+const hastaDiario = () => Math.floor(Date.now() / 1000) + 86400;
+// Fecha de hoy en la hora del Pacífico (así cuentan los días Meta y YouTube).
+const hoyPacifico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+// Meta marca los días de Facebook con la hora en que TERMINAN (08:00 UTC del día siguiente): el día es la fecha de un día antes.
+// Los de Instagram (time_series) traen la fecha del día mismo. Comprobado el 27-nov-2026 con el día en que se subió cada video
+// (la máquina expendedora salió el 26: su salto cae el 26 en las dos redes). Los días que aún no llegan se quitan.
+const porDia = (r, campo = 'vistas', restarDia = true) => (((r.data || [])[0] || {}).values || [])
+  .map(v => ({ dia: new Date(Date.parse(v.end_time) - (restarDia ? 864e5 : 0)).toISOString().slice(0, 10), [campo]: v.value ?? null }))
+  .filter(x => x.dia <= hoyPacifico());
 
 // ───────── YouTube (llave pública: vistas exactas al momento) ─────────
 async function youtube() {
@@ -55,6 +66,9 @@ async function meta() {
     const videos = (l.data || []).map(r => ({ id: r.id, titulo: (r.description || '').split('\n')[0].slice(0, 110), publicado: r.created_time, vistas: r.views ?? null,
       me_gusta: ((r.likes || {}).summary || {}).total_count ?? null, comentarios: ((r.comments || {}).summary || {}).total_count ?? null }));
     out.facebook = { seguidores: p.followers_count, vistas: suma(videos), videos };
+    // Por día: las vistas de todo lo de la página (Meta no da vistas por día de cada reel). Días de la hora del Pacífico.
+    try { out.facebook.diario = porDia(await json(G + PAG + '/insights?metric=page_media_view&period=day&since=' + DESDE_DIARIO + '&until=' + hastaDiario(), H)); }
+    catch (e) { out.errores.push('Facebook por día: ' + e.message); }
   } catch (e) { out.errores.push('Facebook: ' + e.message); }
   try {
     if (!IG) throw new Error('falta META_IG_ID');
@@ -67,6 +81,9 @@ async function meta() {
         me_gusta: m.like_count ?? null, comentarios: m.comments_count ?? null, compartidos: v.shares ?? null, guardados: v.saved ?? null });
     }
     out.instagram = { seguidores: p.followers_count, vistas: suma(videos), videos };
+    // Instagram no da vistas por día: da las cuentas alcanzadas por día (otra cosa; el tablero lo dice así).
+    try { out.instagram.diario = porDia(await json(G + IG + '/insights?metric=reach&period=day&metric_type=time_series&since=' + DESDE_DIARIO + '&until=' + hastaDiario(), H), 'alcance', false); }
+    catch (e) { out.errores.push('Instagram por día: ' + e.message); }
   } catch (e) { out.errores.push('Instagram: ' + e.message); }
   return out;
 }
