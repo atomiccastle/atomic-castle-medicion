@@ -7,20 +7,34 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1C2131">
 <title>Atomic Master Studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <style>
+  /* Colores de «estilo/Paleta del canal.md» (versión seria): azul noche, azul pizarra, hueso, lavanda, nogal y el amarillo eléctrico
+     solo para lo importante. Los de las redes salen de la misma paleta (cielo, nubes, nogal, lavanda), avivados lo justo para que
+     se distingan entre sí, también para quien no ve bien los colores (comprobado con el validador de paletas). */
   :root {
     color-scheme: dark;
-    --fondo: #1C2131; --caja: #252B3F; --caja2: #2A3047; --linea: #3A4568; --rejilla: #333B55;
-    --texto: #FFFFFF; --texto2: #C9C1B3; --texto3: #8F97B3; --acento: #FFC81A; --tinta: #0D111D;
+    --fondo: #1C2131; --pared-arriba: #2A3047; --pared-abajo: #1A1F2E;
+    --caja: #2A3047; --caja2: #3A4568; --linea: #3A4568; --rejilla: #353C58; --sombra: #4E4475;
+    --texto: #FFFFFF; --texto2: #C9C1B3; --texto3: #A69FD3; --acento: #FFC81A; --tinta: #0D111D;
     --aviso: #FFC81A;
-    --facebook: #5B8DEF; --instagram: #BF6FCB; --tiktok: #2BAA96; --youtube: #BC7F1E;
+    --facebook: #5A86DC; --instagram: #D06A90; --tiktok: #BA8726; --youtube: #A07AD6;
     --r: 14px;
+    --titulos: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; background: var(--fondo); color: var(--texto); }
-  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; color: var(--texto); }
+  html { background: var(--pared-abajo); }
+  body { min-height: 100vh; background: linear-gradient(180deg, var(--pared-arriba) 0%, var(--fondo) 45%, var(--pared-abajo) 100%) fixed;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  h1, h2, .marca, .total .grande, .red .vistas { font-family: var(--titulos); }
+  h1 { font-weight: 900; text-shadow: 0 2px 0 var(--tinta); }
+  .total .grande, .red .vistas { font-weight: 900; }
   .num { font-variant-numeric: tabular-nums; }
+  /* Las cajas son como los objetos del canal: azul pizarra con borde y sombra de tinta. */
+  #puerta form, .total, .red, .grafica, .tabla-caja { border: 1px solid var(--linea); box-shadow: 0 8px 20px -10px var(--tinta); }
   a { color: var(--acento); }
   button { font: inherit; color: inherit; }
 
