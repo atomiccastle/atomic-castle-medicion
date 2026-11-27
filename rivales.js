@@ -68,7 +68,7 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
     catch (e) { errores.push('videos: ' + e.message); }
   }
 
-  const salidaCanales = [], recientes = [], virales = [];
+  const salidaCanales = [], recientes = [], virales = [], catalogo = [];
   for (const c of canales) {
     const lista = (idsPorCanal[c.id] || []).map(id => vids[id]).filter(Boolean).map(v => ({
       id: v.id, titulo: v.snippet.title, publicado: v.snippet.publishedAt, vistas: Number(v.statistics.viewCount || 0),
@@ -84,6 +84,8 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
       const fila = { canal: nombre, canal_id: c.id, idioma: c.idioma, id: v.id, titulo: v.titulo, publicado: v.publicado, horas: Math.round(horas * 10) / 10,
         vistas: v.vistas, por_hora: horas > 0.5 ? Math.round(v.vistas / horas) : null, outlier: med ? Math.round(v.vistas / med * 10) / 10 : null,
         dur: v.dur, tema: (temaDe(v.titulo) || {}).n ?? null };
+      // El catálogo (los últimos 30 Shorts de cada canal) es lo que busca «¿Ya está hecho?» en el tablero
+      catalogo.push({ c: salidaCanales.length - 1, id: v.id, t: v.titulo, p: v.publicado.slice(0, 10), v: v.vistas, o: fila.outlier });
       if (horas <= HORAS_RECIENTES) recientes.push(fila);
       if (horas <= DIAS_VIRALES * 24 && fila.outlier != null && fila.outlier >= OUTLIER_VIRAL) virales.push(fila);
     }
@@ -91,7 +93,7 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
   recientes.sort((a, b) => (b.por_hora || 0) - (a.por_hora || 0));
   virales.sort((a, b) => b.outlier - a.outlier);
 
-  const salida = { leido: new Date().toISOString(), unidades, canales: salidaCanales, recientes, virales: virales.slice(0, 40), errores };
+  const salida = { leido: new Date().toISOString(), unidades, canales: salidaCanales, recientes, virales: virales.slice(0, 40), catalogo, errores };
   fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
   fs.writeFileSync(SALIDA, JSON.stringify(salida, null, 1));
   const conTema = recientes.filter(r => r.tema != null);

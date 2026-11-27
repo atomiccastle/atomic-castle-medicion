@@ -268,7 +268,7 @@
   .vista { display: grid; gap: 18px; min-width: 0; }
   .vista > * { min-width: 0; }
   /* Barra de pestañas: abajo en el celular (como una app), debajo del encabezado en la compu */
-  .pestanas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
+  .pestanas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(28, 33, 49, .86);
     -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border-top: 1px solid var(--borde-vidrio); }
   .pestanas a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; border-radius: 12px; color: var(--texto3);
@@ -344,6 +344,63 @@
   .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
   .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
 
+  /* «Más»: las secciones de herramientas */
+  .menu-mas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .menu-mas a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto); }
+  .menu-mas a svg.grande { width: 26px; height: 26px; color: var(--acento); flex: none; }
+  .menu-mas a b { display: block; font-size: 15px; }
+  .menu-mas a small { display: block; color: var(--texto3); font-size: 12.5px; margin-top: 2px; }
+  .menu-mas a .ir { margin-left: auto; color: var(--texto3); }
+  /* Ideas */
+  .idea { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; }
+  .idea .cab { display: flex; align-items: baseline; gap: 8px; }
+  .idea .cab b { font-size: 15px; }
+  .idea .cab .n { color: var(--texto3); font-weight: 700; font-size: 13px; }
+  .idea .sub2 { color: var(--texto2); font-size: 13px; }
+  .idea dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+  .idea dt { color: var(--texto3); }
+  .idea dd { margin: 0; color: var(--texto2); }
+  .idea .ya { font-size: 12.5px; color: var(--acento); }
+  .md { border-radius: var(--r); padding: 14px 16px; font-size: 14px; line-height: 1.5; color: var(--texto2); display: grid; gap: 8px; }
+  .md h3, .md h4, .md h5 { margin: 6px 0 0; color: var(--texto); font-family: var(--titulos); }
+  .md h3 { font-size: 19px; } .md h4 { font-size: 16px; } .md h5 { font-size: 14px; }
+  .md p, .md ol, .md ul { margin: 0; }
+  .md ol, .md ul { padding-left: 20px; display: grid; gap: 4px; }
+  .md b { color: var(--texto); }
+  .md code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; background: rgba(255, 255, 255, .07); padding: 1px 5px; border-radius: 5px; }
+  .md .tabla-md { overflow-x: auto; }
+  .md table { border-collapse: collapse; min-width: 560px; width: 100%; font-size: 12.5px; }
+  .md th, .md td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rejilla); vertical-align: top; }
+  .md th { color: var(--texto); font-weight: 700; }
+  /* Comentarios */
+  .com { border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; }
+  .com p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--texto); white-space: pre-line; overflow-wrap: anywhere; }
+  .com .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--texto3); }
+  /* Mejor hora */
+  .horas-red { border-radius: var(--r); padding: 12px 14px 8px; display: grid; gap: 6px; }
+  .horas-red svg { width: 100%; display: block; overflow: visible; }
+  .horas-red .top { font-size: 13px; color: var(--texto2); }
+  /* Comparar */
+  .elige { display: flex; flex-wrap: wrap; gap: 6px; }
+  .elige button { border: 1px solid var(--borde-vidrio); background: rgba(255, 255, 255, .04); color: var(--texto2); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .elige button[aria-pressed=true] { color: var(--tinta); background: var(--c, var(--acento)); border-color: transparent; font-weight: 700; }
+  .elige button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .cmp-tabla { border-radius: var(--r); overflow-x: auto; border: 1px solid var(--borde-vidrio); }
+  .cmp-tabla table { min-width: 0; }
+  .cmp-tabla th, .cmp-tabla td { background: transparent; font-size: 13px; }
+  .cmp-tabla th:first-child, .cmp-tabla td:first-child { position: static; }
+  .leyenda-cmp { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--texto2); }
+  .leyenda-cmp span { display: inline-flex; align-items: center; gap: 6px; }
+  .leyenda-cmp i { width: 14px; height: 3px; border-radius: 2px; background: var(--c); display: inline-block; }
+  /* ¿Ya está hecho? */
+  .busca { display: flex; gap: 8px; }
+  .busca input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borde-vidrio); background: rgba(13, 17, 29, .5); color: var(--texto); font-size: 16px; }
+  .busca input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .busca button { padding: 0 18px; border-radius: 12px; border: 0; background: var(--acento); color: var(--tinta); font-weight: 800; cursor: pointer; }
+  .error-busca { color: var(--acento); font-size: 13px; margin: -8px 0 0; min-height: 1em; }
+  .veredicto { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 6px; font-size: 14.5px; }
+  .veredicto b.grande-v { font-family: var(--titulos); font-size: 20px; color: var(--texto); }
+
   /* Celebración al llegar a una meta: confeti en los colores del canal y una tarjeta con la aurora */
   .fiesta { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(13, 17, 29, .62);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: aparece .25s ease-out; }
@@ -372,7 +429,7 @@
   .ejemplo { justify-self: start; color: var(--texto3); font-size: 13px; }
 
   /* Cajas de vidrio (de Aurora): dejan ver la aurora del fondo. Van al final para ganarle a los fondos de arriba. */
-  .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta, .logros,
+  .despegues, .ficha-red, .riv, .banco-ojo, .meta-card, .tarjeta, .logros, .menu-mas a, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto,
   .red, .grafica, .vcard, footer.pie, #puerta form { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(130%); backdrop-filter: blur(12px) saturate(130%); border-color: var(--borde-vidrio); }
   .tabla-caja { border-color: var(--borde-vidrio); }
 </style>
@@ -414,6 +471,7 @@
     <a href="#videos" data-vista="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Videos</span></a>
     <a href="#rivales" data-vista="rivales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 4.8a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.3c2 .8 3.5 2.9 3.5 5.7"/></svg><span>Rivales</span></a>
     <a href="#metas" data-vista="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg><span>Metas</span></a>
+    <a href="#mas" data-vista="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span>Más</span></a>
   </nav>
 
   <div class="vista" data-vista="inicio">
@@ -446,6 +504,12 @@
   <div class="vista" data-vista="video" id="ficha" hidden></div>
   <div class="vista" data-vista="rivales" id="vista-rivales" hidden></div>
   <div class="vista" data-vista="metas" id="vista-metas" hidden></div>
+  <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
+  <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
+  <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
+  <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
+  <div class="vista" data-vista="comparar" id="vista-comparar" hidden></div>
+  <div class="vista" data-vista="buscar" id="vista-buscar" hidden></div>
 
   <footer class="pie">
     <div class="pie-marca"><img src="icono-96.png" alt="" width="30" height="30"><b><span class="atomic">Atomic</span> Master Studio</b></div>
@@ -707,6 +771,12 @@ function dibuja(d) {
   dibujaTabla(d);
   dibujaRivales(d);
   dibujaMetas(d);
+  dibujaMas(d);
+  dibujaIdeas(d);
+  dibujaComentarios(d);
+  dibujaBuscar(d);
+  if (VISTA === "horas") dibujaHoras(d);
+  if (VISTA === "comparar") dibujaComparar(d);
   ruta();
   revisaLogros(d);
 }
@@ -935,20 +1005,23 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
+const SUBMAS = ["mas", "ideas", "comentarios", "horas", "comparar", "buscar"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
   let [vista, arg] = h.split("/");
-  if (!["inicio", "videos", "video", "rivales", "metas"].includes(vista)) vista = "inicio";
+  if (!["inicio", "videos", "video", "rivales", "metas", ...SUBMAS].includes(vista)) vista = "inicio";
   if (vista === "video" && !DATOS.videos.some(v => slug(v.nombre) === arg)) vista = "videos";
   const cambio = vista !== VISTA || vista === "video";
   for (const s of document.querySelectorAll(".vista")) s.hidden = s.dataset.vista !== vista;
   for (const a of document.querySelectorAll("#pestanas a")) {
-    const activa = a.dataset.vista === vista || (vista === "video" && a.dataset.vista === "videos");
+    const activa = a.dataset.vista === vista || (vista === "video" && a.dataset.vista === "videos") || (SUBMAS.includes(vista) && vista !== "mas" && a.dataset.vista === "mas");
     if (activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   if (vista === "video") dibujaFicha(DATOS, arg);
   if (vista === "inicio" && VISTA !== "inicio") dibujaGraficas(DATOS);    // las gráficas se miden al verse
+  if (vista === "horas" && VISTA !== "horas") dibujaHoras(DATOS);
+  if (vista === "comparar" && VISTA !== "comparar") dibujaComparar(DATOS);
   if (cambio && VISTA !== null) scrollTo({ top: 0 });
   VISTA = vista;
 }
@@ -1056,6 +1129,266 @@ function tarjetaRival(x, rv) {
   c.append(canal, a, datos);
   if (x.tema != null) c.append(el("div", "tema", "Es un tema de tu banco: #" + x.tema + " " + (rv.temas[x.tema] || "")));
   return c;
+}
+
+// ───────── «Más»: las herramientas ─────────
+function dibujaMas(d) {
+  const f = $("vista-mas"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Más herramientas"));
+  const menu = el("div", "menu-mas");
+  const ico = (paths) => { const s = sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "grande" }); for (const p of paths) s.append(sv("path", { d: p })); return s; };
+  const nPreg = d.comentarios ? d.comentarios.lista.filter(c => c.pregunta).length : 0;
+  const op = [
+    ["#ideas", "Ideas y radar", (d.ideas ? d.ideas.temas.length + " temas en el banco" : "Sin datos") + " y el radar más nuevo", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
+    ["#comentarios", "Comentarios", d.comentarios ? d.comentarios.lista.length + " de Instagram y YouTube, " + nPreg + " preguntas" : "Sin datos", ["M4 5h16v11H8l-4 4z"]],
+    ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],
+    ["#comparar", "Comparar videos", "Dos o tres videos en la misma gráfica, por edad", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"]],
+    ["#buscar", "¿Ya está hecho?", "Busca un aparato entre los Shorts de tus rivales", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
+  ];
+  for (const [h, t, s, p] of op) {
+    const a = el("a"); a.href = h; const txt = el("span"); txt.append(el("b", null, t), el("small", null, s));
+    const ir = icono("flecha", "ir"); a.append(ico(p), txt, ir); menu.append(a);
+  }
+  f.append(menu);
+}
+
+// Markdown sencillo (títulos, listas, tablas, negritas y `código`) a elementos, siempre como texto
+function textoMd(t) {
+  const frag = document.createDocumentFragment();
+  for (const parte of (t || "").split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+    if (!parte) continue;
+    if (parte.startsWith("**") && parte.endsWith("**")) frag.append(el("b", null, parte.slice(2, -2)));
+    else if (parte.startsWith("`") && parte.endsWith("`")) frag.append(el("code", null, parte.slice(1, -1)));
+    else frag.append(document.createTextNode(parte));
+  }
+  return frag;
+}
+function markdown(texto) {
+  const caja = el("div", "md"), lineas = (texto || "").split(/\r?\n/);
+  let lista = null, tabla = null, encabezado = true;
+  const cierra = () => { lista = null; tabla = null; encabezado = true; };
+  for (const l of lineas) {
+    const s = l.trim();
+    if (!s) { cierra(); continue; }
+    let m;
+    if ((m = s.match(/^(#{1,3})\s+(.*)$/))) { cierra(); const h = el("h" + (m[1].length + 2)); h.append(textoMd(m[2])); caja.append(h); continue; }
+    if (s.startsWith("|")) {
+      const celdas = s.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      if (celdas.every(c => /^:?-+:?$/.test(c))) continue;
+      if (!tabla) { const envoltura = el("div", "tabla-md"); tabla = el("table"); envoltura.append(tabla); caja.append(envoltura); lista = null; encabezado = true; }
+      const tr = el("tr"); for (const c of celdas) { const td = el(encabezado ? "th" : "td"); td.append(textoMd(c)); tr.append(td); }
+      tabla.append(tr); encabezado = false; continue;
+    }
+    if ((m = s.match(/^(\d+)\.\s+(.*)$/)) || (m = s.match(/^[-*]\s+(.*)$/))) {
+      const ordenada = /^\d/.test(s), item = m[m.length - 1];
+      if (!lista || lista.tagName !== (ordenada ? "OL" : "UL")) { lista = el(ordenada ? "ol" : "ul"); caja.append(lista); tabla = null; }
+      const li = el("li"); li.append(textoMd(item)); lista.append(li); continue;
+    }
+    cierra(); const p = el("p"); p.append(textoMd(s)); caja.append(p);
+  }
+  return caja;
+}
+
+// 4. Ideas y radar
+function dibujaIdeas(d) {
+  const f = $("vista-ideas"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Ideas y radar"));
+  const id = d.ideas;
+  if (!id) { f.append(el("p", "nota", "Todavía no hay ideas en el sitio.")); return; }
+  f.append(el("p", "bajada", "Banco de temas al día del " + (id.actualizado ? hora(id.actualizado) : "—") + (id.radar_info ? " · radar: " + id.radar_info.archivo.replace(/\.md$/, "") : "")));
+  // Quién ya sacó cada tema (de los rivales)
+  const ya = {}; if (d.rivales) for (const x of [...d.rivales.recientes, ...d.rivales.virales]) if (x.tema != null) (ya[x.tema] ||= new Map()).set(x.id, x);
+  const sec = el("section"); sec.append(el("h2", null, "Banco de temas"));
+  const l = el("div", "lista");
+  for (const t of id.temas) {
+    const c = el("div", "idea"), cab = el("div", "cab");
+    cab.append(el("span", "n", "#" + t.n), el("b", null, t.tema), el("span", "pill" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
+    c.append(cab);
+    if (t.completo && t.completo !== t.tema) c.append(el("div", "sub2", t.completo));
+    const dl = el("dl"); const par = (a, b) => { if (!b) return; dl.append(el("dt", null, a), el("dd", null, b)); };
+    par("Salió de", t.de_donde); par("El número", t.numero); par("Ojo", t.ojo); c.append(dl);
+    if (ya[t.n]) for (const x of ya[t.n].values()) c.append(el("div", "ya", "Ya lo sacó " + x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + "× lo normal" : "")));
+    l.append(c);
+  }
+  sec.append(l); f.append(sec);
+  if (id.hechos.length) {
+    const s = el("section"); s.append(el("h2", null, "Hechos"));
+    const ul = el("div", "md"); const lista = el("ul"); for (const h of id.hechos) { const li = el("li"); li.append(el("b", null, h.tema), document.createTextNode(" · " + h.publicado)); lista.append(li); } ul.append(lista); s.append(ul); f.append(s);
+  }
+  if (id.descartados.length) {
+    const s = el("section"); s.append(el("h2", null, "Descartados"));
+    const ul = el("div", "md"); const lista = el("ul"); for (const h of id.descartados) { const li = el("li"); li.append(el("b", null, h.tema), document.createTextNode(": " + h.porque + " (" + h.cuando + ")")); lista.append(li); } ul.append(lista); s.append(ul); f.append(s);
+  }
+  if (id.radar) { const s = el("section"); s.append(el("h2", null, "El radar más nuevo"), markdown(id.radar)); f.append(s); }
+}
+
+// 5. Comentarios
+let FILTRO_COM = "preguntas";
+function dibujaComentarios(d) {
+  const f = $("vista-comentarios"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Comentarios"));
+  const cm = d.comentarios;
+  if (!cm) { f.append(el("p", "nota", "Todavía no hay comentarios: se leen cada 2 horas en GitHub.")); return; }
+  f.append(el("p", "bajada", "De Instagram y YouTube · leídos " + hora(cm.leido) + " · " + cm.no_se_leen.join(" · ")));
+  const cab = el("h2"), sel = el("span", "rango"); sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Cuáles");
+  const nPreg = cm.lista.filter(c => c.pregunta).length;
+  for (const [k, t] of [["preguntas", "Preguntas (" + nPreg + ")"], ["gustados", "Más gustados"], ["recientes", "Recientes"]]) {
+    const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(FILTRO_COM === k));
+    b.addEventListener("click", () => { FILTRO_COM = k; dibujaComentarios(DATOS); }); sel.append(b);
+  }
+  cab.append(document.createTextNode("Lo que dice tu público"), sel); const secCom = el("section"); secCom.append(cab); f.append(secCom);
+  let l = cm.lista.slice();
+  if (FILTRO_COM === "preguntas") l = l.filter(c => c.pregunta).sort((a, b) => b.me_gusta - a.me_gusta || b.fecha.localeCompare(a.fecha));
+  else if (FILTRO_COM === "gustados") l.sort((a, b) => b.me_gusta - a.me_gusta);
+  else l.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const caja = el("div", "lista");
+  for (const c of l.slice(0, 40)) {
+    const k = el("div", "com"), meta = el("div", "meta");
+    const p = el("span", "punto"); p.style.setProperty("--color", `var(--${c.red})`); p.style.display = "inline-block";
+    meta.append(p, document.createTextNode(NOMBRE[c.red] + (c.video ? " · " + c.video : "") + " · " + c.me_gusta + " me gusta" + (c.respuestas ? " · " + c.respuestas + " respuestas" : "") + " · " + dia(c.fecha)));
+    if (c.pregunta) meta.append(el("span", "pill media", "pregunta"));
+    k.append(el("p", null, c.texto), meta); caja.append(k);
+  }
+  if (!l.length) caja.append(el("p", "nota", "No hay comentarios en este filtro."));
+  f.append(caja);
+}
+
+// 6. Mejor hora para publicar
+function dibujaHoras(d) {
+  const f = $("vista-horas"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Mejor hora para publicar"));
+  const hs = d.horas;
+  if (!hs) return;
+  f.append(el("p", "bajada", "Cuántas vistas sube cada red, en promedio, en cada hora del día (hora del centro de México). Es a qué hora ve tu público, no a qué hora publicaste."));
+  if (hs.medidas_h < 72) f.append(el("p", "nota", "Por probar: van " + hs.medidas_h + " horas medidas. Hace falta medir al menos 3 días para que se pueda confiar; hasta entonces muchas horas salen sin dato."));
+  const cont = el("div", "graficas");
+  const cajas = REDES.map(r => { const c = el("div", "horas-red"); cont.append(c); return c; });
+  f.append(cont);
+  REDES.forEach((r, i) => {
+    const c = cajas[i], datos = hs.redes[r] || [];
+    const tit = el("div", "tit"); tit.style.setProperty("--color", `var(--${r})`); tit.append(el("span", "punto"), document.createTextNode(NOMBRE[r])); c.append(tit);
+    const con = datos.filter(x => x.por_hora != null);
+    const top = con.slice().sort((a, b) => b.por_hora - a.por_hora).slice(0, 3);
+    c.append(el("div", "top", top.length ? "Sube más a las " + top.map(x => x.h + ":00").join(", ") : "Todavía sin dato"));
+    const W = Math.max(260, c.clientWidth - 28), H = 120, m = { l: 40, r: 6, t: 8, b: 20 };
+    const v1 = Math.max(1, ...con.map(x => x.por_hora)) * 1.1, Y = v => m.t + (1 - v / v1) * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas por hora de " + NOMBRE[r] + " en cada hora del día" });
+    ejeY(svg, 0, v1, Y, m, W);
+    const banda = (W - m.l - m.r) / 24, ancho = Math.max(3, banda - 2), base = H - m.b, mejores = new Set(top.map(x => x.h));
+    for (const x of datos) {
+      const cx = m.l + banda * (x.h + .5);
+      if (x.por_hora == null) { svg.append(sv("line", { x1: cx - ancho / 2, x2: cx + ancho / 2, y1: base - 1, y2: base - 1, stroke: "var(--texto3)", "stroke-width": 2, "stroke-opacity": .4 })); continue; }
+      const y = Math.min(Y(Math.max(0, x.por_hora)), base - 2);
+      const rect = sv("rect", { x: cx - ancho / 2, y, width: ancho, height: base - y, rx: Math.min(3, ancho / 2), fill: `var(--${r})`, "fill-opacity": mejores.has(x.h) ? 1 : .45 });
+      const t = sv("title"); t.textContent = x.h + ":00 · " + fmt(x.por_hora) + " vistas por hora (" + x.n + " mediciones)"; rect.append(t); svg.append(rect);
+    }
+    for (const h of [0, 6, 12, 18, 23]) { const tx = sv("text", { x: m.l + banda * (h + .5), y: H - 4, "text-anchor": "middle", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = h + "h"; svg.append(tx); }
+    c.append(svg);
+  });
+}
+
+// 7. Comparar videos (por edad: horas desde que salió)
+let CMP = null, CMP_RED = "facebook";
+const COLORES_CMP = ["#FFC81A", "#1FB5D6", "#D06A90"];
+function dibujaComparar(d) {
+  const f = $("vista-comparar"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Comparar videos"), el("p", "bajada", "Escoge hasta tres videos y una red. Cada línea es un video según las horas que lleva publicado, así se comparan a la misma edad."));
+  const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+  if (!CMP) CMP = d.videos.slice().sort((a, b) => total(b) - total(a)).slice(0, 2).map(v => v.nombre);
+  CMP = CMP.filter(n => d.videos.some(v => v.nombre === n));
+  const elige = el("div", "elige"); elige.setAttribute("role", "group"); elige.setAttribute("aria-label", "Videos");
+  for (const v of d.videos) {
+    const i = CMP.indexOf(v.nombre), b = el("button", null, v.nombre); b.type = "button"; b.setAttribute("aria-pressed", String(i >= 0));
+    if (i >= 0) b.style.setProperty("--c", COLORES_CMP[i]);
+    b.addEventListener("click", () => { if (i >= 0) CMP.splice(i, 1); else { if (CMP.length >= 3) CMP.shift(); CMP.push(v.nombre); } dibujaComparar(DATOS); });
+    elige.append(b);
+  }
+  const red = el("span", "rango"); red.setAttribute("role", "group"); red.setAttribute("aria-label", "Red");
+  for (const r of REDES) { const b = el("button", null, NOMBRE[r]); b.type = "button"; b.setAttribute("aria-pressed", String(CMP_RED === r)); b.addEventListener("click", () => { CMP_RED = r; dibujaComparar(DATOS); }); red.append(b); }
+  f.append(elige, red);
+  const elegidos = CMP.map(n => d.videos.find(v => v.nombre === n)).filter(Boolean);
+  // La gráfica
+  const caja = el("div", "grafica"); f.append(caja);
+  const ley = el("div", "leyenda-cmp"); caja.append(ley);
+  const lineas = elegidos.map((v, i) => {
+    const x = v.redes[CMP_RED]; const pub = x ? Date.parse(x.publicado) : null;
+    const pts = x && x.serie ? x.serie.map(p => [(p[0] - pub) / 36e5, p[1]]).filter(p => p[0] >= 0) : [];
+    const s = el("span"); s.style.setProperty("--c", COLORES_CMP[i]); s.append(el("i"), document.createTextNode(v.nombre + (x ? "" : " (no está en " + NOMBRE[CMP_RED] + ")"))); ley.append(s);
+    return { v, pts, color: COLORES_CMP[i] };
+  }).filter(l => l.pts.length);
+  if (!lineas.length) { caja.append(el("div", "vacia", "Sin mediciones para comparar en " + NOMBRE[CMP_RED] + ".")); }
+  else {
+    const W = Math.max(260, caja.clientWidth - 28), H = 200, m = { l: 46, r: 8, t: 10, b: 22 };
+    const xs = lineas.flatMap(l => l.pts.map(p => p[0])), ys = lineas.flatMap(l => l.pts.map(p => p[1]));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), y1 = Math.max(...ys) * 1.08 || 1;
+    const X = h => m.l + (h - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (1 - v / y1) * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas por edad del video en " + NOMBRE[CMP_RED] });
+    ejeY(svg, 0, y1, Y, m, W);
+    for (let i = 0; i <= 4; i++) { const h = x0 + (x1 - x0) * i / 4; const tx = sv("text", { x: X(h), y: H - 5, "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = (h < 48 ? Math.round(h) + " h" : (h / 24).toFixed(1) + " d"); svg.append(tx); }
+    for (const l of lineas) {
+      const dPath = l.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      svg.append(sv("path", { d: dPath, fill: "none", stroke: l.color, "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      const u = l.pts[l.pts.length - 1]; const c = sv("circle", { cx: X(u[0]), cy: Y(u[1]), r: 4, fill: l.color, stroke: "var(--caja)", "stroke-width": 2 });
+      const t = sv("title"); t.textContent = l.v.nombre + ": " + fmt(u[1]) + " vistas a las " + Math.round(u[0]) + " horas"; c.append(t); svg.append(c);
+    }
+    caja.append(svg);
+  }
+  caja.append(el("p", "nota", "Cada línea empieza a la edad que tenía el video cuando la nube empezó a medir (27 de noviembre); los videos nuevos se verán desde su primera hora."));
+  // La tabla lado a lado
+  if (elegidos.length) {
+    const envol = el("div", "cmp-tabla"), t = el("table"), cab = el("tr");
+    cab.append(el("th", null, NOMBRE[CMP_RED])); for (const [i, v] of elegidos.entries()) { const th = el("th", null, v.nombre); th.style.color = COLORES_CMP[i]; cab.append(th); }
+    const thead = el("thead"); thead.append(cab); t.append(thead);
+    const tb = el("tbody");
+    const filaCmp = (etq, fn) => { const tr = el("tr"); tr.append(el("td", null, etq)); for (const v of elegidos) { const x = v.redes[CMP_RED]; const val = x ? fn(x) : null; tr.append(val == null ? el("td", "nada", "—") : (typeof val === "string" ? el("td", "num", val) : cifra("td", "num", val))); } tb.append(tr); };
+    filaCmp("Vistas", x => x.vistas); filaCmp("Veces lo normal", x => x.outlier != null ? x.outlier + "×" : null);
+    filaCmp("Por hora, desde que salió", x => x.por_hora_prom); filaCmp("Interacción", x => x.interaccion_pct != null ? x.interaccion_pct + " %" : null);
+    filaCmp("Me gusta", x => x.me_gusta); filaCmp("Comentarios", x => x.comentarios); filaCmp("Compartidos", x => x.compartidos);
+    filaCmp("Edad", x => x.edad_h < 48 ? Math.round(x.edad_h) + " h" : Math.round(x.edad_h / 24) + " días");
+    t.append(tb); envol.append(t); f.append(envol);
+  }
+}
+
+// 8. ¿Ya está hecho? (busca en los últimos 30 Shorts de cada canal rival, en tus videos y en tu banco)
+let ULTIMA_BUSQUEDA = "";
+function dibujaBuscar(d) {
+  const f = $("vista-buscar"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "¿Ya está hecho?"));
+  const cat = d.catalogo;
+  f.append(el("p", "bajada", cat ? "Busca un aparato entre los " + cat.videos.length + " Shorts más nuevos de tus " + cat.canales.length + " canales rivales, en tus videos y en tu banco de temas." : "Todavía no hay catálogo de rivales."));
+  const forma = el("form", "busca"); forma.setAttribute("role", "search");
+  const inp = el("input"); inp.type = "search"; inp.placeholder = "escalera eléctrica"; inp.value = ULTIMA_BUSQUEDA; inp.setAttribute("aria-label", "Aparato a buscar"); inp.autocomplete = "off";
+  const bt = el("button", null, "Buscar"); bt.type = "submit";
+  forma.append(inp, bt);
+  const err = el("p", "error-busca"); err.setAttribute("role", "alert");
+  const res = el("div", "lista");
+  f.append(forma, err, res);
+  inp.addEventListener("input", () => { err.textContent = ""; });
+  forma.addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (q.length < 3) { err.textContent = "Escribe al menos 3 letras."; return; } ULTIMA_BUSQUEDA = q; busca(d, q, res); });
+  if (ULTIMA_BUSQUEDA) busca(d, ULTIMA_BUSQUEDA, res);
+}
+function busca(d, q, res) {
+  res.replaceChildren();
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]+/g, " ");
+  const palabras = norm(q).split(/\s+/).filter(w => w.length >= 3).map(w => w.replace(/(es|s)$/, ""));
+  const coincide = t => { const n = " " + norm(t) + " "; return palabras.every(w => n.includes(" " + w) || n.includes(w)); };
+  const cat = d.catalogo || { videos: [], canales: [] };
+  const hallados = cat.videos.filter(v => coincide(v.t)).sort((a, b) => b.v - a.v);
+  const mios = d.videos.filter(v => REDES.some(r => v.redes[r] && coincide(v.redes[r].titulo)) || coincide(v.nombre));
+  const banco = d.ideas ? d.ideas.temas.filter(t => coincide(t.tema + " " + t.completo)) : [];
+  const ver = el("div", "veredicto");
+  if (hallados.length) {
+    const mejor = hallados[0], c = cat.canales[mejor.c] || {};
+    ver.append(el("b", "grande-v", "Sí: " + hallados.length + (hallados.length === 1 ? " video" : " videos") + " de tus rivales"),
+      el("span", null, "El que más jaló: «" + sinHashtags(mejor.t) + "» de " + (c.n || "") + ", " + compacto(mejor.v) + " vistas" + (mejor.o != null ? ", " + mejor.o + "× lo normal de su canal" : "") + "."));
+  } else ver.append(el("b", "grande-v", "No aparece en tus rivales"), el("span", null, "En los Shorts más nuevos de tus canales rivales no hay ninguno. Eso no quiere decir que nadie en YouTube lo haya hecho: esta búsqueda no cubre todo YouTube."));
+  if (mios.length) ver.append(el("span", null, "Ya lo hiciste tú: " + mios.map(v => v.nombre).join(", ") + "."));
+  if (banco.length) ver.append(el("span", null, "Está en tu banco: " + banco.map(t => "#" + t.n + " " + t.tema).join(", ") + "."));
+  res.append(ver);
+  for (const v of hallados.slice(0, 20)) {
+    const c = cat.canales[v.c] || {};
+    res.append(tarjetaRival({ canal: c.n, idioma: c.i, id: v.id, titulo: v.t, horas: (Date.now() - Date.parse(v.p)) / 36e5, vistas: v.v, por_hora: null, outlier: v.o, tema: null }, d.rivales || { temas: {} }));
+  }
 }
 
 // ───────── celebración al llegar a una meta ─────────

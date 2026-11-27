@@ -1,27 +1,352 @@
 {
- "_nota": "Los temas PROPUESTOS del banco de temas (analisis/crecimiento/banco de temas.md, al 27-nov-2026), con las palabras que se buscan en los títulos de los rivales para avisar si alguien ya sacó uno. Al cambiar el banco, se actualiza aquí.",
+ "_nota": "Lo escribe sincronizar_ideas.js desde «banco de temas.md». Las «palabras» son las que se buscan en los títulos de los rivales; se pueden corregir a mano y se conservan.",
+ "actualizado": "2026-11-27T20:55:54.561Z",
  "temas": [
-  {"n": 1, "tema": "El cajero automático", "palabras": ["cajero"]},
-  {"n": 2, "tema": "La alarma de la ropa", "palabras": ["alarma de la ropa", "etiqueta antirrobo", "antirrobo", "security tag", "clothing alarm"]},
-  {"n": 4, "tema": "La revolvedora de cemento", "palabras": ["revolvedora", "mezcladora de cemento", "camion de cemento", "cement mixer", "concrete mixer"]},
-  {"n": 5, "tema": "El gato hidráulico", "palabras": ["gato hidraulico", "hydraulic jack"]},
-  {"n": 6, "tema": "El flexómetro", "palabras": ["flexometro", "cinta metrica", "tape measure"]},
-  {"n": 7, "tema": "La olla exprés", "palabras": ["olla expres", "olla de presion", "pressure cooker"]},
-  {"n": 8, "tema": "La palanca del carro automático", "palabras": ["transmision automatica", "palanca de cambios", "automatic transmission"]},
-  {"n": 9, "tema": "El candado de combinación", "palabras": ["candado de combinacion", "combination lock"]},
-  {"n": 10, "tema": "La escalera eléctrica", "palabras": ["escalera electrica", "escalera mecanica", "escalator"]},
-  {"n": 11, "tema": "La lavadora", "palabras": ["lavadora", "washing machine"]},
-  {"n": 12, "tema": "El torniquete del metro", "palabras": ["torniquete", "turnstile"]},
-  {"n": 13, "tema": "La caja de autocobro", "palabras": ["autocobro", "self checkout", "self-checkout"]},
-  {"n": 14, "tema": "El futbolito de monedas", "palabras": ["futbolito", "foosball"]},
-  {"n": 15, "tema": "Las luces de Navidad", "palabras": ["luces de navidad", "serie de luces", "christmas lights"]},
-  {"n": 16, "tema": "La barrera del tren", "palabras": ["barrera del tren", "paso a nivel", "railroad crossing"]},
-  {"n": 17, "tema": "El semáforo", "palabras": ["semaforo", "traffic light"]},
-  {"n": 18, "tema": "La caja fuerte", "palabras": ["caja fuerte", "safe lock"]},
-  {"n": 19, "tema": "La sierra para quitar el yeso", "palabras": ["sierra de yeso", "quitar el yeso", "cast saw"]},
-  {"n": 20, "tema": "El ancla de un barco", "palabras": ["ancla", "anchor"]},
-  {"n": 21, "tema": "El sacapuntas", "palabras": ["sacapuntas", "pencil sharpener"]},
-  {"n": 22, "tema": "El hervidor de agua", "palabras": ["hervidor", "tetera electrica", "electric kettle"]},
-  {"n": 23, "tema": "La tostadora", "palabras": ["tostadora", "toaster"]}
+  {
+   "n": 1,
+   "tema": "El cajero automático",
+   "completo": "El cajero automático: cómo cuenta tus billetes",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "1.02 millones en un día y medio, a 45 mil por hora (Con Razón) y 113 mil a 9.4× (Según un estudio)",
+   "ojo": "«Los dos billetes pegados» ya lo hizo Según un estudio el 19-nov; tomar otra pieza. 27-nov: «Cómo se hace un cajero automático» de Con Razón (26-nov) ya va en 1.34 millones de vistas, 57× lo normal de su canal: el aparato jala; buscar la pieza que no enseñó",
+   "estado": "propuesto",
+   "palabras": [
+    "cajero"
+   ]
+  },
+  {
+   "n": 2,
+   "tema": "La alarma de la ropa",
+   "completo": "La alarma de la ropa: por qué no la puedes arrancar",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "En inglés, 29 mil en un día (NORION)",
+   "ojo": "No salió ninguno en español en las búsquedas",
+   "estado": "propuesto",
+   "palabras": [
+    "alarma de la ropa",
+    "etiqueta antirrobo",
+    "antirrobo",
+    "security tag",
+    "clothing alarm"
+   ]
+  },
+  {
+   "n": 4,
+   "tema": "La revolvedora de cemento",
+   "completo": "La revolvedora de cemento: por qué nunca deja de girar",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "241 mil, 67× (canal de 513 suscriptores, clip de 50 s)",
+   "ojo": "Nadie la ha explicado en largo",
+   "estado": "propuesto",
+   "palabras": [
+    "revolvedora",
+    "mezcladora de cemento",
+    "camion de cemento",
+    "cement mixer",
+    "concrete mixer"
+   ]
+  },
+  {
+   "n": 5,
+   "tema": "El gato hidráulico",
+   "completo": "El gato hidráulico: cómo levantas un carro con una mano",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "81 mil en un canal de 131 suscriptores (32×, 1,100 por hora)",
+   "ojo": "Pieza por Pieza sacó uno explicado el 26-nov (2 mil vistas)",
+   "estado": "propuesto",
+   "palabras": [
+    "gato hidraulico",
+    "hydraulic jack"
+   ]
+  },
+  {
+   "n": 6,
+   "tema": "El flexómetro",
+   "completo": "El flexómetro: por qué la uña de la punta está floja",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "409 mil, 126× (clip de 25 s)",
+   "ojo": "",
+   "estado": "propuesto",
+   "palabras": [
+    "flexometro",
+    "cinta metrica",
+    "tape measure"
+   ]
+  },
+  {
+   "n": 7,
+   "tema": "La olla exprés",
+   "completo": "La olla exprés: las piezas que evitan que explote",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "26 mil, 14×, subiendo a 1,700 por hora (Sin Protocolo)",
+   "ojo": "El taponcito de hule ya lo hizo Sin Protocolo el 24-nov; tomar la válvula o el seguro",
+   "estado": "propuesto",
+   "palabras": [
+    "olla expres",
+    "olla de presion",
+    "pressure cooker"
+   ]
+  },
+  {
+   "n": 8,
+   "tema": "La palanca de un carro automático",
+   "completo": "La palanca de un carro automático: qué mueve por dentro",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "117 mil en un canal de 106 suscriptores",
+   "ojo": "Tu video de la gasolina (carros) fue el peor en las dos redes",
+   "estado": "propuesto",
+   "palabras": [
+    "transmision automatica",
+    "palanca de cambios",
+    "automatic transmission"
+   ]
+  },
+  {
+   "n": 9,
+   "tema": "El candado de combinación",
+   "completo": "El candado de combinación",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "La chapa y la llave: 917 mil (Construyelo Wey, 14-nov)",
+   "ojo": "La chapa no; el candado es otro mecanismo",
+   "estado": "propuesto",
+   "palabras": [
+    "candado de combinacion",
+    "combination lock"
+   ]
+  },
+  {
+   "n": 10,
+   "tema": "La escalera eléctrica",
+   "completo": "La escalera eléctrica: por qué no se desploma",
+   "de_donde": "Radar 27-nov-2026",
+   "numero": "138 mil en dos días en un canal de 1.4 mil suscriptores (20×, 3 mil por hora); 259 mil en inglés",
+   "ojo": "Muy hecha este mes: 14 videos en YouTube en 30 días y solo uno pegó. TerpyCurioso2023 ya hizo los dientes del final. Solo con una pieza que no esté",
+   "estado": "propuesto",
+   "palabras": [
+    "escalera electrica",
+    "escalera mecanica",
+    "escalator"
+   ]
+  },
+  {
+   "n": 11,
+   "tema": "La lavadora",
+   "completo": "La lavadora: qué hace por dentro en cada ciclo",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "En inglés, 479 mil a 137× y 69 mil a 20× (Cutaway, 7.3 mil suscriptores)",
+   "ojo": "No salió ninguno en español",
+   "estado": "propuesto",
+   "palabras": [
+    "lavadora",
+    "washing machine"
+   ]
+  },
+  {
+   "n": 12,
+   "tema": "El torniquete del metro",
+   "completo": "El torniquete del metro: cómo sabe que ya pagaste",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "29 mil, 5.6× (TerpyCurioso2023, 21-nov)",
+   "ojo": "Señal chica; ya hay uno explicado",
+   "estado": "propuesto",
+   "palabras": [
+    "torniquete",
+    "turnstile"
+   ]
+  },
+  {
+   "n": 13,
+   "tema": "La caja de autocobro",
+   "completo": "La caja de autocobro: cómo sabe que metiste algo sin escanear",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "25 mil, 4.7× (TerpyCurioso2023, 23-nov)",
+   "ojo": "Señal chica; ya hay uno explicado",
+   "estado": "propuesto",
+   "palabras": [
+    "autocobro",
+    "self checkout",
+    "self-checkout"
+   ]
+  },
+  {
+   "n": 14,
+   "tema": "El futbolito de monedas",
+   "completo": "El futbolito de monedas: qué suelta las pelotas cuando pagas",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "75 mil, 10× (clip de 23 s, APRENDE CON CURIO)",
+   "ojo": "Nadie lo ha explicado por dentro",
+   "estado": "propuesto",
+   "palabras": [
+    "futbolito",
+    "foosball"
+   ]
+  },
+  {
+   "n": 15,
+   "tema": "La serie de luces de Navidad",
+   "completo": "La serie de luces de Navidad: por qué un foquito fundido apaga (o no) a los demás",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "En inglés, 73 mil, 55 mil y 39 mil (One Hidden Part, 339 suscriptores)",
+   "ojo": "De temporada: publicar antes de mediados de diciembre",
+   "estado": "propuesto",
+   "palabras": [
+    "luces de navidad",
+    "serie de luces",
+    "christmas lights"
+   ]
+  },
+  {
+   "n": 16,
+   "tema": "La barrera del tren",
+   "completo": "La barrera del tren: cómo sabe que viene el tren",
+   "de_donde": "Radar sin vidIQ 27-nov-2026",
+   "numero": "30 mil, 5.6× (TerpyCurioso2023, 22-nov)",
+   "ojo": "Señal chica",
+   "estado": "propuesto",
+   "palabras": [
+    "barrera del tren",
+    "paso a nivel",
+    "railroad crossing"
+   ]
+  },
+  {
+   "n": 17,
+   "tema": "El semáforo",
+   "completo": "El semáforo: cómo sabe que estás esperando",
+   "de_donde": "TikTok de otra cuenta, 27-nov-2026",
+   "numero": "205 mil en @desarmando.3d, cuenta de 145 seguidores (su normal: 700)",
+   "ojo": "En YouTube está muy hecho y no pega: 20 videos en 30 días, el mejor con 25 mil. Solo jaló en TikTok",
+   "estado": "propuesto",
+   "palabras": [
+    "semaforo",
+    "traffic light"
+   ]
+  },
+  {
+   "n": 18,
+   "tema": "La caja fuerte",
+   "completo": "La caja fuerte: por qué si la taladras se traba para siempre",
+   "de_donde": "descubrir, 27-nov-2026",
+   "numero": "En inglés, 217 mil a 35× (Bloop Explains, 446 suscriptores, clip de 46 s)",
+   "ojo": "No salió en español",
+   "estado": "propuesto",
+   "palabras": [
+    "caja fuerte",
+    "safe lock"
+   ]
+  },
+  {
+   "n": 19,
+   "tema": "La sierra para quitar el yeso",
+   "completo": "La sierra para quitar el yeso: por qué no corta la piel",
+   "de_donde": "descubrir, 27-nov-2026",
+   "numero": "En inglés, 104 mil (BlissfulHype, clip de 26 s)",
+   "ojo": "No salió en español",
+   "estado": "propuesto",
+   "palabras": [
+    "sierra de yeso",
+    "quitar el yeso",
+    "cast saw"
+   ]
+  },
+  {
+   "n": 21,
+   "tema": "El sacapuntas",
+   "completo": "El sacapuntas: qué tiene adentro",
+   "de_donde": "global (todo YouTube), 27-nov-2026",
+   "numero": "9.1 millones a 360× (Rey del Ranking, 9.4 mil suscriptores, clip de 36 s, 2-nov)",
+   "ojo": "Nadie lo ha explicado en largo; falta pasarlo por yt.js tema",
+   "estado": "propuesto",
+   "palabras": [
+    "sacapuntas",
+    "pencil sharpener"
+   ]
+  },
+  {
+   "n": 22,
+   "tema": "El hervidor de agua",
+   "completo": "El hervidor de agua: cómo sabe cuándo apagarse sin termómetro",
+   "de_donde": "global (todo YouTube), 27-nov-2026",
+   "numero": "22 mil a 15× (grado a grado, 81 suscriptores, 20-nov)",
+   "ojo": "Señal chica",
+   "estado": "propuesto",
+   "palabras": [
+    "hervidor",
+    "tetera electrica",
+    "electric kettle"
+   ]
+  },
+  {
+   "n": 20,
+   "tema": "El ancla de un barco",
+   "completo": "El ancla de un barco: cómo agarra el fondo",
+   "de_donde": "descubrir, 27-nov-2026",
+   "numero": "En inglés, 178 mil a 210× (motion C, 876 suscriptores, clip de 25 s)",
+   "ojo": "No es de casa ni de calle",
+   "estado": "propuesto",
+   "palabras": [
+    "ancla",
+    "anchor"
+   ]
+  },
+  {
+   "n": 23,
+   "tema": "La tostadora",
+   "completo": "La tostadora: cómo sabe cuándo botar el pan",
+   "de_donde": "Rivales, 27-nov-2026",
+   "numero": "14 mil en un día, 2.1× lo normal de su canal (Anatomía de las cosas, 1.4 mil suscriptores, 26-nov)",
+   "ojo": "Señal chica; ya hay uno explicado de 48 s. Falta pasarlo por yt.js tema",
+   "estado": "propuesto",
+   "palabras": [
+    "tostadora",
+    "toaster"
+   ]
+  }
+ ],
+ "hechos": [
+  {
+   "tema": "La máquina expendedora y la moneda falsa",
+   "publicado": "26-nov-2026"
+  },
+  {
+   "tema": "El agujero de tu bocina",
+   "publicado": "21-nov-2026"
+  },
+  {
+   "tema": "El cilindro de tu cargador",
+   "publicado": "18-nov-2026"
+  },
+  {
+   "tema": "La garra de la máquina de peluches",
+   "publicado": "22-nov-2026"
+  },
+  {
+   "tema": "El botón rojo de tu pavo",
+   "publicado": "26-nov-2026"
+  },
+  {
+   "tema": "El agujero de tu lata",
+   "publicado": "24-nov-2026"
+  },
+  {
+   "tema": "¿Por qué chispea tu taladro?",
+   "publicado": "25-nov-2026"
+  },
+  {
+   "tema": "La gasolina dentro de tu motor",
+   "publicado": "26-nov-2026"
+  }
+ ],
+ "descartados": [
+  {
+   "tema": "Los cables del elevador",
+   "porque": "No te convenció; pediste otra máquina. El guion quedó guardado en guiones/cables-del-elevador.md",
+   "cuando": "27-nov-2026"
+  },
+  {
+   "tema": "La máquina expendedora, parte 2 (y cualquier otra segunda parte)",
+   "porque": "No quieres segundas partes ni continuaciones de videos que ya hiciste",
+   "cuando": "27-nov-2026"
+  }
  ]
 }

@@ -216,15 +216,50 @@ for (const r of REDES) {
 despegues.sort((a, b) => b.por_hora - a.por_hora);
 
 // ───────── rivales y virales (los mide rivales.js cada 2 horas) ─────────
-let rivales = null;
+let rivales = null, catalogo = null;
+const bancoTodo = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')); } catch { return { temas: [] }; } })();
 try {
   const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8'));
-  const banco = JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')).temas;
-  rivales = { leido: rv.leido, canales: rv.canales.length, errores: rv.errores || [], temas: Object.fromEntries(banco.map(b => [b.n, b.tema])),
+  rivales = { leido: rv.leido, canales: rv.canales.length, errores: rv.errores || [], temas: Object.fromEntries(bancoTodo.temas.map(b => [b.n, b.tema])),
     recientes: rv.recientes.filter((x, i) => i < 40 || x.tema != null), virales: rv.virales.slice(0, 30) };
+  // Para «¿Ya está hecho?»: los últimos 30 Shorts de cada canal (nombre del canal aparte, para que pese menos)
+  if (rv.catalogo) catalogo = { leido: rv.leido, canales: rv.canales.map(c => ({ n: c.nombre, i: c.idioma, s: c.subs, m: c.mediana })), videos: rv.catalogo };
 } catch { /* todavía no hay rivales.json: la sección lo dice */ }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+// ───────── ideas: el banco de temas y el radar más nuevo (los pasa sincronizar_ideas.js desde la compu) ─────────
+let ideas = null;
+try {
+  const radar = fs.existsSync(path.join(AQUI, 'ideas', 'radar.md')) ? fs.readFileSync(path.join(AQUI, 'ideas', 'radar.md'), 'utf8') : null;
+  const radarInfo = fs.existsSync(path.join(AQUI, 'ideas', 'radar.json')) ? JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'radar.json'), 'utf8')) : null;
+  ideas = { actualizado: bancoTodo.actualizado || null, temas: bancoTodo.temas.map(({ palabras, ...t }) => t), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
+} catch { /* sin ideas */ }
+
+// ───────── comentarios de Instagram y YouTube (los lee comentarios.js cada 2 horas) ─────────
+let comentarios = null;
+try {
+  const cm = JSON.parse(fs.readFileSync(path.join(DATOS, 'comentarios.json'), 'utf8'));
+  const nombreDe = (red, id) => (videos.find(v => v.redes[red] && String(v.redes[red].id) === String(id)) || {}).nombre || null;
+  comentarios = { leido: cm.leido, errores: cm.errores || [], no_se_leen: cm.no_se_leen || [],
+    lista: cm.videos.flatMap(v => v.comentarios.map(c => ({ ...c, red: v.red, video: nombreDe(v.red, v.id) }))) };
+} catch { /* todavía no hay comentarios.json */ }
+
+// ───────── mejor hora: a qué hora del día (centro de México) suben más las vistas de cada red ─────────
+// De las mediciones de la nube: lo que subió entre dos mediciones seguidas (a lo más 2 horas de distancia), por hora, en la hora de en medio.
+const horaMx = ms => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hourCycle: 'h23' }).format(new Date(ms)));
+const mejorHora = { medidas_h: 0, redes: {} };
+const nubeTodas = serie.filter(p => !p.antes);
+if (nubeTodas.length > 1) mejorHora.medidas_h = Math.round((nubeTodas[nubeTodas.length - 1].t - nubeTodas[0].t) / 36e5);
+for (const r of REDES) {
+  const cubetas = Array.from({ length: 24 }, () => ({ suma: 0, n: 0 }));
+  const p = nubeTodas.filter(x => x[r] != null);
+  for (let i = 1; i < p.length; i++) {
+    const h = (p[i].t - p[i - 1].t) / 36e5; if (h <= 0.2 || h > 2) continue;
+    const c = cubetas[horaMx((p[i].t + p[i - 1].t) / 2)]; c.suma += (p[i][r] - p[i - 1][r]) / h; c.n++;
+  }
+  mejorHora.redes[r] = cubetas.map((c, h) => ({ h, por_hora: c.n ? Math.round(c.suma / c.n) : null, n: c.n }));
+}
+
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────
