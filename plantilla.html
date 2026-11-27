@@ -143,13 +143,13 @@
     text-decoration: none; font-size: 11.5px; font-weight: 800; -webkit-tap-highlight-color: transparent; }
   .pestanas a svg { width: 22px; height: 22px; }
   .pestanas a[aria-current="page"] { color: var(--amarillo); }
-  .pestanas a[aria-current="page"]::before { content: ""; position: absolute; top: -8px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--amarillo); }
+  .pestanas a[aria-current="page"]::before { content: ""; position: absolute; top: 1px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 8px var(--amarillo); }
   @media (min-width: 700px) {
-    .pestanas { position: static; display: flex; gap: 4px; padding: 5px; border: 1px solid var(--borde); border-radius: 999px; justify-self: start; background: var(--hundido); box-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
-    .pestanas a { flex-direction: row; gap: 7px; padding: 8px 16px; border-radius: 999px; font-size: 14px; }
+    .pestanas { position: static; display: flex; gap: 4px; padding: 5px; border: 1px solid var(--borde); border-radius: 999px; justify-self: start; background: var(--hundido); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); border-radius: 12px !important; }
+    .pestanas a { flex-direction: row; gap: 7px; padding: 8px 16px; border-radius: 8px; font-size: 14px; }
     .pestanas a svg { width: 18px; height: 18px; }
-    .pestanas a[aria-current="page"] { background: var(--amarillo); color: var(--tinta); }
-    .pestanas a[aria-current="page"]::before { display: none; }
+    .pestanas a[aria-current="page"] { background: var(--panel2); color: var(--amarillo); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+    .pestanas a[aria-current="page"]::before { position: static; display: inline-block; margin: 0; flex: none; }
   }
 
   /* Textos de sección */
@@ -227,16 +227,30 @@
     .consola > .canales, .consola > .leyenda-medidor { grid-column: 2; } .consola > .canales { grid-row: 1 / span 4; }
     .medidor { width: 30px; } .medidor i { height: 11px; } .canal .vistas { font-size: 20px; } }
   @media (prefers-reduced-motion: reduce) { .medidor i { transition: none; } }
+  /* Medidor horizontal (Videos, Rivales, Metas) */
+  .medidor-h { display: inline-flex; gap: 2px; padding: 3px; border-radius: 4px; background: #0B0C0D; vertical-align: middle; }
+  .medidor-h i { width: 6px; height: 10px; border-radius: 1.5px; background: var(--led-apagado); }
+  .medidor-h i.on.r { background: var(--led-rojo); box-shadow: 0 0 5px rgba(229, 72, 77, .5); }
+  .medidor-h i.on.n { background: var(--led-naranja); box-shadow: 0 0 5px rgba(238, 138, 14, .5); }
+  .medidor-h i.on.v { background: var(--led-verde); box-shadow: 0 0 5px rgba(61, 214, 140, .5); }
+  .med-fila { grid-column: 2 / -1; display: flex; align-items: center; gap: 10px; }
+  .med-fila .veces-txt { font-size: 12.5px; font-weight: 900; color: var(--texto2); font-variant-numeric: tabular-nums; }
+  .riv .veces .medidor-h { display: flex; margin-top: 6px; width: max-content; }
+  .riv .veces .medidor-h i { width: 4px; height: 8px; }
+  .meta-card .medidor-h { display: flex; width: 100%; justify-content: space-between; }
+  .meta-card .medidor-h i { flex: 1; height: 12px; }
 
   /* Despegando ahora: lo importante, en amarillo */
   .despegues:empty { display: none; }
-  .despegues { padding: 12px 14px; display: grid; gap: 4px; background: var(--amarillo); color: var(--tinta); }
-  .despegues h3 { margin: 0 0 2px; font-size: 15px; display: flex; align-items: center; gap: 7px; }
-  .despegue { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tinta); padding: 6px 4px; border-radius: 10px; font-weight: 800; }
-  .despegue:hover { background: rgba(13, 17, 29, .08); }
+  .despegues { padding: 12px 14px; display: grid; gap: 4px; }
+  .despegues h3 { margin: 0 0 2px; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--texto); }
+  .despegues h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led-verde); box-shadow: 0 0 8px var(--led-verde); }
+  .despegues h3 .ico { display: none; }
+  .despegue { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto); padding: 8px 6px; border-radius: 8px; font-weight: 800; }
+  .despegue:hover { background: rgba(255, 255, 255, .04); }
   .despegue .que { flex: 1; min-width: 0; font-size: 14.5px; }
-  .despegue .que small { display: block; font-size: 12.5px; font-weight: 700; opacity: .75; }
-  .despegues .pill { background: var(--tinta); color: var(--amarillo); }
+  .despegue .que small { display: block; font-size: 12.5px; font-weight: 700; color: var(--texto3); }
+  .despegues .pill { background: #0B0C0D; color: var(--led-verde); border-color: #1F4D36; }
 
   /* Gráficas */
   .graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
@@ -288,13 +302,14 @@
   .ficha-red svg.curva { width: 100%; height: 56px; display: block; }
 
   /* ───── Rivales ───── */
-  .riv-temas { display: grid; gap: 10px; padding: 14px 16px; background: var(--amarillo); color: var(--tinta); border: 1px solid var(--borde); border-radius: var(--r); box-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
-  .riv-temas h3 { margin: 0; font-size: 16px; }
+  .riv-temas { display: grid; gap: 10px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--borde); border-left: 3px solid var(--amarillo); border-radius: 0 var(--r) var(--r) 0; }
+  .riv-temas h3 { margin: 0; font-size: 16px; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+  .riv-temas h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 8px var(--amarillo); }
   .riv-temas ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-  .riv-temas li { font-size: 14px; font-weight: 700; line-height: 1.4; }
-  .riv-temas li b { font-weight: 1000; }
-  .riv-temas a { color: var(--tinta); }
-  .riv-temas .boton-accion { background: var(--tinta); color: var(--amarillo); }
+  .riv-temas li { font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--texto2); }
+  .riv-temas li b { font-weight: 900; color: var(--amarillo); }
+  .riv-temas a { color: var(--texto); }
+  .riv-temas .boton-accion { justify-self: start; }
   .nada { color: var(--texto3); }
   .riv-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .riv-lista { display: grid; padding: 4px 0; }
@@ -835,6 +850,13 @@ function pintaHace() {
 // Lo de la última hora contra lo normal de esa red (su promedio por hora en las últimas 24 horas medidas por la nube).
 // 12 luces: con el ritmo normal prenden 6 (hasta el naranja); al doble, 9 (entra el verde); a 4 veces, las 12; a la mitad, 3 (solo rojo).
 let VISITA = null; try { VISITA = JSON.parse(localStorage.getItem("ams-visto") || "null"); } catch {}
+// Medidor horizontal de 12 luces (Videos, Rivales, Metas): rojo a la izquierda, naranja en medio, verde a la derecha
+const nivelDeVeces = v => v == null || !(v > 0) ? 0 : Math.max(0, Math.min(12, Math.round(6 + 3 * Math.log2(v))));
+function medidorH(nivel, etiqueta) {
+  const m = el("span", "medidor-h"); m.setAttribute("role", "img"); if (etiqueta) { m.setAttribute("aria-label", etiqueta); m.title = etiqueta; }
+  for (let k = 1; k <= 12; k++) m.append(el("i", (k <= 4 ? "r" : k <= 8 ? "n" : "v") + (k <= nivel ? " on" : "")));
+  return m;
+}
 function medidorRed(d, r) {
   const x = d.redes[r], sin = { nivel: 0, veces: null };
   if (!x || !x.hora || !(x.hora.horas > 0)) return sin;
@@ -1104,6 +1126,7 @@ function dibujaTabla(d) {
   const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
   const ordenados = d.videos.slice().sort((a, b) => total(b) - total(a));
   const maxT = ordenados.length ? total(ordenados[0]) : 1;
+  const mediana = arr => { const s = arr.slice().sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
   ordenados.forEach((v, i) => {
     const fila = el("div", "vid"); fila.tabIndex = 0; fila.setAttribute("role", "link"); fila.id = "video-" + slug(v.nombre);
     fila.setAttribute("aria-label", v.nombre + ", " + fmt(total(v)) + " vistas");
@@ -1112,10 +1135,10 @@ function dibujaTabla(d) {
     const edad = v.publicado ? (Date.now() - Date.parse(v.publicado)) / 36e5 : null;
     const nom = el("div", "nom"); nom.append(document.createTextNode(v.nombre), el("small", null, edad == null ? "" : "salió " + (edad < 48 ? "hace " + Math.round(edad) + " h" : "el " + dia(v.publicado))));
     const tot = el("div", "tot num"); tot.append(cifra("span", null, total(v)), el("small", conHora && hora1 > 0 ? "sube" : null, conHora ? masC(hora1) + " en la hora" : "vistas"));
-    const med = el("div", "med"); med.setAttribute("aria-hidden", "true");
-    const T = total(v) || 1;
-    med.style.width = Math.max(6, total(v) / maxT * 100) + "%";
-    for (const r of REDES) { const x = v.redes[r]; if (!x || !x.vistas) continue; const s = el("i"); s.style.setProperty("--color", `var(--${r})`); s.style.flex = (x.vistas / T) + " 0 0"; med.append(s); }
+    const norm = mediana(ordenados.filter(o => o !== v).map(total)), veces = norm > 0 ? total(v) / norm : null;
+    const med = el("div", "med-fila");
+    med.append(medidorH(nivelDeVeces(veces), veces == null ? "" : "Sus vistas son " + veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces lo normal de tus videos"),
+      el("span", "veces-txt", veces == null ? "" : "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: veces < 10 ? 1 : 0 }) + " lo normal"));
     const r4 = el("div", "redes4");
     for (const r of REDES) {
       const x = v.redes[r], s = el("span"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
@@ -1269,6 +1292,7 @@ function tarjetaRival(x, rv) {
   const veces = el("div", "veces" + (x.outlier >= 10 ? " alto" : ""));
   veces.append(document.createTextNode(x.outlier != null ? (x.outlier >= 100 ? Math.round(x.outlier) : x.outlier) + "×" : "—"), el("small", null, "lo normal"));
   veces.title = "Sus vistas contra la mediana de su canal";
+  veces.append(medidorH(nivelDeVeces(x.outlier)));
   const a = el("a", "tit", sinHashtags(x.titulo)); a.title = x.titulo; a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
   const canal = el("div", "canal"); canal.append(document.createTextNode(x.canal)); if (x.idioma === "en") canal.append(el("span", "pill en", "inglés"));
   const datos = el("div", "datos");
@@ -1944,7 +1968,7 @@ function dibujaMetas(d) {
     if (!m) { c.append(el("div", "nota-meta", "Sin dato.")); return c; }
     const num = el("div", "meta-num num", compacto(m.meta)); num.append(el("small", null, unidad)); c.append(num);
     const pct = Math.max(0, Math.min(100, (m.actual - m.desde) / (m.meta - m.desde) * 100));
-    const barra = el("div", "barra-meta"), s = el("span"); s.style.width = pct.toFixed(1) + "%"; barra.append(s); barra.title = Math.round(pct) + " % del camino desde " + compacto(m.desde); c.append(barra);
+    c.append(medidorH(Math.round(pct / 100 * 12), Math.round(pct) + " % del camino desde " + compacto(m.desde)));
     const fila = (a, b) => { const r = el("div", "fila"); r.append(el("span", null, a), b); c.append(r); };
     fila("Vas en", cifra("b", "num", m.actual)); fila("Faltan", cifra("b", "num", m.faltan));
     if (m.por_dia != null && m.por_dia > 0) fila("Al día", cifra("b", "num", m.por_dia, true));
