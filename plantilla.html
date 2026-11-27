@@ -99,10 +99,10 @@
     background: linear-gradient(100deg, #FFFFFF 0%, #CFC6FF 40%, #F3A9C8 75%, #8FE3F2 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 14px rgba(93, 52, 208, .55)); }
   @media (min-width: 700px) { .palabra { font-size: 28px; } }
-  /* La pastilla: a qué hora se midió y cuándo es la próxima, en dos renglones */
-  .estado .horas { display: grid; line-height: 1.2; text-align: left; }
-  .estado #medido-h { color: var(--texto); font-weight: 700; font-size: 13px; }
-  .estado #proxima-h { color: var(--texto3); font-weight: 500; font-size: 11.5px; }
+  /* La pastilla: un cronómetro de cuánto falta para la siguiente medición */
+  .estado .horas { display: grid; line-height: 1.15; text-align: left; min-width: 74px; }
+  .estado #cuenta-et { color: var(--texto3); font-weight: 500; font-size: 11px; }
+  .estado #cuenta { color: var(--texto); font-family: var(--titulos); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   .estado { border-radius: 14px !important; padding: 6px 11px 6px 9px !important; }
   .sub { margin: -6px 0 0; color: var(--texto3); font-size: 13px; }
   .sub b { color: var(--texto2); font-weight: 600; }
@@ -272,7 +272,7 @@
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
     <span class="palabra" aria-hidden="true">Studio</span>
-    <div class="estado" id="estado" role="status">
+    <div class="estado" id="estado">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
         <g transform="rotate(-16 13 8)">
@@ -280,7 +280,7 @@
           <circle r="2.6" fill="currentColor"><animateMotion dur="2.6s" repeatCount="indefinite" path="M2 8a11 4.6 0 1 0 22 0a11 4.6 0 1 0 -22 0"/></circle>
         </g>
       </svg>
-      <span class="horas num"><span id="medido-h">Medido —</span><span id="proxima-h">Próxima —</span></span>
+      <span class="horas num"><span id="cuenta-et">Próxima en</span><span id="cuenta">–:––</span></span>
     </div>
   </header>
   <div class="avisos" id="avisos"></div>
@@ -462,15 +462,30 @@ function proxima() {
   for (let i = 0; i < 70; i++) { t.setUTCMinutes(t.getUTCMinutes() + 1); if (t.getUTCMinutes() === 7 || t.getUTCMinutes() === 37) return t.getTime(); }
   return null;
 }
+// La última corrida que ya debió pasar (minuto 7 o 37 hora universal, igual o antes que ahora).
+function ultimaCorrida() {
+  const t = new Date(); t.setUTCSeconds(0, 0);
+  for (let i = 0; i < 32; i++) { if (t.getUTCMinutes() === 7 || t.getUTCMinutes() === 37) return t.getTime(); t.setUTCMinutes(t.getUTCMinutes() - 1); }
+  return null;
+}
+// El cronómetro: cuánto falta para la siguiente medición. Cuando ya pasó la hora y los números nuevos no han llegado
+// (GitHub se atrasa unos minutos), dice «Actualizando…» y los busca cada 30 segundos hasta que lleguen.
+let ultimoIntento = 0;
+function cuenta() {
+  if (!window.DATOS) return;
+  const ahora = Date.now(), u = ultimaCorrida(), leido = Date.parse(DATOS.leido);
+  if (u && leido < u && ahora - u < 25 * 6e4) {
+    $("cuenta-et").textContent = "Actualizando"; $("cuenta").textContent = "…";
+    if (ahora - ultimoIntento > 30e3) { ultimoIntento = ahora; refresca(); }
+    return;
+  }
+  const falta = Math.max(0, (proxima() || ahora) - ahora), m = Math.floor(falta / 6e4), s = Math.floor(falta / 1e3) % 60;
+  $("cuenta-et").textContent = "Próxima en"; $("cuenta").textContent = m + ":" + String(s).padStart(2, "0");
+}
+setInterval(() => { if (document.visibilityState === "visible") cuenta(); }, 1000);
 function pintaHace() {
   const min = Math.round((Date.now() - Date.parse(DATOS.leido)) / 6e4);
-  // La hora en que se midió y la de la próxima corrida (hora del centro de México); si no es de hoy, lleva el día.
-  const corta = t => new Date(t).toLocaleTimeString("es-MX", { timeZone: ZONA, hour: "numeric", minute: "2-digit" });
-  const delDia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA });
-  const conDia = t => (delDia(t) === delDia(Date.now()) ? "" : new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric" }) + " ") + corta(t);
-  $("medido-h").textContent = "Medido " + conDia(DATOS.leido);
-  const p = proxima();
-  $("proxima-h").textContent = p ? "Próxima " + corta(p) : "";
+  cuenta();
   const e = $("estado");
   e.classList.toggle("viejo", min >= 45);
   e.classList.toggle("parado", min >= 120);
