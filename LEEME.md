@@ -12,6 +12,15 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 - `node rellenar_youtube.js` (solo en la compu, porque el permiso de YouTube Analytics se vence cada 7 días) vuelve a traer los días de YouTube; Analytics lleva de 1 a 3 días de atraso.
 - `node tablero.js --abierto` arma además `publicar/abierto.html` sin cifrar, para revisarlo en la compu. `publicar/` nunca se sube a este repositorio.
 - **Cambiar la contraseña:** cambiar `TABLERO_CLAVE` en `films/.env` y en los secretos (`gh secret set TABLERO_CLAVE --repo atomiccastle/atomic-castle-medicion`, con el valor por la entrada).
+- **Seguridad (revisada el 27-nov-2026 con el skill security-reviewer):**
+  - La contraseña nunca se guarda en el aparato: el navegador guarda una llave que no se puede sacar (`extractable: false`, en IndexedDB). Para eso la sal es fija (no es secreta) y el iv cambia en cada corrida. Los aparatos que tenían guardada la contraseña tal cual (versiones de antes) la usan una última vez y la borran.
+  - La página lleva reglas de seguridad (Content-Security-Policy) con la huella de su propio código: no corre nada más, no carga nada de otro sitio y no manda nada a otro lado.
+  - La letra Nunito (licencia OFL) va junto a la página, en `estaticos/`, con los íconos: ya no se le pide nada a Google en cada visita.
+  - Las piezas de GitHub (`checkout`, `setup-node`) están fijadas por su huella, y la huella del servidor SSH de GitHub está escrita en la corrida.
+  - Lo que queda: la contraseña es corta (nombre y año). Como cualquiera puede bajar la página cifrada y probar contraseñas, una de tres o cuatro palabras sueltas sería mucho más fuerte.
+- **Antes de publicar, `verificar.js` revisa la página** (que la contraseña abra los números, que cada red cuadre, que no haya negativos, que las reglas y su huella estén, que estén la letra y los íconos). Si algo falla, no se publica (se queda la anterior) y GitHub manda un correo. En la compu: `node verificar.js --todo`.
+- **Aviso por correo:** si una red no se pudo medir en las dos últimas corridas, la corrida se marca como fallida y GitHub manda un correo (uno por cada vez que algo se cae, no uno cada 30 minutos).
+- La página se pone al día sola sin recargarse: cuando lo que enseña pasa de 40 minutos, trae su versión nueva y la abre con la llave que ya tiene.
 - Publica con una llave que solo sirve para `atomiccastle/tablero` (secreto `TABLERO_LLAVE_PUBLICAR`; su otra mitad está en Settings → Deploy keys de ese repositorio).
 
 ## Qué hay aquí
@@ -19,7 +28,9 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 | Archivo | Qué es |
 |---|---|
 | `medir.js` | El programa que mide. Cada red con su entrada oficial, por separado |
-| `tablero.js` · `plantilla.html` · `nombres.json` | Arman el tablero cifrado (ver arriba) |
+| `tablero.js` · `plantilla.html` · `nombres.json` · `estaticos/` | Arman el tablero cifrado (ver arriba) |
+| `verificar.js` | Revisa el tablero antes de publicarlo |
+| `rellenar_youtube.js` | Trae los días de YouTube Analytics (solo en la compu) |
 | `.github/workflows/medir.yml` | El horario: cada 30 minutos, a los minutos 7 y 37 (hora universal) |
 | `datos/ultima.json` | La última medición completa, video por video |
 | `datos/historial.csv` | Una fila por hora: vistas y seguidores de cada red |

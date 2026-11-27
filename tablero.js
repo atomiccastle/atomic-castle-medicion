@@ -162,18 +162,29 @@ fs.mkdirSync(SALIDA, { recursive: true });
 
 const clave = llave('TABLERO_CLAVE');
 if (!clave || clave.length < 8) { console.error('ERROR: falta TABLERO_CLAVE (de 8 letras o más)'); process.exit(1); }
-const sal = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+// La sal es fija (no es secreta: solo hace que esta llave no sirva en otro lado). Así la llave que sale de la contraseña
+// es la misma en cada corrida y el navegador puede guardar esa llave, sin poder leerla, en lugar de guardar la contraseña.
+// El iv sí cambia en cada corrida, como debe ser con AES-GCM.
+const sal = crypto.createHash('sha256').update('atomic-master-studio/tablero/v1').digest().subarray(0, 16), iv = crypto.randomBytes(12);
 const k = crypto.pbkdf2Sync(clave, sal, ITERACIONES, 32, 'sha256');
 const c = crypto.createCipheriv('aes-256-gcm', k, iv);
 const cifrado = Buffer.concat([c.update(crudo), c.final(), c.getAuthTag()]);
 const caja = { v: 1, it: ITERACIONES, sal: sal.toString('base64'), iv: iv.toString('base64'), datos: cifrado.toString('base64') };
-fs.writeFileSync(path.join(SALIDA, 'index.html'), plantilla.replace('/*CAJA*/null', JSON.stringify(caja)));
+// Reglas de seguridad de la página (Content-Security-Policy): solo corre SU código (por su huella), solo carga lo que está
+// junto a ella y no manda nada a otro sitio. Las huellas se sacan aquí porque el código lleva dentro los números cifrados.
+const conReglas = html => {
+  const huella = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
+  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
+  return html.replace('<!--REGLAS-->', `<meta http-equiv="Content-Security-Policy" content="${reglas}">`);
+};
+fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));
 fs.writeFileSync(path.join(SALIDA, '.nojekyll'), '');
-// Los íconos (el logo del canal) van aparte, sin cifrar: son la marca, no números.
-for (const f of fs.readdirSync(path.join(AQUI, 'iconos'))) fs.copyFileSync(path.join(AQUI, 'iconos', f), path.join(SALIDA, f));
+// El logo, los íconos y la letra Nunito (licencia OFL, con su texto) van junto a la página, sin cifrar: son la marca, no números.
+for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(path.join(AQUI, 'estaticos', f), path.join(SALIDA, f));
 
 if (process.argv.includes('--abierto'))
-  fs.writeFileSync(path.join(SALIDA, 'abierto.html'), plantilla.replace('/*CAJA*/null', JSON.stringify({ abierto: crudo.toString('base64') })));
+  fs.writeFileSync(path.join(SALIDA, 'abierto.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify({ abierto: crudo.toString('base64') }))));
 
 console.log('tablero listo: ' + videos.length + ' videos, ' + serie.length + ' puntos por red, ' + Math.round(cifrado.length / 1024) + ' KB cifrados'
   + (videos.some(v => v.nuevo) ? '\nvideos sin nombre corto (agregarlos a nombres.json): ' + videos.filter(v => v.nuevo).map(v => v.nombre).join(' · ') : ''));

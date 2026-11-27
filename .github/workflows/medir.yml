@@ -1,5 +1,6 @@
-# Mide las cuatro redes de Atomic Castle cada hora y guarda los números en datos/.
-# Corre en GitHub, gratis, sin la compu y sin Claude. Las llaves están en Settings → Secrets and variables → Actions.
+# Mide las cuatro redes de Atomic Castle cada 30 minutos, guarda los números en datos/ y publica el tablero
+# Atomic Master Studio. Corre en GitHub, gratis, sin la compu y sin Claude.
+# Las llaves están en Settings → Secrets and variables → Actions.
 name: Medir las cuatro redes
 
 on:
@@ -20,8 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Piezas de GitHub fijadas por su huella (y no por su nombre), para que nadie pueda cambiarlas por otras.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020    # v4
         with:
           node-version: 22
       - name: Medir
@@ -43,23 +45,49 @@ jobs:
           git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase --autostash
           git push
-      # Arma el tablero cifrado y lo deja en el repositorio público atomiccastle/tablero (GitHub Pages).
-      # Allá solo va la página cifrada: sin la contraseña no se ve ningún número.
-      - name: Publicar el tablero
+      - name: Armar el tablero
+        id: armar
         if: always() && hashFiles('datos/ultima.json') != ''
         env:
           TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+        run: node tablero.js
+      # Antes de publicar: que la contraseña abra los números, que cada red cuadre y que las reglas de seguridad estén.
+      # Si algo falla, NO se publica (se queda la página anterior) y GitHub manda un correo.
+      - name: Revisar el tablero antes de publicarlo
+        id: revisar
+        if: always() && steps.armar.outcome == 'success'
+        env:
+          TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+        run: node verificar.js --todo
+      # Deja la página en el repositorio público atomiccastle/tablero (GitHub Pages). Allá solo va la página cifrada.
+      - name: Publicar el tablero
+        if: always() && steps.revisar.outcome == 'success'
+        env:
           LLAVE_PUBLICAR: ${{ secrets.TABLERO_LLAVE_PUBLICAR }}
         run: |
-          node tablero.js
           mkdir -p ~/.ssh
           printf '%s\n' "$LLAVE_PUBLICAR" > ~/.ssh/tablero
           chmod 600 ~/.ssh/tablero
+          # La huella del servidor de GitHub, fija (sacada de api.github.com/meta), para no hablar con un impostor.
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
           cd publicar
+          rm -f abierto.html
           git init -q -b main
           git config user.name "medicion-atomic"
           git config user.email "medicion-atomic@users.noreply.github.com"
           git add -A
           git commit -qm "Tablero $(date -u +%Y-%m-%dT%H:%MZ)"
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/tablero -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git push -qf git@github.com:atomiccastle/tablero.git main
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/tablero -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" git push -qf git@github.com:atomiccastle/tablero.git main
           rm -f ~/.ssh/tablero
+      # Si una red no se pudo medir en las DOS últimas corridas (y en la de antes sí), la corrida se marca como fallida
+      # para que GitHub mande UN correo por cada vez que algo se cae (no uno cada 30 minutos). El motivo queda en el registro.
+      - name: Avisar si una red se cayó
+        if: always() && hashFiles('datos/historial.csv') != ''
+        run: |
+          node -e '
+            const f = require("fs").readFileSync("datos/historial.csv", "utf8").trim().split("\n").slice(1).map(l => Number(l.split(",").pop()) || 0);
+            const [a, b, c] = f.slice(-3).reverse();
+            const u = JSON.parse(require("fs").readFileSync("datos/ultima.json", "utf8"));
+            if (a > 0 && b > 0 && !(c > 0)) { console.log("Una red falla desde hace dos corridas:\n  " + u.errores.join("\n  ")); process.exit(1); }
+            console.log(a > 0 ? "Hay errores, pero ya se avisó antes o es la primera vez: " + u.errores.join(" · ") : "Las cuatro redes se midieron bien.");
+          '

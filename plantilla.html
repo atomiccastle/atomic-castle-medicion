@@ -13,9 +13,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<!--REGLAS-->
 <style>
+  /* Nunito va junto a la página (licencia OFL: OFL-nunito.txt): sin pedirle nada a Google en cada visita. */
+  @font-face { font-family: "Nunito"; src: url("Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   /* Colores de «estilo/Paleta del canal.md» (versión seria): azul noche, azul pizarra, hueso, lavanda, nogal y el amarillo eléctrico
      solo para lo importante. Los de las redes salen de la misma paleta (cielo, nubes, nogal, lavanda), avivados lo justo para que
      se distingan entre sí, también para quien no ve bien los colores (comprobado con el validador de paletas). */
@@ -143,6 +144,7 @@
   .grafica svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
   .grafica .vacia { color: var(--texto3); font-size: 13px; padding: 40px 0; text-align: center; }
   .grafica .fuente { color: var(--texto3); font-size: 12px; margin: 1px 0 4px 18px; }
+  #nota-graficas { margin: -4px 0 10px; }
   #nota-graficas:empty { display: none; }
   .tip { position: absolute; pointer-events: none; background: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; z-index: 5; display: none; }
   .tip b { font-size: 13px; }
@@ -242,7 +244,7 @@
         <button type="button" data-h="0" aria-pressed="false">Todo</button>
       </span>
     </h2>
-    <p class="nota" id="nota-graficas" style="margin:-4px 0 10px"></p>
+    <p class="nota" id="nota-graficas"></p>
     <div class="graficas" id="graficas"></div>
   </section>
 
@@ -289,47 +291,79 @@ async function descomprime(bytes) {
   const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   return JSON.parse(await new Response(s).text());
 }
-async function abre(clave) {
-  if (CAJA && CAJA.abierto) return descomprime(b64(CAJA.abierto));
+// La contraseña NUNCA se guarda. De ella sale una llave (PBKDF2) que el navegador guarda «sin poder sacarla»
+// (extractable: false, en IndexedDB): sirve para abrir el tablero en este aparato, pero nadie puede leerla ni usarla en otro lado.
+let CAJA_ACTUAL = CAJA, LLAVE = null;
+const abreBD = () => new Promise((ok, mal) => { const r = indexedDB.open("atomic-tablero", 1); r.onupgradeneeded = () => r.result.createObjectStore("llaves"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+async function enBD(modo, accion) {
+  try { const db = await abreBD(); return await new Promise(ok => { const t = db.transaction("llaves", modo), q = accion(t.objectStore("llaves")); t.oncomplete = () => ok(q && q.result); t.onerror = () => ok(null); }); }
+  catch { return null; }
+}
+const llaveGuardada = () => enBD("readonly", s => s.get("llave"));
+const guardaLlave = k => enBD("readwrite", s => s.put(k, "llave"));
+async function olvida() {
+  try { localStorage.removeItem(GUARDA); sessionStorage.removeItem(GUARDA); } catch {}
+  await enBD("readwrite", s => s.delete("llave"));
+}
+async function sacaLlave(clave) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
-  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(CAJA.sal), iterations: CAJA.it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(CAJA.iv) }, k, b64(CAJA.datos));
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(CAJA.sal), iterations: CAJA.it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+}
+async function abreCon(k, caja) {
+  if (caja.abierto) return descomprime(b64(caja.abierto));
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(caja.iv) }, k, b64(caja.datos));
   return descomprime(new Uint8Array(claro));
 }
-const guardada = () => { try { return localStorage.getItem(GUARDA) || sessionStorage.getItem(GUARDA); } catch { return null; } };
-function guarda(clave, siempre) { try { (siempre ? localStorage : sessionStorage).setItem(GUARDA, clave); } catch {} }
-function olvida() { try { localStorage.removeItem(GUARDA); sessionStorage.removeItem(GUARDA); } catch {} }
-
-async function entra(clave, recordar) {
-  const d = await abre(clave);
-  if (clave) guarda(clave, recordar);
-  $("puerta").hidden = true; $("tablero").hidden = false;
-  window.DATOS = d; dibuja(d);
+function muestra(d) { $("puerta").hidden = true; $("tablero").hidden = false; window.DATOS = d; dibuja(d); }
+async function entraConClave(clave, recordar) {
+  const k = await sacaLlave(clave), d = await abreCon(k, CAJA);
+  LLAVE = k; if (recordar) await guardaLlave(k);
+  muestra(d);
 }
 $("forma").addEventListener("submit", async e => {
   e.preventDefault(); $("error").textContent = "Abriendo…";
-  try { await entra($("clave").value, $("recordar").checked); $("error").textContent = ""; }
+  try { await entraConClave($("clave").value, $("recordar").checked); $("error").textContent = ""; $("clave").value = ""; }
   catch { $("error").textContent = "Esa contraseña no abre el tablero."; $("clave").select(); }
 });
-$("salir").addEventListener("click", () => { olvida(); location.reload(); });
+$("salir").addEventListener("click", async () => { await olvida(); location.reload(); });
 
 (async () => {
   if (!CAJA) { $("error").textContent = "Esta página todavía no tiene números."; return; }
-  if (CAJA.abierto) return entra("", false);
-  // Una dirección con #clave=… abre directo (lo que va después de # no sale del aparato).
+  if (CAJA.abierto) return muestra(await abreCon(null, CAJA));
+  // Una dirección con #clave=… abre directo (lo que va después de # no sale del aparato) y se borra de la barra.
   const m = location.hash.match(/clave=([^&]+)/);
-  if (m) { history.replaceState(null, "", location.pathname + location.search); try { return await entra(decodeURIComponent(m[1]), true); } catch {} }
-  const g = guardada();
-  if (g) { try { return await entra(g, true); } catch { olvida(); } }
+  if (m) { history.replaceState(null, "", location.pathname + location.search); try { return await entraConClave(decodeURIComponent(m[1]), true); } catch {} }
+  const k = await llaveGuardada();
+  if (k) { try { LLAVE = k; return muestra(await abreCon(k, CAJA)); } catch { LLAVE = null; await olvida(); } }
+  // Las versiones de antes guardaban la contraseña tal cual: se usa una última vez para sacar la llave y se borra.
+  let vieja = null; try { vieja = localStorage.getItem(GUARDA) || sessionStorage.getItem(GUARDA); } catch {}
+  if (vieja) { try { await entraConClave(vieja, true); } catch {} try { localStorage.removeItem(GUARDA); sessionStorage.removeItem(GUARDA); } catch {} if (window.DATOS) return; }
   $("clave").focus();
 })();
 
-// La nube mide cada 30 minutos: si lo que se ve ya pasó de 40 minutos, la página se vuelve a cargar sola
-// (cada 5 minutos mientras está a la vista, y al volver a ella). GitHub tarda unos minutos en servir la página nueva.
+// La nube mide cada 30 minutos. Cuando lo que se ve ya pasó de 40 minutos, la página trae la versión nueva de sí misma
+// y la abre con la llave que ya tiene, sin recargarse (no vuelve a pedir la contraseña ni pierde dónde ibas).
+// GitHub tarda unos minutos en servir la página nueva; mientras, lo vuelve a intentar cada minuto.
 const CARGADA = Date.now();
-const viejoYa = () => window.DATOS && Date.now() - Date.parse(DATOS.leido) > 40 * 6e4 && Date.now() - CARGADA > 4 * 6e4;
-setInterval(() => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) location.reload(); }, 60e3);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !window.DATOS) return; if (viejoYa()) location.reload(); else pintaHace(); });
+const viejoYa = () => window.DATOS && Date.now() - Date.parse(DATOS.leido) > 40 * 6e4;
+let trayendo = false;
+async function refresca() {
+  if (trayendo || (!LLAVE && !CAJA_ACTUAL.abierto)) return;
+  trayendo = true;
+  try {
+    const r = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const m = (await r.text()).match(/const CAJA = (\{.*?\});/);
+    if (!m) return;
+    const c = JSON.parse(m[1]);
+    if ((c.datos || c.abierto) === (CAJA_ACTUAL.datos || CAJA_ACTUAL.abierto)) return;
+    const d = await abreCon(LLAVE, c);
+    CAJA_ACTUAL = c; window.DATOS = d; dibuja(d);
+  } catch { /* sin red o la página cambió de llave: se queda lo que hay y se intenta después */ }
+  finally { trayendo = false; }
+}
+setInterval(() => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); }, 60e3);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); });
 addEventListener("scroll", () => $("barra").classList.toggle("pegada", scrollY > 4), { passive: true });
 
 // ───────── dibujar ─────────
