@@ -19,7 +19,7 @@ concurrency:
 jobs:
   medir:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       # Piezas de GitHub fijadas por su huella (y no por su nombre), para que nadie pueda cambiarlas por otras.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4
@@ -42,13 +42,17 @@ jobs:
         run: node rivales.js
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-      # Comentarios de Instagram y YouTube: también cada 2 horas. Si falla, no detiene nada.
+      # Comentarios de Facebook, Instagram y YouTube, y los borradores de respuesta de Ultron: cada 2 horas. Si falla, no detiene nada.
       - name: Comentarios
         continue-on-error: true
         run: node comentarios.js
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       - name: Guardar los números
         if: always()
         run: |

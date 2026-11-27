@@ -239,8 +239,11 @@ let comentarios = null;
 try {
   const cm = JSON.parse(fs.readFileSync(path.join(DATOS, 'comentarios.json'), 'utf8'));
   const nombreDe = (red, id) => (videos.find(v => v.redes[red] && String(v.redes[red].id) === String(id)) || {}).nombre || null;
+  // Los borradores que escribe Ultron (comentarios.js → datos/borradores.json)
+  let bor = {}; try { bor = JSON.parse(fs.readFileSync(path.join(DATOS, 'borradores.json'), 'utf8')).borradores || {}; } catch {}
   comentarios = { leido: cm.leido, errores: cm.errores || [], no_se_leen: cm.no_se_leen || [],
-    lista: cm.videos.flatMap(v => v.comentarios.map(c => ({ ...c, red: v.red, video: nombreDe(v.red, v.id), enlace: c.enlace || v.enlace || null }))) };
+    lista: cm.videos.flatMap(v => v.comentarios.map(c => { const b = bor[v.red + ':' + c.id];
+      return { ...c, red: v.red, video: nombreDe(v.red, v.id), enlace: c.enlace || v.enlace || null, borrador: b && !c.contestado ? b.texto : null }; })) };
 } catch { /* todavía no hay comentarios.json */ }
 
 // ───────── Ultron del día (lo escribe Claude en la revisión diaria: ultron/dia.json) ─────────
