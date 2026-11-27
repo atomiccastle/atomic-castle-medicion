@@ -126,6 +126,57 @@
     .barra { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; }
     .barra img { width: 56px; height: 56px; border-radius: 15px; }
   }
+  /* Encabezado compacto: logo chico, «Atomic Studio», Ultron, el cronómetro y el botón de opciones */
+  .barra { gap: 9px; }
+  .barra img { width: 38px !important; height: 38px !important; border-radius: 11px !important; }
+  .nombre-corto, .palabra { font-size: 21px; }
+  .boton-cab { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 11px; cursor: pointer;
+    background: rgba(255, 255, 255, .05); border: 1px solid var(--borde-vidrio); color: var(--texto2); -webkit-tap-highlight-color: transparent;
+    transition: background .15s, color .15s, border-color .15s, transform .12s; }
+  .boton-cab:hover { background: rgba(255, 255, 255, .1); color: var(--texto); }
+  .boton-cab:active { transform: scale(.92); }
+  .boton-cab:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .boton-cab[aria-expanded="true"] { color: #fff; background: rgba(255, 59, 47, .18); border-color: rgba(255, 59, 47, .55); }
+  .boton-cab[aria-expanded="true"] svg { transform: rotate(60deg); }
+  .boton-cab svg { transition: transform .25s; }
+  .ultron-cab { background: #16181F; border-color: rgba(255, 59, 47, .4); }
+  .ultron-cab:hover { border-color: rgba(255, 59, 47, .8); background: #1E2129; }
+  .ultron-cab[aria-current="page"] { border-color: #FF3B2F; box-shadow: 0 0 0 1px rgba(255, 59, 47, .5), 0 0 14px -2px rgba(255, 59, 47, .7); }
+  .ultron-cab .u-ojos { filter: drop-shadow(0 0 5px rgba(255, 59, 47, .5)); }
+  .estado { margin-left: auto; }
+  /* El menú de opciones: cuelga del borde derecho de la barra */
+  .menu-opciones { position: absolute; top: calc(100% - 4px); right: 12px; width: min(300px, calc(100vw - 24px)); z-index: 30; padding: 6px;
+    background: #101218; border: 1px solid rgba(255, 59, 47, .35); border-radius: 14px;
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .03) inset; animation: op-entra .16s ease-out; }
+  @keyframes op-entra { from { opacity: 0; transform: translateY(-6px); } }
+  .menu-opciones button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 11px; border: 0; border-radius: 10px; background: none;
+    color: var(--texto); font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; }
+  .menu-opciones button:hover, .menu-opciones button:focus-visible { background: rgba(255, 59, 47, .1); outline: none; }
+  .menu-opciones .op-txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+  .menu-opciones small { color: var(--texto3); font-size: 12px; font-weight: 500; }
+  .menu-opciones .op-peligro { color: #FF8A80; }
+  .op-linea { height: 1px; margin: 5px 8px; background: rgba(255, 255, 255, .08); }
+  .interruptor { flex: none; position: relative; width: 36px; height: 21px; border-radius: 999px; background: #2A2E37; border: 1px solid #3A3F4B; transition: background .18s, border-color .18s; }
+  .interruptor::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #9AA0AC; transition: transform .18s, background .18s; }
+  [aria-checked="true"] > .interruptor { background: rgba(255, 59, 47, .35); border-color: #FF3B2F; }
+  [aria-checked="true"] > .interruptor::after { transform: translateX(15px); background: #fff; box-shadow: 0 0 8px rgba(255, 59, 47, .8); }
+  @media (max-width: 400px) {
+    .barra { gap: 7px; }
+    .barra img { width: 34px !important; height: 34px !important; border-radius: 10px !important; }
+    .nombre-corto, .palabra { font-size: 18px; }
+    .boton-cab { width: 33px; height: 33px; border-radius: 10px; }
+    .estado #cuenta-et { display: none; }
+    .estado .horas { min-width: 44px; }
+    .estado { padding: 5px 8px 5px 6px !important; }
+  }
+  @media (max-width: 360px) { .nombre-corto, .palabra { font-size: 16.5px; } .orbita { display: none; } }
+  @media (min-width: 700px) {
+    .barra { gap: 12px; }
+    .barra img { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
+    .nombre-corto, .palabra { font-size: 24px; }
+    .boton-cab { width: 40px; height: 40px; border-radius: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .menu-opciones { animation: none; } .boton-cab svg { transition: none; } }
   .salir { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .04); border: 1px solid var(--borde-vidrio); border-radius: 999px;
     padding: 7px 13px; color: var(--texto2); font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
   .salir:hover, .salir:focus-visible { background: rgba(255, 255, 255, .1); color: var(--texto); }
@@ -592,6 +643,7 @@
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
     <span class="nombre-corto" aria-hidden="true"><span class="atomic">Atomic</span> <span class="palabra">Studio</span></span>
+    <a class="boton-cab ultron-cab" id="ultron-cab" href="#ultron" aria-label="Ultron" title="Ultron"></a>
     <div class="estado" id="estado">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
@@ -601,6 +653,18 @@
         </g>
       </svg>
       <span class="horas num"><span id="cuenta-et">Próxima en</span><span id="cuenta">–:––</span></span>
+    </div>
+    <button class="boton-cab" id="opciones" type="button" title="Opciones" aria-label="Opciones" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-opciones">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.6-.9 3.4.9 2.5 2.5a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.5a1.7 1.7 0 0 0-1 2.5c.9 1.6-.9 3.4-2.5 2.5a1.7 1.7 0 0 0-2.6 1.1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1.1c-1.6.9-3.4-.9-2.5-2.5a1.7 1.7 0 0 0-1-2.5c-1.8-.5-1.8-3 0-3.5a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.4 2.5-2.5a1.7 1.7 0 0 0 2.6-1.1z"/><path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/></svg>
+    </button>
+    <div class="menu-opciones" id="menu-opciones" role="menu" aria-label="Opciones" hidden>
+      <button type="button" role="menuitemcheckbox" id="op-exacto" aria-checked="false"><span class="op-txt">Números exactos<small>10,613,631 en vez de 10.6M</small></span><span class="interruptor" aria-hidden="true"></span></button>
+      <button type="button" role="menuitemcheckbox" id="op-oculto" aria-checked="false"><span class="op-txt">Ocultar el número grande<small>Para enseñar la pantalla</small></span><span class="interruptor" aria-hidden="true"></span></button>
+      <div class="op-linea" role="separator"></div>
+      <button type="button" role="menuitem" id="op-recargar"><span class="op-txt">Recargar<small>Trae la versión más nueva</small></span></button>
+      <button type="button" role="menuitem" id="op-celebrar"><span class="op-txt">Ver una celebración<small>El festejo de una meta, de ejemplo</small></span></button>
+      <div class="op-linea" role="separator"></div>
+      <button type="button" role="menuitem" id="op-olvidar" class="op-peligro"><span class="op-txt">Olvidar la contraseña<small>En este aparato</small></span></button>
     </div>
   </header>
 
@@ -760,6 +824,33 @@ $("salir").addEventListener("click", async () => { await olvida(); location.relo
 // El logo recarga la página pidiéndole a GitHub la versión más nueva (sin la copia guardada del navegador).
 const recargaFresca = () => { $("recargar").classList.add("cargando"); location.href = location.pathname + "?v=" + Date.now(); };
 $("recargar").addEventListener("click", e => { e.preventDefault(); recargaFresca(); });
+// Ultron junto al nombre: lleva a su sección
+$("ultron-cab").append(ojosUltron(24));
+const marcaUltron = () => { if (location.hash === "#ultron") $("ultron-cab").setAttribute("aria-current", "page"); else $("ultron-cab").removeAttribute("aria-current"); };
+addEventListener("hashchange", marcaUltron); marcaUltron();
+// El menú de opciones del encabezado
+const OPC = $("opciones"), MENU = $("menu-opciones");
+const pintaOpciones = () => { $("op-exacto").setAttribute("aria-checked", String(PREF.exacto)); $("op-oculto").setAttribute("aria-checked", String(PREF.oculto)); };
+function abreMenu(si) {
+  MENU.hidden = !si; OPC.setAttribute("aria-expanded", String(si));
+  if (si) { pintaOpciones(); MENU.querySelector("button").focus(); }
+}
+OPC.addEventListener("click", e => { e.stopPropagation(); abreMenu(MENU.hidden); });
+document.addEventListener("click", e => { if (!MENU.hidden && !MENU.contains(e.target)) abreMenu(false); });
+document.addEventListener("keydown", e => {
+  if (MENU.hidden) return;
+  if (e.key === "Escape") { abreMenu(false); OPC.focus(); }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); const b = [...MENU.querySelectorAll("button")], i = b.indexOf(document.activeElement);
+    b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus();
+  }
+});
+const cambiaPref = k => { PREF[k] = !PREF[k]; guardaPref(); pintaOpciones(); if (window.DATOS) dibuja(DATOS); };
+$("op-exacto").addEventListener("click", () => cambiaPref("exacto"));
+$("op-oculto").addEventListener("click", () => cambiaPref("oculto"));
+$("op-recargar").addEventListener("click", () => { abreMenu(false); recargaFresca(); });
+$("op-celebrar").addEventListener("click", () => { abreMenu(false); celebra([{ id: "demo", tipo: "seguidores", red: "instagram", hito: 5000, cuando: new Date().toISOString(), demo: true }]); });
+$("op-olvidar").addEventListener("click", async () => { await olvida(); location.reload(); });
 if (/[?&]v=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
 
 (async () => {
