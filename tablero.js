@@ -21,7 +21,7 @@ let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } ca
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
 
 const DIAS_POR_HORA = 7;          // cuántos días de puntos por hora se guardan por video (lo de antes, un punto por día)
-const ITERACIONES = 250000;
+const ITERACIONES = 600000;      // lo que recomienda OWASP para PBKDF2-SHA256: hace más lento adivinar la contraseña
 
 // ───────── leer ─────────
 const leeCsv = f => {
