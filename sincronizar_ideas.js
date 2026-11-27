@@ -54,4 +54,13 @@ if (radares.length) {
   fs.copyFileSync(path.join(ORIGEN, radares[0].f), path.join(AQUI, 'ideas', 'radar.md'));
   fs.writeFileSync(path.join(AQUI, 'ideas', 'radar.json'), JSON.stringify({ archivo: radares[0].f, cambiado: new Date(radares[0].t).toISOString() }, null, 1));
 }
+// Las listas de canales rivales: el radar de los lunes agrega canales a las del skill; aquí se copian para rivales.js
+const LISTAS = 'C:/Users/ev3re/.claude/skills/crecimiento-canal/references';
+let canalesCambio = false;
+for (const f of ['canales.txt', 'canales-ingles.txt']) {
+  const de = path.join(LISTAS, f), a = path.join(AQUI, 'rivales', f);
+  if (!fs.existsSync(de)) continue;
+  const nuevo = fs.readFileSync(de, 'utf8'); if (!fs.existsSync(a) || fs.readFileSync(a, 'utf8') !== nuevo) { fs.writeFileSync(a, nuevo); canalesCambio = true; }
+}
+if (canalesCambio) console.log('listas de canales rivales: copiadas (cambiaron)');
 console.log('ideas: ' + temas.length + ' temas en el banco (' + temas.filter(t => t.estado !== 'propuesto').length + ' no propuestos), ' + hechos.length + ' hechos, ' + descartados.length + ' descartados; radar: ' + (radares[0] ? radares[0].f : 'ninguno'));
