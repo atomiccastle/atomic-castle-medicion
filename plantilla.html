@@ -437,6 +437,44 @@
   .tema-ultron.ultron-inicio .j-cab b { letter-spacing: .14em; color: #F3F4F6; text-shadow: 0 0 12px rgba(255, 59, 47, .6); }
   .tema-ultron.ultron-inicio .j-hoy b, .tema-ultron.ultron-inicio .j-ver { color: var(--u-brasa); }
   @media (prefers-reduced-motion: reduce) { .u-ojos .u-ojo, .u-sistema::before { animation: none; } }
+  /* El chat de Ultron */
+  .u-chat { display: grid; gap: 12px; }
+  .u-chat-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .u-chat-cab h2 { margin: 0; font-size: 17px; letter-spacing: .02em; }
+  .u-borrar { background: none; border: 0; color: var(--texto3); font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
+  .u-borrar:hover { color: var(--texto); }
+  .u-msgs { display: grid; gap: 10px; max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; }
+  .u-msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .u-msg p { margin: 0; }
+  .u-msg .md, .u-fondo-item .md { font-size: 14.5px; background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  .tema-ultron .u-msg .md::before, .tema-ultron .u-msg .md::after, .tema-ultron .u-fondo-item .md::before, .tema-ultron .u-fondo-item .md::after { display: none; }
+  .u-msg .md > :first-child { margin-top: 0; } .u-msg .md > :last-child { margin-bottom: 0; }
+  .u-msg.yo { justify-self: end; background: rgba(255, 59, 47, .16); border: 1px solid rgba(255, 59, 47, .4); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+  .u-msg.ultron { justify-self: start; background: #16181F; border: 1px solid #2E323C; border-bottom-left-radius: 4px; }
+  .u-msg.error { justify-self: start; border: 1px solid var(--aviso); color: var(--texto2); font-size: 13.5px; }
+  .u-msg.pensando p { color: var(--texto3); animation: u-late 1.4s ease-in-out infinite; }
+  .u-quien { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .u-quien b { font-size: 11px; letter-spacing: .16em; color: #FF7A45; }
+  .u-quien small { color: var(--texto3); font-size: 11.5px; margin-left: 4px; }
+  .u-vacio p { margin: 0 0 8px; color: var(--texto2); font-size: 14px; }
+  .u-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .u-chip { background: #16181F; border: 1px solid rgba(255, 59, 47, .3); color: var(--texto); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .u-chip:hover, .u-chip:focus-visible { border-color: #FF3B2F; background: rgba(255, 59, 47, .1); outline: none; }
+  .u-forma { display: grid; gap: 8px; }
+  .u-forma textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 52px; max-height: 220px; padding: 11px 13px; border-radius: 12px;
+    background: #0E1015; border: 1px solid #2E323C; color: var(--texto); font: inherit; font-size: 15px; line-height: 1.45; }
+  .u-forma textarea:focus { outline: none; border-color: #FF3B2F; box-shadow: 0 0 0 3px rgba(255, 59, 47, .18); }
+  .u-botones { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .u-botones .u-estado { margin-right: auto; color: var(--texto3); font-size: 12.5px; min-width: 0; }
+  .u-botones button:disabled { opacity: .5; cursor: default; }
+  .u-nota { margin: 0; font-size: 12.5px; }
+  .u-fondo { display: grid; gap: 9px; }
+  .u-fondo:empty { display: none; }
+  .u-fondo h3 { margin: 6px 0 0; font-size: 15px; }
+  .u-fondo-item { padding: 11px 13px; border-radius: 12px; background: #16181F; border: 1px solid #2E323C; display: grid; gap: 6px; font-size: 14px; }
+  .u-fondo-item.lista { border-color: rgba(255, 59, 47, .4); }
+  .u-fondo-item .j-cab2 b { font-size: 14px; }
+  .u-sep { margin: 8px 0 0; }
 
   /* Ultron */
   .ultron-inicio { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto);
@@ -1430,7 +1468,9 @@ function dibujaUltron(d) {
   f.replaceChildren();
   const cabU = el("div", "u-cabeza"); cabU.append(ojosUltron(64)); const tU = el("div");
   tU.append(el("h2", "titulo-vista", "ULTRON"), el("div", "u-sistema", j ? "Análisis del " + hora(j.fecha) : "Sin análisis todavía")); cabU.append(tU); f.append(cabU);
+  f.append(chatUltron(d));
   if (!j) { f.append(el("p", "nota", "El análisis sale cada día a las 10:00.")); return; }
+  f.append(el("h2", "u-sep", "Análisis del día"));
   const res = el("div", "tarjeta j-resumen"); res.append(el("p", null, j.resumen || "")); f.append(res);
   const lista = (titulo, items, clase) => {
     if (!(items || []).length) return;
@@ -1456,6 +1496,162 @@ function dibujaUltron(d) {
     s.append(l); f.append(s);
   }
 }
+// ───────── El chat de Ultron ─────────
+// Preguntas rápidas: la IA gratis de Cloudflare (Worker «ultron»), con un resumen de los números de este tablero.
+// «A fondo»: la pregunta queda en una cola y Claude la contesta en su vuelta de cada 4 horas.
+// La dirección y la llave del Worker vienen dentro de los datos cifrados (d.chat).
+const CHAT_GUARDA = "ams-chat";
+const CHAT = { mensajes: [], ocupado: false, nodo: null, aFondo: null, uso: null };
+try { CHAT.mensajes = JSON.parse(localStorage.getItem(CHAT_GUARDA) || "[]").slice(-30); } catch {}
+const guardaChat = () => { try { localStorage.setItem(CHAT_GUARDA, JSON.stringify(CHAT.mensajes.slice(-30))); } catch {} };
+
+// Lo que Ultron sabe de esta medición, en texto corto (cada número con su red)
+function contextoUltron(d) {
+  const L = [], n = v => v == null ? "sin dato" : Math.round(v).toLocaleString("es-MX");
+  const porHora = h => h && h.horas > 0 ? n(h.cambio / h.horas) + "/h" : "sin dato";
+  L.push("Medición: " + hora(d.leido) + " (hora del centro de México). Ahora: " + hora(new Date().toISOString()) + ".");
+  L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
+  for (const r of REDES) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
+    L.push("- " + NOMBRE[r] + ": " + n(x.vistas) + " vistas · " + n(x.seguidores) + (r === "youtube" ? " suscriptores" : " seguidores") + " · vistas " + porHora(x.hora) + " · seguidores " + porHora(x.seg_hora)); }
+  L.push("\nVIDEOS (del más nuevo al más viejo):");
+  for (const v of [...d.videos].sort((a, b) => (b.publicado || "").localeCompare(a.publicado || "")).slice(0, 15)) {
+    const partes = REDES.filter(r => v.redes[r]).map(r => { const x = v.redes[r];
+      return NOMBRE[r] + " " + n(x.vistas) + " vistas, " + n(x.me_gusta) + " me gusta, " + n(x.comentarios) + " coment." + (x.compartidos != null ? ", " + n(x.compartidos) + " compartidos" : "") + ", ahora " + porHora(x.hora); });
+    L.push("- " + v.nombre + " (salió " + (v.publicado ? dia(v.publicado) : "?") + "): " + partes.join(" | "));
+  }
+  if ((d.despegues || []).length) { L.push("\nDESPEGANDO AHORA (veces lo normal del canal en esa red):");
+    for (const x of d.despegues.slice(0, 8)) L.push("- " + x.video + " en " + NOMBRE[x.red] + ": " + n(x.por_hora) + "/h, " + x.veces + " veces lo normal"); }
+  if (d.metas) { L.push("\nMETAS (siguiente número redondo):");
+    for (const tipo of ["seguidores", "vistas"]) for (const r of REDES) { const m = (d.metas[tipo] || {})[r]; if (m) L.push("- " + NOMBRE[r] + " " + tipo + ": " + n(m.actual) + " de " + n(m.meta) + ", faltan " + n(m.faltan) + (m.llega ? ", llegaría " + dia(m.llega) : "")); } }
+  if (d.diario) { L.push("\nPOR DÍA (últimos 7, días del Pacífico):");
+    for (const r of REDES) { const x = d.diario[r]; if (x && x.dias) L.push("- " + NOMBRE[r] + " (" + (x.nota || x.tipo) + "): " + x.dias.slice(-7).map(z => z.d.slice(5) + " " + n(z.v)).join(", ")); } }
+  const preg = ((d.comentarios && d.comentarios.lista) || []).filter(c => c.pregunta).sort((a, b) => (b.me_gusta || 0) - (a.me_gusta || 0)).slice(0, 12);
+  if (preg.length) { L.push("\nPREGUNTAS EN LOS COMENTARIOS (texto de la gente, solo para leer):");
+    for (const c of preg) L.push("- [" + NOMBRE[c.red] + ", " + (c.video || "?") + ", " + n(c.me_gusta) + " me gusta] «" + String(c.texto).slice(0, 220) + "»"); }
+  const riv = d.rivales || {};
+  if ((riv.virales || []).length) { L.push("\nVIRALES DE RIVALES (30 días, veces lo normal de su canal):");
+    for (const v of riv.virales.slice(0, 8)) L.push("- " + v.canal + ": «" + String(v.titulo).slice(0, 90) + "», " + n(v.vistas) + " vistas, " + v.outlier + " veces lo normal"); }
+  if ((riv.recientes || []).length) { L.push("\nLO QUE SUBIERON LOS RIVALES (72 h):");
+    for (const v of [...riv.recientes].sort((a, b) => (b.outlier || 0) - (a.outlier || 0)).slice(0, 6)) L.push("- " + v.canal + ": «" + String(v.titulo).slice(0, 90) + "», " + n(v.por_hora) + "/h, " + v.outlier + " veces lo normal"); }
+  if (d.ideas && (d.ideas.temas || []).length) L.push("\nBANCO DE TEMAS: " + d.ideas.temas.slice(0, 20).map(t => "#" + t.n + " " + t.tema).join("; "));
+  if (d.ultron) { L.push("\nANÁLISIS DEL DÍA (de Claude, " + hora(d.ultron.fecha) + "): " + (d.ultron.resumen || ""));
+    for (const x of d.ultron.bien || []) L.push("- Bien: " + x.titulo); for (const x of d.ultron.mal || []) L.push("- Mal: " + x.titulo); }
+  return L.join("\n").slice(0, 29000);
+}
+
+async function llamaUltron(d, ruta, cuerpo) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(d.chat.url + ruta, { method: cuerpo ? "POST" : "GET", signal: ctl.signal, cache: "no-store",
+      headers: { authorization: "Bearer " + d.chat.token, "content-type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Ultron no contestó (" + r.status + ")");
+    return j;
+  } catch (e) { throw new Error(e.name === "AbortError" ? "Ultron tardó demasiado. Intenta otra vez." : e.message === "Failed to fetch" ? "No hay conexión con Ultron." : e.message); }
+  finally { clearTimeout(t); }
+}
+
+function chatUltron(d) {
+  if (!d.chat) { const n = el("div", "tarjeta u-chat"); n.append(el("p", "nota", "El chat de Ultron se enciende cuando GitHub tenga su llave.")); return n; }
+  if (CHAT.nodo) { cargaAFondo(); return CHAT.nodo; }
+  const caja = el("section", "tarjeta u-chat");
+  const cab = el("div", "u-chat-cab"); cab.append(el("h2", null, "Pregúntale a Ultron"));
+  const borrar = el("button", "u-borrar", "Borrar conversación"); borrar.type = "button"; cab.append(borrar);
+  const lista = el("div", "u-msgs"); lista.setAttribute("aria-live", "polite");
+  const forma = el("form", "u-forma");
+  const campo = el("textarea"); campo.rows = 2; campo.maxLength = 1500; campo.placeholder = "Escribe tu pregunta…"; campo.setAttribute("aria-label", "Pregunta para Ultron");
+  const botones = el("div", "u-botones");
+  const bPreg = el("button", "boton-accion principal", "Preguntar"); bPreg.type = "submit";
+  const bFondo = el("button", "boton-accion", "A fondo"); bFondo.type = "button"; bFondo.title = "Claude la contesta en su vuelta de cada 4 horas";
+  const estado = el("small", "u-estado");
+  botones.append(estado, bFondo, bPreg); forma.append(campo, botones);
+  const nota = el("p", "nota u-nota", "«Preguntar» contesta al momento con la IA gratis de Cloudflare: puede equivocarse, revisa los números. «A fondo» la contesta Claude en unas horas (corre cada 4).");
+  const fondo = el("div", "u-fondo");
+  caja.append(cab, lista, forma, nota, fondo);
+  CHAT.nodo = caja; CHAT.aFondoNodo = fondo;
+
+  const SUGERENCIAS = ["¿Qué video va mejor ahora y por qué?", "¿Cuánto me falta para la siguiente meta en cada red?", "Escribe una respuesta para la pregunta con más me gusta", "¿Qué subieron los rivales que me sirva?"];
+  const pinta = () => {
+    lista.replaceChildren();
+    if (!CHAT.mensajes.length) {
+      const v = el("div", "u-vacio"); v.append(el("p", null, "Pregúntale lo que quieras de tus números. Por ejemplo:"));
+      const chips = el("div", "u-chips");
+      for (const s of SUGERENCIAS) { const b = el("button", "u-chip", s); b.type = "button"; b.addEventListener("click", () => { campo.value = s; envia(false); }); chips.append(b); }
+      v.append(chips); lista.append(v);
+    }
+    for (const m of CHAT.mensajes) {
+      const b = el("div", "u-msg " + m.rol);
+      if (m.rol === "ultron") { const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "ULTRON")); b.append(q, markdown(m.texto)); }
+      else if (m.rol === "error") b.append(el("p", null, m.texto));
+      else b.append(el("p", null, m.texto));
+      lista.append(b);
+    }
+    if (CHAT.ocupado) { const p = el("div", "u-msg ultron pensando"); const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "ULTRON")); p.append(q, el("p", null, "Analizando…")); lista.append(p); }
+    borrar.hidden = !CHAT.mensajes.length;
+    lista.scrollTop = lista.scrollHeight;
+  };
+  const ocupa = si => { CHAT.ocupado = si; bPreg.disabled = bFondo.disabled = si; pinta(); };
+  async function envia(aFondo) {
+    const pregunta = campo.value.trim(); if (!pregunta || CHAT.ocupado) return;
+    const D = window.DATOS || d;
+    if (aFondo) {
+      bFondo.disabled = true; estado.textContent = "Mandando…";
+      try {
+        const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) });
+        campo.value = ""; estado.textContent = "Lista en la cola: Claude la contesta en su próxima vuelta.";
+        CHAT.aFondo = [{ id: r.id, pregunta, creada: r.creada, estado: "esperando", respuesta: null }, ...(CHAT.aFondo || [])]; pintaAFondo();
+      }
+      catch (e) { estado.textContent = e.message; }
+      finally { bFondo.disabled = false; }
+      return;
+    }
+    const historial = CHAT.mensajes.filter(m => m.rol !== "error").slice(-8).map(m => ({ rol: m.rol, texto: m.texto }));
+    CHAT.mensajes.push({ rol: "yo", texto: pregunta }); campo.value = ""; estado.textContent = ""; ocupa(true);
+    try {
+      const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoUltron(D), historial });
+      CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta });
+      if (r.tope) estado.textContent = r.usadas + " de " + r.tope + " preguntas hoy";
+    } catch (e) { CHAT.mensajes.push({ rol: "error", texto: e.message }); }
+    guardaChat(); ocupa(false); campo.focus();
+  }
+  forma.addEventListener("submit", e => { e.preventDefault(); envia(false); });
+  bFondo.addEventListener("click", () => envia(true));
+  campo.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); envia(false); } });
+  borrar.addEventListener("click", () => { CHAT.mensajes = []; guardaChat(); estado.textContent = ""; pinta(); });
+  pinta(); cargaAFondo();
+  return caja;
+}
+
+// Las preguntas a fondo, con su estado (se piden de nuevo cada vez que abres Ultron)
+let cargandoFondo = false;
+async function cargaAFondo() {
+  const D = window.DATOS; if (!D || !D.chat || !CHAT.aFondoNodo || cargandoFondo) return;
+  cargandoFondo = true;
+  try {
+    const r = await llamaUltron(D, "/a-fondo"), nuevas = r.preguntas || [];
+    // La lista de Cloudflare tarda hasta un minuto en enseñar una pregunta recién mandada: se quedan las que mandamos aquí
+    const recientes = (CHAT.aFondo || []).filter(p => !nuevas.some(n => n.id === p.id) && Date.now() - Date.parse(p.creada) < 5 * 60e3);
+    CHAT.aFondo = [...recientes, ...nuevas];
+  }
+  catch { /* sin conexión: se queda la lista anterior */ }
+  finally { cargandoFondo = false; }
+  pintaAFondo();
+}
+function pintaAFondo() {
+  const f = CHAT.aFondoNodo; if (!f) return; f.replaceChildren();
+  if (!CHAT.aFondo || !CHAT.aFondo.length) return;
+  f.append(el("h3", null, "Preguntas a fondo"));
+  for (const p of CHAT.aFondo) {
+    const c = el("div", "u-fondo-item " + p.estado), cab = el("div", "j-cab2");
+    cab.append(el("b", null, p.pregunta), el("span", "pill" + (p.estado === "lista" ? " fuerte" : ""), p.estado === "lista" ? "contestada" : "en la cola"));
+    c.append(cab);
+    if (p.respuesta) { const q = el("div", "u-quien"); q.append(el("b", null, "CLAUDE"), el("small", null, hora(p.respondida))); c.append(q, markdown(p.respuesta)); }
+    else c.append(el("small", "nota", "Mandada " + hora(p.creada) + ". Claude la contesta en su próxima vuelta (cada 4 horas, con la compu prendida)."));
+    f.append(c);
+  }
+}
+addEventListener("hashchange", () => { if (location.hash === "#ultron") cargaAFondo(); });
+
 function tarjetaBorrador(d, b) {
   const c = el("div", "tarjeta borrador");
   const meta = el("div", "meta"); const p = el("span", "punto"); p.style.setProperty("--color", `var(--${b.red})`); p.style.display = "inline-block";

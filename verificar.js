@@ -31,7 +31,11 @@ if (reglas) {
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   revisa(reglas.includes(huella(js)), 'la huella del código coincide', 'la huella del código no coincide: la página no correría');
   revisa(reglas.includes(huella(css)), 'la huella del estilo coincide', 'la huella del estilo no coincide: la página saldría sin estilo');
-  revisa(!/https?:\/\//.test(reglas), 'no se permite ningún otro sitio', 'las reglas dejan cargar cosas de otro sitio');
+  // El único otro sitio permitido es el chat de Ultron (Worker de Cloudflare), y solo para hablarle (connect-src)
+  const otros = reglas.match(/https?:\/\/[^\s;']+/g) || [];
+  const conectar = (reglas.match(/connect-src([^;]*)/) || [, ''])[1];
+  revisa(otros.every(u => /^https:\/\/ultron\.[a-z0-9-]+\.workers\.dev$/.test(u) && conectar.includes(u)),
+    'ningún otro sitio, salvo hablarle a Ultron', 'las reglas dejan cargar cosas de otro sitio: ' + otros.join(' '));
 }
 revisa(!/<link[^>]+https?:\/\//.test(html) && !/<script[^>]+src=/.test(html), 'no carga nada de otros sitios', 'la página carga algo de otro sitio');
 

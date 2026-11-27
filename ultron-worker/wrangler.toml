@@ -1,0 +1,24 @@
+# Ultron: el chat del tablero Atomic Master Studio (Cloudflare Workers, plan gratis)
+name = "ultron"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+# La cola de preguntas «a fondo» y el contador de uso del día
+[[kv_namespaces]]
+binding = "COLA"
+id = "f53c231322574d678f380d7eff80e0ba"
+
+[vars]
+MODELO = "@cf/google/gemma-4-26b-a4b-it"
+ORIGENES = "https://atomiccastle.github.io"
+# Tope de preguntas rápidas al día, para no pasarse de lo gratis (10,000 «neuronas» diarias, unas 200 preguntas)
+TOPE_DIA = "150"
+
+# Llaves (se guardan con «wrangler secret put», nunca aquí):
+#   SITIO_TOKEN   la que lleva el tablero cifrado para preguntar
+#   CLAUDE_TOKEN  la que usa la tarea de Claude para leer la cola y contestar

@@ -263,7 +263,13 @@ for (const r of REDES) {
   mejorHora.redes[r] = cubetas.map((c, h) => ({ h, por_hora: c.n ? Math.round(c.suma / c.n) : null, n: c.n }));
 }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+// ───────── El chat de Ultron (Worker de Cloudflare) ─────────
+// La dirección y la llave van DENTRO de los datos cifrados: solo quien abre el tablero puede preguntarle a Ultron.
+let chat = null;
+{ const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
+  if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
+
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────
@@ -288,7 +294,7 @@ const caja = { v: 1, it: ITERACIONES, sal: sal.toString('base64'), iv: iv.toStri
 const conReglas = html => {
   const huella = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
+  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'${chat ? ' ' + chat.url : ''}; base-uri 'none'; form-action 'none'; object-src 'none'`;
   return html.replace('<!--REGLAS-->', `<meta http-equiv="Content-Security-Policy" content="${reglas}">`);
 };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));

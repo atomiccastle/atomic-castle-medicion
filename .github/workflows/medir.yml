@@ -63,6 +63,9 @@ jobs:
         if: always() && hashFiles('datos/ultima.json') != ''
         env:
           TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+          # El chat de Ultron (Worker de Cloudflare): la dirección y la llave van dentro de la página cifrada
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
         run: node tablero.js
       # Antes de publicar: que la contraseña abra los números, que cada red cuadre y que las reglas de seguridad estén.
       # Si algo falla, NO se publica (se queda la página anterior) y GitHub manda un correo.
