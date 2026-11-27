@@ -1,16 +1,19 @@
 {
- "leido": "2026-11-27T20:57:01.161Z",
+ "leido": "2026-11-27T21:59:03.910Z",
  "videos": [
   {
    "red": "instagram",
    "id": "17957800218292900",
+   "enlace": "https://www.instagram.com/reel/DgOVhc-BAZT/",
    "comentarios": []
   },
   {
    "red": "instagram",
    "id": "18136735156667024",
+   "enlace": "https://www.instagram.com/reel/DgOB8tHhsAc/",
    "comentarios": [
     {
+     "id": "18095263331197834",
      "texto": "Que dira ese comentario de Facebook...",
      "me_gusta": 1,
      "fecha": "2026-11-26T22:06:38+0000",
@@ -21,293 +24,342 @@
   {
    "red": "instagram",
    "id": "17913736512317812",
+   "enlace": "https://www.instagram.com/reel/DgN6A4ah4ec/",
    "comentarios": [
     {
+     "id": "18131979319883973",
+     "texto": "Pónganle hilo de acero :D",
+     "me_gusta": 1,
+     "fecha": "2026-11-27T21:40:36+0000",
+     "pregunta": false
+    },
+    {
+     "id": "18158926984522553",
+     "texto": "Con un inhibidor de baja frecuencia, comemos el resto de la vida.😂😂😂",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T21:32:01+0000",
+     "pregunta": false
+    },
+    {
+     "id": "18120822841997271",
+     "texto": "Y madera?",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T21:07:26+0000",
+     "pregunta": true
+    },
+    {
+     "id": "18130701632317002",
+     "texto": "Me ha pasado que algunas tragamonedas rechazan algunas monedas aun si a la vista parece 100% real pero entonces sera que es moneda falsa?",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T21:04:39+0000",
+     "pregunta": true
+    },
+    {
+     "id": "18116621048594847",
+     "texto": "Chat hispano",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T21:00:09+0000",
+     "pregunta": false
+    },
+    {
+     "id": "17929843896432514",
      "texto": "Imagino que no todas tienen la misma tecnología yo de niño tenía monedas de plástico de 10 pesos y saqué varias figuras en las de gashapones",
      "me_gusta": 0,
      "fecha": "2026-11-27T20:46:08+0000",
      "pregunta": false
     },
     {
+     "id": "18171451594480713",
      "texto": "Tambien puedes agitar la máquina 😂😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T20:35:46+0000",
      "pregunta": false
     },
     {
+     "id": "18102591314434715",
      "texto": "No le saldria mas barato pagarle a una persona para que te venda la coquita 😅😅😅",
      "me_gusta": 1,
      "fecha": "2026-11-27T19:41:06+0000",
      "pregunta": false
     },
     {
+     "id": "17920663707545048",
      "texto": "Todo chamuyo me cansé de tomar gaseosa",
      "me_gusta": 1,
      "fecha": "2026-11-27T19:29:00+0000",
      "pregunta": false
     },
     {
+     "id": "17997866007325547",
      "texto": "Nada que un bat de metal no resuelva jajaja",
      "me_gusta": 0,
      "fecha": "2026-11-27T19:14:39+0000",
      "pregunta": false
     },
     {
+     "id": "18159991108521840",
      "texto": "Se calienta la ficha y así se elimina el magnetismo",
      "me_gusta": 1,
      "fecha": "2026-11-27T18:43:02+0000",
      "pregunta": false
     },
     {
+     "id": "18109970282330234",
      "texto": "Falta decir porque esas máquinas suelen no aceptar monedas brillantes pulidas o nuevas",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:39:31+0000",
      "pregunta": false
     },
     {
+     "id": "18082225334732311",
      "texto": "Yo poniendo la misma moneda 5 veces y la máquina devolviéndo la 😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:39:13+0000",
      "pregunta": false
     },
     {
+     "id": "18140493070645502",
      "texto": "Hay un truco sin moneda 🪙",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:10:20+0000",
      "pregunta": false
     },
     {
+     "id": "18228540250342478",
      "texto": "Nosotros usabamos tarjetas recargables en mi trabajo, y habia un truco con el que vaciabamos la maquina completa y la reiniciabamos.",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:08:25+0000",
      "pregunta": false
     },
     {
+     "id": "17903822988678754",
      "texto": "A un sudamericano no le importa la seguridad igual la va abrir jajaja",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:04:50+0000",
      "pregunta": false
     },
     {
+     "id": "18118703222165060",
      "texto": "Las monedas de hielo son las mejores, esas van como piña",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:58:51+0000",
      "pregunta": false
     },
     {
+     "id": "18471395605190964",
      "texto": "Le pones un sensor óptico y listo.",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:47:01+0000",
      "pregunta": false
     },
     {
+     "id": "17958431049335997",
      "texto": "Ok y como lo evitó :v",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:43:56+0000",
      "pregunta": false
     },
     {
+     "id": "18109922369253334",
      "texto": "Avienten la ficha de cobre rápido y se pasa el segundo filtro",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:19:47+0000",
      "pregunta": false
     },
     {
+     "id": "17937658143141631",
      "texto": "Entonces el truco oara robar es meter monedas sucias y malograr los sistemas de detección mmm interesante podria ser con grasa ?",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:10:24+0000",
      "pregunta": true
     },
     {
+     "id": "17881873299564153",
      "texto": "Todo para utilizar papel moneda que no vale lo que vale...",
      "me_gusta": 0,
      "fecha": "2026-11-27T17:08:59+0000",
      "pregunta": false
     },
     {
+     "id": "18104786396418327",
      "texto": "😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T16:33:06+0000",
      "pregunta": false
     },
     {
+     "id": "17987305140136436",
      "texto": "Pero esa es análoga, tengo una digital que usa un comprador de metales. Se le da una moneda de muestra. Entonces si el objeto de entrada es igual a la muestra, pasa. Si no sigue de largo al retornó. Si quieres cambiar la moneda a aceptar, solo cambia la moneda de muestra.",
      "me_gusta": 0,
      "fecha": "2026-11-27T16:24:38+0000",
      "pregunta": false
     },
     {
+     "id": "18178984390456881",
      "texto": "Por lo pronto con el hilo en la rondana le dimos buen rato en el mundo mágico 😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T16:21:11+0000",
      "pregunta": false
     },
     {
+     "id": "18132241786842407",
      "texto": "Y si el hilo es de acero?",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:48:15+0000",
      "pregunta": true
     },
     {
+     "id": "18162231184513362",
      "texto": "La de 2 pesos es = a 1 euro 😬😬😬",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:44:02+0000",
      "pregunta": false
     },
     {
+     "id": "18120545567151654",
      "texto": "No hay maquina que le gane al pikachu😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:37:04+0000",
      "pregunta": false
     },
     {
+     "id": "18420169678092517",
      "texto": "Y si reviento la máquina con una silla",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:36:13+0000",
      "pregunta": true
     },
     {
+     "id": "18151253215601221",
      "texto": "La monedas de 5 en las máquinas de 1 euro me funcionaron 👀",
-     "me_gusta": 0,
+     "me_gusta": 1,
      "fecha": "2026-11-27T15:35:27+0000",
      "pregunta": false
     },
     {
+     "id": "17916869004283552",
      "texto": "Es más fácil conseguir la llave y sacar todo lo que quieras",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:31:08+0000",
      "pregunta": false
     },
     {
+     "id": "18117311882149387",
      "texto": "Aunque la moneda sea real si esta brillosa no la reconoce",
      "me_gusta": 0,
      "fecha": "2026-11-27T15:11:15+0000",
      "pregunta": false
     },
     {
+     "id": "18030186299923517",
      "texto": "CUANDO NIÑO LE PUSIMOS CHICLET A UNA EXPENDEDORA DE BOLAS DE CHICLET Y HASTA EL QUE CAMINABA COJIO.",
      "me_gusta": 0,
      "fecha": "2026-11-27T14:54:38+0000",
      "pregunta": false
     },
     {
+     "id": "18101303159667668",
      "texto": "Y si no a la de billetes que ese no le pueden meter cuchilla, si no se quedan sin el billete",
      "me_gusta": 0,
      "fecha": "2026-11-27T14:43:42+0000",
      "pregunta": true
     },
     {
+     "id": "18135839287808554",
      "texto": "Nada, un alambre de pesca resistente y listo, eso no hay cuchilla que lo corte si no estás ejerciendo tension",
      "me_gusta": 0,
      "fecha": "2026-11-27T14:42:50+0000",
      "pregunta": false
     },
     {
+     "id": "17977791081178297",
      "texto": "Pero las monedas son de cobre",
      "me_gusta": 0,
      "fecha": "2026-11-27T14:11:43+0000",
      "pregunta": false
     },
     {
+     "id": "17928620862443945",
      "texto": "Y si usa una tansa ...😂😂😂😂",
      "me_gusta": 0,
      "fecha": "2026-11-27T13:21:55+0000",
      "pregunta": true
     },
     {
+     "id": "18159690865525521",
      "texto": "",
      "me_gusta": 0,
      "fecha": "2026-11-27T12:56:35+0000",
      "pregunta": false
     },
     {
+     "id": "18131859244860075",
      "texto": "Y tiene vidrio blindado?",
      "me_gusta": 0,
      "fecha": "2026-11-27T12:40:45+0000",
      "pregunta": true
     },
     {
+     "id": "17931813276185376",
      "texto": "No metas monedas en ninguna máquina",
      "me_gusta": 0,
      "fecha": "2026-11-27T12:27:07+0000",
      "pregunta": false
     },
     {
+     "id": "18194750461396616",
      "texto": "",
      "me_gusta": 0,
      "fecha": "2026-11-27T12:10:38+0000",
      "pregunta": false
     },
     {
+     "id": "18148516417518123",
      "texto": "Un hilo de metal y ya",
      "me_gusta": 0,
      "fecha": "2026-11-27T11:15:53+0000",
      "pregunta": false
     },
     {
+     "id": "18151703137491543",
      "texto": "Ahora con IA sería muuuuy fácil.",
      "me_gusta": 0,
      "fecha": "2026-11-27T11:00:23+0000",
      "pregunta": false
     },
     {
+     "id": "18442768012176557",
      "texto": "Por eso salen más caros los refrescos",
      "me_gusta": 0,
      "fecha": "2026-11-27T10:30:19+0000",
      "pregunta": false
     },
     {
+     "id": "18137909807500747",
      "texto": "Todo para no poner una persona que te venda algo!!!!!",
      "me_gusta": 0,
      "fecha": "2026-11-27T10:21:51+0000",
      "pregunta": false
     },
     {
+     "id": "17959044408320301",
      "texto": "Amarró la moneda con un hilo metálico listo",
      "me_gusta": 0,
      "fecha": "2026-11-27T08:45:14+0000",
      "pregunta": false
     },
     {
+     "id": "17938291716146207",
      "texto": "Yo con las monedas de 5 pesos de Japón jaja",
      "me_gusta": 0,
      "fecha": "2026-11-27T08:38:23+0000",
      "pregunta": false
     },
     {
+     "id": "18005120297814084",
      "texto": "Ley de inducción y electromagnetismo. Interesante.",
      "me_gusta": 0,
      "fecha": "2026-11-27T08:25:38+0000",
-     "pregunta": false
-    },
-    {
-     "texto": "",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T08:07:09+0000",
-     "pregunta": false
-    },
-    {
-     "texto": "Para eso está la cobalta",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T07:56:54+0000",
-     "pregunta": false
-    },
-    {
-     "texto": "Y si uso un hilo de hierro",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T07:43:00+0000",
-     "pregunta": true
-    },
-    {
-     "texto": "El acero no es magnético",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T06:53:40+0000",
-     "pregunta": false
-    },
-    {
-     "texto": "Las de 5 peso mexicanas pasan sin pedos xD",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T06:15:14+0000",
      "pregunta": false
     }
    ]
@@ -315,13 +367,16 @@
   {
    "red": "instagram",
    "id": "18135478705706206",
+   "enlace": "https://www.instagram.com/reel/DgLhZu_QnGQ/",
    "comentarios": []
   },
   {
    "red": "instagram",
    "id": "18038059907903325",
+   "enlace": "https://www.instagram.com/reel/DgJhxMNFd2T/",
    "comentarios": [
     {
+     "id": "17914074990308021",
      "texto": "Primero 🥇, y que datazo esa no la sabía 🙌🧐",
      "me_gusta": 1,
      "fecha": "2026-11-25T03:50:44+0000",
@@ -332,14 +387,17 @@
   {
    "red": "instagram",
    "id": "17981516835137585",
+   "enlace": "https://www.instagram.com/reel/DgEXBw1KLSg/",
    "comentarios": [
     {
+     "id": "17926922274450838",
      "texto": "Muy buenos los videos!! Sigan asi!!",
      "me_gusta": 2,
      "fecha": "2026-11-23T10:59:24+0000",
      "pregunta": false
     },
     {
+     "id": "18101343440533198",
      "texto": "Mm con razón 😢",
      "me_gusta": 1,
      "fecha": "2026-11-23T06:07:49+0000",
@@ -350,74 +408,87 @@
   {
    "red": "instagram",
    "id": "18134040430759034",
+   "enlace": "https://www.instagram.com/reel/DgBu2U1FMvv/",
    "comentarios": [
     {
+     "id": "18122315696000689",
      "texto": "Lo que sale del ducto está desfasado por eso suena \"más grave\", hermoso pero artificial, por eso los monitores no suelen traer reflex",
      "me_gusta": 0,
      "fecha": "2026-11-24T22:59:02+0000",
      "pregunta": false
     },
     {
+     "id": "17881049034650818",
      "texto": "Ya la araña estas mal , es le centrador porque centra la bobina con el cono",
      "me_gusta": 0,
      "fecha": "2026-11-24T00:49:26+0000",
      "pregunta": false
     },
     {
+     "id": "17917104438560441",
      "texto": "depende de el tipo de porteado para manejar profundos, porque si se hace un cajón con port turbo que se abra en el fondo desde arriba 90° hacia adelante, se logra dependiendo de la distancia un bajo inferior a 30Hz y limitado a 45Hz o menos",
      "me_gusta": 2,
      "fecha": "2026-11-23T16:04:11+0000",
      "pregunta": false
     },
     {
+     "id": "18170139895424372",
      "texto": "Los SG 390 son caja sellada tiene unos bajos muy potentes .",
      "me_gusta": 0,
      "fecha": "2026-11-23T01:27:02+0000",
      "pregunta": false
     },
     {
+     "id": "18083109608748995",
      "texto": "Qsy yo le subo y si pasa algo voy y me compro otro",
      "me_gusta": 0,
      "fecha": "2026-11-23T01:13:36+0000",
      "pregunta": false
     },
     {
+     "id": "17875354428643197",
      "texto": "Una caja sellada reproduce frecuencias más bajas que una porteada",
      "me_gusta": 4,
      "fecha": "2026-11-23T01:10:18+0000",
      "pregunta": false
     },
     {
+     "id": "18441754489199966",
      "texto": "Has soplado el pico?",
      "me_gusta": 2,
      "fecha": "2026-11-22T17:21:25+0000",
      "pregunta": true
     },
     {
+     "id": "18641256286017413",
      "texto": "Y cuando está en la parte trasera de la caja?",
      "me_gusta": 0,
      "fecha": "2026-11-22T17:09:13+0000",
      "pregunta": true
     },
     {
+     "id": "18032605409859894",
      "texto": "Y que pasa con la pasiva 🤔",
      "me_gusta": 95,
      "fecha": "2026-11-22T15:27:53+0000",
      "pregunta": false
     },
     {
+     "id": "17961556674017915",
      "texto": "me gusta la caja cerrada",
      "me_gusta": 33,
      "fecha": "2026-11-22T12:35:23+0000",
      "pregunta": false
     },
     {
+     "id": "18103754594415283",
      "texto": "Y las bosinas que traen radiador pasivo en el mismo cajón?",
      "me_gusta": 23,
      "fecha": "2026-11-22T09:59:10+0000",
      "pregunta": true
     },
     {
+     "id": "18119908708822498",
      "texto": "Uuu",
      "me_gusta": 9,
      "fecha": "2026-11-22T07:54:17+0000",
@@ -428,170 +499,199 @@
   {
    "red": "instagram",
    "id": "18104849000425086",
+   "enlace": "https://www.instagram.com/reel/DgBqeQWt7LH/",
    "comentarios": [
     {
+     "id": "17960640912270466",
      "texto": "Que buena explicación 👏👏",
      "me_gusta": 0,
      "fecha": "2026-11-26T13:22:13+0000",
      "pregunta": true
     },
     {
+     "id": "17973286352960200",
      "texto": "Falto la fase de filtrado, el transformador va antes de la rectificacion, y luego de la rectificacion la frecuencia se duplica, la cual se aplana con el filtrado",
      "me_gusta": 0,
      "fecha": "2026-11-23T19:58:03+0000",
      "pregunta": false
     },
     {
+     "id": "18023104367968669",
      "texto": "100 veces ppr segundo jajaja na mmes",
      "me_gusta": 1,
      "fecha": "2026-11-23T15:31:35+0000",
      "pregunta": false
     },
     {
+     "id": "18118704539111042",
      "texto": "Y tu como eres listo 🗣️",
      "me_gusta": 0,
      "fecha": "2026-11-23T07:37:50+0000",
      "pregunta": false
     },
     {
+     "id": "18119733065471704",
      "texto": "Alan Brito Delgado jajaja",
      "me_gusta": 0,
      "fecha": "2026-11-23T06:11:57+0000",
      "pregunta": false
     },
     {
+     "id": "18121375175082510",
      "texto": "Falta mencionar los FETS de GaN y SiC.",
      "me_gusta": 0,
      "fecha": "2026-11-23T05:02:36+0000",
      "pregunta": false
     },
     {
+     "id": "18488122855113258",
      "texto": "Se llama flyback",
      "me_gusta": 0,
      "fecha": "2026-11-23T02:55:14+0000",
      "pregunta": false
     },
     {
+     "id": "18651559066016431",
      "texto": "No eran 50Hz y 60Hz?",
      "me_gusta": 2,
      "fecha": "2026-11-22T22:59:52+0000",
      "pregunta": true
     },
     {
+     "id": "18384923167233530",
      "texto": "mi carhador es chiquito pero cumplidor",
      "me_gusta": 0,
      "fecha": "2026-11-22T22:18:01+0000",
      "pregunta": false
     },
     {
+     "id": "18119800154105973",
      "texto": "👏👏👏👏👏",
      "me_gusta": 0,
      "fecha": "2026-11-22T21:02:34+0000",
      "pregunta": false
     },
     {
+     "id": "18129597364880374",
      "texto": "",
      "me_gusta": 8,
      "fecha": "2026-11-22T20:50:19+0000",
      "pregunta": false
     },
     {
+     "id": "18102975494388572",
      "texto": "Cualquier cosa hizo 😂",
      "me_gusta": 0,
      "fecha": "2026-11-22T19:11:33+0000",
      "pregunta": false
     },
     {
+     "id": "18084370901737469",
      "texto": "siempre me w preguntando, porque los cargadores no tienen ventilacion? ya que se calientan mucho, o a lo mínimo una caja que tenga oara ventilar mas facil, ns si sea rentable pero me causa duda",
      "me_gusta": 2,
      "fecha": "2026-11-22T17:52:19+0000",
      "pregunta": true
     },
     {
+     "id": "17918783574541975",
      "texto": "cuando le dices a la IA que te cree contenido, dile que no invente nada, que lo que coloque sea verdad. La IA inventa mentiras si no la configuras bien.",
      "me_gusta": 3,
      "fecha": "2026-11-22T17:49:46+0000",
      "pregunta": false
     },
     {
+     "id": "18106263398027076",
      "texto": "Intenta, poner el transformador antes del rectificador, en tu circuito trabajas el voltaje de 100v y después lo reduces, la mayoría de los componentes se queman con eso o se dañan permanente mente. Por eso es mejor colocar el transformador antes, para así trabajar con un menor voltaje y no se queme todo.",
      "me_gusta": 19,
      "fecha": "2026-11-22T15:34:27+0000",
      "pregunta": false
     },
     {
+     "id": "17892524187468526",
      "texto": "Lo se por experiencia una vez conecte el celular directamente a la corriente de la casa y se explotó el pin de carga😂😂😂",
      "me_gusta": 1,
      "fecha": "2026-11-22T15:15:00+0000",
      "pregunta": false
     },
     {
+     "id": "18342352699273350",
      "texto": "Le falto el integrado PWM",
      "me_gusta": 1,
      "fecha": "2026-11-22T14:48:24+0000",
      "pregunta": false
     },
     {
+     "id": "18109534385340615",
      "texto": "El transformador de bobinas no funciona con corriente continua ya rectificada",
      "me_gusta": 269,
      "fecha": "2026-11-22T14:33:37+0000",
      "pregunta": false
     },
     {
+     "id": "18292705297289270",
      "texto": "Mal hay no BA a100 beses por segundo ba a 50 beses por segundos o 60 por segundo o igual a 50 /60 ghz",
      "me_gusta": 10,
      "fecha": "2026-11-22T14:05:04+0000",
      "pregunta": false
     },
     {
+     "id": "18102924764080544",
      "texto": "Mi laptop tiene un cargador de 170v 😬",
      "me_gusta": 9,
      "fecha": "2026-11-22T13:52:46+0000",
      "pregunta": false
     },
     {
+     "id": "17961108528324195",
      "texto": "Gracias",
      "me_gusta": 0,
      "fecha": "2026-11-22T13:50:38+0000",
      "pregunta": false
     },
     {
+     "id": "18376670314210257",
      "texto": "Ese es el orden correcto de los componentes?",
      "me_gusta": 0,
      "fecha": "2026-11-22T13:50:19+0000",
      "pregunta": true
     },
     {
+     "id": "18114013094229118",
      "texto": "Ahora me entero  que la electricidad tiene una frecuencia de 100 Hz",
      "me_gusta": 5,
      "fecha": "2026-11-22T12:56:28+0000",
      "pregunta": false
     },
     {
+     "id": "18358211602270991",
      "texto": ".",
      "me_gusta": 0,
      "fecha": "2026-11-22T10:16:19+0000",
      "pregunta": false
     },
     {
+     "id": "18122221463054339",
      "texto": "Como cuantas laptops se abran arruinado antes de q isieran los cargadores definitivos🤔",
      "me_gusta": 34,
      "fecha": "2026-11-22T06:48:02+0000",
      "pregunta": true
     },
     {
+     "id": "18221879149351841",
      "texto": "Antes los cargadores si pesaban mucho, ni se diga el de las Toshiba uff esa madre si era un arma blanca 😂",
      "me_gusta": 3,
      "fecha": "2026-11-22T06:31:19+0000",
      "pregunta": false
     },
     {
+     "id": "17953770915344096",
      "texto": "Ya no viene más el \"anillo de ferrita \" anti ruido, el fusible tampoco tiene mucho sentido porque vienen sellados solo rompiendolo se puede abrir",
      "me_gusta": 88,
      "fecha": "2026-11-22T04:40:26+0000",
      "pregunta": false
     },
     {
+     "id": "18052182608837471",
      "texto": "Meme ooo alambrito delgado",
      "me_gusta": 2,
      "fecha": "2026-11-22T02:38:15+0000",
@@ -602,8 +702,11 @@
   {
    "red": "youtube",
    "id": "x4h2Ra2wioI",
+   "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI",
    "comentarios": [
     {
+     "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
      "texto": "Todo esto para que no sirva!",
      "me_gusta": 2,
      "fecha": "2026-11-27T05:34:50Z",
@@ -611,10 +714,12 @@
      "pregunta": false
     },
     {
+     "id": "Ugxexn6MPBVDHxrvPDJ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugxexn6MPBVDHxrvPDJ4AaABAg",
      "texto": "En mi pais nadie come pavo, ni existe esa mrd en las carnes, ni ponemos la carne en el horno, lo hacemos nada mas a la parrila, nunca al horno 😭😭😭",
      "me_gusta": 0,
      "fecha": "2026-11-27T20:44:06Z",
-     "respuestas": 1,
+     "respuestas": 2,
      "pregunta": false
     }
    ]
@@ -622,15 +727,11 @@
   {
    "red": "youtube",
    "id": "Zjo0OQAZ2Uk",
+   "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk",
    "comentarios": [
     {
-     "texto": "Y como lubrica ?",
-     "me_gusta": 1,
-     "fecha": "2026-11-27T02:32:53Z",
-     "respuestas": 1,
-     "pregunta": true
-    },
-    {
+     "id": "UgxbI31LcNS3Eje1jsV4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgxbI31LcNS3Eje1jsV4AaABAg",
      "texto": "Han contribuido al desarrollo de la humanidad, pero hemos pagado un precio muy caro por usarlos. Ya empiezo a verlos como algo antiguo... En unas pocas décadas los consideraremos piezas de museo.",
      "me_gusta": 0,
      "fecha": "2026-11-27T10:14:21Z",
@@ -638,6 +739,8 @@
      "pregunta": false
     },
     {
+     "id": "UgxMZWM8IzfPvMqfYeJ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgxMZWM8IzfPvMqfYeJ4AaABAg",
      "texto": "❤",
      "me_gusta": 1,
      "fecha": "2026-11-27T01:49:36Z",
@@ -645,26 +748,42 @@
      "pregunta": false
     },
     {
+     "id": "UgzhNahVyQ1OgnSlDlR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgzhNahVyQ1OgnSlDlR4AaABAg",
      "texto": "Pura contaminación",
      "me_gusta": 1,
      "fecha": "2026-11-27T09:33:28Z",
      "respuestas": 0,
      "pregunta": false
+    },
+    {
+     "id": "UgyMKX3QhAiLvyql8cd4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgyMKX3QhAiLvyql8cd4AaABAg",
+     "texto": "Y como lubrica ?",
+     "me_gusta": 1,
+     "fecha": "2026-11-27T02:32:53Z",
+     "respuestas": 1,
+     "pregunta": true
     }
    ]
   },
   {
    "red": "youtube",
    "id": "CJmcgZwaCoE",
+   "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE",
    "comentarios": [
     {
+     "id": "UgzLzrMTBplGXU5x2VR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzLzrMTBplGXU5x2VR4AaABAg",
      "texto": "Hasta que llueve 🗿",
-     "me_gusta": 28,
+     "me_gusta": 29,
      "fecha": "2026-11-27T03:19:04Z",
      "respuestas": 5,
      "pregunta": false
     },
     {
+     "id": "UgzslFJER9MfiYz7KLp4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzslFJER9MfiYz7KLp4AaABAg",
      "texto": "en córdoba en los 90 hubo parquímetros y eran de muy alta calidad, no es que fueran faciles, pero habiamos descubierto que si arrojabas la arandela bien fuerte la maquina se activaba.  Con este video entiendo porqué ocurría, agarraba bolsas de arandelas y dejaba todos los parqmetros de una cuadra ya pagos por 2 horas, habia bronca general contra la empresa",
      "me_gusta": 13,
      "fecha": "2026-11-27T02:25:00Z",
@@ -672,6 +791,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzjSBFgdtZn-I0Lr1t4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzjSBFgdtZn-I0Lr1t4AaABAg",
      "texto": "Y si le pongo un alambre ?",
      "me_gusta": 26,
      "fecha": "2026-11-26T21:02:49Z",
@@ -679,13 +800,8 @@
      "pregunta": true
     },
     {
-     "texto": "hasta que tapa con un paño o bolsa la salida, te quedas con el vuelto.😂😂😂",
-     "me_gusta": 1,
-     "fecha": "2026-11-27T12:52:08Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
+     "id": "UgwxG-Fr_OjgVXXliHN4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgwxG-Fr_OjgVXXliHN4AaABAg",
      "texto": "Si lee el tamaño grosor y el material que las tiene simplemente tienes que hacer operar uno igual sin que sea una moneda si es que puedes sin que resulta más caro que las monedas mismas.",
      "me_gusta": 0,
      "fecha": "2026-11-27T19:59:02Z",
@@ -693,6 +809,26 @@
      "pregunta": false
     },
     {
+     "id": "UgyivGEm99CI_qTqFcx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyivGEm99CI_qTqFcx4AaABAg",
+     "texto": "hasta que tapa con un paño o bolsa la salida, te quedas con el vuelto.😂😂😂",
+     "me_gusta": 1,
+     "fecha": "2026-11-27T12:52:08Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "Ugz8xD1O7Bw94vtkWVx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=Ugz8xD1O7Bw94vtkWVx4AaABAg",
+     "texto": "Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?",
+     "me_gusta": 2,
+     "fecha": "2026-11-27T07:30:35Z",
+     "respuestas": 3,
+     "pregunta": true
+    },
+    {
+     "id": "UgzSWmY1adoAcGUKKWN4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzSWmY1adoAcGUKKWN4AaABAg",
      "texto": "Los dos pesos mexicanos en la máquina expendedora que uso el autor de Nagatoro dijo que si se podía.",
      "me_gusta": 0,
      "fecha": "2026-11-27T13:45:16Z",
@@ -700,13 +836,8 @@
      "pregunta": false
     },
     {
-     "texto": "Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?",
-     "me_gusta": 1,
-     "fecha": "2026-11-27T07:30:35Z",
-     "respuestas": 3,
-     "pregunta": true
-    },
-    {
+     "id": "UgwjVLtEtYkJ0feZ75x4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgwjVLtEtYkJ0feZ75x4AaABAg",
      "texto": "Mejor billetes me iría a una expendedora\nAunque monedas en muchas expendedora se usan\nMmm buena tecnólogia",
      "me_gusta": 0,
      "fecha": "2026-11-27T18:04:39Z",
@@ -714,27 +845,8 @@
      "pregunta": false
     },
     {
-     "texto": "Y si ato un ilo a una moneda rechasable, hace todo el mono hasta la devolución, luego ato la punta que esta del lado del ingreso del dinero a la moneda buena, la dejo pasar, y al final la jalo desde el lado de la devolución? Asi pasa por todo el recorrido sin retroceder",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T18:29:34Z",
-     "respuestas": 0,
-     "pregunta": true
-    },
-    {
-     "texto": "Ok pero un corta vidrio con sopapa ya te ahorra muchas moneditas 😂😂😂😂",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T02:00:45Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
-     "texto": "Y como es con los billetes?",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T20:03:03Z",
-     "respuestas": 0,
-     "pregunta": true
-    },
-    {
+     "id": "UgyhIap76bFkVOJI1Gh4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyhIap76bFkVOJI1Gh4AaABAg",
      "texto": "No se preocupen estudiaré mucho para encontrar la forma de engañar a esa máquina",
      "me_gusta": 14,
      "fecha": "2026-11-27T08:07:46Z",
@@ -742,6 +854,35 @@
      "pregunta": false
     },
     {
+     "id": "UgxIouWlP9M4ZAIdgTF4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxIouWlP9M4ZAIdgTF4AaABAg",
+     "texto": "Y si ato un ilo a una moneda rechasable, hace todo el mono hasta la devolución, luego ato la punta que esta del lado del ingreso del dinero a la moneda buena, la dejo pasar, y al final la jalo desde el lado de la devolución? Asi pasa por todo el recorrido sin retroceder",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T18:29:34Z",
+     "respuestas": 0,
+     "pregunta": true
+    },
+    {
+     "id": "UgyE35Nil1q_YrWM6p54AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyE35Nil1q_YrWM6p54AaABAg",
+     "texto": "Ok pero un corta vidrio con sopapa ya te ahorra muchas moneditas 😂😂😂😂",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T02:00:45Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "UgxiRjLFaKxRe5c2Oj54AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxiRjLFaKxRe5c2Oj54AaABAg",
+     "texto": "Y como es con los billetes?",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T20:03:03Z",
+     "respuestas": 0,
+     "pregunta": true
+    },
+    {
+     "id": "UgxDuzCtMBdtawutOu94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxDuzCtMBdtawutOu94AaABAg",
      "texto": "Yo con una piedra en la mochila",
      "me_gusta": 1,
      "fecha": "2026-11-27T14:57:48Z",
@@ -749,6 +890,8 @@
      "pregunta": false
     },
     {
+     "id": "UgyRudkYxS01vm_LhE14AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyRudkYxS01vm_LhE14AaABAg",
      "texto": "Dedotes",
      "me_gusta": 0,
      "fecha": "2026-11-27T12:59:05Z",
@@ -756,6 +899,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzhstW-1P6fh-JHSKt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzhstW-1P6fh-JHSKt4AaABAg",
      "texto": "No sé cuántas horas de maquinitas habré jugado en mi niñez \"pagando\" con simples rondanas... Tan perfecto no es el sistema.",
      "me_gusta": 2,
      "fecha": "2026-11-27T12:04:07Z",
@@ -763,6 +908,8 @@
      "pregunta": false
     },
     {
+     "id": "UgwXTK8PKpBzWvM2_Ix4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgwXTK8PKpBzWvM2_Ix4AaABAg",
      "texto": "Hoy en día es más barato y práctico un qr jajaja",
      "me_gusta": 0,
      "fecha": "2026-11-27T03:40:55Z",
@@ -770,6 +917,8 @@
      "pregunta": false
     },
     {
+     "id": "UgxRJX1U77aKIfBN11l4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxRJX1U77aKIfBN11l4AaABAg",
      "texto": "1:58 eso es robo",
      "me_gusta": 0,
      "fecha": "2026-11-27T20:15:54Z",
@@ -781,8 +930,11 @@
   {
    "red": "youtube",
    "id": "rou755b0GXU",
+   "enlace": "https://www.youtube.com/watch?v=rou755b0GXU",
    "comentarios": [
     {
+     "id": "UgwEN1n3z4qsolYaw3p4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgwEN1n3z4qsolYaw3p4AaABAg",
      "texto": "A mi me paso con una pistola de calor el motorcito tiraba chispas me asuste al principio pero es algo normal",
      "me_gusta": 4,
      "fecha": "2026-11-25T22:04:42Z",
@@ -790,13 +942,8 @@
      "pregunta": false
     },
     {
-     "texto": "Rayo nivel 5",
-     "me_gusta": 1,
-     "fecha": "2026-11-26T04:30:20Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
+     "id": "UgzRV5jrPVoc8bu9TTt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgzRV5jrPVoc8bu9TTt4AaABAg",
      "texto": "Una segunda parte explicando cómo funciona un taladro sin escobillas ¿Realmente es mejor o sólo es publicidad? Ya que desde hace como veinte años parece que la industria sataniza el término escobillas.",
      "me_gusta": 1,
      "fecha": "2026-11-27T00:53:45Z",
@@ -804,6 +951,17 @@
      "pregunta": true
     },
     {
+     "id": "UgyXEw8Oeq6NOVlLkdB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgyXEw8Oeq6NOVlLkdB4AaABAg",
+     "texto": "Rayo nivel 5",
+     "me_gusta": 1,
+     "fecha": "2026-11-26T04:30:20Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "UgykHW7VCzQT99NAqg94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgykHW7VCzQT99NAqg94AaABAg",
      "texto": "la ley de Lenz",
      "me_gusta": 0,
      "fecha": "2026-11-26T20:52:35Z",
@@ -811,6 +969,8 @@
      "pregunta": false
     },
     {
+     "id": "UgweD2-kAq243xk_Qzx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgweD2-kAq243xk_Qzx4AaABAg",
      "texto": "Cuando sucede muchas chispas no es normal, por lo general no tiene que probocar la herramienta eléctrica chispas a más del arranque, si eso sucede todo un siempre hay daño en una parte de tu herramienta!!, puede ser su inducido, el colector, carbones trizados, ó eje en parte sus bobinas  quemadas!!",
      "me_gusta": 0,
      "fecha": "2026-11-26T14:42:17Z",
@@ -818,6 +978,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugy9a0XCQqphzzxowQt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=Ugy9a0XCQqphzzxowQt4AaABAg",
      "texto": "Me encanta tu estilo visual mi hermano, una pregunta, estás usando utilizando algún núcleo de CAD? Y si no es así, te recomiendo que lo intentes \nSaludos!!",
      "me_gusta": 0,
      "fecha": "2026-11-25T22:39:50Z",
@@ -825,6 +987,8 @@
      "pregunta": true
     },
     {
+     "id": "UgyjBc1NzyVDy9vrZ3x4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgyjBc1NzyVDy9vrZ3x4AaABAg",
      "texto": "Oye cuando enrollo cobre hace corto es necesario que tenga una capa de barniz?",
      "me_gusta": 2,
      "fecha": "2026-11-26T14:05:17Z",
@@ -832,6 +996,8 @@
      "pregunta": true
     },
     {
+     "id": "UgyqkKW4cw3QtJNVqkV4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgyqkKW4cw3QtJNVqkV4AaABAg",
      "texto": "Cristo los ama, Juan 3:16, entregale tu vida, Él viene pronto, no hablo de que sigas a Dios por miedo de ir al infierno y nada mas, Dios quiere que te arrepientas pero que primero vengas a Él para que tengas una vida plena, el ser cristiano (Seguidor de Cristo) no es fácil, pero Él está contigo amén",
      "me_gusta": 0,
      "fecha": "2026-11-26T01:23:54Z",
@@ -843,8 +1009,11 @@
   {
    "red": "youtube",
    "id": "K2NRJYvO8_o",
+   "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o",
    "comentarios": [
     {
+     "id": "UgwSbsedaiOFQHlC1y14AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=UgwSbsedaiOFQHlC1y14AaABAg",
      "texto": "Hasta que llueve🗣💥",
      "me_gusta": 1,
      "fecha": "2026-11-27T00:11:41Z",
@@ -852,6 +1021,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugx9hyvKQwChdu961HZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugx9hyvKQwChdu961HZ4AaABAg",
      "texto": "Buen video 🥳",
      "me_gusta": 0,
      "fecha": "2026-11-25T07:50:31Z",
@@ -859,6 +1030,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugws22CHSnpKv-dXH1R4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugws22CHSnpKv-dXH1R4AaABAg",
      "texto": "Ahora los creadores de contenido ya no son creadores. Ahora todo se lo encargan a la IA.",
      "me_gusta": 1,
      "fecha": "2026-11-26T00:02:55Z",
@@ -866,6 +1039,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugy9kFAyYhW7T1vYF2J4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugy9kFAyYhW7T1vYF2J4AaABAg",
      "texto": "👋",
      "me_gusta": 1,
      "fecha": "2026-11-25T07:41:39Z",
@@ -877,8 +1052,11 @@
   {
    "red": "youtube",
    "id": "hVIsfK4LdFk",
+   "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk",
    "comentarios": [
     {
+     "id": "UgwErkB2d0C_DwA4Gx94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwErkB2d0C_DwA4Gx94AaABAg",
      "texto": "En pocas palabras una estafa.",
      "me_gusta": 8,
      "fecha": "2026-11-26T05:33:41Z",
@@ -886,6 +1064,8 @@
      "pregunta": false
     },
     {
+     "id": "UgyIUk50qp2y2cTw2kJ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgyIUk50qp2y2cTw2kJ4AaABAg",
      "texto": "No me sorprende que a Don cangrejo le gustará mucho esa máquina",
      "me_gusta": 7,
      "fecha": "2026-11-25T16:52:02Z",
@@ -893,6 +1073,8 @@
      "pregunta": false
     },
     {
+     "id": "UgxdJi7b0bg6QGA6xJZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxdJi7b0bg6QGA6xJZ4AaABAg",
      "texto": "Si las máquinas en los casinos están truqueadas , ¿como no esperar que lo estén estás maquinitas?.",
      "me_gusta": 5,
      "fecha": "2026-11-26T03:19:17Z",
@@ -900,6 +1082,8 @@
      "pregunta": true
     },
     {
+     "id": "UgzkU4R60XeU6qu6HqZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzkU4R60XeU6qu6HqZ4AaABAg",
      "texto": "Es obvio !!! Estan  para recaudar . Nadie pone una maquina de esas para \"regalar\" peluches.",
      "me_gusta": 2,
      "fecha": "2026-11-26T11:25:17Z",
@@ -907,13 +1091,8 @@
      "pregunta": false
     },
     {
-     "texto": "Moraleja : no perder dinero en estas màquinas de estafa .",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T17:53:10Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
+     "id": "UgxHoudcCd6zREKPVbh4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxHoudcCd6zREKPVbh4AaABAg",
      "texto": "Conclusion: Una estafa",
      "me_gusta": 2,
      "fecha": "2026-11-26T09:04:37Z",
@@ -921,20 +1100,17 @@
      "pregunta": false
     },
     {
-     "texto": "Adoro el sonido del solenoide. Ojalá fuese posible saber cómo se llama para volver a escucharlo. \nAquí debe de haber algo codificado de la infancia",
+     "id": "UgxtCmHvTCmO0EbaoqZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxtCmHvTCmO0EbaoqZ4AaABAg",
+     "texto": "Moraleja : no perder dinero en estas màquinas de estafa .",
      "me_gusta": 0,
-     "fecha": "2026-11-26T11:16:29Z",
+     "fecha": "2026-11-27T17:53:10Z",
      "respuestas": 0,
      "pregunta": false
     },
     {
-     "texto": "Genial la hora de la verdad!",
-     "me_gusta": 3,
-     "fecha": "2026-11-25T06:01:02Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
+     "id": "UgzRLAtC-NRMb7vKDv94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzRLAtC-NRMb7vKDv94AaABAg",
      "texto": "¿Alguien puede pensar que va a salir premiado con una máquina que otro ha puesto ahí para ganar dinero con ella?",
      "me_gusta": 1,
      "fecha": "2026-11-26T10:31:30Z",
@@ -942,13 +1118,26 @@
      "pregunta": true
     },
     {
-     "texto": "No te apures ya me lace 😂😂😂 , se jodieron los chinos con migo 😂😂😂",
-     "me_gusta": 1,
-     "fecha": "2026-11-26T03:10:49Z",
+     "id": "UgzzYybPODi5gZiKGyB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzzYybPODi5gZiKGyB4AaABAg",
+     "texto": "Adoro el sonido del solenoide. Ojalá fuese posible saber cómo se llama para volver a escucharlo. \nAquí debe de haber algo codificado de la infancia",
+     "me_gusta": 0,
+     "fecha": "2026-11-26T11:16:29Z",
      "respuestas": 0,
      "pregunta": false
     },
     {
+     "id": "Ugz9AkDHhWT8dx4RQud4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=Ugz9AkDHhWT8dx4RQud4AaABAg",
+     "texto": "Genial la hora de la verdad!",
+     "me_gusta": 3,
+     "fecha": "2026-11-25T06:01:02Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "Ugy1I7HPDNS6paIuQs54AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=Ugy1I7HPDNS6paIuQs54AaABAg",
      "texto": "Es un juego de azar, no de habilidad pero quien mete la moneda es porque sabe que talvez se lleve un peluche con una moneda",
      "me_gusta": 0,
      "fecha": "2026-11-27T20:04:15Z",
@@ -956,13 +1145,17 @@
      "pregunta": false
     },
     {
-     "texto": "En Argentina esas máquinas funcionan con aire comprimido. La preción del aire es lo que dicta la fuerza con la que se cierra la pinza.",
+     "id": "UgxJ7NwlUt91r5auJkl4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxJ7NwlUt91r5auJkl4AaABAg",
+     "texto": "No te apures ya me lace 😂😂😂 , se jodieron los chinos con migo 😂😂😂",
      "me_gusta": 1,
-     "fecha": "2026-11-25T22:18:26Z",
-     "respuestas": 2,
+     "fecha": "2026-11-26T03:10:49Z",
+     "respuestas": 0,
      "pregunta": false
     },
     {
+     "id": "UgwteonCy4QMIgdE2lR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwteonCy4QMIgdE2lR4AaABAg",
      "texto": "Alguien q trabaje cerca d la máquina puede calcular y ganar.",
      "me_gusta": 0,
      "fecha": "2026-11-25T21:50:22Z",
@@ -970,6 +1163,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzvOYXWU6UZ9tZi44F4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzvOYXWU6UZ9tZi44F4AaABAg",
      "texto": "Hay algún \"juego\" que no esté más o menos apañado u amañado.\n Ni la bolsa, bueno no tengo conocimiento de como funciona la bolsa pero a alguien le extrañaría que fuese una variante de la máquina de peluches?",
      "me_gusta": 1,
      "fecha": "2026-11-26T11:51:45Z",
@@ -977,6 +1172,17 @@
      "pregunta": true
     },
     {
+     "id": "UgzNqWD6gfqkyHC4JfV4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzNqWD6gfqkyHC4JfV4AaABAg",
+     "texto": "En Argentina esas máquinas funcionan con aire comprimido. La preción del aire es lo que dicta la fuerza con la que se cierra la pinza.",
+     "me_gusta": 1,
+     "fecha": "2026-11-25T22:18:26Z",
+     "respuestas": 2,
+     "pregunta": false
+    },
+    {
+     "id": "UgwcgrmKdArbIKbRe0R4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwcgrmKdArbIKbRe0R4AaABAg",
      "texto": "Muy buen vídeo, gracias por el dato informativo, así ya se para no gastarme el dinero, saludos desde la mitad del mundo Quito Ecuador 🌎🇪🇨",
      "me_gusta": 0,
      "fecha": "2026-11-25T12:31:21Z",
@@ -984,6 +1190,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugzl0hxhU8bKyC2WDZZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=Ugzl0hxhU8bKyC2WDZZ4AaABAg",
      "texto": "Guion de copia y pega del canal de Stupy Doo, ese es plagio de estructura.",
      "me_gusta": 0,
      "fecha": "2026-11-26T07:34:18Z",
@@ -991,6 +1199,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugye6UYLq2l0eIX1i5F4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=Ugye6UYLq2l0eIX1i5F4AaABAg",
      "texto": "No hay que ser inteligente para saber qué son maquinas de premio, esas máquinas tienen que dar si o si X premios por cantidad de partidas, que es lo que hacen? Pues programan que cada X partidas la garra tiene fuerza para dar premio, el resto de partidas es dinero tirado. \nEsto lo sabe ABSOLUTAMENTE todo el mundo. Éste video es TOTALMENTE inútil.",
      "me_gusta": 0,
      "fecha": "2026-11-26T08:12:16Z",
@@ -1002,8 +1212,11 @@
   {
    "red": "youtube",
    "id": "GsINV-RvPRY",
+   "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY",
    "comentarios": [
     {
+     "id": "Ugw6mqdbNcDBlbLTmJl4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugw6mqdbNcDBlbLTmJl4AaABAg",
      "texto": "Y suena \"uuuuh\" 🗿🚬",
      "me_gusta": 37,
      "fecha": "2026-11-23T02:33:24Z",
@@ -1011,6 +1224,8 @@
      "pregunta": false
     },
     {
+     "id": "Ugzw3kltoD-0lvcFbDt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugzw3kltoD-0lvcFbDt4AaABAg",
      "texto": "pero hay sub Woofer sellado",
      "me_gusta": 7,
      "fecha": "2026-11-24T03:32:01Z",
@@ -1018,20 +1233,8 @@
      "pregunta": false
     },
     {
-     "texto": "Falta información: Cuando dice que el tubo del bass reflex debe tener una medida exacta, omite el dato de que éste debe tener una medida tal que permita que la presión de aire interna se desfase (atrase 180°) de manera de reforzar el aire impulsado por el cono del parlante, de forma contraria, tendería a anular el sonido.",
-     "me_gusta": 17,
-     "fecha": "2026-11-23T01:06:59Z",
-     "respuestas": 4,
-     "pregunta": false
-    },
-    {
-     "texto": "Todo me recuerda a ella",
-     "me_gusta": 16,
-     "fecha": "2026-11-22T22:06:24Z",
-     "respuestas": 2,
-     "pregunta": false
-    },
-    {
+     "id": "Ugz9eAsgptOVlq4ifId4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugz9eAsgptOVlq4ifId4AaABAg",
      "texto": "Y suena: \"uuu\" 🔥🔥🗿🍷🔥🔥",
      "me_gusta": 4,
      "fecha": "2026-11-24T02:22:06Z",
@@ -1039,6 +1242,26 @@
      "pregunta": false
     },
     {
+     "id": "Ugya9pWVVVxrcv8nJpB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugya9pWVVVxrcv8nJpB4AaABAg",
+     "texto": "Falta información: Cuando dice que el tubo del bass reflex debe tener una medida exacta, omite el dato de que éste debe tener una medida tal que permita que la presión de aire interna se desfase (atrase 180°) de manera de reforzar el aire impulsado por el cono del parlante, de forma contraria, tendería a anular el sonido.",
+     "me_gusta": 17,
+     "fecha": "2026-11-23T01:06:59Z",
+     "respuestas": 4,
+     "pregunta": false
+    },
+    {
+     "id": "Ugx75ArftBy4RqMCszF4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugx75ArftBy4RqMCszF4AaABAg",
+     "texto": "Todo me recuerda a ella",
+     "me_gusta": 16,
+     "fecha": "2026-11-22T22:06:24Z",
+     "respuestas": 2,
+     "pregunta": false
+    },
+    {
+     "id": "Ugye3XSmh2Hg9WktvZt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugye3XSmh2Hg9WktvZt4AaABAg",
      "texto": "Y como funcionan las bocinas que tienen radiadores pasivos como las de JBL?",
      "me_gusta": 3,
      "fecha": "2026-11-24T21:06:26Z",
@@ -1046,13 +1269,8 @@
      "pregunta": true
     },
     {
-     "texto": "se llama bass reflex, baby",
-     "me_gusta": 1,
-     "fecha": "2026-11-23T21:38:30Z",
-     "respuestas": 1,
-     "pregunta": false
-    },
-    {
+     "id": "UgwJ2hQBHpedifoOkrl4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgwJ2hQBHpedifoOkrl4AaABAg",
      "texto": "DESAROLLO EXELENTE",
      "me_gusta": 0,
      "fecha": "2026-11-26T02:34:11Z",
@@ -1060,6 +1278,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzbKYa3VJXso5WDDnl4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzbKYa3VJXso5WDDnl4AaABAg",
      "texto": "Mmmm no se en unos 6x9” con caja con agujero suenan meh, pero cuando tapé ese hueco sonaba ricoteeeee",
      "me_gusta": 0,
      "fecha": "2026-11-26T21:01:55Z",
@@ -1067,6 +1287,17 @@
      "pregunta": false
     },
     {
+     "id": "Ugxj3WwaC6VI_WQHaYF4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugxj3WwaC6VI_WQHaYF4AaABAg",
+     "texto": "se llama bass reflex, baby",
+     "me_gusta": 1,
+     "fecha": "2026-11-23T21:38:30Z",
+     "respuestas": 1,
+     "pregunta": false
+    },
+    {
+     "id": "UgztOzgpQwyi0YCHlD14AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgztOzgpQwyi0YCHlD14AaABAg",
      "texto": "Y que pasa con las bocinas que tienen radiadores pasivos?",
      "me_gusta": 0,
      "fecha": "2026-11-25T20:39:57Z",
@@ -1074,6 +1305,8 @@
      "pregunta": true
     },
     {
+     "id": "UgzEZJt-CjyEYbizc0x4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzEZJt-CjyEYbizc0x4AaABAg",
      "texto": "Claro 👍👍💯💯💯💯💯💯💯🔥",
      "me_gusta": 0,
      "fecha": "2026-11-26T03:26:23Z",
@@ -1081,20 +1314,8 @@
      "pregunta": false
     },
     {
-     "texto": "Hasta que llueve",
-     "me_gusta": 0,
-     "fecha": "2026-11-24T02:49:36Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
-     "texto": "Bueno y que me dices de una bocina que ya trae tapones bass reflex",
-     "me_gusta": 0,
-     "fecha": "2026-11-26T03:50:25Z",
-     "respuestas": 0,
-     "pregunta": false
-    },
-    {
+     "id": "UgzYzVcUz6BQW6NZ37x4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzYzVcUz6BQW6NZ37x4AaABAg",
      "texto": "Bocina? Ni que fuera auto. Eso es un parlante. 😒",
      "me_gusta": 1,
      "fecha": "2026-11-27T14:56:24Z",
@@ -1102,6 +1323,26 @@
      "pregunta": true
     },
     {
+     "id": "Ugw8JI27b9Tc_lSHr2d4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugw8JI27b9Tc_lSHr2d4AaABAg",
+     "texto": "Hasta que llueve",
+     "me_gusta": 0,
+     "fecha": "2026-11-24T02:49:36Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "UgzK917Un1nVFIwxval4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzK917Un1nVFIwxval4AaABAg",
+     "texto": "Bueno y que me dices de una bocina que ya trae tapones bass reflex",
+     "me_gusta": 0,
+     "fecha": "2026-11-26T03:50:25Z",
+     "respuestas": 0,
+     "pregunta": false
+    },
+    {
+     "id": "UgxwiSpWGc-p5qYE4ZV4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgxwiSpWGc-p5qYE4ZV4AaABAg",
      "texto": "Estonved ese el woofer? Pero abajo que es el bass(graves)??",
      "me_gusta": 0,
      "fecha": "2026-11-22T18:29:29Z",
@@ -1109,6 +1350,8 @@
      "pregunta": true
     },
     {
+     "id": "UgyahpIKrjRUHqIBS_p4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgyahpIKrjRUHqIBS_p4AaABAg",
      "texto": "No el sonido que se queda adentro si sirve de escucha más precisó el bajo mira los cajones sellados de Bajos. También si se le sube el vi volumen un pord bien construido no debe sonar el soplido del aíre",
      "me_gusta": 1,
      "fecha": "2026-11-23T02:56:39Z",
@@ -1116,20 +1359,8 @@
      "pregunta": false
     },
     {
-     "texto": "El cono no empuja el aire.",
-     "me_gusta": 0,
-     "fecha": "2026-11-24T20:44:36Z",
-     "respuestas": 2,
-     "pregunta": false
-    },
-    {
-     "texto": "Mira pero, entonces los bass que son de cajón sellado están malos o que?",
-     "me_gusta": 0,
-     "fecha": "2026-11-25T11:00:26Z",
-     "respuestas": 1,
-     "pregunta": true
-    },
-    {
+     "id": "UgwxO7ZVECE-u6YtYAx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgwxO7ZVECE-u6YtYAx4AaABAg",
      "texto": "Mentira le hace falta hacer mas pruebas las cajas vacías pierden frecuencias",
      "me_gusta": 0,
      "fecha": "2026-11-26T01:53:23Z",
@@ -1137,26 +1368,51 @@
      "pregunta": false
     },
     {
-     "texto": "Y si el agujero está en la parte trasera?",
+     "id": "UgzzOY8i1g6I3YdiIwd4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzzOY8i1g6I3YdiIwd4AaABAg",
+     "texto": "Mira pero, entonces los bass que son de cajón sellado están malos o que?",
      "me_gusta": 0,
-     "fecha": "2026-11-24T02:18:13Z",
-     "respuestas": 2,
+     "fecha": "2026-11-25T11:00:26Z",
+     "respuestas": 1,
      "pregunta": true
     },
     {
+     "id": "UgyYd0_cyI5xMh0PEPp4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgyYd0_cyI5xMh0PEPp4AaABAg",
+     "texto": "El cono no empuja el aire.",
+     "me_gusta": 0,
+     "fecha": "2026-11-24T20:44:36Z",
+     "respuestas": 2,
+     "pregunta": false
+    },
+    {
+     "id": "UgwuIvBh4mx2x-pJget4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgwuIvBh4mx2x-pJget4AaABAg",
      "texto": "Uhhh💅💅",
      "me_gusta": 0,
      "fecha": "2026-11-23T22:53:24Z",
      "respuestas": 0,
      "pregunta": false
+    },
+    {
+     "id": "UgwFw5Y8aEaHhvo7dRB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgwFw5Y8aEaHhvo7dRB4AaABAg",
+     "texto": "Y si el agujero está en la parte trasera?",
+     "me_gusta": 0,
+     "fecha": "2026-11-24T02:18:13Z",
+     "respuestas": 2,
+     "pregunta": true
     }
    ]
   },
   {
    "red": "youtube",
    "id": "DSs0fus_NO0",
+   "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0",
    "comentarios": [
     {
+     "id": "UgwoFKixK1MYfmA1oAZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgwoFKixK1MYfmA1oAZ4AaABAg",
      "texto": "El fusible es un héroe, se sacrifica para poder mandar nuestro documento a última hora 👻",
      "me_gusta": 10,
      "fecha": "2026-11-20T08:08:48Z",
@@ -1164,6 +1420,8 @@
      "pregunta": false
     },
     {
+     "id": "UgwkH_23i-sx8WV8Gep4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgwkH_23i-sx8WV8Gep4AaABAg",
      "texto": "Alan Brito Delgado 🤑",
      "me_gusta": 9,
      "fecha": "2026-11-19T19:55:20Z",
@@ -1171,6 +1429,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzvVetUmAWUz4uLcZN4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgzvVetUmAWUz4uLcZN4AaABAg",
      "texto": "El transformador va antes del rectificador  y depende si el arreglo es flyback el MOSFET queda en la entrada. Pero muy buen video.",
      "me_gusta": 12,
      "fecha": "2026-11-20T21:55:56Z",
@@ -1178,6 +1438,8 @@
      "pregunta": false
     },
     {
+     "id": "UgyVHUvXDbmJjatDscR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgyVHUvXDbmJjatDscR4AaABAg",
      "texto": "La frecuencia de la red es 60Hz no 100Hz",
      "me_gusta": 7,
      "fecha": "2026-11-20T08:30:03Z",
@@ -1185,6 +1447,8 @@
      "pregunta": false
     },
     {
+     "id": "UgzbppjXWIkEj0YDCxl4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgzbppjXWIkEj0YDCxl4AaABAg",
      "texto": "Hasta que llueve 🗣️",
      "me_gusta": 3,
      "fecha": "2026-11-23T19:55:25Z",
@@ -1192,6 +1456,8 @@
      "pregunta": false
     },
     {
+     "id": "UgxJIB44xcJOtq9-DQx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgxJIB44xcJOtq9-DQx4AaABAg",
      "texto": "el rectificador va en el secundario y no en el primario",
      "me_gusta": 0,
      "fecha": "2026-11-26T21:17:27Z",
@@ -1199,6 +1465,8 @@
      "pregunta": false
     },
     {
+     "id": "UgwvvZ09TTgV9vN17lZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgwvvZ09TTgV9vN17lZ4AaABAg",
      "texto": "Yo tengo un Yamaha DX7II que utiliza fuentes conmutadas, ese tipo de fuentes solían generar ruido también al sonido debido a su circuito",
      "me_gusta": 0,
      "fecha": "2026-11-24T19:09:06Z",
@@ -1206,6 +1474,8 @@
      "pregunta": false
     },
     {
+     "id": "UgxvgOHQHmPRytLORJB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgxvgOHQHmPRytLORJB4AaABAg",
      "texto": "ni tu casa 🗣🔥🔥🔥🔥🔥",
      "me_gusta": 0,
      "fecha": "2026-11-25T00:29:30Z",
@@ -1213,6 +1483,8 @@
      "pregunta": false
     },
     {
+     "id": "UgyIe3psxwIjEQ3v8C54AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgyIe3psxwIjEQ3v8C54AaABAg",
      "texto": "¿Entonces no es cargador sino transformador?",
      "me_gusta": 0,
      "fecha": "2026-11-24T22:37:01Z",
@@ -1220,6 +1492,8 @@
      "pregunta": true
     },
     {
+     "id": "UgxVMmJHFLeKc3Wqd6t4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgxVMmJHFLeKc3Wqd6t4AaABAg",
      "texto": "Este tipo de videos, al inicio, eran entretenidos, ya que enseñan cosas, muy chidas y que no todos saben.\n\nPero combinando 2 factores que no son muy bonitos que digamos, IA y copia, con eso se va al caño.\n\nNo es hate pero, este tipo de contenido ya harta.",
      "me_gusta": 1,
      "fecha": "2026-11-25T01:48:35Z",
@@ -1227,6 +1501,8 @@
      "pregunta": false
     },
     {
+     "id": "UgwtJ4JlZb3QYEdIGTB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgwtJ4JlZb3QYEdIGTB4AaABAg",
      "texto": "muy mal video..... no somos tan......",
      "me_gusta": 0,
      "fecha": "2026-11-26T00:26:14Z",

@@ -31,20 +31,21 @@ const ultima = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos', 'ultima.json'
   const T = llave('META_PAGE_TOKEN');
   if (T && ultima.instagram) for (const v of ultima.instagram.videos) {
     try {
-      const r = await (await fetch('https://graph.facebook.com/v27.0/' + v.id + '/comments?fields=text,timestamp,like_count&limit=' + POR_VIDEO, { headers: { authorization: 'Bearer ' + T } })).json();
+      const r = await (await fetch('https://graph.facebook.com/v27.0/' + v.id + '/comments?fields=id,text,timestamp,like_count&limit=' + POR_VIDEO, { headers: { authorization: 'Bearer ' + T } })).json();
+      let enlace = null; try { enlace = (await (await fetch('https://graph.facebook.com/v27.0/' + v.id + '?fields=permalink', { headers: { authorization: 'Bearer ' + T } })).json()).permalink || null; } catch {}
       if (r.error) throw new Error(r.error.message.slice(0, 120));
-      videos.push({ red: 'instagram', id: v.id, comentarios: (r.data || []).map(c => ({ texto: (c.text || '').slice(0, 600), me_gusta: c.like_count ?? 0, fecha: c.timestamp, pregunta: esPregunta(c.text) })) });
+      videos.push({ red: 'instagram', id: v.id, enlace, comentarios: (r.data || []).map(c => ({ id: c.id, texto: (c.text || '').slice(0, 600), me_gusta: c.like_count ?? 0, fecha: c.timestamp, pregunta: esPregunta(c.text) })) });
     } catch (e) { errores.push('Instagram ' + v.id + ': ' + e.message); }
   }
   // YouTube (con la llave pública)
   const K = llave('YOUTUBE_API_KEY');
   if (K && ultima.youtube) for (const v of ultima.youtube.videos) {
-    if (!v.comentarios) { videos.push({ red: 'youtube', id: v.id, comentarios: [] }); continue; }
+    if (!v.comentarios) { videos.push({ red: 'youtube', id: v.id, enlace: 'https://www.youtube.com/watch?v=' + v.id, comentarios: [] }); continue; }
     try {
       const r = await (await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&order=relevance&textFormat=plainText&maxResults=' + POR_VIDEO + '&videoId=' + v.id, { headers: { 'x-goog-api-key': K } })).json();
       if (r.error) throw new Error(String(r.error.message).slice(0, 120));
-      videos.push({ red: 'youtube', id: v.id, comentarios: (r.items || []).map(i => { const s = i.snippet.topLevelComment.snippet;
-        return { texto: (s.textDisplay || '').slice(0, 600), me_gusta: s.likeCount ?? 0, fecha: s.publishedAt, respuestas: i.snippet.totalReplyCount ?? 0, pregunta: esPregunta(s.textDisplay) }; }) });
+      videos.push({ red: 'youtube', id: v.id, enlace: 'https://www.youtube.com/watch?v=' + v.id, comentarios: (r.items || []).map(i => { const s = i.snippet.topLevelComment.snippet;
+        return { id: i.id, enlace: 'https://www.youtube.com/watch?v=' + v.id + '&lc=' + i.id, texto: (s.textDisplay || '').slice(0, 600), me_gusta: s.likeCount ?? 0, fecha: s.publishedAt, respuestas: i.snippet.totalReplyCount ?? 0, pregunta: esPregunta(s.textDisplay) }; }) });
     } catch (e) { errores.push('YouTube ' + v.id + ': ' + e.message); }
   }
   fs.writeFileSync(SALIDA, JSON.stringify({ leido: new Date().toISOString(), videos, errores,

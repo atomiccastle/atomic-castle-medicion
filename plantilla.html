@@ -344,6 +344,36 @@
   .meta-card .nota-meta { font-size: 12px; color: var(--texto3); }
   .meta-card.destacada { border: 1px solid rgba(255, 200, 26, .4) !important; }
 
+  /* Jarvis */
+  .jarvis-inicio { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto);
+    background: linear-gradient(135deg, rgba(93, 52, 208, .35), rgba(31, 181, 214, .18)), var(--vidrio); border: 1px solid rgba(166, 159, 211, .35); }
+  .jarvis-inicio:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .jarvis-inicio p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+  .j-cab { display: flex; align-items: center; gap: 8px; }
+  .j-cab .ico { color: var(--acento); width: 18px; height: 18px; }
+  .j-cab b { font-family: var(--titulos); font-weight: 900; font-size: 16px; }
+  .j-cab small { margin-left: auto; color: var(--texto3); font-size: 12px; }
+  .j-hoy { font-size: 13.5px; color: var(--texto2); }
+  .j-hoy b { color: var(--acento); }
+  .j-ver { font-size: 13px; color: var(--acento); font-weight: 700; }
+  .j-resumen p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .j-punto { border-left: 3px solid var(--borde-vidrio) !important; }
+  .j-punto.bien { border-left-color: #4FD1A5 !important; }
+  .j-punto.mal { border-left-color: var(--rosa) !important; }
+  .j-punto p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--texto2); }
+  .j-cab2 { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .j-cab2 b { font-size: 15px; }
+  .borrador .meta, .com .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--texto3); }
+  .borrador .comentado { margin: 0; font-size: 14px; color: var(--texto2); font-style: italic; }
+  .respuesta { border-radius: 10px; padding: 10px 12px; background: rgba(255, 200, 26, .07); border: 1px solid rgba(255, 200, 26, .25); display: grid; gap: 4px; }
+  .respuesta small { color: var(--acento); font-weight: 700; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; }
+  .respuesta p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--texto); }
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .boton-accion { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--borde-vidrio); background: rgba(255, 255, 255, .06); color: var(--texto); text-decoration: none; cursor: pointer; }
+  .boton-accion.principal { background: var(--acento); color: var(--tinta); border-color: transparent; }
+  .boton-accion:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
   /* «Más»: las secciones de herramientas */
   .menu-mas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
   .menu-mas a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); text-decoration: none; color: var(--texto); }
@@ -477,6 +507,7 @@
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div class="total" id="total"></div>
+  <a class="jarvis-inicio" id="jarvis-inicio" href="#jarvis" hidden></a>
   <div class="despegues" id="despegues"></div>
   <div class="redes" id="redes"></div>
 
@@ -505,6 +536,7 @@
   <div class="vista" data-vista="rivales" id="vista-rivales" hidden></div>
   <div class="vista" data-vista="metas" id="vista-metas" hidden></div>
   <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
+  <div class="vista" data-vista="jarvis" id="vista-jarvis" hidden></div>
   <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
   <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
@@ -570,6 +602,7 @@ const TRAZOS = { flecha: ["M9 6l6 6-6 6"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 
   ojo: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"],
   ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"],
   cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"],
+  chispa: ["M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z", "M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"],
   trofeo: ["M8 21h8", "M12 17v4", "M7 4h10v5a5 5 0 0 1-10 0V4z", "M7 6H4v2a3 3 0 0 0 3 3", "M17 6h3v2a3 3 0 0 1-3 3"] };
 const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
@@ -772,6 +805,7 @@ function dibuja(d) {
   dibujaRivales(d);
   dibujaMetas(d);
   dibujaMas(d);
+  dibujaJarvis(d);
   dibujaIdeas(d);
   dibujaComentarios(d);
   dibujaBuscar(d);
@@ -1005,7 +1039,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["mas", "ideas", "comentarios", "horas", "comparar", "buscar"];
+const SUBMAS = ["mas", "jarvis", "ideas", "comentarios", "horas", "comparar", "buscar"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1139,6 +1173,7 @@ function dibujaMas(d) {
   const ico = (paths) => { const s = sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "grande" }); for (const p of paths) s.append(sv("path", { d: p })); return s; };
   const nPreg = d.comentarios ? d.comentarios.lista.filter(c => c.pregunta).length : 0;
   const op = [
+    ["#jarvis", "Jarvis", d.jarvis ? "Qué va bien, qué va mal, qué hacer hoy y " + (d.jarvis.borradores || []).length + " borradores" : "Todavía sin análisis", ["M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z", "M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z", "M5 16l.6 1.4 1.4.6-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"]],
     ["#ideas", "Ideas y radar", (d.ideas ? d.ideas.temas.length + " temas en el banco" : "Sin datos") + " y el radar más nuevo", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
     ["#comentarios", "Comentarios", d.comentarios ? d.comentarios.lista.length + " de Instagram y YouTube, " + nPreg + " preguntas" : "Sin datos", ["M4 5h16v11H8l-4 4z"]],
     ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],
@@ -1150,6 +1185,75 @@ function dibujaMas(d) {
     const ir = icono("flecha", "ir"); a.append(ico(p), txt, ir); menu.append(a);
   }
   f.append(menu);
+}
+
+// ───────── Jarvis del día (lo escribe Claude en la revisión diaria) ─────────
+// Botón para copiar un texto y botón que abre el comentario en su red para contestarlo (nada se publica desde aquí)
+function botonCopiar(texto) {
+  const b = el("button", "boton-accion", "Copiar"); b.type = "button";
+  b.addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(texto); ok = true; }
+    catch { const t = el("textarea"); t.value = texto; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); try { ok = document.execCommand("copy"); } catch {} t.remove(); }
+    b.textContent = ok ? "Copiado" : "No se pudo copiar"; setTimeout(() => { b.textContent = "Copiar"; }, 1800);
+  });
+  return b;
+}
+function botonResponder(enlace, red) {
+  if (!enlace || !/^https:\/\//.test(enlace)) return null;
+  const a = el("a", "boton-accion principal", "Responder en " + NOMBRE[red]); a.href = enlace; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+const enlaceComentario = (d, red, id) => { const c = d.comentarios && d.comentarios.lista.find(x => x.red === red && String(x.id) === String(id)); return c ? c.enlace : null; };
+function dibujaJarvis(d) {
+  const j = d.jarvis, ini = $("jarvis-inicio"), f = $("vista-jarvis");
+  // La tarjeta de Inicio
+  ini.replaceChildren(); ini.hidden = !j;
+  if (j) {
+    const cab = el("div", "j-cab"); cab.append(icono("chispa"), el("b", null, "Jarvis"), el("small", null, "análisis del " + hora(j.fecha)));
+    ini.append(cab, el("p", null, j.resumen || ""));
+    if ((j.hoy || []).length) { const p = el("div", "j-hoy"); p.append(el("b", null, "Para hoy: "), document.createTextNode(j.hoy[0])); ini.append(p); }
+    ini.append(el("span", "j-ver", "Ver todo lo que dice Jarvis"));
+  }
+  // La sección completa
+  f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Jarvis"));
+  if (!j) { f.append(el("p", "nota", "Todavía no hay análisis: lo escribe Claude en la revisión diaria de las 10:00.")); return; }
+  f.append(el("p", "bajada", "Lo escribe Claude en la revisión diaria · análisis del " + hora(j.fecha) + " con los datos de las " + soloHora(j.con_datos_de || j.fecha)));
+  const res = el("div", "tarjeta j-resumen"); res.append(el("p", null, j.resumen || "")); f.append(res);
+  const lista = (titulo, items, clase) => {
+    if (!(items || []).length) return;
+    const s = el("section"); s.append(el("h2", null, titulo)); const l = el("div", "lista");
+    for (const x of items) {
+      const c = el("div", "tarjeta j-punto " + clase), cab = el("div", "j-cab2");
+      cab.append(el("b", null, x.titulo));
+      if (x.seguro) cab.append(el("span", "pill" + (x.seguro === "alto" ? " fuerte" : x.seguro === "medio" ? " media" : ""), x.seguro === "por probar" ? "por probar" : "seguridad " + x.seguro));
+      c.append(cab, el("p", null, x.detalle || "")); l.append(c);
+    }
+    s.append(l); f.append(s);
+  };
+  lista("Lo que va bien", j.bien, "bien");
+  lista("Lo que va mal", j.mal, "mal");
+  if ((j.hoy || []).length) {
+    const s = el("section"); s.append(el("h2", null, "Qué hacer hoy"));
+    const c = el("div", "md"), ol = el("ol"); for (const h of j.hoy) ol.append(el("li", null, h)); c.append(ol); s.append(c); f.append(s);
+  }
+  if ((j.borradores || []).length) {
+    const s = el("section"); s.append(el("h2", null, "Borradores de respuesta"), el("p", "nota", "Revisa cada uno antes de enviarlo: Jarvis puede equivocarse. Nada se publica desde aquí: «Responder» abre el comentario en su red y lo envías tú."));
+    const l = el("div", "lista");
+    for (const b of j.borradores) l.append(tarjetaBorrador(d, b));
+    s.append(l); f.append(s);
+  }
+}
+function tarjetaBorrador(d, b) {
+  const c = el("div", "tarjeta borrador");
+  const meta = el("div", "meta"); const p = el("span", "punto"); p.style.setProperty("--color", `var(--${b.red})`); p.style.display = "inline-block";
+  meta.append(p, document.createTextNode(NOMBRE[b.red] + (b.video ? " · " + b.video : "")));
+  const com = el("p", "comentado", "«" + b.comentario + "»");
+  const resp = el("div", "respuesta"); resp.append(el("small", null, "Respuesta sugerida"), el("p", null, b.respuesta));
+  const acc = el("div", "acciones"); acc.append(botonCopiar(b.respuesta)); const r = botonResponder(enlaceComentario(d, b.red, b.comentario_id), b.red); if (r) acc.append(r);
+  c.append(meta, com, resp, acc);
+  return c;
 }
 
 // Markdown sencillo (títulos, listas, tablas, negritas y `código`) a elementos, siempre como texto
@@ -1247,7 +1351,13 @@ function dibujaComentarios(d) {
     const p = el("span", "punto"); p.style.setProperty("--color", `var(--${c.red})`); p.style.display = "inline-block";
     meta.append(p, document.createTextNode(NOMBRE[c.red] + (c.video ? " · " + c.video : "") + " · " + c.me_gusta + " me gusta" + (c.respuestas ? " · " + c.respuestas + " respuestas" : "") + " · " + dia(c.fecha)));
     if (c.pregunta) meta.append(el("span", "pill media", "pregunta"));
-    k.append(el("p", null, c.texto), meta); caja.append(k);
+    k.append(el("p", null, c.texto), meta);
+    // Si Jarvis dejó un borrador para este comentario, va aquí con «Copiar»; «Responder» abre el comentario en su red
+    const bor = d.jarvis && (d.jarvis.borradores || []).find(x => x.red === c.red && String(x.comentario_id) === String(c.id));
+    if (bor) { const r = el("div", "respuesta"); r.append(el("small", null, "Borrador de Jarvis"), el("p", null, bor.respuesta)); k.append(r); }
+    const acc = el("div", "acciones"); if (bor) acc.append(botonCopiar(bor.respuesta)); const resp = botonResponder(c.enlace, c.red); if (resp) acc.append(resp);
+    if (acc.children.length) k.append(acc);
+    caja.append(k);
   }
   if (!l.length) caja.append(el("p", "nota", "No hay comentarios en este filtro."));
   f.append(caja);

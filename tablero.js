@@ -240,8 +240,12 @@ try {
   const cm = JSON.parse(fs.readFileSync(path.join(DATOS, 'comentarios.json'), 'utf8'));
   const nombreDe = (red, id) => (videos.find(v => v.redes[red] && String(v.redes[red].id) === String(id)) || {}).nombre || null;
   comentarios = { leido: cm.leido, errores: cm.errores || [], no_se_leen: cm.no_se_leen || [],
-    lista: cm.videos.flatMap(v => v.comentarios.map(c => ({ ...c, red: v.red, video: nombreDe(v.red, v.id) }))) };
+    lista: cm.videos.flatMap(v => v.comentarios.map(c => ({ ...c, red: v.red, video: nombreDe(v.red, v.id), enlace: c.enlace || v.enlace || null }))) };
 } catch { /* todavía no hay comentarios.json */ }
+
+// ───────── Jarvis del día (lo escribe Claude en la revisión diaria: jarvis/dia.json) ─────────
+let jarvis = null;
+try { jarvis = JSON.parse(fs.readFileSync(path.join(AQUI, 'jarvis', 'dia.json'), 'utf8')); delete jarvis._nota; } catch { /* todavía no hay Jarvis */ }
 
 // ───────── mejor hora: a qué hora del día (centro de México) suben más las vistas de cada red ─────────
 // De las mediciones de la nube: lo que subió entre dos mediciones seguidas (a lo más 2 horas de distancia), por hora, en la hora de en medio.
@@ -259,7 +263,7 @@ for (const r of REDES) {
   mejorHora.redes[r] = cubetas.map((c, h) => ({ h, por_hora: c.n ? Math.round(c.suma / c.n) : null, n: c.n }));
 }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, jarvis, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────

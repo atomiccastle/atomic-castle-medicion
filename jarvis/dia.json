@@ -1,0 +1,35 @@
+{
+ "_nota": "Lo escribe Claude en la revisión diaria (y a mano cuando se pide). La página lo enseña en la sección Jarvis. Los borradores NUNCA se publican solos: el usuario los revisa, los copia y los envía él.",
+ "fecha": "2026-11-27T21:10:00Z",
+ "con_datos_de": "2026-11-27T21:02:06Z",
+ "resumen": "Día récord: la máquina expendedora ya pasó los 6.4 millones en las cuatro redes y sigue subiendo a unos 150 mil por hora en Facebook. Lo que falla es YouTube, donde el mismo video no despega, y los temas de carros.",
+ "bien": [
+  {"titulo": "La máquina expendedora es tu mejor video por mucho", "detalle": "3.7M en Facebook (418 veces lo normal de tus otros videos ahí), 2M en Instagram (133 veces) y 660K en TikTok (59 veces), en un día. Las máquinas de la calle que cobran o reparten algo son lo que más jala en todo el nicho ahora (el radar del 27-nov lo confirma).", "seguro": "alto"},
+  {"titulo": "Facebook e Instagram son tu motor", "detalle": "Entre las dos son el 86 % de tus vistas (6.7M y 2.6M). Instagram pasó los 2.5M de vistas hoy.", "seguro": "alto"},
+  {"titulo": "La bocina sigue viva casi una semana después", "detalle": "1.84M en Facebook y 111K en YouTube, donde es tu video con más vistas. Un aparato de la casa con una pieza que todos ven y nadie entiende (el agujero) funciona.", "seguro": "medio"},
+  {"titulo": "El pavo pegó en TikTok", "detalle": "192K en TikTok contra 9K en Facebook y 16K en Instagram: el tema de temporada (Acción de Gracias) jaló justo donde se busca lo del día.", "seguro": "por probar"}
+ ],
+ "mal": [
+  {"titulo": "YouTube no acompaña", "detalle": "La máquina expendedora tiene 27K en YouTube: apenas 1.3 veces lo normal ahí, cuando en las otras redes fue 59 a 418 veces. YouTube es solo el 2.2 % de tus vistas. El título de YouTube es distinto («Por qué NO puedes engañar…») y no dice lo del hilo, que fue el gancho en las otras redes. Puede ser eso o el primer segundo: está por probar.", "seguro": "por probar"},
+  {"titulo": "Los temas de carros no funcionan", "detalle": "La gasolina es tu video más flojo en las cuatro redes: 5.8K en Facebook, 2.4K en Instagram, 1.3K en TikTok y 4.3K en YouTube. En el banco ya está anotado que la palanca del carro automático tiene el mismo riesgo.", "seguro": "medio"},
+  {"titulo": "El taladro y la lata no arrancaron en Facebook, Instagram y TikTok", "detalle": "El taladro tiene 31K en YouTube (tu segundo mejor ahí) pero 6.7K en Facebook, 3.1K en Instagram y 733 en TikTok; la lata se quedó en 7K, 3K y 4K. Herramientas y detalles chiquitos jalan en YouTube; Facebook pide aparatos que todos usan en la calle o en la casa.", "seguro": "por probar"}
+ ],
+ "hoy": [
+  "Contesta primero la pregunta del alambre en YouTube (26 me gusta y 5 respuestas): es la conversación más viva y es en la red que más te falta.",
+  "Para el siguiente video, quédate en la familia de máquinas que cobran: el cajero automático (#1 del banco) jala, pero Con Razón ya tiene 1.7M con «cómo se hace»; escoge la pieza que no enseñó.",
+  "Ojo con TerpyCurioso2023: «¿Cómo sabe una máquina si tu moneda es de verdad?» lleva 3.9M (361 veces lo normal de su canal). Es casi tu tema: no lo repitas, pero confirma que la familia está caliente.",
+  "En YouTube prueba que el título diga el gancho exacto del video (como en Facebook) en el siguiente Short, y compara a las 24 horas.",
+  "Te faltan 73 suscriptores para los 1,000 de YouTube: contestar comentarios ahí ayuda a que la gente vuelva."
+ ],
+ "borradores": [
+  {"red": "youtube", "comentario_id": "UgzjSBFgdtZn-I0Lr1t4AaABAg", "video": "Máquina expendedora", "comentario": "Y si le pongo un alambre ?", "respuesta": "El alambre no se corta tan fácil como el hilo 😅 pero muchas máquinas tienen una compuerta que solo abre hacia adentro: la moneda pasa, pero no puede regresar. Así que se te atora… y la pierdes igual."},
+  {"red": "instagram", "comentario_id": "18122221463054339", "video": "Cargador", "comentario": "Como cuantas laptops se abran arruinado antes de q isieran los cargadores definitivos🤔", "respuesta": "Seguro unas cuantas 😅 Por eso los cargadores de hoy traen protecciones que cortan la corriente si algo sale mal, para cuidar tu laptop."},
+  {"red": "instagram", "comentario_id": "18103754594415283", "video": "Bocina", "comentario": "Y las bosinas que traen radiador pasivo en el mismo cajón?", "respuesta": "¡Buena pregunta! El radiador pasivo hace el mismo trabajo que el agujero: es una membrana sin motor que se mueve con el aire de adentro y refuerza los bajos. Se usa cuando no cabe un tubo largo, como en las bocinas chicas."},
+  {"red": "youtube", "comentario_id": "Ugye3XSmh2Hg9WktvZt4AaABAg", "video": "Bocina", "comentario": "Y como funcionan las bocinas que tienen radiadores pasivos como las de JBL?", "respuesta": "Igual que el agujero, pero con una membrana en lugar del tubo: el aire que empuja la bocina por dentro la mueve y suma bajos. Por eso en las JBL ves esa pieza que vibra a los lados sin cables."},
+  {"red": "youtube", "comentario_id": "UgxdJi7b0bg6QGA6xJZ4AaABAg", "video": "Garra de peluches", "comentario": "Si las máquinas en los casinos están truqueadas , ¿como no esperar que lo estén estás maquinitas?.", "respuesta": "Exacto 😄 En muchas de estas máquinas el dueño ajusta cada cuántas jugadas la garra aprieta fuerte. Viene en su configuración: no es suerte, es un número."},
+  {"red": "instagram", "comentario_id": "18651559066016431", "video": "Cargador", "comentario": "No eran 50Hz y 60Hz?", "respuesta": "Depende del país: en México y casi toda América la corriente es de 60 Hz, y en Europa y otros lugares es de 50 Hz. En el video usé 60 porque es la que tiene la mayoría de quienes lo ven."},
+  {"red": "instagram", "comentario_id": "18084370901737469", "video": "Cargador", "comentario": "siempre me w preguntando, porque los cargadores no tienen ventilacion?", "respuesta": "Porque un hoyo para ventilar también deja entrar polvo, agua o un dedo a donde hay alto voltaje. Por eso van sellados y sueltan el calor por la caja. Que estén tibios es normal; que quemen, no."},
+  {"red": "youtube", "comentario_id": "UgyjBc1NzyVDy9vrZ3x4AaABAg", "video": "Taladro", "comentario": "Oye cuando enrollo cobre hace corto es necesario que tenga una capa de barniz?", "respuesta": "Sí. El alambre de las bobinas es cobre con una capa delgadita de barniz que lo aísla (alambre magneto). Si usas cobre pelón, las vueltas se tocan entre sí y hace corto."},
+  {"red": "youtube", "comentario_id": "UgyMKX3QhAiLvyql8cd4AaABAg", "video": "Gasolina", "comentario": "Y como lubrica ?", "respuesta": "La gasolina no lubrica: de eso se encarga el aceite del motor, que una bomba manda a todas las piezas que se rozan. La gasolina solo se quema para empujar los pistones."}
+ ]
+}
