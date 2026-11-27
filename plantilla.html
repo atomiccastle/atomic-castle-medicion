@@ -98,7 +98,23 @@
   .palabra { font-family: var(--titulos); font-weight: 900; font-size: 24px; letter-spacing: -.01em; line-height: 1;
     background: linear-gradient(100deg, #FFFFFF 0%, #CFC6FF 40%, #F3A9C8 75%, #8FE3F2 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 14px rgba(93, 52, 208, .55)); }
-  @media (min-width: 700px) { .palabra { font-size: 28px; } }
+  /* «Atomic Studio»: «Atomic» en el amarillo del canal y «Studio» con la aurora */
+  .nombre-corto { font-family: var(--titulos); font-weight: 900; font-size: 24px; letter-spacing: -.01em; line-height: 1; white-space: nowrap; min-width: 0; }
+  .nombre-corto .atomic { color: var(--acento); text-shadow: 0 0 18px rgba(255, 200, 26, .45); }
+  .nombre-corto { overflow: hidden; text-overflow: ellipsis; }
+  /* En celulares angostos: logo y pastilla un poco más chicos para que «Atomic Studio» quepa completo */
+  @media (max-width: 400px) {
+    .nombre-corto, .palabra { font-size: 22px; }
+    .barra { gap: 9px; }
+    .barra img { width: 44px; height: 44px; border-radius: 12px; }
+    .orbita { width: 20px; height: 13px; }
+    .estado { gap: 5px !important; padding: 5px 9px 5px 7px !important; }
+    .estado .horas { min-width: 58px; }
+    .estado #cuenta { font-size: 16px; }
+    .estado #cuenta-et { font-size: 10.5px; }
+  }
+  @media (max-width: 370px) { .nombre-corto, .palabra { font-size: 19.5px; } }
+  @media (min-width: 700px) { .nombre-corto, .palabra { font-size: 28px; } }
   /* La pastilla: un cronómetro de cuánto falta para la siguiente medición */
   .estado .horas { display: grid; line-height: 1.15; text-align: left; min-width: 74px; }
   .estado #cuenta-et { color: var(--texto3); font-weight: 500; font-size: 11px; }
@@ -271,7 +287,7 @@
   <header class="barra" id="barra">
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="52" height="52"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
-    <span class="palabra" aria-hidden="true">Studio</span>
+    <span class="nombre-corto" aria-hidden="true"><span class="atomic">Atomic</span> <span class="palabra">Studio</span></span>
     <div class="estado" id="estado">
       <!-- La órbita del logo: su punto gira mientras el dato está al día y se detiene cuando se atrasa. -->
       <svg class="orbita" id="orbita" viewBox="0 0 26 16" width="24" height="15" aria-hidden="true">
