@@ -295,8 +295,20 @@ async function todasLasDeLaCola(env) {
 }
 
 async function verAFondo(env, cors) {
-  const items = (await todasLasDeLaCola(env)).slice(0, 25).map(({ contexto, ...resto }) => resto);
+  // Las descartadas no salen en la lista, pero siguen guardadas (y su ejemplo sigue en el cuaderno de entrenamiento)
+  const items = (await todasLasDeLaCola(env)).filter(i => !i.descartada).slice(0, 25).map(({ contexto, ...resto }) => resto);
   return json({ preguntas: items }, 200, cors);
+}
+// «Descartar» una respuesta a fondo: se quita de la lista en todos los aparatos, sin borrarla
+async function fondoDescartar(req, env, cors) {
+  const b = await leeJSON(req) || {}, id = texto(b.id, 120);
+  if (!/^cola:[\w:.\-]+$/.test(id)) return json({ error: "Respuesta no válida." }, 400, cors);
+  const item = await env.COLA.get(id, "json");
+  if (!item) return json({ error: "Esa respuesta ya no existe." }, 404, cors);
+  item.descartada = new Date().toISOString();
+  const queda = Math.max(86400, DIAS_COLA * 86400 - Math.round((Date.now() - Date.parse(item.creada)) / 1000));
+  await env.COLA.put(id, JSON.stringify(item), { expirationTtl: queda, metadata: { estado: item.estado } });
+  return json({ ok: true }, 200, cors);
 }
 
 async function verCola(env) {
@@ -1097,7 +1109,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/a-fondo/visto", "/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
+    if (["/a-fondo/descartar", "/a-fondo/visto","/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/cambios-video" && ["GET", "POST"].includes(req.method)) return cambiosVideo(req, env, cors);
       if (ruta === "/titulos-calificados" && req.method === "GET") return titulosCalificados(env, cors);
@@ -1108,6 +1120,7 @@ export default {
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors, ctx);
       if (ruta === "/a-fondo" && req.method === "GET") return verAFondo(env, cors);
       if (ruta === "/a-fondo/visto" && req.method === "POST") return fondoVisto(req, env, cors);
+      if (ruta === "/a-fondo/descartar" && req.method === "POST") return fondoDescartar(req, env, cors);
       if (ruta === "/borradores" && req.method === "POST") return hacerBorradores(req, env, cors);
       if (ruta === "/publicar" && req.method === "POST") return publicar(req, env, cors);
       if (ruta === "/descartar" && req.method === "POST") return descartar(req, env, cors);

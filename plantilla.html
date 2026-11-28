@@ -503,6 +503,8 @@
     color: var(--texto); font: 600 14.5px/1.45 var(--letra); }
   .pc-texto:focus { outline: none; border-color: var(--amarillo); }
   .pc .boton-accion.confirmar { background: var(--tinta) !important; color: var(--amarillo) !important; }
+  .boton-accion.descartar.confirmar { background: var(--tinta); color: var(--amarillo); }
+  .boton-accion.u-descartar { justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 12.5px; }
   .pc .boton-accion:disabled { opacity: .55; cursor: default; }
   .pc-estado { color: var(--amarillo); font-size: 13px; font-weight: 800; }
   .pc-estado:empty { display: none; }
@@ -3089,6 +3091,13 @@ function chatUltron(d) {
         const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); b.append(q, markdown(m.texto));
         if (m.anotado) b.append(el("div", "u-anotado", "Lo anotó en su cuaderno"));
         if (d.chat && !m.local) b.append(califica(m, ultimaPregunta), m.prueba ? el("small", "u-estado", m.prueba) : seguimientoUltron(window.DATOS || d, m));
+        // Descartar: se quita de la conversación (con tu pregunta); lo que Ultron aprendió de ella se queda
+        const quita = botonDescartar(async () => {
+          const i = CHAT.mensajes.indexOf(m); if (i < 0) return;
+          const desde = i > 0 && CHAT.mensajes[i - 1].rol === "yo" ? i - 1 : i;
+          CHAT.mensajes.splice(desde, i - desde + 1); guardaChat(); pinta();
+        });
+        quita.classList.add("u-descartar"); b.append(quita);
       }
       else if (m.rol === "error") b.append(el("p", null, m.texto));
       else b.append(el("p", null, m.texto));
@@ -3297,6 +3306,17 @@ function proximaVuelta() {
   for (let i = 0; i < 6 * 60; i++) { t.setMinutes(t.getMinutes() + 1); if (t.getMinutes() === 15 && t.getHours() % 4 === 0) break; }
   return new Date(t.getTime() + dif);
 }
+// «Descartar» con dos toques (para no quitar nada por error). Quita la respuesta de lo que ves; Ultron no la olvida.
+function botonDescartar(alConfirmar) {
+  const b = el("button", "boton-accion descartar", "Descartar"); b.type = "button"; b.title = "Quitarla de aquí. Ultron la sigue recordando";
+  let armado = null;
+  b.addEventListener("click", async () => {
+    if (!armado) { b.textContent = "¿Descartar? Toca otra vez"; b.classList.add("confirmar"); armado = setTimeout(() => { armado = null; b.textContent = "Descartar"; b.classList.remove("confirmar"); }, 4000); return; }
+    clearTimeout(armado); armado = null; b.disabled = true; b.textContent = "Descartando…";
+    try { await alConfirmar(); } catch (e) { b.disabled = false; b.classList.remove("confirmar"); b.textContent = "No se pudo: " + e.message; setTimeout(() => { b.textContent = "Descartar"; }, 4000); }
+  });
+  return b;
+}
 // Las calificaciones de las respuestas a fondo, en este aparato (para no volver a pedirlas)
 const CALIF_FONDO = "ams-fondo-calif";
 const califFondo = () => { try { return JSON.parse(localStorage.getItem(CALIF_FONDO) || "{}"); } catch { return {}; } };
@@ -3330,7 +3350,13 @@ function pintaAFondo() {
         cuerpo.append(caj);
       }
       if (window.DATOS?.chat) cuerpo.append(seguimientoUltron(window.DATOS, { texto: p.respuesta }));
-      const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta)); cuerpo.append(acc);
+      const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta));
+      // Descartar: se quita de la lista en todos tus aparatos; Ultron la sigue guardando (y lo que aprendió de ella)
+      if (window.DATOS?.chat && /^cola:/.test(p.id || "")) acc.append(botonDescartar(async () => {
+        await llamaUltron(window.DATOS, "/a-fondo/descartar", { id: p.id });
+        CHAT.aFondo = (CHAT.aFondo || []).filter(x => x.id !== p.id); pintaAFondo(); actualizaCuentaFondo();
+      }));
+      cuerpo.append(acc);
       tarjeta.append(cuerpo);
       tarjeta.idPregunta = p.id;
       tarjeta.open = p === primeraLista;
