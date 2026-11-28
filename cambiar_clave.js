@@ -25,19 +25,41 @@ const PALABRAS = ('agua aire arbol arena aro azul barco bala banco bota brazo br
   + 'abeja ancla antena balde bandera barro baston bigote bolsa bosque botella brujula buzon cactus calcetin camello campana candado').split(/\s+/);
 const sugerida = () => Array.from({ length: 5 }, () => PALABRAS[crypto.randomInt(PALABRAS.length)]).join('-');
 
-// Lee una línea sin enseñar lo que se escribe
+// Lee una línea sin enseñar NADA de lo que se escribe (tecla por tecla, sin eco)
 function pideOculto(pregunta) {
   return new Promise(ok => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    rl._writeToOutput = s => { if (s.includes(pregunta)) process.stdout.write(s); };
-    rl.question(pregunta, r => { rl.close(); process.stdout.write('\n'); ok(r.trim()); });
+    const e = process.stdin; process.stdout.write(pregunta);
+    if (!e.isTTY) { console.log('\nEsto se corre en una terminal, escribiendo a mano.'); process.exit(1); }
+    e.setRawMode(true); e.setEncoding('utf8'); e.resume();
+    let s = '';
+    const tecla = t => {
+      for (const c of t) {
+        if (c === '\r' || c === '\n') { e.setRawMode(false); e.pause(); e.removeListener('data', tecla); process.stdout.write('\n'); return ok(s.trim()); }
+        if (c === '\u0003') { process.stdout.write('\n'); process.exit(1); }
+        if (c === '\u007f' || c === '\b') s = s.slice(0, -1); else if (c >= ' ') s += c;
+      }
+    };
+    e.on('data', tecla);
   });
+}
+// Copia la contraseña que ya está en films/.env a GitHub y vuelve a publicar (por si GitHub falló la primera vez)
+function subeAGitHub(clave) {
+  execFileSync(GH, ['secret', 'set', 'TABLERO_CLAVE', '--repo', REPO], { input: clave, stdio: ['pipe', 'ignore', 'inherit'] });
+  console.log('Guardada en GitHub.');
+  execFileSync(GH, ['workflow', 'run', 'medir.yml', '--repo', REPO], { stdio: ['ignore', 'ignore', 'inherit'] });
+  console.log('Listo. En unos 3 minutos el tablero ya pide la contraseña nueva (en cada aparato, una vez).');
 }
 function pide(pregunta) {
   return new Promise(ok => { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(pregunta, r => { rl.close(); ok(r.trim()); }); });
 }
 
 (async () => {
+  // node cambiar_clave.js --subir : solo pasa a GitHub la que ya está en films/.env (sin enseñarla)
+  if (process.argv.includes('--subir')) {
+    const m = fs.readFileSync(F_ENV, 'utf8').match(/^TABLERO_CLAVE=(.*)$/m);
+    if (!m || !m[1].trim()) return console.log('No hay TABLERO_CLAVE en films/.env.');
+    return subeAGitHub(m[1].trim());
+  }
   console.log('Contraseña nueva del tablero. Escríbela (no se ve mientras escribes) o da Enter para que te sugiera una.');
   let clave = await pideOculto('Contraseña nueva: ');
   if (!clave) {
@@ -54,8 +76,6 @@ function pide(pregunta) {
   fs.writeFileSync(F_ENV, s);
   console.log('Guardada en films/.env.');
   // GitHub (por la entrada, sin que aparezca en la línea de comandos)
-  execFileSync(GH, ['secret', 'set', 'TABLERO_CLAVE', '--repo', REPO], { input: clave, stdio: ['pipe', 'ignore', 'inherit'] });
-  console.log('Guardada en GitHub.');
-  execFileSync(GH, ['workflow', 'run', 'medir.yml', '--repo', REPO], { stdio: ['ignore', 'ignore', 'inherit'] });
-  console.log('Listo. En unos 3 minutos el tablero ya pide la contraseña nueva (en cada aparato, una vez).');
+  try { subeAGitHub(clave); }
+  catch { console.log('\nSe guardó en la compu, pero esta terminal no tiene la sesión de GitHub.\nDile a Claude «sube la contraseña a GitHub»: la pasa sin verla (node cambiar_clave.js --subir).'); }
 })().catch(e => console.log('Algo falló: ' + e.message + '. Si ya se guardó en un lado y no en el otro, vuelve a correrlo.'));
