@@ -154,6 +154,7 @@ async function responder(req, env) {
   Object.assign(item, { estado: "lista", respuesta, respondida: new Date().toISOString() });
   await env.COLA.put(id, JSON.stringify(item), { expirationTtl: DIAS_COLA * 86400, metadata: { estado: "lista" } });
   const corto = (respuesta.match(/\*\*En corto:?\*\*:?\s*([^\n]+)/i) || [, respuesta.split("\n")[0]])[1];
+  try { await avisaATodos(env, { titulo: "Claude contestó tu pregunta", cuerpo: "«" + item.pregunta.slice(0, 90) + "»", url: "./#ultron", clave: "fondo-" + id.slice(-8) }); } catch {}
   await guardaNota(env, "a-fondo", "Claude contestó a fondo «" + item.pregunta.slice(0, 200) + "»: " + corto.replace(/\*\*/g, ""));
   return json({ ok: true, id });
 }
@@ -291,6 +292,75 @@ async function memoriaClaude(req, env) {
   return json({ ok: true, borradas });
 }
 
+// ───────── Avisos al celular (Web Push, cifrado de punta a punta: RFC 8291 + VAPID RFC 8292) ─────────
+// Las suscripciones (una por aparato) van en el KV como «sub:<huella>». Los avisos ya mandados, como «aviso:<clave>» (7 días),
+// para no repetir el mismo aviso en cada medición.
+const b64u = { a: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  de: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0)) };
+const une = (...ps) => { const t = new Uint8Array(ps.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of ps) { t.set(p, o); o += p.length; } return t; };
+const txt = s => new TextEncoder().encode(s);
+async function hkdf(sal, ikm, info, largo) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: sal, info }, k, largo * 8));
+}
+async function firmaVapid(env, aud) {
+  const cab = b64u.a(txt(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const cuerpo = b64u.a(txt(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "https://atomiccastle.github.io/tablero/" })));
+  const llave = await crypto.subtle.importKey("jwk", JSON.parse(env.VAPID_PRIVADA), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, llave, txt(cab + "." + cuerpo));
+  return cab + "." + cuerpo + "." + b64u.a(firma);
+}
+async function mandaPush(env, sub, datos) {
+  const uaPub = b64u.de(sub.keys.p256dh), auth = b64u.de(sub.keys.auth);
+  const par = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", par.publicKey));
+  const uaLlave = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaLlave }, par.privateKey, 256));
+  const ikm = await hkdf(auth, ecdh, une(txt("WebPush: info\0"), uaPub, asPub), 32);
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(sal, ikm, txt("Content-Encoding: aes128gcm\0"), 16), nonce = await hkdf(sal, ikm, txt("Content-Encoding: nonce\0"), 12);
+  const k = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, k, une(txt(JSON.stringify(datos)), new Uint8Array([2]))));
+  const rs = new Uint8Array(4); new DataView(rs.buffer).setUint32(0, 4096);
+  const cuerpo = une(sal, rs, new Uint8Array([asPub.length]), asPub, cifrado);
+  const jwt = await firmaVapid(env, new URL(sub.endpoint).origin);
+  const r = await fetch(sub.endpoint, { method: "POST", body: cuerpo, headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "normal", Authorization: "vapid t=" + jwt + ", k=" + env.VAPID_PUBLICA } });
+  return r.status;
+}
+const huella = async s => b64u.a(await crypto.subtle.digest("SHA-256", txt(s))).slice(0, 22);
+async function avisaATodos(env, datos) {
+  const l = await env.COLA.list({ prefix: "sub:", limit: 100 }); let ok = 0;
+  for (const k of l.keys) {
+    const sub = JSON.parse(await env.COLA.get(k.name) || "null"); if (!sub) continue;
+    try { const st = await mandaPush(env, sub, datos); if (st === 404 || st === 410) await env.COLA.delete(k.name); else if (st < 300) ok++; } catch {}
+  }
+  return { aparatos: l.keys.length, entregados: ok };
+}
+async function avisos(req, env, cors, ruta) {
+  if (!env.VAPID_PRIVADA || !env.VAPID_PUBLICA) return json({ error: "Faltan las llaves de avisos" }, 500, cors);
+  if (ruta === "/avisos/llave") return json({ llave: env.VAPID_PUBLICA }, 200, cors);
+  const b = await leeJSON(req) || {};
+  if (ruta === "/avisos/suscribir") {
+    const s = b.sub; if (!s || !/^https:\/\//.test(s.endpoint || "") || !s.keys || !s.keys.p256dh || !s.keys.auth) return json({ error: "Suscripción no válida" }, 400, cors);
+    await env.COLA.put("sub:" + await huella(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }));
+    return json({ ok: true }, 200, cors);
+  }
+  if (ruta === "/avisos/quitar") { if (b.endpoint) await env.COLA.delete("sub:" + await huella(b.endpoint)); return json({ ok: true }, 200, cors); }
+  if (ruta === "/avisos/prueba") return json(await avisaATodos(env, { titulo: "Avisos encendidos", cuerpo: "Así te va a llegar cuando un video despegue o llegues a una meta.", url: "./#inicio", clave: "prueba" }), 200, cors);
+  if (ruta === "/avisos/enviar") {
+    // eventos: [{clave, titulo, cuerpo, url}] — cada clave se avisa una sola vez (7 días)
+    let mandados = 0;
+    for (const ev of (Array.isArray(b.eventos) ? b.eventos : []).slice(0, 10)) {
+      const clave = texto(ev.clave, 120); if (!clave || await env.COLA.get("aviso:" + clave)) continue;
+      await env.COLA.put("aviso:" + clave, "1", { expirationTtl: 7 * 86400 });
+      await avisaATodos(env, { titulo: texto(ev.titulo, 80), cuerpo: texto(ev.cuerpo, 180), url: /^\.\/#[\w\/-]*$/.test(ev.url || "") ? ev.url : "./", clave });
+      mandados++;
+    }
+    return json({ ok: true, mandados }, 200, cors);
+  }
+  return json({ error: "No existe" }, 404, cors);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -298,7 +368,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe"].includes(ruta)) {
+    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
@@ -309,6 +379,7 @@ export default {
       if (ruta === "/estado-comentarios" && req.method === "GET") return estadoComentarios(env, cors);
       if (ruta === "/aprende" && req.method === "POST") return aprende(req, env, cors);
       if (ruta === "/lo-que-sabe" && req.method === "GET") return verLoQueSabe(env, cors);
+      if (ruta.startsWith("/avisos/")) return avisos(req, env, cors, ruta);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
     if (ruta === "/cola" || ruta === "/responder" || ruta === "/memoria") {

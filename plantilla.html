@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1C2131">
+<meta name="theme-color" content="#26282C">
+<link rel="manifest" href="manifest.json">
 <title>Atomic Master Studio</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -737,6 +738,43 @@
   .u-sabe-nota { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #0F1013; }
   .u-sabe-nota .chip-h { justify-self: start; }
   .u-sabe-nota p { margin: 0; font: 500 13.5px/1.45 var(--lectura); color: var(--texto2); }
+  /* A la misma edad */
+  .edad-red { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .edad-red .tapa-g { justify-self: start; }
+  .edad-fila { display: grid; grid-template-columns: 6.2em auto 1fr auto; align-items: center; gap: 10px; }
+  .edad-et { font-size: 13px; font-weight: 600; color: var(--texto3); }
+  .edad-fila b { font-size: 15px; font-weight: 700; }
+  .edad-fila small { font-size: 12.5px; font-weight: 700; color: var(--texto2); }
+  /* Monetización */
+  .mon { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: linear-gradient(180deg, #2C2E33, #222428); border: 1px solid var(--borde); border-left: 3px solid var(--youtube); }
+  .mon-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mon-cab h3 { margin: 0; font-size: 18px; }
+  .mon-fila { display: grid; gap: 6px; }
+  .mon-arriba { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; color: var(--texto2); }
+  .mon-arriba b { color: var(--texto); font-size: 16px; }
+  .mon .medidor-h { display: flex; width: 100%; justify-content: space-between; }
+  .mon .medidor-h i { flex: 1; height: 12px; }
+  .mon-txt { margin: 0; font: 500 14px/1.5 var(--lectura); color: var(--texto2); }
+  /* Tu semana */
+  .semana { border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); }
+  .semana > summary { display: flex; align-items: baseline; gap: 10px; padding: 14px 40px 14px 16px; cursor: pointer; list-style: none; position: relative; }
+  .semana > summary::-webkit-details-marker { display: none; }
+  .semana > summary::after { content: ""; position: absolute; right: 18px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--texto3); border-bottom: 2px solid var(--texto3); transform: rotate(45deg); transition: transform .2s; }
+  .semana[open] > summary::after { transform: rotate(-135deg); top: 24px; }
+  .semana-tit { font-size: 17px; font-weight: 700; }
+  .semana-sub { font-size: 13px; color: var(--texto3); font-weight: 600; }
+  .semana-cuerpo { display: grid; gap: 10px; padding: 0 16px 16px; }
+  .semana-redes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 760px) { .semana-redes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .semana-red { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #1E1F23; border: 1px solid var(--borde); }
+  .semana-red .tapa-g { justify-self: start; margin-bottom: 4px; }
+  .semana-red b { font-size: 20px; font-weight: 700; }
+  .semana-red small { font-size: 12px; color: var(--texto3); font-weight: 600; }
+  .semana-cambio { font-size: 12px; font-weight: 700; color: var(--texto3); }
+  .semana-cambio.sube { color: var(--led-verde); } .semana-cambio.baja { color: var(--led-rojo); }
+  .semana-mejor { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 14px; border-radius: 10px; background: #1E1F23; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; }
+  .semana-mejor span { grid-column: 1 / -1; font-size: 12px; color: var(--texto3); font-weight: 600; }
+  .semana-mejor b { font-size: 16px; } .semana-mejor small { color: var(--amarillo); font-weight: 700; font-size: 14px; }
   .u-ayuda { margin: 0; color: var(--texto2); font: 500 14.5px/1.55 var(--lectura); max-width: 60ch; }
   .vista-ultron-limpia .tarjeta { background: none; }
   @media (min-width: 760px) { .u-tabs { max-width: 480px; } }
@@ -851,6 +889,10 @@
       <button type="button" role="menuitem" id="op-recargar"><span class="op-txt">Recargar<small>Trae la versión más nueva</small></span></button>
       <button type="button" role="menuitem" id="op-celebrar"><span class="op-txt">Ver una celebración<small>El festejo de una meta, de ejemplo</small></span></button>
       <div class="op-linea" role="separator"></div>
+      <button type="button" role="menuitem" id="op-instalar" hidden><span class="op-txt">Instalar como app<small id="op-instalar-txt">En la pantalla de inicio</small></span></button>
+      <button type="button" role="menuitemcheckbox" id="op-avisos" aria-checked="false" hidden><span class="op-txt">Avisos al celular<small id="op-avisos-txt">Cuando un video despega o llegas a una meta</small></span><span class="interruptor" aria-hidden="true"></span></button>
+      <button type="button" role="menuitem" id="op-prueba" hidden><span class="op-txt">Mandar un aviso de prueba<small>Para ver cómo llega</small></span></button>
+      <div class="op-linea" role="separator"></div>
       <button type="button" role="menuitem" id="op-olvidar" class="op-peligro"><span class="op-txt">Olvidar la contraseña<small>En este aparato</small></span></button>
     </div>
   </header>
@@ -869,6 +911,7 @@
   <div class="consola" id="total"></div>
   <a class="ultron-inicio tema-ultron" id="ultron-inicio" href="#ultron" hidden></a>
   <div class="despegues" id="despegues"></div>
+  <div id="semana"></div>
 
   <section id="sec-graficas">
     <h2><span id="tit-graficas">Cómo van subiendo las vistas</span>
@@ -1013,7 +1056,7 @@ const marcaUltron = () => { if (location.hash === "#ultron") $("ultron-cab").set
 addEventListener("hashchange", marcaUltron); marcaUltron();
 // El menú de opciones del encabezado
 const OPC = $("opciones"), MENU = $("menu-opciones");
-const pintaOpciones = () => { $("op-exacto").setAttribute("aria-checked", String(PREF.exacto)); $("op-oculto").setAttribute("aria-checked", String(PREF.oculto)); };
+const pintaOpciones = () => { $("op-exacto").setAttribute("aria-checked", String(PREF.exacto)); $("op-oculto").setAttribute("aria-checked", String(PREF.oculto)); pintaApp(); };
 function abreMenu(si) {
   MENU.hidden = !si; OPC.setAttribute("aria-expanded", String(si));
   if (si) { pintaOpciones(); MENU.querySelector("button").focus(); }
@@ -1024,7 +1067,7 @@ document.addEventListener("keydown", e => {
   if (MENU.hidden) return;
   if (e.key === "Escape") { abreMenu(false); OPC.focus(); }
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault(); const b = [...MENU.querySelectorAll("button")], i = b.indexOf(document.activeElement);
+    e.preventDefault(); const b = [...MENU.querySelectorAll("button:not([hidden]):not([disabled])")], i = b.indexOf(document.activeElement);
     b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus();
   }
 });
@@ -1034,6 +1077,70 @@ $("op-oculto").addEventListener("click", () => cambiaPref("oculto"));
 $("op-recargar").addEventListener("click", () => { abreMenu(false); recargaFresca(); });
 $("op-celebrar").addEventListener("click", () => { abreMenu(false); celebra([{ id: "demo", tipo: "seguidores", red: "instagram", hito: 5000, cuando: new Date().toISOString(), demo: true }]); });
 $("op-olvidar").addEventListener("click", async () => { await olvida(); location.reload(); });
+// ───────── Como app: instalarla en la pantalla de inicio y los avisos al celular ─────────
+// El service worker (sw.js) deja instalarla y recibe los avisos que manda el Worker de Ultron.
+const APP = { pide: null, enApp: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+  ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+  sw: "serviceWorker" in navigator && isSecureContext, ocupado: false };
+if (APP.sw) navigator.serviceWorker.register("sw.js").catch(() => { APP.sw = false; pintaApp(); });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); APP.pide = e; pintaApp(); });
+addEventListener("appinstalled", () => { APP.pide = null; APP.enApp = true; pintaApp(); });
+const avisosPosibles = () => APP.sw && "PushManager" in window && "Notification" in window;
+async function suscripcion() { if (!avisosPosibles()) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+async function pintaApp(nota) {
+  const bi = $("op-instalar"), ba = $("op-avisos"), bp = $("op-prueba");
+  bi.hidden = APP.enApp || !(APP.pide || APP.ios);
+  if (!bi.hidden && !nota) $("op-instalar-txt").textContent = APP.pide ? "Con su ícono, como las otras apps" : "Toca Compartir y luego «Agregar a inicio»";
+  const hay = !!(window.DATOS && DATOS.chat);
+  ba.hidden = !hay; bp.hidden = true;
+  if (!hay) return;
+  const t = $("op-avisos-txt");
+  if (APP.ios && !APP.enApp) { ba.setAttribute("aria-checked", "false"); ba.disabled = true; t.textContent = "En iPhone: primero instálala en la pantalla de inicio"; return; }
+  if (!avisosPosibles()) { ba.setAttribute("aria-checked", "false"); ba.disabled = true; t.textContent = "Este navegador no puede recibirlos"; return; }
+  ba.disabled = APP.ocupado;
+  let s = null; try { s = await suscripcion(); } catch {}
+  ba.setAttribute("aria-checked", String(!!s)); bp.hidden = !s;
+  t.textContent = nota || (APP.ocupado ? "Un momento…" : s ? "Encendidos en este aparato" : Notification.permission === "denied" ? "Bloqueados: actívalos en los permisos del navegador" : "Cuando un video despega o llegas a una meta");
+}
+const deB64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function cambiaAvisos() {
+  if (APP.ocupado || !window.DATOS || !DATOS.chat) return;
+  APP.ocupado = true; pintaApp();
+  let nota = "";
+  try {
+    const s = await suscripcion();
+    if (s) {
+      await llamaUltron(DATOS, "/avisos/quitar", { endpoint: s.endpoint }).catch(() => {});
+      await s.unsubscribe(); nota = "Apagados en este aparato";
+    } else {
+      const perm = await Notification.requestPermission();   // va primero: el navegador solo pregunta si viene directo del toque
+      if (perm !== "granted") nota = perm === "denied" ? "Bloqueados: actívalos en los permisos del navegador" : "No se encendieron";
+      else {
+        const { llave } = await llamaUltron(DATOS, "/avisos/llave");
+        const reg = await navigator.serviceWorker.ready;
+        let sub;
+        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(llave) }); }
+        catch { const vieja = await reg.pushManager.getSubscription(); if (vieja) await vieja.unsubscribe(); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(llave) }); }
+        await llamaUltron(DATOS, "/avisos/suscribir", { sub: sub.toJSON() });
+        nota = "Encendidos. Prueba con «Mandar un aviso de prueba»";
+      }
+    }
+  } catch (e) { nota = "No se pudo: " + e.message; }
+  APP.ocupado = false; pintaApp(nota);
+}
+$("op-avisos").addEventListener("click", cambiaAvisos);
+$("op-prueba").addEventListener("click", async () => {
+  if (APP.ocupado) return; APP.ocupado = true; $("op-avisos-txt").textContent = "Mandando…";
+  let nota;
+  try { const j = await llamaUltron(DATOS, "/avisos/prueba", {}); nota = j.entregados ? "Listo: debe llegarte en unos segundos" : "No llegó a ningún aparato. Apágalos y vuélvelos a encender"; }
+  catch (e) { nota = "No se pudo: " + e.message; }
+  APP.ocupado = false; pintaApp(nota);
+});
+$("op-instalar").addEventListener("click", async () => {
+  if (APP.pide) { APP.pide.prompt(); const r = await APP.pide.userChoice.catch(() => ({})); APP.pide = null; if (r.outcome === "accepted") { abreMenu(false); APP.enApp = true; } pintaApp(); }
+  else $("op-instalar-txt").textContent = "En Safari: toca Compartir (el cuadro con la flecha) y luego «Agregar a inicio»";
+});
+pintaApp();
 if (/[?&]v=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
 
 (async () => {
@@ -1293,6 +1400,7 @@ function dibuja(d) {
   setTimeout(() => { for (const i of prender) i.classList.add("on"); }, 80);
 
   dibujaDespegues(d);
+  dibujaSemana(d);
   dibujaGraficas(d);
   dibujaTabla(d);
   dibujaRivales(d);
@@ -1580,6 +1688,32 @@ function ruta() {
 addEventListener("hashchange", ruta);
 
 // Despegando ahora: los videos que en la última hora suben mucho más rápido que lo normal del canal en esa red.
+// Tu semana: los últimos 7 días completos contra los 7 de antes, en cada red, y el video que más subió
+function dibujaSemana(d) {
+  const caja = $("semana"); caja.replaceChildren(); const s = d.semana; if (!s) return;
+  const det = el("details", "semana"), sum = el("summary");
+  const lunes = new Date().toLocaleDateString("en-US", { timeZone: ZONA, weekday: "short" }) === "Mon";
+  if (lunes) det.open = true;
+  sum.append(el("span", "semana-tit", "Tu semana"), el("span", "semana-sub", s.redes.facebook && s.redes.facebook.desde ? "del " + fechaDia(s.redes.facebook.desde) + " al " + fechaDia(s.redes.facebook.hasta) : ""));
+  det.append(sum);
+  const cuerpo = el("div", "semana-cuerpo");
+  const grid = el("div", "semana-redes");
+  for (const r of REDES) {
+    const x = s.redes[r]; const c = el("div", "semana-red"); c.style.setProperty("--color", `var(--${r})`);
+    c.append(el("span", "tapa-g", NOMBRE[r]));
+    if (x && x.esta != null) {
+      c.append(cifra("b", "num", x.esta), el("small", null, x.tipo === "alcance" ? "cuentas alcanzadas" : "vistas en 7 días"));
+      if (x.antes != null && x.antes > 0) { const p = (x.esta / x.antes - 1) * 100, t = el("span", "semana-cambio " + (p >= 0 ? "sube" : "baja"), (p >= 0 ? "+" : "−") + Math.abs(p).toLocaleString("es-MX", { maximumFractionDigits: 0 }) + " % contra la semana anterior"); c.append(t); }
+      else c.append(el("span", "semana-cambio", "Sin semana anterior completa todavía"));
+    } else c.append(el("small", null, "Faltan días con dato para sumar la semana"));
+    if (x && x.seguidores != null) { const sg = el("small", null, ""); sg.append(cifra("b", "num", x.seguidores, true), document.createTextNode(r === "youtube" ? " suscriptores" : " seguidores")); c.append(sg); }
+    grid.append(c);
+  }
+  cuerpo.append(grid);
+  if (s.mejor) { const m = el("a", "semana-mejor"); m.href = "#video/" + slug(s.mejor.nombre); m.append(el("span", null, "El que más subió" + (s.mejor.horas < 160 ? " (desde que mide la nube)" : "")), el("b", null, s.mejor.nombre), cifra("small", "num", s.mejor.vistas, true)); cuerpo.append(m); }
+  det.append(cuerpo); caja.append(det);
+}
+
 function dibujaDespegues(d) {
   const caja = $("despegues"); caja.replaceChildren();
   const l = (d.despegues || []).filter(x => !SOLO || x.red === SOLO).slice(0, 3); if (!l.length) return;
@@ -1631,8 +1765,39 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, redes, el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red. La comparación por edad (cómo iba a las 6, 12 y 24 horas contra los demás) se arma sola con los videos que salgan desde ahora, porque la nube mide desde el 27 de noviembre."));
+  f.append(volver, cab, redes, mismaEdad(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
 }
+
+// ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
+// Para saber pronto si un video va a pegar. Cada edad se compara contra la mediana de tus otros videos a esa misma edad.
+function mismaEdad(d, v) {
+  const s = el("section", "u-bloque"); s.append(el("h3", null, "A la misma edad"));
+  s.append(el("p", "u-ayuda", "Cuántas vistas llevaba a las mismas horas de haber salido, contra lo normal de tus otros videos a esa edad. Sirve para saber en las primeras horas si va a pegar."));
+  const EDS = [[1, "1 h"], [3, "3 h"], [6, "6 h"], [12, "12 h"], [24, "24 h"], [48, "2 días"], [72, "3 días"], [168, "7 días"]];
+  const mediana = arr => { const x = arr.slice().sort((a, b) => a - b), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
+  let alguna = false;
+  for (const r of REDES) {
+    const x = v.redes[r]; if (!x || !x.edades) continue;
+    const filas = EDS.map(([e, etq]) => {
+      const mio = x.edades[e], otros = d.videos.filter(o => o !== v && o.redes[r] && o.redes[r].edades && o.redes[r].edades[e] != null).map(o => o.redes[r].edades[e]);
+      return { etq, mio, normal: mediana(otros), n: otros.length };
+    }).filter(f => f.mio != null);
+    if (!filas.length) continue;
+    alguna = true;
+    const caja = el("div", "edad-red"); caja.style.setProperty("--color", `var(--${r})`); caja.append(el("span", "tapa-g", NOMBRE[r]));
+    for (const f of filas) {
+      const veces = f.normal ? f.mio / f.normal : null;
+      const fila = el("div", "edad-fila"); fila.append(el("span", "edad-et", "A las " + f.etq), cifra("b", "num", f.mio));
+      fila.append(veces != null ? medidorH(nivelDeVeces(veces), "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " lo normal a esa edad") : el("span", "nota", "sin otros para comparar"));
+      fila.append(el("small", null, veces != null ? "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: veces < 10 ? 1 : 0 }) + " (" + f.n + (f.n === 1 ? " video" : " videos") + ")" : ""));
+      caja.append(fila);
+    }
+    s.append(caja);
+  }
+  if (!alguna) s.append(el("p", "nota", "Todavía sin dato: la nube mide desde el 27 de noviembre, así que esto se llena con los videos que salgan desde ahora (desde su primera hora)."));
+  return s;
+}
+
 
 // Rivales: lo que sube en el nicho. Cada fila abre con cuántas veces lo normal de su canal sacó el video (lo que enseña algo),
 // luego el título, el canal y sus números. Tres pestañas: lo de ahora (72 horas), los virales del mes y los temas de tu banco.
@@ -2610,9 +2775,35 @@ function revisaLogros(d) {
 }
 
 // Metas
+// La meta para ganar dinero en YouTube con Shorts (Programa de socios): 1,000 suscriptores y 10 millones de vistas de Shorts en 90 días
+function tarjetaMonetizacion(d) {
+  const mo = d.monetizacion, c = el("section", "mon"); if (!mo) return c;
+  const cab = el("div", "mon-cab"); cab.append(el("h3", null, "Ganar dinero en YouTube"), el("span", "chip-h", "Programa de socios"));
+  c.append(cab, el("p", "u-ayuda", "Con Shorts piden las dos cosas: 1,000 suscriptores y 10 millones de vistas de Shorts en los últimos 90 días."));
+  const y = d.redes.youtube || {};
+  const ritmoDe = (porDia, k) => porDia > 0 ? { v: porDia, como: "al ritmo de los últimos días" } : k && k.horas > 0 && k.cambio > 0 ? { v: k.cambio / k.horas * 24, como: "al ritmo de la última hora" } : null;
+  const fila = (titulo, m, ritmo, formato) => {
+    const pct = Math.max(0, Math.min(1, m.actual / m.meta)), b = el("div", "mon-fila");
+    const arriba = el("div", "mon-arriba"); arriba.append(el("span", null, titulo), el("b", "num", formato(m.actual) + " de " + formato(m.meta)));
+    b.append(arriba, medidorH(Math.max(m.actual > 0 ? 1 : 0, Math.round(pct * 12)), Math.round(pct * 100) + " %"));
+    const falta = m.meta - m.actual;
+    let txt;
+    if (falta <= 0) txt = "Listo: ya cumples esta parte.";
+    else if (ritmo && ritmo.v > 0) { const dias = falta / ritmo.v, f = new Date(Date.now() + dias * 864e5); txt = "Faltan " + formato(falta) + ". " + (dias < 3650 ? "Llegarías el " + f.toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric", month: "long", year: "numeric" }) + " (" + ritmo.como + ")." : "A este ritmo tardarías años."); }
+    else txt = "Faltan " + formato(falta) + ". La fecha sale cuando haya más horas medidas.";
+    b.append(el("p", "mon-txt", txt));
+    return b;
+  };
+  c.append(fila("Suscriptores", mo.suscriptores, ritmoDe(mo.suscriptores.por_dia, y.seg_hora), n => Math.round(n).toLocaleString("es-MX")));
+  c.append(fila("Vistas de Shorts en 90 días", mo.shorts, ritmoDe(mo.shorts.por_dia, y.hora), n => redondo(n)));
+  if (mo.shorts.todas) c.append(el("p", "nota", "Como el canal tiene menos de 90 días, cuentan todas las vistas de tus Shorts. Después de los 90 días, las más viejas dejan de contar."));
+  return c;
+}
+
 function dibujaMetas(d) {
   const f = $("vista-metas"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Metas"), el("p", "bajada", "El siguiente número redondo y cuándo llegarías al ritmo de las últimas horas."));
+  f.append(tarjetaMonetizacion(d));
   // Logros recientes (los últimos 30 días)
   if ((d.logros || []).length) {
     const box = el("div", "logros"), h = el("h3"); h.append(icono("trofeo"), document.createTextNode("Logros recientes")); box.append(h);

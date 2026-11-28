@@ -5,4 +5,6 @@
 node_modules/
 # El tablero armado no se guarda aquí: se publica aparte
 publicar/
+# Los avisos de cada medición (los manda avisos.js)
+eventos-avisos.json
 .wrangler/

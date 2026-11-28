@@ -266,13 +266,70 @@ for (const r of REDES) {
   mejorHora.redes[r] = cubetas.map((c, h) => ({ h, por_hora: c.n ? Math.round(c.suma / c.n) : null, n: c.n }));
 }
 
+// ───────── A la misma edad: las vistas de cada video a las 1, 3, 6, 12, 24, 48, 72 horas y 7 días de salir ─────────
+// Sale de las mediciones de la nube de ese video (desde el 27-nov-2026), interpolando entre las dos más cercanas.
+// Si la nube empezó a medir cuando el video ya era más viejo que esa edad, queda «sin dato» (null): nunca se inventa.
+const EDADES = [1, 3, 6, 12, 24, 48, 72, 168];
+for (const v of videos) for (const r of REDES) {
+  const x = v.redes[r]; if (!x || !x.publicado) continue;
+  const pub = Date.parse(x.publicado), s = (historia[r + ':' + x.id] || []).slice().sort((a, b) => a[0] - b[0]);
+  const edades = {};
+  for (const e of EDADES) {
+    const t = pub + e * 36e5; let antes = null, despues = null;
+    for (const p of s) { if (p[0] <= t) antes = p; else { despues = p; break; } }
+    if (antes && despues && despues[0] - antes[0] <= 3 * 36e5) edades[e] = Math.round(antes[1] + (despues[1] - antes[1]) * (t - antes[0]) / (despues[0] - antes[0]));
+    else if (antes && Math.abs(antes[0] - t) <= 20 * 6e4) edades[e] = antes[1];
+    else if (despues && Math.abs(despues[0] - t) <= 20 * 6e4 && !antes) edades[e] = despues[1];
+  }
+  x.edades = edades;
+}
+
+// ───────── Monetización de YouTube (Programa de socios con Shorts): 1,000 suscriptores y 10 millones de vistas de Shorts en 90 días ─────────
+// Mientras el canal tenga menos de 90 días, las vistas de Shorts de 90 días son todas las de sus videos (todos son Shorts).
+// Después se suman los días de «diario» de YouTube de los últimos 90 días.
+let monetizacion = null;
+if (ultima.youtube) {
+  const diasCanal = (ahoraMs - Date.parse(DIA0 + 'T12:00:00Z')) / 864e5;
+  const vistas90 = diasCanal <= 90 ? ultima.youtube.vistas : diario.youtube.dias.filter(x => Date.parse(x.d + 'T12:00:00Z') >= ahoraMs - 90 * 864e5).reduce((a, x) => a + (x.v || 0), 0);
+  const rs = ritmo(serieDe('youtube', true)), rv = ritmo(serieDe('youtube'));
+  const fecha = (faltan, rit) => faltan <= 0 ? 'ya' : rit && rit.por_dia > 0 && faltan / rit.por_dia < 3650 ? new Date(ahoraMs + faltan / rit.por_dia * 864e5).toISOString() : null;
+  monetizacion = {
+    suscriptores: { actual: ultima.youtube.seguidores, meta: 1000, por_dia: rs ? Math.round(rs.por_dia) : null, llega: fecha(1000 - ultima.youtube.seguidores, rs) },
+    shorts: { actual: vistas90, meta: 1e7, por_dia: rv ? Math.round(rv.por_dia) : null, llega: fecha(1e7 - vistas90, rv), todas: diasCanal <= 90 },
+  };
+}
+
+// ───────── Tu semana: los últimos 7 días completos contra los 7 de antes (días del Pacífico, de «diario») ─────────
+const semana = { redes: {}, mejor: null };
+for (const r of REDES) {
+  const completos = diario[r].dias.filter(x => !x.parcial && x.d < hoyP);
+  const ult = completos.slice(-7), ant = completos.slice(-14, -7);
+  const suma = l => l.length === 7 && l.every(x => x.v != null) ? l.reduce((a, x) => a + x.v, 0) : null;
+  const seg = serieDe(r, true), s7 = subio(seg, ultima[r] ? ultima[r].seguidores : null, 24 * 7);
+  semana.redes[r] = { tipo: diario[r].tipo, esta: suma(ult), antes: suma(ant), desde: ult.length ? ult[0].d : null, hasta: ult.length ? ult[ult.length - 1].d : null,
+    seguidores: s7 ? s7.cambio : null };
+}
+// El video que más subió en los últimos 7 días (sumando las redes; desde que mide la nube si aún no hay 7 días)
+{
+  let mejor = null;
+  for (const v of videos) {
+    let suma = 0, horasMin = Infinity, con = false;
+    for (const r of REDES) {
+      const x = v.redes[r]; if (!x) continue; const s = (historia[r + ':' + x.id] || []).filter(p => p[0] >= ahoraMs - 7 * 864e5).sort((a, b) => a[0] - b[0]);
+      if (s.length < 2) continue; suma += x.vistas - s[0][1]; horasMin = Math.min(horasMin, (ahoraMs - s[0][0]) / 36e5); con = true;
+    }
+    if (con && (!mejor || suma > mejor.vistas)) mejor = { nombre: v.nombre, vistas: suma, horas: Math.round(horasMin) };
+  }
+  semana.mejor = mejor;
+}
+
 // ───────── El chat de Ultron (Worker de Cloudflare) ─────────
 // La dirección y la llave van DENTRO de los datos cifrados: solo quien abre el tablero puede preguntarle a Ultron.
 let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────
@@ -297,13 +354,30 @@ const caja = { v: 1, it: ITERACIONES, sal: sal.toString('base64'), iv: iv.toStri
 const conReglas = html => {
   const huella = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'${chat ? ' ' + chat.url : ''}; base-uri 'none'; form-action 'none'; object-src 'none'`;
+  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'${chat ? ' ' + chat.url : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
   return html.replace('<!--REGLAS-->', `<meta http-equiv="Content-Security-Policy" content="${reglas}">`);
 };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));
 fs.writeFileSync(path.join(SALIDA, '.nojekyll'), '');
 // El logo, los íconos y las letras Nunito y Chakra Petch (licencia OFL, con su texto) van junto a la página, sin cifrar: son la marca, no números.
 for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(path.join(AQUI, 'estaticos', f), path.join(SALIDA, f));
+
+// ───────── avisos al celular: lo que vale la pena avisar de esta medición (lo manda avisos.js al Worker de Ultron) ─────────
+// Cada aviso lleva una clave; el Worker no repite la misma clave en 7 días. El archivo no se guarda en git ni se publica.
+{
+  const RED = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', total: 'Las cuatro redes' };
+  const sl = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const n = x => Math.round(x).toLocaleString('es-MX');
+  const eventos = [];
+  for (const x of despegues.filter(x => x.nivel === 'despegando').slice(0, 3))
+    eventos.push({ clave: 'despegue-' + sl(x.video) + '-' + x.red, titulo: '¡Despegó «' + x.video + '»!',
+      cuerpo: 'En ' + RED[x.red] + ' va a ' + n(x.por_hora) + ' vistas por hora, ' + (x.veces >= 10 ? n(x.veces) : x.veces) + ' veces lo normal.', url: './#video/' + sl(x.video) });
+  // Solo los logros de las últimas 3 horas (los de antes ya pasaron)
+  for (const l of logros.filter(l => ahoraMs - Date.parse(l.cuando) < 3 * 36e5).slice(0, 3))
+    eventos.push({ clave: 'logro-' + l.id, titulo: '¡Meta cumplida!',
+      cuerpo: RED[l.red] + ' llegó a ' + n(l.hito) + (l.tipo === 'seguidores' ? ' seguidores.' : ' vistas.'), url: './#metas' });
+  fs.writeFileSync(path.join(AQUI, 'eventos-avisos.json'), JSON.stringify({ armado: new Date().toISOString(), eventos }, null, 1));
+}
 
 if (process.argv.includes('--abierto'))
   fs.writeFileSync(path.join(SALIDA, 'abierto.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify({ abierto: crudo.toString('base64') }))));

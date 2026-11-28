@@ -99,6 +99,14 @@ jobs:
           git commit -qm "Tablero $(date -u +%Y-%m-%dT%H:%MZ)"
           GIT_SSH_COMMAND="ssh -i ~/.ssh/tablero -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" git push -qf git@github.com:atomiccastle/tablero.git main
           rm -f ~/.ssh/tablero
+      # Avisos al celular: un video que despega o una meta cumplida (el Worker de Ultron no repite el mismo aviso). Si falla, no detiene nada.
+      - name: Avisos al celular
+        if: always() && steps.armar.outcome == 'success'
+        continue-on-error: true
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+        run: node avisos.js
       # Si una red no se pudo medir en las DOS últimas corridas (y en la de antes sí), la corrida se marca como fallida
       # para que GitHub mande UN correo por cada vez que algo se cae (no uno cada 30 minutos). El motivo queda en el registro.
       - name: Avisar si una red se cayó
