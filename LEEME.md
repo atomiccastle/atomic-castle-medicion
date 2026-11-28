@@ -75,6 +75,7 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 | `ultron_dia.js` | El Ultron del día, sin Claude (una vez al día) |
 | `radar_semanal.js` | El radar de temas de los lunes, sin Claude |
 | `banco_al_dia.js` | Pasa los botones del banco del sitio a `rivales/banco.json` |
+| `ultron_aprendiz.js` | Modo aprendiz (idea de OpenJarvis): guarda para siempre cada pregunta del chat con su respuesta y tu calificación en `ultron/aprendiz/ejemplos.jsonl`; los domingos prueba reglas nuevas con las respuestas que calificaste mal o corregiste (un juez compara la respuesta vieja contra la nueva) y solo se quedan las que mejoran sin empeorar las buenas (`ultron/aprendiz/habilidad_aprendida.md`, `mejoras.json`; Ultron las lee en `/habilidad-aprendida`). `--probar-mejora` la prueba sin guardar |
 | `estadistica.js` | El motor de estadística: probabilidad de pegar de cada tema en el nicho (Beta-Binomial, rango del 80 %) y cómo le va al canal a la misma edad → `datos/estadistica.json`; junta el archivo de Shorts del nicho en `datos/shorts_nicho.json` |
 | `ultron/habilidad.md` | La habilidad escrita de Ultron: cómo lee la estadística y las reglas al recomendar (se empaqueta en el Worker) |
 | `ultron_cola.js` | Lee y contesta la cola a fondo (ya casi no se usa: Ultron contesta al momento) |

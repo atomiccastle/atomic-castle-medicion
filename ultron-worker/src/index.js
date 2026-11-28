@@ -103,13 +103,15 @@ async function memoriaParaPregunta(env) {
   let m = "";
   if (ficha) m += "\n\nFICHA DEL CANAL (lo que sabe Claude del canal):\n" + ficha.slice(0, 7000);
   if (cuaderno) m += "\n\nTU CUADERNO (lo que aprendiste del usuario y del canal con el uso; síguelo, sobre todo sus correcciones y gustos):\n" + cuaderno.slice(0, 5000);
+  const aprendida = await env.COLA.get("habilidad:aprendida");
+  if (aprendida) m += "\n\nLO QUE APRENDISTE DE TUS ERRORES (reglas que se probaron con tus respuestas y funcionaron; síguelas):\n" + aprendida.slice(0, 3500);
   if (notas.length) m += "\n\nNOTAS NUEVAS (lo más reciente que aprendiste, todavía sin ordenar):\n" + notas.map(n => "- [" + n.tipo + "] " + n.texto).join("\n").slice(0, 4000);
   return m;
 }
 // «Recuerda que…», «Anota que…», «Ten en cuenta que…» al inicio de una pregunta: se guarda como nota
 const pideRecordar = p => { const m = p.match(/^\s*(recuerda|acuérdate|acuerdate|anota|apunta|ten en cuenta|no olvides)( que|:|,)?\s+(.{6,})$/i); return m ? m[3] : null; };
 
-async function preguntar(req, env, cors, aFondo = false) {
+async function preguntar(req, env, cors, aFondo = false, ctx = null) {
   const b = await leeJSON(req);
   const pregunta = texto(b && b.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
@@ -140,7 +142,11 @@ async function preguntar(req, env, cors, aFondo = false) {
     const r = await iaRun(env, { messages, max_tokens: aFondo ? 3000 : 500, temperature: 0.4, tope_ms: aFondo ? 90000 : 25000, respaldo: env.MODELO,
       ...opcionesDe(modelo, aFondo ? "medium" : "low"), ...(stream ? { stream: true } : {}) }, modelo);
     if (stream && r && typeof r.getReader === "function") {
-      const lector = r.getReader(), encoder = new TextEncoder();
+      // una copia de la respuesta se lee aparte para guardarla como ejemplo (modo aprendiz), sin hacer esperar al usuario
+      const [paraTi, paraGuardar] = r.tee();
+      const guarda = textoDeStream(paraGuardar).then(t => guardaEjemplo(env, { pregunta, respuesta: t, modelo, fondo: aFondo })).catch(() => {});
+      if (ctx) ctx.waitUntil(guarda);
+      const lector = paraTi.getReader(), encoder = new TextEncoder();
       const cuerpo = new ReadableStream({
         start(ctrl) {
           ctrl.enqueue(encoder.encode("data: " + JSON.stringify({ usadas: usadas + 1, tope, anotado: !!recordar }) + "\n\n"));
@@ -155,6 +161,7 @@ async function preguntar(req, env, cors, aFondo = false) {
     }
     const respuesta = sacaRespuesta(r).trim();
     if (!respuesta) return json({ error: "Ultron no contestó. Intenta otra vez." }, 502, cors);
+    { const g = guardaEjemplo(env, { pregunta, respuesta, modelo, fondo: aFondo }).catch(() => {}); if (ctx) ctx.waitUntil(g); else await g; }
     return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar }, 200, cors);
   } catch (e) {
     return json({ error: "La IA de Cloudflare falló: " + String(e && e.message || e).slice(0, 160) }, 502, cors);
@@ -165,7 +172,7 @@ async function mandarAFondo(req, env, cors, ctx) {
   const b = await leeJSON(req), pregunta = texto(b?.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
   const interna = new Request(req.url, { method: "POST", body: JSON.stringify({ pregunta, contexto: b.contexto }) });
-  const salida = await preguntar(interna, env, cors, true);
+  const salida = await preguntar(interna, env, cors, true, ctx);
   if (!salida.ok) return salida;
   const { respuesta } = await salida.json(), ahora = new Date().toISOString();
   const id = "cola:" + ahora + ":" + crypto.randomUUID().slice(0, 8);
@@ -363,6 +370,7 @@ async function aprende(req, env, cors) {
     : "Corrección del usuario sobre «" + pregunta + "»: " + nota;
   if (tipo === "corrige" && !nota) return json({ error: "Escribe la corrección" }, 400, cors);
   const id = await guardaNota(env, tipo, txt);
+  await califcaEjemplo(env, pregunta, tipo, nota).catch(() => false);
   return json({ ok: true, id }, 200, cors);
 }
 async function verLoQueSabe(env, cors) {
@@ -779,6 +787,7 @@ async function redactar(req, env, cors) {
         ids: [...new Set((g && Array.isArray(g.ids) ? g.ids : []).map(String).filter(id => validos.has(id)))] })).filter(g => g.aparato && g.ids.length);
       return json({ grupos }, 200, cors);
     }
+    const ap = await tareaAprendiz(b, env); if (ap) return json(ap, 200, cors);
     return json({ error: "Tarea desconocida." }, 400, cors);
   } catch (e) { return json({ error: String(e && e.message || e).slice(0, 160) }, 502, cors); }
 }
@@ -855,6 +864,89 @@ async function bancoTemas(req, env, cors) {
   return json({ ok: true, ...c }, 200, cors);
 }
 
+// ───────── Modo aprendiz (copiado de la idea de OpenJarvis: aprender del uso) ─────────
+// Cada pregunta del chat se guarda con su respuesta («ej:…»); cuando el usuario la califica (pulgar o «Corregir»), se le pega
+// la calificación. GitHub (ultron_aprendiz.js) los pasa cada día a ultron/aprendiz/ejemplos.jsonl, donde se quedan para siempre,
+// y cada domingo prueba reglas nuevas con los que salieron mal: solo se quedan las que mejoran las respuestas sin empeorar las buenas.
+// No se guardan los datos del tablero de cada pregunta (son grandes y ya están en GitHub), solo la pregunta y la respuesta.
+async function guardaEjemplo(env, x) {
+  const id = "ej:" + new Date().toISOString() + ":" + crypto.randomUUID().slice(0, 6);
+  const valor = { pregunta: String(x.pregunta).slice(0, 1200), respuesta: String(x.respuesta || "").slice(0, 6000), modelo: x.modelo, fondo: !!x.fondo, cuando: new Date().toISOString() };
+  if (!valor.respuesta.trim()) return null;
+  await env.COLA.put(id, JSON.stringify(valor), { metadata: { p: valor.pregunta.slice(0, 100), c: null } });
+  return id;
+}
+// Lee el texto de una respuesta que viene en partes (eventos «data: …» de la IA)
+async function textoDeStream(stream) {
+  const lector = stream.getReader(), dec = new TextDecoder(); let buf = "", txt = "";
+  for (;;) {
+    const { value, done } = await lector.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!l.startsWith("data:")) continue; const d = l.slice(5).trim(); if (!d || d === "[DONE]") continue;
+      try { const j = JSON.parse(d); txt += j.response ?? j.choices?.[0]?.delta?.content ?? ""; } catch {}
+    }
+  }
+  return txt;
+}
+// La calificación del usuario se pega al ejemplo más nuevo con esa misma pregunta
+async function califcaEjemplo(env, pregunta, tipo, nota) {
+  const p = String(pregunta).slice(0, 100); let ultimo = null, cursor;
+  do { const l = await env.COLA.list({ prefix: "ej:", cursor }); for (const k of l.keys) if (k.metadata && k.metadata.p === p) ultimo = k.name; cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  if (!ultimo) return false;
+  const v = JSON.parse((await env.COLA.get(ultimo)) || "null"); if (!v) return false;
+  Object.assign(v, { calificacion: tipo, nota: nota || null, calificada: new Date().toISOString() });
+  await env.COLA.put(ultimo, JSON.stringify(v), { metadata: { p, c: tipo } });
+  return true;
+}
+// /ejemplos: GitHub los lee (GET, por páginas) y borra los que ya guardó (POST { borrar })
+async function ejemplos(req, env, cors) {
+  if (req.method === "GET") {
+    const cursor = new URL(req.url).searchParams.get("cursor") || undefined;
+    const l = await env.COLA.list({ prefix: "ej:", limit: 100, cursor });
+    const items = (await Promise.all(l.keys.map(async k => { try { return { id: k.name, ...JSON.parse(await env.COLA.get(k.name)) }; } catch { return null; } }))).filter(Boolean);
+    return json({ items, cursor: l.list_complete ? null : l.cursor }, 200, cors);
+  }
+  const b = await leeJSON(req) || {}; let n = 0;
+  for (const id of (Array.isArray(b.borrar) ? b.borrar : []).slice(0, 300)) if (/^ej:/.test(id)) { await env.COLA.delete(id); n++; }
+  return json({ ok: true, borrados: n }, 200, cors);
+}
+// /habilidad-aprendida: las reglas que la mejora semanal probó y funcionaron (van al chat después de la habilidad escrita)
+async function habilidadAprendida(req, env, cors) {
+  if (req.method === "GET") return json({ texto: (await env.COLA.get("habilidad:aprendida")) || "" }, 200, cors);
+  const b = await leeJSON(req) || {};
+  if (typeof b.texto !== "string") return json({ error: "Falta el texto." }, 400, cors);
+  await env.COLA.put("habilidad:aprendida", b.texto.slice(0, 3500));
+  return json({ ok: true }, 200, cors);
+}
+// Las tres tareas de la mejora semanal (las llama ultron_aprendiz.js por /redactar)
+async function tareaAprendiz(b, env) {
+  const sacaJSON = t => { const m = String(t).match(/\{[\s\S]*\}/); try { return JSON.parse(m ? m[0] : "null"); } catch { return null; } };
+  if (b.tarea === "mejora-reglas") {
+    const casos = (Array.isArray(b.casos) ? b.casos : []).slice(0, 8).map((c, i) => (i + 1) + ". Pregunta: " + texto(c.pregunta, 400) + "\nRespuesta de Ultron: " + texto(c.respuesta, 1200) + "\nLo que dijo el usuario: " + (c.calificacion === "corrige" ? "la corrigió: " + texto(c.nota, 400) : "no le sirvió" + (c.nota ? ": " + texto(c.nota, 400) : ""))).join("\n\n");
+    const r = await iaRun(env, { tope_ms: 120000, max_tokens: 4000, temperature: 0.2, respaldo: env.MODELO, ...opcionesDe(PIENSA(env)), messages: [
+      { role: "system", content: "Eres el entrenador de Ultron, el asistente del canal Atomic Castle. Te doy respuestas de Ultron que al usuario no le sirvieron o que corrigió. Escribe de 1 a 3 reglas nuevas, cortas y generales (máximo 220 letras cada una), en español, para que Ultron no vuelva a cometer esos errores. No repitas reglas que ya tiene. No inventes datos del canal. No contradigas sus reglas: nada de pedir que se suscriban o comenten, nada de segundas partes, la duración no se toca. Contesta SOLO un objeto JSON: {\"reglas\":[{\"regla\":\"…\",\"por_que\":\"…\"}]}" },
+      { role: "user", content: "Reglas que ya tiene:\n" + texto(HABILIDAD, 4000) + "\n" + texto(b.aprendida || "", 3000) + "\n\nCasos:\n" + casos } ] }, PIENSA(env));
+    const j = sacaJSON(sacaRespuesta(r));
+    return { reglas: ((j && j.reglas) || []).slice(0, 3).map(x => ({ regla: texto(x && x.regla, 240), por_que: texto(x && x.por_que, 300) })).filter(x => x.regla) };
+  }
+  if (b.tarea === "responde-prueba") {
+    const r = await iaRun(env, { tope_ms: 40000, max_tokens: 500, temperature: 0.4, ...opcionesDe(env.MODELO_CHAT || env.MODELO), messages: [
+      { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + "\n\n" + texto(b.reglas || "", 3500) + "\nEsto es el chat rápido: contesta corto, de 2 a 5 frases.\n\nDATOS DEL TABLERO: no están en esta prueba. Si la pregunta necesita un número, di que no lo tienes a la mano; lo que se prueba es cómo contestas." },
+      { role: "user", content: texto(b.pregunta, 1200) } ] }, env.MODELO_CHAT || env.MODELO);
+    return { texto: sacaRespuesta(r).trim() };
+  }
+  if (b.tarea === "juez") {
+    const r = await iaRun(env, { tope_ms: 60000, max_tokens: 1500, temperature: 0, respaldo: env.MODELO, ...opcionesDe(PIENSA(env), "low"), messages: [
+      { role: "system", content: "Eres un juez estricto. Compara dos respuestas del asistente Ultron a la misma pregunta del dueño del canal Atomic Castle. Gana la que mejor respeta lo que pidió el usuario (su queja o corrección, si hay), las reglas del canal (nada de pedir suscripciones o comentarios, nada de segundas partes, la duración no se toca) y que no afirma cosas falsas. Ojo: una de las dos respuestas tuvo a la mano los datos del tablero y la otra no, así que dar números del canal o decir «no tengo ese dato» NO cuenta ni a favor ni en contra; juzga cómo contesta. Si son igual de buenas, empate. Contesta SOLO JSON: {\"mejor\":\"A\"|\"B\"|\"empate\",\"por_que\":\"…\"}" },
+      { role: "user", content: "Pregunta: " + texto(b.pregunta, 1200) + "\nLo que dijo el usuario de la respuesta original: " + (texto(b.queja, 500) || "nada (le gustó)") + "\n\nRespuesta A:\n" + texto(b.a, 3000) + "\n\nRespuesta B:\n" + texto(b.b, 3000) } ] }, PIENSA(env));
+    const j = sacaJSON(sacaRespuesta(r)) || {};
+    return { mejor: ["A", "B", "empate"].includes(j.mejor) ? j.mejor : "empate", por_que: texto(j.por_que, 300) };
+  }
+  return null;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -862,10 +954,10 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora"].includes(ruta)) {
+    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
-      if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
+      if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors, false, ctx);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors, ctx);
       if (ruta === "/a-fondo" && req.method === "GET") return verAFondo(env, cors);
       if (ruta === "/borradores" && req.method === "POST") return hacerBorradores(req, env, cors);
@@ -884,6 +976,8 @@ export default {
       if (ruta === "/historia-canales" && req.method === "POST") return historiaCanales(req, env, cors);
       if (ruta === "/redactar" && req.method === "POST") return redactar(req, env, cors);
       if (ruta === "/banco") return bancoTemas(req, env, cors);
+      if (ruta === "/ejemplos") return ejemplos(req, env, cors);
+      if (ruta === "/habilidad-aprendida") return habilidadAprendida(req, env, cors);
       if (ruta === "/cuaderno-ahora" && req.method === "POST") return json(await ordenaCuaderno(env, true) || {}, 200, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }

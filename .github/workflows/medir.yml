@@ -94,6 +94,13 @@ jobs:
       - name: Estadística
         continue-on-error: true
         run: node estadistica.js
+      # Modo aprendiz: guarda para siempre las preguntas del chat con su calificación (ultron/aprendiz/) y los domingos prueba reglas nuevas.
+      - name: Ultron aprendiz
+        continue-on-error: true
+        run: node ultron_aprendiz.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       # El Ultron del día: una vez al día desde las 10 AM de San Diego (qué va bien, qué va mal y qué hacer hoy).
       - name: Ultron del día
         continue-on-error: true
@@ -106,7 +113,7 @@ jobs:
         run: |
           git config user.name "medicion-atomic"
           git config user.email "medicion-atomic@users.noreply.github.com"
-          git add datos ultron/dia.json ideas rivales/banco.json
+          git add datos ultron/dia.json ultron/aprendiz ideas rivales/banco.json
           git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase --autostash
           git push
