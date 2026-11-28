@@ -608,7 +608,10 @@ async function disparaMedicion(env) {
   try {
     const r = await fetch(api + "/workflows/medir.yml/runs?per_page=1", { headers: h });
     const ult = r.ok ? (await r.json()).workflow_runs?.[0] : null;
-    if (ult && Date.now() - Date.parse(ult.created_at) < 12 * 6e4) return;
+    if (ult && Date.now() - Date.parse(ult.created_at) < 12 * 6e4) {
+      await env.COLA.put("disparo:ultimo", JSON.stringify({ cuando: new Date().toISOString(), saltada: "ya hubo una corrida a las " + ult.created_at }), { expirationTtl: 7 * 86400 });
+      return;
+    }
     // Si la última corrida es de hace más de 75 minutos, algo se atoró: aviso al celular (uno cada 6 horas como máximo)
     if (ult && Date.now() - Date.parse(ult.created_at) > 75 * 6e4)
       await avisaUnaVez(env, "atraso-" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6),
