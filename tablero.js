@@ -433,6 +433,34 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
   fs.writeFileSync(path.join(AQUI, 'eventos-avisos.json'), JSON.stringify({ armado: new Date().toISOString(), eventos }, null, 1));
 }
 
+// El CI ya dispone del historial por video. Calcula la comparación aun con el tablero cerrado.
+async function midePruebasCanal(chat, videos, leido) {
+  async function llama(ruta, cuerpo) {
+    const r = await fetch(chat.url + ruta, { method: cuerpo ? "POST" : "GET", signal: AbortSignal.timeout(12000),
+      headers: { authorization: "Bearer " + chat.token, "content-type": "application/json" }, body: cuerpo && JSON.stringify(cuerpo) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+  let cursor = null;
+  do {
+    const pagina = await llama("/pruebas-canal" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""));
+    for (const p of pagina.pendientes) {
+      const red = videos.map(v => v.redes[p.red]).filter(Boolean);
+      const x = red.find(v => String(v.id) === p.video);
+      const publicada = Date.parse(x?.publicado);
+      if (!Number.isFinite(x?.edades?.[24]) || !(Date.parse(leido) >= publicada + 86400000)) continue;
+      const anteriores = red.filter(v => Date.parse(v.publicado) < publicada && Number.isFinite(v.edades?.[24]))
+        .sort((a,b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 20);
+      if (anteriores.length < 3) continue;
+      const resultado = { vistas:x.edades[24], mediana:mediana(anteriores.map(v => v.edades[24])), n:anteriores.length };
+      await llama("/pruebas-canal", { id:p.id, resultado });
+    }
+    cursor = pagina.cursor;
+  } while (cursor);
+}
+if (chat && process.env.GITHUB_ACTIONS === "true") midePruebasCanal(chat, videos, ultima.leido)
+  .catch(e => console.warn("El seguimiento de recomendaciones se reintentará en la siguiente medición:", e.message));
+
 if (process.argv.includes('--abierto'))
   fs.writeFileSync(path.join(SALIDA, 'abierto.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify({ abierto: crudo.toString('base64') }))));
 

@@ -1,17 +1,37 @@
-// Atomic Master Studio como app: deja instalarla en la pantalla de inicio y recibir los avisos al celular.
-// La página siempre se pide fresca a la red; si no hay red, se abre la última copia (que va cifrada, como siempre).
-const CACHE = "ams-v1";
+// El tablero y el aviso de privacidad conservan sus propias copias sin conexión.
+const CACHE = "ams-tablero-v2";
+const inicio = new URL("./", self.registration.scope).href;
+const indice = new URL("index.html", inicio).href;
+const privacidad = new URL("privacidad.html", inicio).href;
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.add(new Request(inicio, { cache: "reload" }));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("fetch", e => {
   const r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
-  if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(resp => { if (resp.ok) { const copia = resp.clone(); caches.open(CACHE).then(c => c.put("./", copia)); } return resp; })   // solo se guardan copias buenas
-      .catch(() => caches.match("./").then(c => c || Response.error())));
-  }
+  if (r.method !== "GET" || r.mode !== "navigate") return;
+  const url = new URL(r.url);
+  if (url.origin !== self.location.origin) return;
+  url.search = ""; url.hash = "";
+  const clave = url.href === indice ? inicio : url.href;
+  if (clave !== inicio && clave !== privacidad) return;
+  const red = fetch(r);
+  e.waitUntil(red.then(async resp => {
+    if (!resp.ok || resp.redirected) return;
+    const copia = resp.clone();
+    const cache = await caches.open(CACHE);
+    await cache.put(clave, copia);
+  }).catch(() => {}));
+  e.respondWith(red.catch(async () => {
+    const cache = await caches.open(CACHE);
+    return (await cache.match(clave)) || Response.error();
+  }));
 });
 
 // Un aviso: lo manda el Worker de Ultron (un video que despega, una meta, una respuesta a fondo)

@@ -53,9 +53,13 @@ async function leeJSON(req) { try { return await req.json(); } catch { return nu
 // La IA con respaldo: si Gemma tarda más de 25 s o falla (Cloudflare a veces se pone lenta), se le pide al modelo de respaldo
 // (Llama 4 Scout, también gratis y también ve imágenes). Así el tablero nunca se queda esperando más de un minuto.
 const RESPALDO = "@cf/meta/llama-4-scout-17b-16e-instruct";
-async function iaRun(env, opciones) {
-  const conTope = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), ms))]);
-  try { return await conTope(env.AI.run(env.MODELO, opciones), 25000); }
+async function iaRun(env, opciones, modelo = env.MODELO) {
+  const conTope = async (p, ms) => {
+    let timer;
+    try { return await Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error("tardó demasiado")), ms); })]); }
+    finally { clearTimeout(timer); }
+  };
+  try { return await conTope(env.AI.run(modelo, opciones), 25000); }
   catch {
     const { chat_template_kwargs, ...resto } = opciones;
     try { return await conTope(env.AI.run(env.RESPALDO || RESPALDO, resto), 25000); }
@@ -97,7 +101,7 @@ async function memoriaParaPregunta(env) {
 // «Recuerda que…», «Anota que…», «Ten en cuenta que…» al inicio de una pregunta: se guarda como nota
 const pideRecordar = p => { const m = p.match(/^\s*(recuerda|acuérdate|acuerdate|anota|apunta|ten en cuenta|no olvides)( que|:|,)?\s+(.{6,})$/i); return m ? m[3] : null; };
 
-async function preguntar(req, env, cors) {
+async function preguntar(req, env, cors, aFondo = false) {
   const b = await leeJSON(req);
   const pregunta = texto(b && b.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
@@ -109,20 +113,37 @@ async function preguntar(req, env, cors) {
 
   // Tope del día (para quedarse en lo gratis)
   const llaveUso = "uso:" + hoy(), usadas = Number(await env.COLA.get(llaveUso)) || 0, tope = Number(env.TOPE_DIA) || 150;
-  if (usadas >= tope) return json({ error: "Ya van " + usadas + " preguntas hoy, el tope gratis del día. Mándala a fondo o vuelve mañana." }, 429, cors);
+  if (usadas >= tope) return json({ error: "Ya van " + usadas + " preguntas hoy, el tope gratis del día. Vuelve mañana." }, 429, cors);
   await env.COLA.put(llaveUso, String(usadas + 1), { expirationTtl: 3 * 86400 });
 
   const recordar = pideRecordar(pregunta);
   if (recordar) await guardaNota(env, "recuerda", "El usuario pidió recordar: " + recordar);
-  const memoria = await memoriaParaPregunta(env);
+  const memoria = (await Promise.all([memoriaParaPregunta(env), evidenciaCanal(env)])).join("");
   const messages = [
-    { role: "system", content: SISTEMA + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
+    { role: "system", content: SISTEMA + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta." : "") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
     ...historial,
     { role: "user", content: pregunta },
   ];
   try {
     // Sin «pensar» antes de contestar: con los números a la mano basta, y así contesta en segundos
-    const r = await iaRun(env, { messages, max_tokens: 900, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } });
+    const stream = !aFondo && (req.headers.get("accept") || "").includes("text/event-stream");
+    const modelo = aFondo ? env.MODELO : (env.MODELO_CHAT || "@cf/meta/llama-3.1-8b-instruct-fp8-fast");
+    const r = await iaRun(env, { messages, max_tokens: aFondo ? 1500 : 700, temperature: 0.4,
+      ...(modelo === env.MODELO ? { chat_template_kwargs: { enable_thinking: false } } : {}), ...(stream ? { stream: true } : {}) }, modelo);
+    if (stream && r && typeof r.getReader === "function") {
+      const lector = r.getReader(), encoder = new TextEncoder();
+      const cuerpo = new ReadableStream({
+        start(ctrl) {
+          ctrl.enqueue(encoder.encode("data: " + JSON.stringify({ usadas: usadas + 1, tope, anotado: !!recordar }) + "\n\n"));
+        },
+        async pull(ctrl) {
+          const { value, done } = await lector.read();
+          if (done) ctrl.close(); else ctrl.enqueue(value);
+        },
+        cancel(motivo) { return lector.cancel(motivo); },
+      });
+      return new Response(cuerpo, { headers: { ...cors, "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" } });
+    }
     const respuesta = sacaRespuesta(r).trim();
     if (!respuesta) return json({ error: "Ultron no contestó. Intenta otra vez." }, 502, cors);
     return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar }, 200, cors);
@@ -131,15 +152,61 @@ async function preguntar(req, env, cors) {
   }
 }
 
-async function mandarAFondo(req, env, cors) {
-  const b = await leeJSON(req);
-  const pregunta = texto(b && b.pregunta, MAX_PREGUNTA);
+async function mandarAFondo(req, env, cors, ctx) {
+  const b = await leeJSON(req), pregunta = texto(b?.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
-  const ahora = new Date().toISOString();
+  const interna = new Request(req.url, { method: "POST", body: JSON.stringify({ pregunta, contexto: b.contexto }) });
+  const salida = await preguntar(interna, env, cors, true);
+  if (!salida.ok) return salida;
+  const { respuesta } = await salida.json(), ahora = new Date().toISOString();
   const id = "cola:" + ahora + ":" + crypto.randomUUID().slice(0, 8);
-  const item = { id, pregunta, contexto: texto(b.contexto, MAX_CONTEXTO), creada: ahora, estado: "esperando", respuesta: null, respondida: null };
-  await env.COLA.put(id, JSON.stringify(item), { expirationTtl: DIAS_COLA * 86400, metadata: { estado: "esperando" } });
-  return json({ id, creada: ahora, estado: "esperando" }, 200, cors);
+  const item = { id, pregunta, creada: ahora, estado: "lista", respuesta, respondida: ahora, autor: "Ultron" };
+  await env.COLA.put(id, JSON.stringify(item), { expirationTtl: DIAS_COLA * 86400, metadata: { estado: "lista" } });
+  ctx.waitUntil(avisaATodos(env, { titulo: "Ultron terminó el análisis", cuerpo: pregunta.slice(0, 90), url: "./#ultron", clave: id }).catch(() => {}));
+  return json(item, 200, cors);
+}
+
+async function pruebasCanal(req, env, cors) {
+  if (req.method === "GET") {
+    const cursor = new URL(req.url).searchParams.get("cursor") || undefined;
+    const pagina = await env.COLA.list({ prefix: "prueba:", limit: 50, cursor });
+    return json({ pendientes: pagina.keys.map(k => ({ id: k.name, ...k.metadata })), cursor: pagina.cursor || null }, 200, cors);
+  }
+  const b = await leeJSON(req);
+  if (req.method !== "POST" || !b) return json({ error: "Solicitud inválida." }, 400, cors);
+  if (b.resultado) {
+    if (!/^prueba:[0-9a-f-]{36}$/.test(b.id)) return json({ error: "Prueba inválida." }, 400, cors);
+    const { vistas, mediana, n } = b.resultado;
+    if (![vistas, mediana, n].every(x => Number.isFinite(x) && x >= 0) || !Number.isInteger(n) || n < 3)
+      return json({ error: "Faltan mediciones comparables." }, 400, cors);
+    const prueba = await env.COLA.get(b.id, "json");
+    if (prueba) {
+      const fecha = Date.parse(prueba.creada);
+      const clave = "resultado:" + String(9999999999999 - fecha) + ":" + b.id;
+      const muestra = { ...prueba, vistas, mediana, n };
+      await env.COLA.put(clave, JSON.stringify(muestra));
+      await env.COLA.delete(b.id);
+    }
+    return json({ ok: true }, 200, cors);
+  }
+  const accion = texto(b.accion, 350), nombre = texto(b.nombre, 160), video = texto(b.video, 160);
+  if (!accion || !nombre || !video || !["facebook","instagram","tiktok","youtube"].includes(b.red) || !/^[0-9a-f-]{36}$/.test(b.registro))
+    return json({ error: "Elige el video, su red y lo que probaste." }, 400, cors);
+  const publicada = Date.parse(b.publicado), edad = Date.now() - publicada;
+  if (!Number.isFinite(edad) || edad < 0 || edad >= 86400000)
+    return json({ error: "El video debe tener menos de 24 horas para registrar la prueba." }, 400, cors);
+  const prueba = { accion, sugerencia: texto(b.sugerencia, 700), nombre, red: b.red, video, publicado: b.publicado, creada: new Date().toISOString() };
+  const id = "prueba:" + b.registro;
+  if (!(await env.COLA.get(id))) await env.COLA.put(id, JSON.stringify(prueba), { metadata: { red:b.red, video }, expirationTtl: 90 * 86400 });
+  return json({ ok: true, id }, 200, cors);
+}
+
+async function evidenciaCanal(env) {
+  const pagina = await env.COLA.list({ prefix: "resultado:", limit: 12 });
+  const filas = (await Promise.all(pagina.keys.map(k => env.COLA.get(k.name, "json")))).filter(Boolean);
+  if (!filas.length) return "";
+  return "\n\nPRUEBAS REGISTRADAS POR EL USUARIO. Son observaciones, no prueban causalidad. Cita video, red y tamaño de muestra. Cada fila es una prueba, cuenta videos distintos por red e ID.\n" +
+    filas.map(x => JSON.stringify({ video:x.nombre, id:x.video, red:x.red, accion:x.accion, vistas_a_24h:x.vistas, mediana_a_24h:x.mediana, videos_previos:x.n })).join("\n");
 }
 
 async function todasLasDeLaCola(env) {
@@ -607,16 +674,17 @@ async function pluginVideo(req, env, cors) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: cors["access-control-allow-origin"] ? 204 : 403, headers: cors });
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto"].includes(ruta)) {
+    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
+      if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
-      if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
+      if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors, ctx);
       if (ruta === "/a-fondo" && req.method === "GET") return verAFondo(env, cors);
       if (ruta === "/borradores" && req.method === "POST") return hacerBorradores(req, env, cors);
       if (ruta === "/publicar" && req.method === "POST") return publicar(req, env, cors);
