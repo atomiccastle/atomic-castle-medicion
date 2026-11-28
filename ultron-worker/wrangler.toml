@@ -5,6 +5,12 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
 
+# La habilidad escrita de Ultron (ultron/habilidad.md) se empaqueta como texto
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
 [ai]
 binding = "AI"
 
@@ -15,6 +21,10 @@ id = "f53c231322574d678f380d7eff80e0ba"
 
 [vars]
 MODELO = "@cf/google/gemma-4-26b-a4b-it"
+# El chat rápido usa Gemma 4 (sin pensar); «a fondo», el resumen del día y el radar usan GPT-OSS 120B (piensa), con Gemma de respaldo.
+# Escogidos el 28-nov-2026 tras probar Llama 3.1 8B, Gemma 4, GPT-OSS 120B y Qwen 3.8 con las mismas 5 preguntas.
+MODELO_CHAT = "@cf/google/gemma-4-26b-a4b-it"
+MODELO_PIENSA = "@cf/openai/gpt-oss-120b"
 ORIGENES = "https://atomiccastle.github.io"
 # Tope de preguntas rápidas al día, para no pasarse de lo gratis (10,000 «neuronas» diarias; con la memoria cada pregunta gasta más: unas 100 al día)
 TOPE_DIA = "100"

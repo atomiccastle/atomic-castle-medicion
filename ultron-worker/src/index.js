@@ -11,6 +11,8 @@
 
 const MAX_PREGUNTA = 1500, MAX_CONTEXTO = 30000, MAX_HISTORIAL = 8, MAX_RESPUESTA = 12000, DIAS_COLA = 30;
 
+import HABILIDAD from "../../ultron/habilidad.md";
+
 const SISTEMA = `Eres Ultron, el asistente de Atomic Master Studio, el tablero del canal Atomic Castle. Atomic Castle hace videos cortos (de unos 2 minutos) en Facebook, Instagram, TikTok y YouTube que enseñan por dentro aparatos y máquinas con un mecanismo escondido, en 3D con apariencia de foto real, en español.
 
 Cómo contestas:
@@ -54,8 +56,11 @@ async function leeJSON(req) { try { return await req.json(); } catch { return nu
 // La IA con respaldo: si Gemma tarda más de 25 s o falla (Cloudflare a veces se pone lenta), se le pide al modelo de respaldo
 // (Llama 4 Scout, también gratis y también ve imágenes). Así el tablero nunca se queda esperando más de un minuto.
 const RESPALDO = "@cf/meta/llama-4-scout-17b-16e-instruct";
+// Las opciones de cada modelo: Gemma sin pensar (rápido); GPT-OSS piensa con el esfuerzo que se pida (sus tokens de pensar cuentan en max_tokens)
+const opcionesDe = (modelo, esfuerzo = "medium") => modelo.includes("gpt-oss") ? { reasoning: { effort: esfuerzo } } : modelo.includes("gemma") ? { chat_template_kwargs: { enable_thinking: false } } : {};
+const PIENSA = env => env.MODELO_PIENSA || "@cf/openai/gpt-oss-120b";
 async function iaRun(env, opciones, modelo = env.MODELO) {
-  const { tope_ms: tope = 25000, ...op } = opciones; opciones = op;   // tope_ms: cuánto esperar a la IA (las tareas largas de GitHub esperan más)
+  const { tope_ms: tope = 25000, respaldo, ...op } = opciones; opciones = op;   // respaldo: el modelo si el primero falla   // tope_ms: cuánto esperar a la IA (las tareas largas de GitHub esperan más)
   const conTope = async (p, ms) => {
     let timer;
     try { return await Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error("tardó demasiado")), ms); })]); }
@@ -63,8 +68,9 @@ async function iaRun(env, opciones, modelo = env.MODELO) {
   };
   try { return await conTope(env.AI.run(modelo, opciones), tope); }
   catch {
-    const { chat_template_kwargs, ...resto } = opciones;
-    try { return await conTope(env.AI.run(env.RESPALDO || RESPALDO, resto), tope); }
+    const { chat_template_kwargs, reasoning, ...resto } = opciones, otro = respaldo || env.RESPALDO || RESPALDO;
+    if (otro.includes("gemma")) resto.chat_template_kwargs = { enable_thinking: false };
+    try { return await conTope(env.AI.run(otro, resto), tope); }
     catch { throw new Error("La IA de Cloudflare está lenta en este momento. Intenta otra vez en un minuto."); }
   }
 }
@@ -122,16 +128,16 @@ async function preguntar(req, env, cors, aFondo = false) {
   if (recordar) await guardaNota(env, "recuerda", "El usuario pidió recordar: " + recordar);
   const memoria = (await Promise.all([memoriaParaPregunta(env), evidenciaCanal(env)])).join("");
   const messages = [
-    { role: "system", content: SISTEMA + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta." : "") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
+    { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta." : "") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
     ...historial,
     { role: "user", content: pregunta },
   ];
   try {
     // Sin «pensar» antes de contestar: con los números a la mano basta, y así contesta en segundos
     const stream = !aFondo && (req.headers.get("accept") || "").includes("text/event-stream");
-    const modelo = aFondo ? env.MODELO : (env.MODELO_CHAT || "@cf/meta/llama-3.1-8b-instruct-fp8-fast");
-    const r = await iaRun(env, { messages, max_tokens: aFondo ? 1500 : 700, temperature: 0.4,
-      ...(modelo === env.MODELO ? { chat_template_kwargs: { enable_thinking: false } } : {}), ...(stream ? { stream: true } : {}) }, modelo);
+    const modelo = aFondo ? PIENSA(env) : (env.MODELO_CHAT || env.MODELO);
+    const r = await iaRun(env, { messages, max_tokens: aFondo ? 3000 : 700, temperature: 0.4, tope_ms: aFondo ? 90000 : 25000, respaldo: env.MODELO,
+      ...opcionesDe(modelo), ...(stream ? { stream: true } : {}) }, modelo);
     if (stream && r && typeof r.getReader === "function") {
       const lector = r.getReader(), encoder = new TextEncoder();
       const cuerpo = new ReadableStream({
@@ -742,7 +748,8 @@ async function pluginVideo(req, env, cors) {
 // /redactar: GitHub manda los hechos ya calculados y la IA solo los pone en palabras. Las tareas y sus instrucciones viven aquí.
 // «resumen-dia»: 2 o 3 frases con los hechos del día. Si la IA escribe un número que no venía en los hechos, se descarta.
 // «radar-agrupa»: agrupa títulos de videos virales por aparato (devuelve JSON con los id; los números los pone el programa).
-const soloDigitos = s => (String(s).match(/\d[\d.,]*/g) || []).map(x => x.replace(/[.,]/g, "")).filter(x => x.length > 1);
+// Junta los miles escritos con espacio o espacio fino («37 691» → «37691») antes de comparar
+const soloDigitos = s => (String(s).replace(/(\d)[\s   ](?=\d{3}(?!\d))/g, "$1").match(/\d[\d.,]*/g) || []).map(x => x.replace(/[.,]/g, "")).filter(x => x.length > 1);
 async function redactar(req, env, cors) {
   const b = await leeJSON(req) || {};
   if (!(await cuenta(env, "redactar", 40))) return json({ error: "Ya se redactó mucho hoy." }, 429, cors);
@@ -750,19 +757,20 @@ async function redactar(req, env, cors) {
   try {
     if (b.tarea === "resumen-dia") {
       const hechos = texto(b.hechos, 5000); if (!hechos) return json({ error: "Faltan los hechos." }, 400, cors);
-      const r = await iaRun(env, { tope_ms: 50000, max_tokens: 300, temperature: 0.3, chat_template_kwargs: { enable_thinking: false }, messages: [
-        { role: "system", content: "Eres Ultron, el asistente del canal Atomic Castle. Escribe el resumen del día del canal en español: 2 o 3 frases cortas y claras, en segunda persona («tu video», «tus vistas»). Usa SOLO los hechos que te dan: no agregues números, nombres ni causas que no estén ahí. Empieza por lo más importante. Sin saludos, sin listas, sin comillas, sin pedir que sigan al canal. Un video «pendiente» todavía no se califica: no lo llames bueno ni malo." },
-        { role: "user", content: "Hechos del día:\n" + hechos } ] });
+      const r = await iaRun(env, { tope_ms: 60000, max_tokens: 1500, temperature: 0.3, respaldo: env.MODELO, ...opcionesDe(PIENSA(env), "low"), messages: [
+        { role: "system", content: "Eres Ultron, el asistente del canal Atomic Castle. Escribe el resumen del día del canal en español: 2 o 3 frases cortas y claras, en segunda persona («tu video», «tus vistas»). Usa SOLO los hechos que te dan: no agregues números, nombres ni causas que no estén ahí. Empieza por lo más importante. Sin saludos, sin listas, sin comillas, sin pedir que sigan al canal. Un video «pendiente» todavía no se califica: no lo llames bueno ni malo. Escribe los números igual que vienen en los hechos (con coma en los miles: 37,691; «1.2 millones»; «39 veces»)." },
+        { role: "user", content: "Hechos del día:\n" + hechos } ] }, PIENSA(env));
       const t = sacaTexto(r).replace(/\s+/g, " ").slice(0, 600);
       const ok = t.length > 20 && soloDigitos(t).every(n => soloDigitos(hechos).includes(n));
-      return json({ texto: ok ? t : null, motivo: ok ? null : "La IA escribió números que no venían en los hechos." }, 200, cors);
+      const raros = soloDigitos(t).filter(n => !soloDigitos(hechos).includes(n));
+      return json({ texto: ok ? t : null, motivo: ok ? null : "La IA escribió números que no venían en los hechos: " + raros.slice(0, 5).join(", "), rechazado: ok ? null : t }, 200, cors);
     }
     if (b.tarea === "radar-agrupa") {
       const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).map(x => ({ id: texto(x.id, 20), t: texto(x.t, 160) })).filter(x => x.id && x.t);
       if (!items.length) return json({ error: "Faltan los videos." }, 400, cors);
-      const r = await iaRun(env, { tope_ms: 80000, max_tokens: 1500, temperature: 0.1, chat_template_kwargs: { enable_thinking: false }, messages: [
+      const r = await iaRun(env, { tope_ms: 120000, max_tokens: 5000, temperature: 0.1, respaldo: env.MODELO, ...opcionesDe(PIENSA(env)), messages: [
         { role: "system", content: "Agrupa títulos de videos cortos por el aparato, máquina u objeto concreto del que tratan. Contesta SOLO un arreglo JSON, sin texto antes ni después: [{\"aparato\":\"nombre corto en español, con artículo (por ejemplo «El cajero automático»)\",\"ids\":[\"id\"],\"mecanismo\":true}]. «mecanismo» es true si el video enseña cómo funciona por dentro un aparato o máquina con una pieza o truco escondido, y false si no. Deja fuera los videos que no tratan de un objeto concreto (bromas, recetas, personas, animales). Usa solo los id que te dan." },
-        { role: "user", content: items.map(x => x.id + " | " + x.t).join("\n") } ] });
+        { role: "user", content: items.map(x => x.id + " | " + x.t).join("\n") } ] }, PIENSA(env));
       const crudo = sacaTexto(r), m = crudo.match(/\[[\s\S]*\]/);
       let grupos = []; try { grupos = JSON.parse(m ? m[0] : "[]"); } catch { grupos = []; }
       const validos = new Set(items.map(x => x.id));

@@ -90,6 +90,10 @@ jobs:
         env:
           ULTRON_URL: ${{ secrets.ULTRON_URL }}
           ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # El motor de estadística: probabilidad de pegar de cada tema (Beta-Binomial con los Shorts del nicho) y cómo le va al canal.
+      - name: Estadística
+        continue-on-error: true
+        run: node estadistica.js
       # El Ultron del día: una vez al día desde las 10 AM de San Diego (qué va bien, qué va mal y qué hacer hoy).
       - name: Ultron del día
         continue-on-error: true

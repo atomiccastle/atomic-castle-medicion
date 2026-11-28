@@ -2562,6 +2562,13 @@ function contextoUltron(d, redes = REDES) {
     for (const v of riv.virales.slice(0, 8)) L.push("- " + v.canal + ": «" + String(v.titulo).slice(0, 90) + "», " + n(v.vistas) + " vistas, " + v.outlier + " veces lo normal"); }
   if ((riv.recientes || []).length) { L.push("\nLO QUE SUBIERON LOS RIVALES (72 h):");
     for (const v of [...riv.recientes].sort((a, b) => (b.outlier || 0) - (a.outlier || 0)).slice(0, 6)) L.push("- " + v.canal + ": «" + String(v.titulo).slice(0, 90) + "», " + n(v.por_hora) + "/h, " + v.outlier + " veces lo normal"); }
+  const est = d.estadistica;
+  if (est && est.nicho) {
+    L.push("\nESTADÍSTICA (ya calculada con los datos; no la recalcules ni inventes otra). Nicho: de " + est.nicho.videos + " Shorts de " + est.nicho.canales + " canales, el " + est.nicho.p + " % sacó 3× o más lo normal de su canal. Probabilidad de cada tema de pegar así, con su rango del 80 % y de cuántos videos sale:");
+    for (const t of est.temas.slice(0, 25)) L.push("- " + (t.n ? "#" + t.n + " " : "") + t.tema + (t.origen === "radar" ? " (del radar, no está en el banco)" : t.estado && t.estado !== "propuesto" ? " (" + t.estado + ")" : "") + ": " + t.p + " % (entre " + t.p10 + " y " + t.p90 + " %), de " + t.videos + " videos (" + t.pegaron + (t.pegaron === 1 ? " pegó); " : " pegaron); ") + t.recientes_14d + " salieron en 2 semanas; " + t.canales_30d + " canales lo sacaron en 30 días; " + t.seguro);
+    const cr = est.canal && est.canal.redes ? Object.entries(est.canal.redes) : [];
+    L.push("Tu canal (a la misma edad, a las 24 h): " + (cr.length ? cr.map(([r, x]) => NOMBRE[r] + ": " + x.ganaron + " de " + x.calificados + " videos le ganaron a lo normal (" + x.p + " %, entre " + x.p10 + " y " + x.p90 + " %; " + x.seguro + ")").join("; ") : "todavía no hay videos calificados (" + ((est.canal || {}).pendientes ?? "?") + " pendientes)") + ".");
+  }
   if (d.ideas && (d.ideas.temas || []).length) L.push("\nBANCO DE TEMAS: " + d.ideas.temas.slice(0, 20).map(t => "#" + t.n + " " + t.tema).join("; "));
   if (d.ultron) { L.push("\nANÁLISIS DEL DÍA (" + (d.ultron.autor === "ultron" ? "de Ultron" : "de Claude") + ", " + hora(d.ultron.fecha) + "): " + (d.ultron.resumen || ""));
     for (const x of d.ultron.bien || []) L.push("- Bien: " + x.titulo); for (const x of d.ultron.mal || []) L.push("- Mal: " + x.titulo); }
@@ -3022,6 +3029,9 @@ function pestanasH(opciones, actual, alCambiar, etiqueta) {
 
 // ───────── 4. Ideas y radar ─────────
 let IDEAS_TAB = "banco", IDEAS_FILTRO = "todos";
+// La probabilidad de un tema (del motor de estadística): «40 %, entre 19 y 62 %, de 2 videos · por probar»
+const probTema = (d, n, nombre) => { const e = d.estadistica; if (!e) return null; return e.temas.find(x => (n != null && x.n === n) || x.tema.toLowerCase() === String(nombre).toLowerCase()) || null; };
+const textoProb = x => x.p + " %, entre " + x.p10 + " y " + x.p90 + " %, de " + x.videos + (x.videos === 1 ? " video" : " videos") + " de rivales (" + x.pegaron + (x.pegaron === 1 ? " pegó)" : " pegaron)") + (x.canales_30d ? "; " + x.canales_30d + (x.canales_30d === 1 ? " canal lo sacó" : " canales lo sacaron") + " en 30 días" : "") + " · " + x.seguro;
 // Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
 // rivales/banco.json en la siguiente medición. Mientras, se ven aquí con lo que guardó este aparato (ams-banco).
 const BANCO_GUARDA = "ams-banco";
@@ -3065,6 +3075,7 @@ function dibujaIdeas(d) {
       const cuerpo = el("div", "idea-cuerpo");
       const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
       dato("Por qué", t.numero); dato("Ojo", t.ojo); dato("De dónde salió", t.de_donde);
+      const es = probTema(d, t.n, t.tema); if (es) dato("Probabilidad de pegar en el nicho", textoProb(es));
       if (d.chat) {
         const bot = el("div", "idea-botones"), aviso = el("small"); aviso.setAttribute("role", "status");
         const boton = (txt, estado, principal) => { const b = el("button", "boton-accion" + (principal ? " principal" : ""), txt); b.type = "button";
@@ -3087,7 +3098,8 @@ function dibujaIdeas(d) {
       const s = el("section", "u-bloque"); s.append(el("h3", null, "Pasar a tu banco"));
       const caja = el("div", "radar-banco");
       for (const t of nuevos) {
-        const fila = el("div", "fila"), tx = el("div"); tx.append(el("b", null, t.aparato), el("small", null, (t.mecanismo ? "Mecanismo escondido · " : "") + t.numero));
+        const fila = el("div", "fila"), tx = el("div"); const es = probTema(d, null, t.aparato);
+        tx.append(el("b", null, t.aparato), el("small", null, (t.mecanismo ? "Mecanismo escondido · " : "") + t.numero), es ? el("small", null, "Probabilidad de pegar: " + textoProb(es)) : document.createTextNode(""));
         const ya = pendienteBanco(id, "t:" + t.aparato.toLowerCase());
         const b = el("button", "boton-accion", ya ? "Agregado" : "Agregar al banco"); b.type = "button"; b.disabled = !!ya;
         b.addEventListener("click", async () => { b.disabled = true; b.textContent = "Guardando…";

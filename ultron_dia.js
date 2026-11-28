@@ -93,8 +93,13 @@ for (const [num, x] of [...ya].filter(([, x]) => Date.now() - Date.parse(x.publi
   const t = temas.find(t => t.n === num);
   hoy.push('Ojo: ' + x.canal + ' subió «' + String(x.titulo).replace(/(^|\s)#\S+/g, '').trim().slice(0, 80) + '» (' + deVistas(x.vistas) + ') y es tu tema #' + num + (t ? ' (' + t.tema + ')' : '') + '. Si lo haces, busca una pieza que no enseñó.');
 }
-const siguiente = [...temas.filter(t => t.estado === 'escogido'), ...temas.filter(t => !t.estado || t.estado === 'propuesto')].find(t => !ya.has(t.n));
-if (siguiente) hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') + (siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 160) : '') + '.');
+const est = d.estadistica, probDe = t => est && est.temas.find(x => x.n === t.n);
+const libres = temas.filter(t => (!t.estado || t.estado === 'propuesto') && !ya.has(t.n)).sort((a, b) => ((probDe(b) || {}).p10 ?? -1) - ((probDe(a) || {}).p10 ?? -1));
+const siguiente = temas.find(t => t.estado === 'escogido' && !ya.has(t.n)) || libres[0];
+if (siguiente) { const e = probDe(siguiente);
+  hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') +
+    (e ? '. En el nicho, ' + e.p + ' % de probabilidad de pegar (entre ' + e.p10 + ' y ' + e.p90 + ' %, de ' + e.videos + ' videos; ' + e.seguro + ')' : '') +
+    (siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
 for (const [video] of Object.entries(desp).slice(0, 1)) hoy.push('«' + video + '» está despegando: contesta sus comentarios mientras sube, que es cuando más gente los lee.');
 const m = d.monetizacion && d.monetizacion.suscriptores;
 if (m && m.actual != null) {
@@ -119,7 +124,8 @@ const fijo = (B[0] ? B[0].titulo + '.' : 'Hoy no hay nada que destaque con datos
       const r = await fetch(U.replace(/\/+$/, '') + '/redactar', { method: 'POST', signal: AbortSignal.timeout(60000),
         headers: { authorization: 'Bearer ' + T, 'content-type': 'application/json' }, body: JSON.stringify({ tarea: 'resumen-dia', hechos }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.texto) { resumen = j.texto; deIA = true; } else console.log('ultron del día: resumen fijo (' + (j.motivo || j.error || 'HTTP ' + r.status) + ')');
+      // los miles con coma, como en México («36 214» → «36,214»)
+      if (r.ok && j.texto) { resumen = j.texto.replace(/(\d)[\s   ](?=\d{3}(?!\d))/g, '$1,'); deIA = true; } else console.log('ultron del día: resumen fijo (' + (j.motivo || j.error || 'HTTP ' + r.status) + ')');
     } catch (e) { console.log('ultron del día: resumen fijo (' + e.message + ')'); }
   }
   const salida = { _nota: 'Lo escribe ultron_dia.js en GitHub una vez al día, con los números ya medidos (sin Claude). La IA de Cloudflare solo redacta el resumen. Los borradores de respuesta están en la sección Comentarios y NUNCA se publican solos.',

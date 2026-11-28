@@ -16,6 +16,8 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
   - **Chat de Ultron (desde el 27-nov-2026)**, arriba en su sección (el botón con sus ojos junto a «Atomic Studio»):
     - **«Preguntar»** contesta en 3 a 5 segundos con la IA gratis de Cloudflare (Workers AI, modelo Gemma 4 de Google, sin «pensar»). El tablero le manda un resumen de sus números (redes, videos, despegues, metas, días, preguntas de comentarios, rivales, banco y el análisis del día). Tope: 150 preguntas al día (lo gratis da unas 200). Puede equivocarse.
     - **«A fondo»** la contesta Ultron en Cloudflare al momento y la respuesta sale en «Preguntas a fondo» (se guardan 30 días). La tarea de Claude «Ultron a fondo» está apagada desde el 28-nov-2026.
+    - **Modelos (desde el 28-nov-2026, tras probar 4 con las mismas 5 preguntas):** el chat rápido usa Gemma 4 (sin pensar); «a fondo», el resumen del día y el radar usan GPT-OSS 120B (piensa), con Gemma de respaldo. La prueba está en `Atomic/analisis/crecimiento/2026-11-28 - prueba de modelos de Ultron.md`.
+    - **Estadística:** las probabilidades las calcula `estadistica.js`, no la IA; el chat recibe la tabla en «ESTADÍSTICA» y la habilidad (`ultron/habilidad.md`) le enseña a leerla (número, rango y de cuántos videos; «por probar» con menos de 10).
     - **El cuaderno de Ultron** lo ordena el reloj del Worker una vez al día (desde las 10 AM de San Diego), sin IA: pasa las notas (lo que pediste recordar, tus correcciones, las respuestas que te sirvieron o no y las decisiones del banco) a sus secciones, junta lo repetido y borra esas notas. `POST /cuaderno-ahora` lo hace al momento.
     - El Worker está en `ultron-worker/` (`https://ultron.ultron-worker.workers.dev`, cuenta de Cloudflare del usuario). Para cambiarlo: editar `src/index.js` o `wrangler.toml` y correr `npx wrangler deploy` dentro de esa carpeta (la sesión de wrangler ya está abierta en la compu; si se vence, `npx wrangler login`).
     - Dos llaves: `SITIO_TOKEN` (va dentro de la página cifrada, así que solo quien abre el tablero puede preguntar) y `CLAUDE_TOKEN` (solo en `films/.env`, para `ultron_cola.js`). Solo acepta llamadas del navegador desde `atomiccastle.github.io`.
@@ -73,6 +75,8 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 | `ultron_dia.js` | El Ultron del día, sin Claude (una vez al día) |
 | `radar_semanal.js` | El radar de temas de los lunes, sin Claude |
 | `banco_al_dia.js` | Pasa los botones del banco del sitio a `rivales/banco.json` |
+| `estadistica.js` | El motor de estadística: probabilidad de pegar de cada tema en el nicho (Beta-Binomial, rango del 80 %) y cómo le va al canal a la misma edad → `datos/estadistica.json`; junta el archivo de Shorts del nicho en `datos/shorts_nicho.json` |
+| `ultron/habilidad.md` | La habilidad escrita de Ultron: cómo lee la estadística y las reglas al recomendar (se empaqueta en el Worker) |
 | `ultron_cola.js` | Lee y contesta la cola a fondo (ya casi no se usa: Ultron contesta al momento) |
 | `rellenar_youtube.js` | Trae los días de YouTube Analytics (solo en la compu) |
 | `.github/workflows/medir.yml` | La medición. La lanza el reloj del Worker de Ultron a los minutos 7 y 37 (hora universal); el horario propio de GitHub no corría |

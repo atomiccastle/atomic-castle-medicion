@@ -254,6 +254,9 @@ try {
   const rg = JSON.parse(fs.readFileSync(path.join(DATOS, 'radar_global.json'), 'utf8'));
   radarGlobal = { leido: rg.leido, dias: rg.dias, videos: (rg.videos || []).slice(0, 40).map(({ consulta, canal_id, ...x }) => x) };
 } catch { /* todavía no hay radar global */ }
+// El motor de estadística (estadistica.js): probabilidades por tema en el nicho y cómo le va al canal a la misma edad
+let estadistica = null;
+try { const e = JSON.parse(fs.readFileSync(path.join(DATOS, 'estadistica.json'), 'utf8')); estadistica = { calculado: e.calculado, metodo: e.metodo, nicho: e.nicho, canal: e.canal, temas: e.temas.map(({ palabras, ...t }) => t) }; } catch { /* todavía no hay estadística */ }
 
 // ───────── ideas: el banco de temas y el radar más nuevo (los pasa sincronizar_ideas.js desde la compu) ─────────
 let ideas = null;
@@ -408,7 +411,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, estadistica, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.
