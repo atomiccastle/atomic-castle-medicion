@@ -411,6 +411,12 @@ let chat = null;
 const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
+// node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.
+if (process.argv.includes('--datos-json')) {
+  const { chat: _c, serie: _s, ...sinLlave } = datos;
+  process.stdout.write(JSON.stringify(sinLlave)); process.exit(0);
+}
+
 // ───────── cifrar y escribir ─────────
 // La huella del diseño: la página abierta la compara con la nueva y, si cambió, se recarga completa.
 const plantillaCruda = fs.readFileSync(path.join(AQUI, 'plantilla.html'), 'utf8');

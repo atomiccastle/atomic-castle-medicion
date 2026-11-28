@@ -55,15 +55,16 @@ async function leeJSON(req) { try { return await req.json(); } catch { return nu
 // (Llama 4 Scout, también gratis y también ve imágenes). Así el tablero nunca se queda esperando más de un minuto.
 const RESPALDO = "@cf/meta/llama-4-scout-17b-16e-instruct";
 async function iaRun(env, opciones, modelo = env.MODELO) {
+  const { tope_ms: tope = 25000, ...op } = opciones; opciones = op;   // tope_ms: cuánto esperar a la IA (las tareas largas de GitHub esperan más)
   const conTope = async (p, ms) => {
     let timer;
     try { return await Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error("tardó demasiado")), ms); })]); }
     finally { clearTimeout(timer); }
   };
-  try { return await conTope(env.AI.run(modelo, opciones), 25000); }
+  try { return await conTope(env.AI.run(modelo, opciones), tope); }
   catch {
     const { chat_template_kwargs, ...resto } = opciones;
-    try { return await conTope(env.AI.run(env.RESPALDO || RESPALDO, resto), 25000); }
+    try { return await conTope(env.AI.run(env.RESPALDO || RESPALDO, resto), tope); }
     catch { throw new Error("La IA de Cloudflare está lenta en este momento. Intenta otra vez en un minuto."); }
   }
 }
@@ -736,6 +737,115 @@ async function pluginVideo(req, env, cors) {
   } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }
 }
 
+// ───────── Sin Claude: redactar con la IA de Cloudflare, ordenar el cuaderno y el banco de temas desde el sitio ─────────
+
+// /redactar: GitHub manda los hechos ya calculados y la IA solo los pone en palabras. Las tareas y sus instrucciones viven aquí.
+// «resumen-dia»: 2 o 3 frases con los hechos del día. Si la IA escribe un número que no venía en los hechos, se descarta.
+// «radar-agrupa»: agrupa títulos de videos virales por aparato (devuelve JSON con los id; los números los pone el programa).
+const soloDigitos = s => (String(s).match(/\d[\d.,]*/g) || []).map(x => x.replace(/[.,]/g, "")).filter(x => x.length > 1);
+async function redactar(req, env, cors) {
+  const b = await leeJSON(req) || {};
+  if (!(await cuenta(env, "redactar", 40))) return json({ error: "Ya se redactó mucho hoy." }, 429, cors);
+  const sacaTexto = r => String((r && (r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content)) || "").trim();
+  try {
+    if (b.tarea === "resumen-dia") {
+      const hechos = texto(b.hechos, 5000); if (!hechos) return json({ error: "Faltan los hechos." }, 400, cors);
+      const r = await iaRun(env, { tope_ms: 50000, max_tokens: 300, temperature: 0.3, chat_template_kwargs: { enable_thinking: false }, messages: [
+        { role: "system", content: "Eres Ultron, el asistente del canal Atomic Castle. Escribe el resumen del día del canal en español: 2 o 3 frases cortas y claras, en segunda persona («tu video», «tus vistas»). Usa SOLO los hechos que te dan: no agregues números, nombres ni causas que no estén ahí. Empieza por lo más importante. Sin saludos, sin listas, sin comillas, sin pedir que sigan al canal. Un video «pendiente» todavía no se califica: no lo llames bueno ni malo." },
+        { role: "user", content: "Hechos del día:\n" + hechos } ] });
+      const t = sacaTexto(r).replace(/\s+/g, " ").slice(0, 600);
+      const ok = t.length > 20 && soloDigitos(t).every(n => soloDigitos(hechos).includes(n));
+      return json({ texto: ok ? t : null, motivo: ok ? null : "La IA escribió números que no venían en los hechos." }, 200, cors);
+    }
+    if (b.tarea === "radar-agrupa") {
+      const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).map(x => ({ id: texto(x.id, 20), t: texto(x.t, 160) })).filter(x => x.id && x.t);
+      if (!items.length) return json({ error: "Faltan los videos." }, 400, cors);
+      const r = await iaRun(env, { tope_ms: 80000, max_tokens: 1500, temperature: 0.1, chat_template_kwargs: { enable_thinking: false }, messages: [
+        { role: "system", content: "Agrupa títulos de videos cortos por el aparato, máquina u objeto concreto del que tratan. Contesta SOLO un arreglo JSON, sin texto antes ni después: [{\"aparato\":\"nombre corto en español, con artículo (por ejemplo «El cajero automático»)\",\"ids\":[\"id\"],\"mecanismo\":true}]. «mecanismo» es true si el video enseña cómo funciona por dentro un aparato o máquina con una pieza o truco escondido, y false si no. Deja fuera los videos que no tratan de un objeto concreto (bromas, recetas, personas, animales). Usa solo los id que te dan." },
+        { role: "user", content: items.map(x => x.id + " | " + x.t).join("\n") } ] });
+      const crudo = sacaTexto(r), m = crudo.match(/\[[\s\S]*\]/);
+      let grupos = []; try { grupos = JSON.parse(m ? m[0] : "[]"); } catch { grupos = []; }
+      const validos = new Set(items.map(x => x.id));
+      grupos = (Array.isArray(grupos) ? grupos : []).map(g => ({ aparato: texto(g && g.aparato, 80), mecanismo: !!(g && g.mecanismo),
+        ids: [...new Set((g && Array.isArray(g.ids) ? g.ids : []).map(String).filter(id => validos.has(id)))] })).filter(g => g.aparato && g.ids.length);
+      return json({ grupos }, 200, cors);
+    }
+    return json({ error: "Tarea desconocida." }, 400, cors);
+  } catch (e) { return json({ error: String(e && e.message || e).slice(0, 160) }, 502, cors); }
+}
+
+// El cuaderno de Ultron, ordenado cada día por el cron de Cloudflare (antes lo hacía Claude). Sin IA: así nunca pierde
+// lo que el usuario pidió recordar o corrigió. Pasa las notas al cuaderno por secciones, junta lo repetido y borra esas notas.
+// Las respuestas «a fondo» no entran (se borran solas a los 60 días). Las decisiones de temas salen del banco del sitio.
+const SECCIONES_CUADERNO = [
+  ["recuerda", "Lo que me pediste recordar", 40],
+  ["corrige", "Correcciones que me hiciste (no repetir el error)", 40],
+  ["decide", "Decisiones de temas", 30],
+  ["mal", "Respuestas que no te sirvieron (no contestar así)", 20],
+  ["bien", "Respuestas que te sirvieron", 12],
+];
+async function ordenaCuaderno(env, forzar = false) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (!forzar && (new Date().getUTCHours() < 18 || (await env.COLA.get("cuaderno:dia")) === hoy)) return null;   // una vez al día, desde las 10 AM de San Diego
+  const antes = (await env.COLA.get("cuaderno")) || "", notas = await leeNotas(env);
+  const banco = JSON.parse((await env.COLA.get("banco:hecho")) || "{}");
+  // Lo que ya tenía el cuaderno, por sección (lo que no sea de estas secciones se guarda en «De antes»)
+  const sec = Object.fromEntries(SECCIONES_CUADERNO.map(([k]) => [k, []])), deAntes = [];
+  const porTitulo = Object.fromEntries(SECCIONES_CUADERNO.map(([k, t]) => [t, k]));
+  let actual = null;
+  for (const l of antes.split(/\r?\n/)) {
+    const h = l.match(/^##\s+(.+)/); if (h) { actual = porTitulo[h[1].trim()] || "antes"; continue; }
+    const it = l.match(/^\s*[-*]\s+(.+)/); if (!it) continue;
+    (actual && actual !== "antes" ? sec[actual] : deAntes).push(it[1].trim());
+  }
+  const fecha = c => c ? " (" + c.slice(0, 10) + ")" : "";
+  const usadas = [];
+  for (const n of notas) {
+    if (!sec[n.tipo] || n.tipo === "decide") continue;
+    const t = String(n.texto).replace(/^El usuario pidió recordar:\s*/i, "").replace(/\s+/g, " ").trim();
+    sec[n.tipo].unshift(t.slice(0, 300) + fecha(n.cuando)); usadas.push(n.id);
+  }
+  // Las decisiones que GitHub ya pasó al banco (banco_al_dia.js las deja aquí al aplicarlas)
+  for (const e of (banco.decisiones || []).slice(-30)) sec.decide.unshift(e);
+  const sinFecha = s => s.replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, "").toLowerCase();
+  let md = "";
+  for (const [k, titulo, max] of SECCIONES_CUADERNO) {
+    const vistos = new Set(), lista = sec[k].filter(x => { const y = sinFecha(x); if (vistos.has(y)) return false; vistos.add(y); return true; }).slice(0, max);
+    if (lista.length) md += "## " + titulo + "\n" + lista.map(x => "- " + x).join("\n") + "\n\n";
+  }
+  if (deAntes.length) md += "## De antes\n" + deAntes.slice(0, 30).map(x => "- " + x).join("\n") + "\n";
+  md = md.trim().slice(0, 5000);
+  if (md !== antes.trim()) await env.COLA.put("cuaderno", md);
+  for (const id of usadas) await env.COLA.delete(id);
+  if (banco.decisiones && banco.decisiones.length) await env.COLA.put("banco:hecho", JSON.stringify({ decisiones: [] }));
+  await env.COLA.put("cuaderno:dia", hoy, { expirationTtl: 3 * 86400 });
+  return { letras: md.length, notas: usadas.length };
+}
+
+// /banco: los botones del sitio (Escoger, Descartar, Volver a propuesto, Agregar al banco). Quedan en «banco:cambios» hasta que
+// GitHub los pasa a rivales/banco.json (banco_al_dia.js) y avisa cuáles ya aplicó.
+async function bancoTemas(req, env, cors) {
+  const k = "banco:cambios", c = JSON.parse((await env.COLA.get(k)) || "{}"); c.estados ||= {}; c.nuevos ||= [];
+  if (req.method === "GET") return json(c, 200, cors);
+  const b = await leeJSON(req) || {}, ahora = new Date().toISOString();
+  if (b.n != null) {
+    const n = Number(b.n); if (!Number.isInteger(n) || n < 1 || n > 9999 || !["escogido", "descartado", "propuesto"].includes(b.estado)) return json({ error: "Cambio no válido." }, 400, cors);
+    c.estados[n] = { estado: b.estado, tema: texto(b.tema, 120), cuando: ahora };
+  } else if (b.nuevo) {
+    const tema = texto(b.nuevo.tema, 120); if (!tema) return json({ error: "Falta el tema." }, 400, cors);
+    if (c.nuevos.length >= 50) return json({ error: "Hay demasiados temas esperando; prueba en media hora." }, 429, cors);
+    if (!c.nuevos.some(x => x.tema.toLowerCase() === tema.toLowerCase()))
+      c.nuevos.push({ id: crypto.randomUUID().slice(0, 8), tema, de_donde: texto(b.nuevo.de_donde, 120) || "Radar del sitio", numero: texto(b.nuevo.numero, 300), cuando: ahora });
+  } else if (b.aplicados) {   // lo manda GitHub: quita lo que ya pasó a banco.json (solo si no cambió después) y deja las decisiones para el cuaderno
+    for (const [n, cuando] of Object.entries(b.aplicados.estados || {})) if (c.estados[n] && c.estados[n].cuando === cuando) delete c.estados[n];
+    const ya = new Set(b.aplicados.nuevos || []); c.nuevos = c.nuevos.filter(x => !ya.has(x.id));
+    const dec = (Array.isArray(b.aplicados.decisiones) ? b.aplicados.decisiones : []).map(x => texto(x, 200)).filter(Boolean);
+    if (dec.length) { const h = JSON.parse((await env.COLA.get("banco:hecho")) || "{}"); h.decisiones = [...(h.decisiones || []), ...dec].slice(-60); await env.COLA.put("banco:hecho", JSON.stringify(h)); }
+  } else return json({ error: "Solicitud inválida." }, 400, cors);
+  await env.COLA.put(k, JSON.stringify(c));
+  return json({ ok: true, ...c }, 200, cors);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -743,7 +853,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales"].includes(ruta)) {
+    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
@@ -763,6 +873,9 @@ export default {
       if (ruta === "/miniatura-publicada" && req.method === "POST") return miniaturaPublicada(req, env, cors);
       if (ruta === "/plugin/video" && req.method === "POST") return pluginVideo(req, env, cors);
       if (ruta === "/historia-canales" && req.method === "POST") return historiaCanales(req, env, cors);
+      if (ruta === "/redactar" && req.method === "POST") return redactar(req, env, cors);
+      if (ruta === "/banco") return bancoTemas(req, env, cors);
+      if (ruta === "/cuaderno-ahora" && req.method === "POST") return json(await ordenaCuaderno(env, true) || {}, 200, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
@@ -776,7 +889,7 @@ export default {
     return json({ error: "No existe" }, 404, cors);
   },
   // El reloj de Cloudflare (minutos 7 y 37): le pide a GitHub que mida, porque el horario de GitHub no corre en este repositorio.
-  async scheduled(evento, env, ctx) { ctx.waitUntil(disparaMedicion(env)); },
+  async scheduled(evento, env, ctx) { ctx.waitUntil(disparaMedicion(env)); ctx.waitUntil(ordenaCuaderno(env).catch(() => {})); },
 };
 
 // Un aviso al celular que no se repite (la misma clave, 7 días). Sin aparatos suscritos no marca nada.

@@ -1,4 +1,207 @@
 {
- "archivo": "2026-11-27 - radar (sin vidIQ).md",
- "cambiado": "2026-11-27T17:01:19.083Z"
+ "archivo": "radar_semanal.js",
+ "cambiado": "2026-11-28T07:26:08.594Z",
+ "autor": "ultron",
+ "temas": [
+  {
+   "aparato": "El ancla de un barco",
+   "mecanismo": true,
+   "en_banco": 20,
+   "numero": "178 mil vistas, 177× lo normal (motion C)",
+   "videos": [
+    {
+     "id": "AYnnf-52fTM",
+     "titulo": "How Does a GIANT Ship Anchor Actually Work?! 😱⚓",
+     "canal": "motion C",
+     "vistas": 177591,
+     "veces": 177.4,
+     "idioma": "en"
+    }
+   ]
+  },
+  {
+   "aparato": "El cajero automático",
+   "mecanismo": true,
+   "en_banco": 1,
+   "numero": "2.3 millones de vistas, 87.3× lo normal (Con Razón)",
+   "videos": [
+    {
+     "id": "NR93iL9RfR4",
+     "titulo": "Cómo se hace un cajero automático",
+     "canal": "Con Razón",
+     "vistas": 2256768,
+     "veces": 87.3,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "La olla exprés",
+   "mecanismo": true,
+   "en_banco": 7,
+   "numero": "1.9 millones de vistas, 75.2× lo normal (Con Razón)",
+   "videos": [
+    {
+     "id": "pV6ishSQOEM",
+     "titulo": "¿Sabias como funcionaba una olla exprés?",
+     "canal": "Con Razón",
+     "vistas": 1944677,
+     "veces": 75.2,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "El encendedor",
+   "mecanismo": true,
+   "en_banco": null,
+   "numero": "42 mil vistas, 43.7× lo normal (Kanishk ki Duniyaa🥰🥰)",
+   "videos": [
+    {
+     "id": "Y7YxnB3cPj8",
+     "titulo": "😱🔥 How Does a Lighter Actually Work?Inside a Lighter – Amazing Mechanism! 🔥Have You Ever Seen This?🤯",
+     "canal": "Kanishk ki Duniyaa🥰🥰",
+     "vistas": 42281,
+     "veces": 43.7,
+     "idioma": "en"
+    }
+   ]
+  },
+  {
+   "aparato": "El gato hidráulico",
+   "mecanismo": true,
+   "en_banco": 5,
+   "numero": "94 mil vistas, 29.6× lo normal (POR DENTRO)",
+   "videos": [
+    {
+     "id": "rxgFOMPCILc",
+     "titulo": "POR DENTRO de un GATO HIDRÁULICO: ¿Cómo levanta TONELADAS?",
+     "canal": "POR DENTRO",
+     "vistas": 94339,
+     "veces": 29.6,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "La bomba de hidrógeno",
+   "mecanismo": true,
+   "en_banco": null,
+   "numero": "1.1 millones de vistas, 22.4× lo normal (Un Poco De Ingenieria)",
+   "videos": [
+    {
+     "id": "17ajUZriAEU",
+     "titulo": "La bomba de hidrógeno: 700 veces Hiroshima… ¿qué la hace tan fuerte? 💥",
+     "canal": "Un Poco De Ingenieria",
+     "vistas": 1067303,
+     "veces": 22.4,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "La escalera mecánica",
+   "mecanismo": true,
+   "en_banco": 10,
+   "numero": "153 mil vistas, 20.4× lo normal (Anatomía de las cosas)",
+   "videos": [
+    {
+     "id": "lv4_U42Y694",
+     "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
+     "canal": "Anatomía de las cosas",
+     "vistas": 152621,
+     "veces": 20.4,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "El Air Force One",
+   "mecanismo": true,
+   "en_banco": null,
+   "numero": "10.2 millones de vistas, 17.6× lo normal (Denis Shmalts)",
+   "videos": [
+    {
+     "id": "pg0jsx5-JAg",
+     "titulo": "How Air Force One Works Inside ✈️",
+     "canal": "Denis Shmalts",
+     "vistas": 10229729,
+     "veces": 17.6,
+     "idioma": "en"
+    }
+   ]
+  },
+  {
+   "aparato": "La pistola de impacto",
+   "mecanismo": true,
+   "en_banco": null,
+   "numero": "41 mil vistas, 12.7× lo normal (POR DENTRO)",
+   "videos": [
+    {
+     "id": "QM_1b7Hkn6w",
+     "titulo": "¿Qué ocurre DENTRO de una PISTOLA DE IMPACTO? 😱⚙️",
+     "canal": "POR DENTRO",
+     "vistas": 40530,
+     "veces": 12.7,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "El camión de la basura",
+   "mecanismo": true,
+   "en_banco": null,
+   "numero": "519 mil vistas, 12.6× lo normal (Nunca Cuestionaste)",
+   "videos": [
+    {
+     "id": "ACSqLwmaKCs",
+     "titulo": "Esa pared dentro del camión de la basura NO está quieta",
+     "canal": "Nunca Cuestionaste",
+     "vistas": 518679,
+     "veces": 12.6,
+     "idioma": "es"
+    }
+   ]
+  },
+  {
+   "aparato": "La lavadora",
+   "mecanismo": false,
+   "en_banco": 11,
+   "numero": "486 mil vistas, 129× lo normal (Cutaway)",
+   "videos": [
+    {
+     "id": "9liOyLNg3R8",
+     "titulo": "Front Load vs Top Load Washer: The Data Picks a Winner",
+     "canal": "Cutaway",
+     "vistas": 486208,
+     "veces": 129,
+     "idioma": "en"
+    },
+    {
+     "id": "QcaRdViUXX0",
+     "titulo": "Your Washing Machine Settings, Explained Simply",
+     "canal": "Cutaway",
+     "vistas": 69434,
+     "veces": 18.4,
+     "idioma": "en"
+    }
+   ]
+  },
+  {
+   "aparato": "El iPhone",
+   "mecanismo": false,
+   "en_banco": null,
+   "numero": "1.5 millones de vistas, 79.5× lo normal (¿Por Qué Funciona?)",
+   "videos": [
+    {
+     "id": "GairzgqSqk8",
+     "titulo": "El verdadero motivo por el que tu iPhone deja de cargar",
+     "canal": "¿Por Qué Funciona?",
+     "vistas": 1525109,
+     "veces": 79.5,
+     "idioma": "es"
+    }
+   ]
+  }
+ ]
 }

@@ -675,6 +675,12 @@
   .idea-marcas { grid-area: marcas; display: flex; flex-wrap: wrap; gap: 6px; }
   .idea-cuerpo { display: grid; gap: 10px; padding: 0 14px 14px; }
   .idea-dato { display: grid; gap: 2px; }
+  .idea-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .idea-botones .boton-accion { min-height: 34px; padding: 0 13px; font-size: 13px; }
+  .idea-botones small { color: var(--texto3); font-size: 12px; }
+  .radar-banco { display: grid; gap: 8px; margin: 4px 0 18px; }
+  .radar-banco .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; background: var(--panel); }
+  .radar-banco .fila b { font-size: 14.5px; } .radar-banco .fila small { display: block; color: var(--texto3); font-size: 12px; margin-top: 2px; }
   .idea-dato > span { font-size: 11.5px; font-weight: 700; color: var(--texto3); }
   .idea-dato p { margin: 0; font: 500 15px/1.55 var(--lectura); color: var(--texto2); }
   .hecho-fila { display: grid; gap: 2px; padding: 11px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); border-left: 3px solid var(--led-verde); }
@@ -2557,7 +2563,7 @@ function contextoUltron(d, redes = REDES) {
   if ((riv.recientes || []).length) { L.push("\nLO QUE SUBIERON LOS RIVALES (72 h):");
     for (const v of [...riv.recientes].sort((a, b) => (b.outlier || 0) - (a.outlier || 0)).slice(0, 6)) L.push("- " + v.canal + ": «" + String(v.titulo).slice(0, 90) + "», " + n(v.por_hora) + "/h, " + v.outlier + " veces lo normal"); }
   if (d.ideas && (d.ideas.temas || []).length) L.push("\nBANCO DE TEMAS: " + d.ideas.temas.slice(0, 20).map(t => "#" + t.n + " " + t.tema).join("; "));
-  if (d.ultron) { L.push("\nANÁLISIS DEL DÍA (de Claude, " + hora(d.ultron.fecha) + "): " + (d.ultron.resumen || ""));
+  if (d.ultron) { L.push("\nANÁLISIS DEL DÍA (" + (d.ultron.autor === "ultron" ? "de Ultron" : "de Claude") + ", " + hora(d.ultron.fecha) + "): " + (d.ultron.resumen || ""));
     for (const x of d.ultron.bien || []) L.push("- Bien: " + x.titulo); for (const x of d.ultron.mal || []) L.push("- Mal: " + x.titulo); }
   return L.join("\n").slice(0, 29000);
 }
@@ -3016,6 +3022,17 @@ function pestanasH(opciones, actual, alCambiar, etiqueta) {
 
 // ───────── 4. Ideas y radar ─────────
 let IDEAS_TAB = "banco", IDEAS_FILTRO = "todos";
+// Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
+// rivales/banco.json en la siguiente medición. Mientras, se ven aquí con lo que guardó este aparato (ams-banco).
+const BANCO_GUARDA = "ams-banco";
+const bancoLocal = () => { try { return JSON.parse(localStorage.getItem(BANCO_GUARDA) || "{}"); } catch { return {}; } };
+const guardaBancoLocal = x => { try { localStorage.setItem(BANCO_GUARDA, JSON.stringify(x)); } catch {} };
+async function cambiaBanco(d, cuerpo, clave) {
+  await llamaUltron(d, "/banco", cuerpo);
+  const l = bancoLocal(); l[clave] = { ...cuerpo, cuando: new Date().toISOString() }; guardaBancoLocal(l);
+}
+// Lo guardado en este aparato que GitHub todavía no pasa al banco (más nuevo que la última vez que cambió el banco)
+const pendienteBanco = (id, clave) => { const x = bancoLocal()[clave]; return x && (!id.actualizado || x.cuando > id.actualizado) ? x : null; };
 function dibujaIdeas(d) {
   const f = $("vista-ideas"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Ideas y radar"));
@@ -3027,6 +3044,8 @@ function dibujaIdeas(d) {
   f.append(pestanasH([["banco", "Banco", id.temas.length], ["radar", "Radar"], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
 
   if (IDEAS_TAB === "banco") {
+    // lo que se tocó aquí y todavía no llega al banco: descartados fuera, estados al día
+    id.temas = id.temas.filter(t => { const p = pendienteBanco(id, "n" + t.n); if (p && p.estado) t.estado = p.estado; return !(p && p.estado === "descartado"); });
     const libres = id.temas.filter(t => !ya[t.n]).length;
     f.append(pestanasH([["todos", "Todos"], ["libres", "Libres", libres], ["sacados", "Ya sacados", id.temas.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
     const lista = el("div", "ideas-lista");
@@ -3046,6 +3065,15 @@ function dibujaIdeas(d) {
       const cuerpo = el("div", "idea-cuerpo");
       const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
       dato("Por qué", t.numero); dato("Ojo", t.ojo); dato("De dónde salió", t.de_donde);
+      if (d.chat) {
+        const bot = el("div", "idea-botones"), aviso = el("small"); aviso.setAttribute("role", "status");
+        const boton = (txt, estado, principal) => { const b = el("button", "boton-accion" + (principal ? " principal" : ""), txt); b.type = "button";
+          b.addEventListener("click", async () => { b.disabled = true; aviso.textContent = "Guardando…";
+            try { await cambiaBanco(d, { n: t.n, estado, tema: t.tema }, "n" + t.n); aviso.textContent = estado === "descartado" ? "Descartado. Pasa a «Hechos → Descartados» en la siguiente medición." : "Listo. Se guarda en el banco en la siguiente medición."; setTimeout(() => dibujaIdeas(window.DATOS || d), 1400); }
+            catch (e) { aviso.textContent = e.message; b.disabled = false; } }); return b; };
+        if (t.estado === "escogido") bot.append(boton("Volver a propuesto", "propuesto")); else bot.append(boton("Escoger", "escogido", true));
+        bot.append(boton("Descartar", "descartado"), aviso); cuerpo.append(bot);
+      }
       if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }
       det.append(cuerpo); lista.append(det);
     }
@@ -3054,6 +3082,22 @@ function dibujaIdeas(d) {
   } else if (IDEAS_TAB === "radar") {
     if (!id.radar) { f.append(el("p", "nota", "Todavía no hay radar.")); return; }
     if (id.radar_info) f.append(el("p", "nota", "Radar del " + hora(id.radar_info.cambiado)));
+    const nuevos = ((id.radar_info && id.radar_info.temas) || []).filter(t => !t.en_banco && !id.temas.some(x => x.tema.toLowerCase() === t.aparato.toLowerCase()));
+    if (nuevos.length && d.chat) {
+      const s = el("section", "u-bloque"); s.append(el("h3", null, "Pasar a tu banco"));
+      const caja = el("div", "radar-banco");
+      for (const t of nuevos) {
+        const fila = el("div", "fila"), tx = el("div"); tx.append(el("b", null, t.aparato), el("small", null, (t.mecanismo ? "Mecanismo escondido · " : "") + t.numero));
+        const ya = pendienteBanco(id, "t:" + t.aparato.toLowerCase());
+        const b = el("button", "boton-accion", ya ? "Agregado" : "Agregar al banco"); b.type = "button"; b.disabled = !!ya;
+        b.addEventListener("click", async () => { b.disabled = true; b.textContent = "Guardando…";
+          try { await cambiaBanco(d, { nuevo: { tema: t.aparato, de_donde: "Radar del " + hora(id.radar_info.cambiado), numero: t.numero } }, "t:" + t.aparato.toLowerCase()); b.textContent = "Agregado"; }
+          catch (e) { b.textContent = "Agregar al banco"; b.disabled = false; err.textContent = e.message; } });
+        const err = el("small"); err.setAttribute("role", "status"); tx.append(err);
+        fila.append(tx, b); caja.append(fila);
+      }
+      s.append(caja, el("p", "nota", "Lo que agregues aparece en el Banco en la siguiente medición (unos minutos).")); f.append(s);
+    }
     f.append(respuestaLegible(id.radar, { tituloComoIntro: true, abiertos: /lo más importante|qué hacer/i }));
   } else {
     const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "Ya hechos"));
