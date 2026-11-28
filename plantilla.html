@@ -239,6 +239,51 @@
   .canal .dato b { color: var(--texto2); font-weight: 900; }
   .canal .veces { font-size: 13px; font-weight: 900; color: var(--texto2); font-variant-numeric: tabular-nums; }
   .canal.sin { opacity: .55; }
+  /* Solo */
+  .canales .canal { font: inherit; color: inherit; background: none; border: 0; padding: 6px 2px 8px; border-radius: 8px; cursor: pointer; position: relative; transition: opacity .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+  .canales .canal:hover { background: rgba(255, 255, 255, .03); }
+  .canales .canal[aria-pressed="true"] { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--color); }
+  .canales .canal[aria-pressed="true"]::before { content: ""; position: absolute; top: -4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 8px var(--amarillo); }
+  .solo-activo .canales .canal[aria-pressed="false"] { opacity: .32; }
+  .ley-solo { margin-left: auto; color: var(--texto2); }
+  .solo-panel { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: #1E1F23; border: 1px solid var(--borde); border-top: 3px solid var(--color); animation: aparece-solo .2s ease-out; }
+  @keyframes aparece-solo { from { opacity: 0; transform: translateY(-4px); } }
+  .solo-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .solo-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .solo-res div { display: grid; gap: 1px; padding: 7px 9px; border-radius: 8px; background: #0B0C0D; border: 1px solid #000; }
+  .solo-res span { font-size: 11px; font-weight: 600; color: var(--texto3); }
+  .solo-res b { font-size: 17px; font-weight: 700; }
+  .solo-sub { font-size: 13px; font-weight: 700; color: var(--texto3); }
+  .solo-lista { display: grid; }
+  .solo-fila { display: grid; grid-template-columns: 1.6em 1fr auto auto; gap: 10px; align-items: baseline; padding: 9px 2px; border-bottom: 1px solid var(--borde); color: var(--texto); text-decoration: none; }
+  .solo-fila:last-child { border-bottom: 0; }
+  .solo-n { color: var(--texto3); font-weight: 700; }
+  .solo-nom { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .solo-fila small { color: var(--texto3); font-size: 12.5px; font-weight: 600; min-width: 4.5ch; text-align: right; }
+  .solo-fila small.sube { color: var(--amarillo); }
+  @media (prefers-reduced-motion: reduce) { .solo-panel { animation: none; } }
+  /* El número grande se toca */
+  .master-num.tocable { cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; justify-self: start; }
+  .master-num.tocable:active { transform: scale(.98); }
+  .master-num.cambio { animation: cambio-num .35s ease-out; }
+  @keyframes cambio-num { from { opacity: .3; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .master-num.cambio { animation: none; } }
+  /* Simulador de Metas */
+  .simula { display: grid; gap: 8px; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: #0B0C0D; border: 1px solid #000; }
+  .simula label { display: grid; gap: 8px; }
+  .simula label span { font-size: 12.5px; font-weight: 700; color: var(--texto3); }
+  .simula input[type=range] { width: 100%; height: 26px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .simula input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--amarillo) var(--p, 50%), #2B2D31 var(--p, 50%)); }
+  .simula input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #2B2D31; }
+  .simula input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--amarillo); }
+  .simula input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #F2F2F2, #B8BBC2); border: 1px solid #000; box-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
+  .simula input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #D8D9DD; border: 1px solid #000; }
+  .simula output { font: 500 14px/1.45 var(--lectura); color: var(--texto2); }
+  .simula output b { font-family: var(--letra); color: #FFB24A; font-weight: 700; }
+  /* Jalar para recargar */
+  .tirar { position: fixed; top: -46px; left: 50%; z-index: 40; margin-left: -95px; width: 190px; padding: 9px 12px; border-radius: 999px; text-align: center; font-size: 13px; font-weight: 700;
+    background: #0A0B0C; color: var(--texto2); border: 1px solid #000; box-shadow: 0 6px 16px rgba(0, 0, 0, .5); transition: transform .15s; pointer-events: none; }
+  .tirar.listo { color: #FFB24A; }
   .leyenda-medidor { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--texto3); font-weight: 700; }
   .leyenda-medidor span { display: inline-flex; align-items: center; gap: 6px; }
   .leyenda-medidor i { width: 10px; height: 6px; border-radius: 2px; background: var(--c); }
@@ -1007,6 +1052,29 @@ async function refresca() {
 setInterval(() => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); }, 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); });
 addEventListener("scroll", () => $("barra").classList.toggle("pegada", scrollY > 4), { passive: true });
+// Jalar hacia abajo para recargar, cuando el tablero está guardado como app en la pantalla de inicio (el navegador ya lo trae)
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+  const tira = el("div", "tirar", "Jala para recargar"); tira.setAttribute("aria-hidden", "true"); document.body.append(tira);
+  let y0 = null, dy = 0;
+  addEventListener("touchstart", e => { y0 = scrollY <= 0 && !$("tablero").hidden && $("menu-opciones").hidden ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  addEventListener("touchmove", e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy <= 0) { tira.style.transform = ""; return; }
+    tira.style.transform = "translateY(" + Math.min(dy * .6, 90) + "px)"; const listo = dy > 110; tira.classList.toggle("listo", listo); tira.textContent = listo ? "Suelta para recargar" : "Jala para recargar";
+  }, { passive: true });
+  addEventListener("touchend", () => { if (y0 != null && dy > 110) { tira.textContent = "Recargando…"; recargaFresca(); } else { tira.style.transform = ""; tira.classList.remove("listo"); } y0 = null; dy = 0; });
+}
+// Atajos en la compu: 1 a 5 cambian de sección; «/» busca (en Videos busca un video; en lo demás abre «¿Ya está hecho?»)
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !window.DATOS || $("tablero").hidden) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const secciones = ["#inicio", "#videos", "#rivales", "#metas", "#mas"];
+  if (/^[1-5]$/.test(e.key)) { location.hash = secciones[Number(e.key) - 1]; return; }
+  if (e.key === "/") {
+    e.preventDefault();
+    if (VISTA === "videos") { const b = document.querySelector(".vid-busca"); if (b) b.focus(); }
+    else { location.hash = "#buscar"; setTimeout(() => { const i = document.querySelector("#vista-buscar input"); if (i) i.focus(); }, 60); }
+  }
+});
 
 // ───────── dibujar ─────────
 let RANGO = 24;
@@ -1077,6 +1145,43 @@ function medidorRed(d, r) {
   return { nivel, veces, normal, porHora };
 }
 
+// ───────── «Solo»: como el botón de una consola, deja sonar un solo canal ─────────
+// Al tocar una red en el inicio: las otras se apagan, sus gráficas y «Despegando ahora» muestran solo esa red,
+// y aparece un panel con sus 5 videos más fuertes. Al tocarla otra vez, vuelven las cuatro.
+let SOLO = null;
+function aplicaSolo(d, repintar) {
+  const t = $("total"); if (!t) return;
+  t.classList.toggle("solo-activo", !!SOLO);
+  for (const c of t.querySelectorAll(".canal")) c.setAttribute("aria-pressed", String(c.id === "red-" + SOLO));
+  let panel = $("solo-panel"); if (panel) panel.remove();
+  if (SOLO) {
+    const r = SOLO, x = d.redes[r];
+    panel = el("div", "solo-panel"); panel.id = "solo-panel"; panel.style.setProperty("--color", `var(--${r})`);
+    const cab = el("div", "solo-cab"); cab.append(el("span", "tapa-g", "Solo " + NOMBRE[r]));
+    const quitar = el("button", "boton-accion", "Ver las cuatro"); quitar.type = "button"; quitar.addEventListener("click", () => { SOLO = null; aplicaSolo(window.DATOS || d, true); });
+    cab.append(quitar); panel.append(cab);
+    if (x) {
+      const res = el("div", "solo-res");
+      const dato = (etq, n, signo) => { const s = el("div"); s.append(el("span", null, etq), n == null ? el("b", null, "—") : cifra("b", "num", n, signo)); res.append(s); };
+      dato("Vistas", x.vistas); dato("En la hora", x.hora ? x.hora.cambio : null, true); dato(r === "youtube" ? "Suscriptores" : "Seguidores", x.seguidores);
+      panel.append(res);
+    }
+    const top = d.videos.filter(v => v.redes[r]).sort((a, b) => b.redes[r].vistas - a.redes[r].vistas).slice(0, 5);
+    if (top.length) {
+      panel.append(el("div", "solo-sub", "Sus videos más fuertes en " + NOMBRE[r]));
+      const l = el("div", "solo-lista");
+      top.forEach((v, i) => {
+        const y = v.redes[r], a = el("a", "solo-fila"); a.href = "#video/" + slug(v.nombre);
+        a.append(el("span", "solo-n", String(i + 1)), el("span", "solo-nom", v.nombre), cifra("b", "num", y.vistas), y.hora ? cifra("small", "num" + (y.hora.cambio > 0 ? " sube" : ""), y.hora.cambio, true) : el("small", null, ""));
+        l.append(a);
+      });
+      panel.append(l);
+    }
+    t.querySelector(".canales").after(panel);
+  }
+  if (repintar) { dibujaGraficas(d); dibujaDespegues(d); }
+}
+
 function dibuja(d) {
   pintaHace();
   $("armado").textContent = "Página armada " + hora(d.armado) + " (hora del centro de México).";
@@ -1109,7 +1214,14 @@ function dibuja(d) {
   bOjo.addEventListener("click", () => { PREF.oculto = !PREF.oculto; guardaPref(); dibuja(DATOS); });
   botones.append(bExacto, bOjo); arriba.append(botones); t.append(arriba);
   if (PREF.oculto) { const o = el("div", "master-num tapado", "••••••"); o.setAttribute("aria-label", "Número oculto"); t.append(o); }
-  else t.append(totalV != null ? cifra("div", "master-num", totalV) : el("div", "master-num", "sin dato"));
+  else if (totalV != null) {
+    const n = cifra("div", "master-num tocable", totalV); n.tabIndex = 0; n.setAttribute("role", "button");
+    n.title = PREF.exacto ? "Toca para verlo redondeado" : "Toca para ver el número exacto";
+    n.setAttribute("aria-label", fmt(totalV) + " vistas. " + n.title);
+    const cambia = () => { PREF.exacto = !PREF.exacto; guardaPref(); dibuja(DATOS); const m = document.querySelector(".master-num"); if (m) { m.classList.add("cambio"); m.focus({ preventScroll: true }); } };
+    n.addEventListener("click", cambia); n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cambia(); } });
+    t.append(n);
+  } else t.append(el("div", "master-num", "sin dato"));
   // Lo que subió: la última hora y 24 horas (lo que todavía no tiene dato no se pinta)
   const sube = el("div", "sube");
   for (const [k, txt] of [["hora", " en la última hora"], ["dia", " en 24 horas"]]) {
@@ -1125,10 +1237,12 @@ function dibuja(d) {
   if (totalV != null) { try { localStorage.setItem("ams-visto", JSON.stringify({ total: totalV, t: Date.now() })); } catch {} }
 
   // Los canales: cada red con su medidor (cuánto sube en la última hora contra lo normal de esa red en las últimas 24 horas)
-  const canales = el("div", "canales"); canales.setAttribute("role", "list"); canales.setAttribute("aria-label", "Las cuatro redes");
+  const canales = el("div", "canales"); canales.setAttribute("role", "group"); canales.setAttribute("aria-label", "Las cuatro redes: toca una para verla sola");
   const prender = [];
   for (const r of REDES) {
-    const x = d.redes[r], c = el("div", "canal" + (x ? "" : " sin")); c.style.setProperty("--color", `var(--${r})`); c.id = "red-" + r; c.setAttribute("role", "listitem");
+    const x = d.redes[r], c = el("button", "canal" + (x ? "" : " sin")); c.type = "button"; c.style.setProperty("--color", `var(--${r})`); c.id = "red-" + r;
+    c.setAttribute("aria-pressed", String(SOLO === r)); c.title = "Ver " + NOMBRE[r] + " sola";
+    c.addEventListener("click", () => { SOLO = SOLO === r ? null : r; aplicaSolo(window.DATOS || d, true); });
     c.append(el("div", "tapa", NOMBRE[r]));
     const m = medidorRed(d, r), med = el("div", "medidor");
     med.setAttribute("role", "img");
@@ -1146,7 +1260,9 @@ function dibuja(d) {
   t.append(canales);
   const ley = el("div", "leyenda-medidor");
   for (const [c, txt] of [["var(--led-rojo)", "Más flojo que lo normal"], ["var(--led-naranja)", "Normal"], ["var(--led-verde)", "Pegando fuerte (×2 o más)"]]) { const s = el("span"), i = el("i"); i.style.setProperty("--c", c); s.append(i, document.createTextNode(txt)); ley.append(s); }
+  ley.append(el("span", "ley-solo", "Toca una red para verla sola"));
   t.append(ley);
+  aplicaSolo(d, false);
   // Las luces suben al abrir (un cuadro después, para que se vea subir)
   setTimeout(() => { for (const i of prender) i.classList.add("on"); }, 80);
 
@@ -1289,8 +1405,10 @@ function dibujaGraficas(d) {
   $("tit-graficas").textContent = RANGO === 24 ? "Vistas por hora" : "Vistas por día";
   $("nota-graficas").textContent = RANGO === 24 ? "Cada columna es una hora de las últimas 24. Toca una para ver el número."
     : "Días de la hora del Pacífico, como los cuentan las redes. La columna más tenue es hoy, hasta ahora.";
-  const cajas = REDES.map(r => { const c = el("div", "grafica"); c.id = "grafica-" + r; c.dataset.red = r; cont.append(c); return c; });
-  for (const [i, r] of REDES.entries()) {
+  const redesG = SOLO ? [SOLO] : REDES;
+  if (SOLO) $("tit-graficas").textContent += " de " + NOMBRE[SOLO];
+  const cajas = redesG.map(r => { const c = el("div", "grafica"); c.id = "grafica-" + r; c.dataset.red = r; cont.append(c); return c; });
+  for (const [i, r] of redesG.entries()) {
     const caja = cajas[i];
     caja.style.setProperty("--color", `var(--${r})`);
     const tit = el("div", "tit"); tit.append(el("span", "tapa-g", NOMBRE[r]));
@@ -1438,7 +1556,7 @@ addEventListener("hashchange", ruta);
 // Despegando ahora: los videos que en la última hora suben mucho más rápido que lo normal del canal en esa red.
 function dibujaDespegues(d) {
   const caja = $("despegues"); caja.replaceChildren();
-  const l = (d.despegues || []).slice(0, 3); if (!l.length) return;
+  const l = (d.despegues || []).filter(x => !SOLO || x.red === SOLO).slice(0, 3); if (!l.length) return;
   const h = el("h3"); h.append(icono("cohete"), document.createTextNode("Despegando ahora")); caja.append(h);
   for (const x of l) {
     const a = el("a", "despegue"); a.href = "#video/" + slug(x.video);
@@ -2431,6 +2549,25 @@ function dibujaMetas(d) {
     if (m.por_dia != null && m.por_dia > 0) fila("Al día", cifra("b", "num", m.por_dia, true));
     if (m.llega) fila("Llegarías", el("b", null, new Date(m.llega).toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" })));
     else c.append(el("div", "nota-meta", m.por_dia != null && m.por_dia <= 0 ? "En las últimas horas no subió: no hay fecha." : "La fecha sale cuando haya 6 horas de mediciones de la nube."));
+    // El simulador: «¿y si subo tantos al día?» → la fecha en que llegarías
+    if (m.faltan > 0) {
+      const esSeg = /seguidores|suscriptores/.test(unidad), rs = punto ? [punto] : REDES;
+      const ritmo = rs.reduce((a, r) => { const x = d.redes[r], k = esSeg ? x && x.seg_hora : x && x.hora; return a + (k && k.horas > 0 ? Math.max(0, k.cambio / k.horas * 24) : 0); }, 0);
+      const base = m.por_dia > 0 ? m.por_dia : ritmo;
+      const paso = base >= 1e5 ? 1000 : base >= 1e4 ? 100 : base >= 1000 ? 10 : 1;
+      const maxv = Math.max(paso * 10, Math.ceil(Math.max(base * 3, m.faltan / 60) / paso) * paso);
+      const sim = el("div", "simula"), lab = el("label"), rango = el("input"), out = el("output");
+      rango.type = "range"; rango.min = String(paso); rango.max = String(maxv); rango.step = String(paso);
+      rango.value = String(Math.min(maxv, Math.max(paso, Math.round(base / paso) * paso || paso)));
+      lab.append(el("span", null, "¿Y si subes esto al día?"), rango); sim.append(lab, out);
+      const pinta = () => {
+        const v = Number(rango.value), dias = Math.ceil(m.faltan / v), fecha = new Date(Date.now() + dias * 864e5);
+        out.replaceChildren(el("b", "num", compacto(v) + " al día"), document.createTextNode(" → llegarías el " + fecha.toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" }) + (dias <= 1 ? " (mañana)" : " (en " + dias.toLocaleString("es-MX") + " días)")));
+        rango.setAttribute("aria-valuetext", compacto(v) + " al día");
+        rango.style.setProperty("--p", ((v - paso) / (maxv - paso) * 100) + "%");
+      };
+      rango.addEventListener("input", pinta); pinta(); c.append(sim);
+    }
     if (extra) c.append(el("div", "nota-meta", extra));
     return c;
   };
