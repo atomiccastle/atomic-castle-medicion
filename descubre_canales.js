@@ -9,13 +9,13 @@
 // Para no llenar la lista de ruido (canales diminutos que resuben el mismo video hecho con IA), entra un canal si:
 //   - tiene 2,000 suscriptores o más y un Short con 8 veces su normal, o
 //   - es en español, con 1,000 suscriptores o más y 5 veces su normal.
-// Tope de 25 por idioma: si se pasa, sale el que lleva más tiempo en la lista. Las listas que escribes a mano
+// Tope de 50 por idioma: si se pasa, sale el que lleva más tiempo en la lista. Las listas que escribes a mano
 // (canales.txt, canales-ingles.txt) no se tocan.
 const fs = require('fs');
 const path = require('path');
 
 const AQUI = __dirname, RIV = path.join(AQUI, 'rivales'), PROBAR = process.argv.includes('--probar');
-const TOPE = 25;
+const TOPE = 50;
 const ARCH = { es: path.join(RIV, 'canales-descubiertos.txt'), en: path.join(RIV, 'canales-descubiertos-ingles.txt') };
 const CABEZA = {
   es: '# Canales en español que encontró solo el radar en todo YouTube (descubre_canales.js). No los edites a mano: si uno no sirve, pásalo a canales.txt comentado con «#» o bórralo.\n',

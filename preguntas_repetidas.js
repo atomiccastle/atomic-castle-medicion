@@ -2,7 +2,7 @@
 // Preguntas que se repiten: Ultron junta las preguntas del público que piden lo mismo con otras palabras
 // («¿funciona sin internet?» y «¿se puede usar offline?»). Corre en GitHub después de leer los comentarios.
 //
-//   node preguntas_repetidas.js            lo hace si hay preguntas nuevas y la última vez fue hace 6 horas o más
+//   node preguntas_repetidas.js            lo hace si hay preguntas nuevas y la última vez fue hace 2 horas o más
 //   node preguntas_repetidas.js --forzar   lo hace ya
 //   node preguntas_repetidas.js --probar   lo enseña sin guardarlo
 //
@@ -18,7 +18,7 @@ const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } catch {}
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
 const FORZAR = process.argv.includes('--forzar'), PROBAR = process.argv.includes('--probar');
-const MAX = 120, CADA_H = 6;
+const MAX = 120, CADA_H = 2;
 const U = llave('ULTRON_URL').replace(/\/+$/, ''), T = llave('ULTRON_SITIO_TOKEN');
 const leeJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 

@@ -41,7 +41,7 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
-      # Rivales y virales del nicho: solo cada 2 horas (el programa se salta las corridas de en medio). Si falla, no detiene nada.
+      # Rivales y virales del nicho: cada hora (el programa se salta las corridas de en medio). Si falla, no detiene nada.
       - name: Rivales y virales
         continue-on-error: true
         run: node rivales.js
@@ -61,7 +61,7 @@ jobs:
           META_IG_ID: ${{ secrets.META_IG_ID }}
           ULTRON_URL: ${{ secrets.ULTRON_URL }}
           ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
-      # Ultron junta las preguntas del público que piden lo mismo con otras palabras (cada 6 horas, si hay preguntas nuevas)
+      # Ultron junta las preguntas del público que piden lo mismo con otras palabras (cada 2 horas, si hay preguntas nuevas)
       - name: Preguntas que se repiten
         continue-on-error: true
         run: node preguntas_repetidas.js
@@ -86,7 +86,7 @@ jobs:
       - name: Canales nuevos del radar
         continue-on-error: true
         run: node descubre_canales.js
-      # Instagram del nicho: los reels de otras cuentas (cada 6 horas) y, cada 7 días, la cuenta de Instagram de cada rival
+      # Instagram del nicho: los reels de otras cuentas (cada 2 horas) y, cada 7 días, la cuenta de Instagram de cada rival
       - name: Instagram del nicho
         continue-on-error: true
         run: node nicho_instagram.js

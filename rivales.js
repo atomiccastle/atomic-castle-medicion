@@ -2,7 +2,7 @@
 // Rivales y virales: lo que subieron los canales del nicho y cuáles le están ganando a lo normal de su canal.
 // Corre en GitHub (con la llave de YouTube de los Secrets) y en la compu. Sin navegador, sin Claude.
 //
-//   node rivales.js            mide si la última vez fue hace más de 110 minutos (cada 2 horas)
+//   node rivales.js            mide si la última vez fue hace más de 55 minutos (cada hora, desde el plan de paga de Cloudflare)
 //   node rivales.js --forzar   mide ya
 //
 // Gasta unas 50 unidades de la llave de YouTube por vuelta (de las 10,000 del día): 1 por los datos de todos los canales,
@@ -16,7 +16,7 @@ const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } catch {}
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
 
-const CADA_MIN = 110;              // no medir más seguido que esto (salvo --forzar)
+const CADA_MIN = 55;               // no medir más seguido que esto (salvo --forzar)
 const HORAS_RECIENTES = 72;        // «lo que subieron»: los videos de las últimas 72 horas
 const DIAS_VIRALES = 30;           // «virales del mes»
 const OUTLIER_VIRAL = 5;           // desde cuántas veces lo normal se cuenta como viral

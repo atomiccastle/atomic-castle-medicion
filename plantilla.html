@@ -2187,8 +2187,8 @@ function dibujaRivales(d) {
   const f = $("vista-rivales"); f.replaceChildren();
   const rv = d.rivales;
   f.append(el("h2", "titulo-vista", "Rivales"));
-  if (!rv) { f.append(el("p", "bajada", "Todavía no hay datos de rivales: se miden cada 2 horas en GitHub.")); return; }
-  f.append(el("p", "bajada", "Los Shorts de " + rv.canales + " canales del nicho, medidos cada 2 horas. Última vez: " + hora(rv.leido) + "."));
+  if (!rv) { f.append(el("p", "bajada", "Todavía no hay datos de rivales: se miden cada hora en GitHub.")); return; }
+  f.append(el("p", "bajada", "Los Shorts de " + rv.canales + " canales del nicho, medidos cada hora. Última vez: " + hora(rv.leido) + "."));
   const ya = new Map();
   for (const x of [...rv.recientes, ...rv.virales]) if (x.tema != null && !ya.has(x.id)) ya.set(x.id, x);
   // Si alguien ya sacó un tema de tu banco, eso va primero y en amarillo
@@ -2234,10 +2234,10 @@ function dibujaRivales(d) {
   if (!items.length) l.append(el("p", "nota", "Nada por ahora.")); f.append(l);
   if (rv.errores && rv.errores.length) f.append(el("p", "nota", "No se pudieron leer: " + rv.errores.join(", ")));
 }
-// Instagram del nicho: los reels de otras cuentas del nicho (nicho_instagram.js, cada 6 horas), con cuántas veces lo normal de su cuenta
+// Instagram del nicho: los reels de otras cuentas del nicho (nicho_instagram.js, cada 2 horas), con cuántas veces lo normal de su cuenta
 function listaInstagram(d) {
   const ig = d.nicho_instagram, caja = el("div", "u-bloque");
-  if (!ig) { caja.append(el("p", "nota", "Las cuentas del nicho en Instagram se miden cada 6 horas: salen con la siguiente medición.")); return caja; }
+  if (!ig) { caja.append(el("p", "nota", "Las cuentas del nicho en Instagram se miden cada 2 horas: salen con la siguiente medición.")); return caja; }
   caja.append(el("p", "nota", "Los reels de los últimos 30 días de " + ig.cuentas.length + " cuentas del nicho en Instagram, medidos " + hora(ig.leido) + ". El número grande es cuántas veces le ganó a lo normal de su cuenta (la mediana de sus reels de 3 días o más). Solo se pueden leer las cuentas de empresa o de creador."));
   const l = el("div", "riv-lista");
   for (const x of ig.reels.slice(0, 25)) {
@@ -2265,7 +2265,7 @@ function listaInstagram(d) {
 function canalesNuevos(d) {
   const l = (d.rivales && d.rivales.descubiertos) || [], s = el("section", "u-bloque");
   const h = el("h3"); h.append(document.createTextNode("Canales que encontró solo"), el("span", "u-avance", String(l.length))); s.append(h);
-  s.append(el("p", "u-ayuda", "Cuando el radar en todo YouTube ve un canal que no vigilas con un Short que le ganó mucho a lo normal de su canal (8 veces con 2 mil suscriptores o más; en español, 5 veces con mil o más), lo agrega a la lista y desde ahí se mide como los demás. Hasta 25 por idioma."));
+  s.append(el("p", "u-ayuda", "Cuando el radar en todo YouTube ve un canal que no vigilas con un Short que le ganó mucho a lo normal de su canal (8 veces con 2 mil suscriptores o más; en español, 5 veces con mil o más), lo agrega a la lista y desde ahí se mide como los demás. Hasta 50 por idioma."));
   if (!l.length) { s.append(el("p", "nota", "Todavía ninguno: entran conforme el radar los encuentre (cada 4 horas).")); return s; }
   for (const x of l.slice().reverse()) {
     const fila = el("div", "nuevo-canal"), a = el("a", null, x.nombre); a.href = "https://www.youtube.com/channel/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -2422,7 +2422,7 @@ function dibujaTitulo(d) {
   if (d.chat && f.querySelector("form")) return;
   f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Calificar un título"));
-  f.append(el("p", "bajada", "Escribe el título como lo vas a publicar. Se califica con las 6 preguntas del canal, contra los virales del nicho y tus últimos títulos. Hasta 30 al día."));
+  f.append(el("p", "bajada", "Escribe el título como lo vas a publicar. Se califica con las 6 preguntas del canal, contra los virales del nicho y tus últimos títulos. Hasta 100 al día."));
   if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
   const forma = el("form", "titulo-forma"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 160; ta.placeholder = "Por ejemplo: ¿Cómo sabe la máquina que tu moneda es de verdad?"; ta.value = ULTIMO_TITULO; ta.setAttribute("aria-label", "Título a calificar");
   ta.addEventListener("input", () => { ULTIMO_TITULO = ta.value; });
@@ -2575,7 +2575,7 @@ function dibujaPalabras(d) {
 function dibujaMiniatura(d) {
   const f = $("vista-miniatura"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Calificar una miniatura"));
-  f.append(el("p", "bajada", "Escoge la imagen y te digo si se entiende en chiquito, si tiene una sola idea, si el texto es corto, si la pieza está al centro y si sigue el estilo del canal. Hasta 30 al día. En el feed de Shorts casi no se ve: pesa en la página del canal, en la búsqueda y como portada de Instagram."));
+  f.append(el("p", "bajada", "Escoge la imagen y te digo si se entiende en chiquito, si tiene una sola idea, si el texto es corto, si la pieza está al centro y si sigue el estilo del canal. Hasta 60 al día. En el feed de Shorts casi no se ve: pesa en la página del canal, en la búsqueda y como portada de Instagram."));
   if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
   const forma = el("form", "titulo-forma"), file = el("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.setAttribute("aria-label", "Imagen de la miniatura");
   const tit = el("input"); tit.type = "text"; tit.className = "mini-titulo"; tit.maxLength = 160; tit.placeholder = "Título del video (para que no repita el texto)"; tit.setAttribute("aria-label", "Título del video");
@@ -3887,7 +3887,7 @@ function citaPublico(f) {
   return fila;
 }
 const ideasEnviadas = new Set();
-// Preguntas que se repiten: los grupos los hace Ultron cada 6 horas (preguntas_repetidas.js) juntando las que piden lo mismo
+// Preguntas que se repiten: los grupos los hace Ultron cada 2 horas (preguntas_repetidas.js) juntando las que piden lo mismo
 // con otras palabras. Aquí cada pregunta se ve tal cual la escribió la persona. Si todavía no hay grupos de Ultron, se usa el
 // agrupado por palabras en común (más pobre: solo junta las que se escriben parecido).
 function gruposRepetidos(d) {
@@ -3906,7 +3906,7 @@ function ideasDelPublico(d) {
   const cab = el("h3"); cab.append(document.createTextNode("Preguntas que se repiten"), el("span", "u-avance", String(grupos.length))); seccion.append(cab);
   seccion.append(el("p", "u-ayuda", de === "ultron"
     ? "Ultron junta las preguntas que piden lo mismo con otras palabras. Revisó las " + revisadas + " preguntas más nuevas el " + hora(hecho) + ". Abre una para leer lo que escribió cada persona y llévala al banco como tema del próximo video."
-    : "Todavía sin el agrupado de Ultron (sale cada 6 horas): por ahora se juntan las que se escriben parecido."));
+    : "Todavía sin el agrupado de Ultron (sale cada 2 horas): por ahora se juntan las que se escriben parecido."));
   if (!grupos.length) { seccion.append(el("p", "nota", "Todavía no hay preguntas que se repitan.")); return seccion; }
   const lista = el("div", "repetidas-lista");
   for (const g of (VER_TODAS_REPETIDAS ? grupos : grupos.slice(0, 6))) {

@@ -3,7 +3,7 @@
 // Usa la entrada oficial de Meta (business_discovery), que deja leer las cuentas de empresa o de creador por su nombre de
 // usuario: seguidores y sus últimos reels con vistas, me gusta y comentarios. Las cuentas personales no se pueden leer.
 //
-//   node nicho_instagram.js              mide si la última vez fue hace 6 horas o más (y busca cuentas nuevas cada 7 días)
+//   node nicho_instagram.js              mide si la última vez fue hace 2 horas o más (y busca cuentas nuevas cada 7 días)
 //   node nicho_instagram.js --forzar     mide ya
 //   node nicho_instagram.js --descubrir  busca ya la cuenta de Instagram de cada canal rival de YouTube
 //
@@ -20,7 +20,7 @@ let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } ca
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
 const TOKEN = llave('META_PAGE_TOKEN'), IG = llave('META_IG_ID'), YT = llave('YOUTUBE_API_KEY');
 const FORZAR = process.argv.includes('--forzar'), DESCUBRIR = process.argv.includes('--descubrir');
-const CADA_H = 6, DESCUBRIR_D = 7, DIAS = 30, MAX_REELS = 30;
+const CADA_H = 2, DESCUBRIR_D = 7, DIAS = 30, MAX_REELS = 30;
 const leeJ = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const leeLista = () => { try { return fs.readFileSync(F_LISTA, 'utf8').split(/\r?\n/).map(l => l.match(/^\s*([A-Za-z0-9._]{1,30})\s*(?:#\s*(.*))?$/)).filter(m => m && !m[0].trim().startsWith('#')).map(m => ({ u: m[1].toLowerCase(), nota: (m[2] || '').trim() })); } catch { return []; } };
