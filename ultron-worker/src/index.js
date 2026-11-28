@@ -707,15 +707,22 @@ async function pluginVideo(req, env, cors) {
     // Lo normal del canal a la misma edad: sus últimos 30 Shorts (o videos, si no tiene Shorts) se anotan en su historial,
     // y el video se compara contra los que se midieron a su misma edad (evaluaHc).
     const ahora = Date.now(), pub = Date.parse(v.snippet.publishedAt);
-    let h = { v: {} };
+    let h = { v: {} }, vs = [];
     try {
       let pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UUSH" + canalId.slice(2) }).catch(() => null);
       if (!pl || !(pl.items || []).length) pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UU" + canalId.slice(2) });
       const ids = (pl.items || []).map(x => x.contentDetails.videoId).filter(x => x !== id);
-      const vs = ids.length ? (await llama("videos", { part: "statistics,snippet", id: ids.join(",") })).items || [] : [];
+      vs = ids.length ? (await llama("videos", { part: "statistics,snippet", id: ids.join(",") })).items || [] : [];
       h = await guardaHistoria(env, canalId, [[id, pub, vistas], ...vs.map(x => [x.id, Date.parse(x.snippet.publishedAt), +x.statistics.viewCount || 0])], ahora);
     } catch { /* sin lista de videos: queda pendiente */ }
     const ev = evaluaHc(h, id, (ahora - pub) / 36e5, vistas);
+    // La segunda barra, «en toda su vida» (como el outlier de vidIQ): sus vistas contra la mediana de los Shorts del canal de más
+    // de 3 días. Es menos exacta (compara periodos distintos) y solo se da desde las 24 horas. Ultron no aprende de esto.
+    const maduros = vs.filter(x => ahora - Date.parse(x.snippet.publishedAt) > 3 * 864e5).map(x => +x.statistics.viewCount || 0);
+    const mVida = maduros.length >= 3 ? mediana(maduros) : null;
+    const vida = horas < 24 ? { estado: "pendiente", motivo: "Lleva menos de 24 horas: contra videos de días saldría más bajo de lo que va." }
+      : mVida ? { estado: "evaluado", veces: Math.round(vistas / mVida * 10) / 10, normal: Math.round(mVida), normal_de: maduros.length }
+      : { estado: "pendiente", motivo: "Su canal no tiene 3 Shorts de más de 3 días para comparar." };
     const gusta = st.likeCount != null ? +st.likeCount : null, coment = st.commentCount != null ? +st.commentCount : null;
     const res = { id, titulo: v.snippet.title, canal: v.snippet.channelTitle, canal_id: canalId, publicado: v.snippet.publishedAt, horas: Math.round(horas),
       dur: seg(v.contentDetails.duration), vistas, por_hora: Math.round(vistas / horas), me_gusta: gusta, comentarios: coment,
@@ -723,7 +730,7 @@ async function pluginVideo(req, env, cors) {
       etiquetas: (v.snippet.tags || []).slice(0, 30), categoria: v.snippet.categoryId || null, idioma: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || null,
       suscriptores: c.statistics.hiddenSubscriberCount ? null : (+c.statistics.subscriberCount || null), videos_canal: +c.statistics.videoCount || null,
       normal: ev.normal ?? null, normal_de: ev.normal_de ?? 0, veces: ev.veces ?? null, edad_eval_h: ev.edad_eval_h ?? null,
-      estado: ev.estado, motivo: ev.motivo || null, falta: ev.falta || null, hay: ev.hay ?? null, min: ev.min ?? null, leido: new Date().toISOString() };
+      estado: ev.estado, motivo: ev.motivo || null, falta: ev.falta || null, hay: ev.hay ?? null, min: ev.min ?? null, vida, leido: new Date().toISOString() };
     await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 1800 });
     return json(res, 200, cors);
   } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }
