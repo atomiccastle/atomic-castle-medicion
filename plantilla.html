@@ -589,6 +589,76 @@
     .legible .md td[data-et="#"] { display: inline-block; width: auto; font-family: var(--letra); font-weight: 700; color: var(--amarillo); }
     .legible .md td[data-et="#"]::before { content: "Opción "; display: inline; }
   }
+  /* ───── Herramientas: pestañas, ideas, mejor hora, comparar y ¿ya está hecho? ───── */
+  .tabs-h { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #0B0C0D; border: 1px solid #000; overflow-x: auto; scrollbar-width: none; }
+  .tabs-h button { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 9px; border: 0; border-radius: 9px; background: none;
+    color: var(--texto3); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .tabs-h button[aria-selected="true"] { background: linear-gradient(180deg, #34363C, #2A2C31); color: var(--texto); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+  .tabs-h button[aria-selected="true"]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 8px var(--amarillo); }
+  .chip-h { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--texto2); background: #1A1B1E; border: 1px solid var(--borde); white-space: nowrap; }
+  .chip-h i { width: 7px; height: 7px; border-radius: 50%; }
+  .chip-h.libre i { background: var(--led-verde); box-shadow: 0 0 6px var(--led-verde); }
+  .chip-h.aviso { color: #FFC27A; border-color: #5A3F17; }
+  .chip-h.aviso i { background: var(--led-naranja); box-shadow: 0 0 6px var(--led-naranja); }
+  .chip-h.fuerte { background: #2A2016; border-color: #5A3F17; color: #FFC27A; white-space: normal; }
+  /* Ideas */
+  .ideas-lista { display: grid; gap: 8px; }
+  .idea-fila { border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .idea-fila > summary { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "n tx" "n marcas"; gap: 4px 12px; padding: 12px 38px 12px 14px; cursor: pointer; list-style: none; position: relative; }
+  .idea-fila > summary::-webkit-details-marker { display: none; }
+  .idea-fila > summary::after { content: ""; position: absolute; right: 16px; top: 20px; width: 8px; height: 8px; border-right: 2px solid var(--texto3); border-bottom: 2px solid var(--texto3); transform: rotate(45deg); transition: transform .2s; }
+  .idea-fila[open] > summary::after { transform: rotate(-135deg); top: 24px; }
+  .idea-n { grid-area: n; font-size: 20px; font-weight: 700; color: var(--texto3); font-variant-numeric: tabular-nums; min-width: 2.2ch; }
+  .idea-tx { grid-area: tx; display: grid; gap: 1px; }
+  .idea-tx b { font-size: 16px; font-weight: 700; color: var(--texto); }
+  .idea-tx small { font: 500 13.5px/1.4 var(--lectura); color: var(--texto3); }
+  .idea-marcas { grid-area: marcas; display: flex; flex-wrap: wrap; gap: 6px; }
+  .idea-cuerpo { display: grid; gap: 10px; padding: 0 14px 14px; }
+  .idea-dato { display: grid; gap: 2px; }
+  .idea-dato > span { font-size: 11.5px; font-weight: 700; color: var(--texto3); }
+  .idea-dato p { margin: 0; font: 500 15px/1.55 var(--lectura); color: var(--texto2); }
+  .hecho-fila { display: grid; gap: 2px; padding: 11px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); border-left: 3px solid var(--led-verde); }
+  .hecho-fila.descartado { border-left-color: var(--borde-claro); }
+  .hecho-fila b { font-size: 15px; } .hecho-fila small { font: 500 13px/1.45 var(--lectura); color: var(--texto3); }
+  /* Mejor hora: la respuesta directa */
+  .respuesta-h { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: #2A2016; border: 1px solid #5A3F17; }
+  .respuesta-h-grande { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #FFF4E6; }
+  .respuesta-h-sub { margin: 0; font: 500 14.5px/1.5 var(--lectura); color: #E8D6BF; }
+  .f-estado.ok i { background: var(--led-verde); box-shadow: 0 0 7px var(--led-verde); }
+  .f-estado.probar i { background: var(--led-naranja); box-shadow: 0 0 7px var(--led-naranja); }
+  /* Comparar */
+  .paso { display: grid; gap: 8px; }
+  .paso h3 { margin: 0; font-size: 15px; color: var(--texto2); }
+  .elige button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; }
+  .elige button[aria-pressed=true] { color: #0E0F11; background: var(--c, var(--amarillo)); border-color: transparent; }
+  .punto-c { width: 8px; height: 8px; border-radius: 50%; background: #0E0F11; }
+  .leyenda-cmp2 { display: grid; gap: 6px; margin-top: 10px; }
+  .leyenda-cmp2 div { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .leyenda-cmp2 i { width: 16px; height: 4px; border-radius: 2px; background: var(--c); }
+  .leyenda-cmp2 small { margin-left: auto; color: var(--texto2); font-weight: 700; font-size: 14px; }
+  .cmp-dato { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .cmp-et { font-size: 13px; font-weight: 700; color: var(--texto3); }
+  .cmp-fila { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr auto; align-items: center; gap: 10px; }
+  .cmp-nom { font-size: 13.5px; font-weight: 600; color: var(--texto2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-barra { height: 10px; border-radius: 3px; background: #0B0C0D; overflow: hidden; }
+  .cmp-barra i { display: block; height: 100%; border-radius: 3px; background: var(--c); }
+  .cmp-fila b { font-size: 15px; font-weight: 700; min-width: 4.5ch; text-align: right; }
+  .cmp-fila.gana b::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--led-verde); box-shadow: 0 0 6px var(--led-verde); vertical-align: 2px; }
+  /* ¿Ya está hecho? */
+  .busca input { min-height: 50px; font-size: 16px; }
+  .busca button { min-height: 50px; padding: 0 20px; font-size: 15px; }
+  .sugerencias-h { display: grid; gap: 8px; }
+  .sugerencias-h > span { font-size: 13px; font-weight: 600; color: var(--texto3); }
+  .veredicto-h { display: grid; gap: 8px; padding: 16px; border-radius: 14px; border: 1px solid var(--borde); background: var(--panel); }
+  .veredicto-h.libre { background: #142A1F; border-color: #1F4D36; }
+  .veredicto-h.sacado { background: #2A2016; border-color: #5A3F17; }
+  .veredicto-cab { display: flex; align-items: center; gap: 10px; }
+  .veredicto-cab i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .veredicto-h.libre .veredicto-cab i { background: var(--led-verde); box-shadow: 0 0 9px var(--led-verde); }
+  .veredicto-h.sacado .veredicto-cab i { background: var(--led-naranja); box-shadow: 0 0 9px var(--led-naranja); }
+  .veredicto-cab b { font-size: 19px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
+  .veredicto-h p { margin: 0; font: 500 15px/1.55 var(--lectura); color: var(--texto2); }
+  .veredicto-extras { display: flex; flex-wrap: wrap; gap: 6px; }
   .u-ayuda { margin: 0; color: var(--texto2); font: 500 14.5px/1.55 var(--lectura); max-width: 60ch; }
   .vista-ultron-limpia .tarjeta { background: none; }
   @media (min-width: 760px) { .u-tabs { max-width: 480px; } }
@@ -1849,10 +1919,12 @@ function markdown(texto) {
   return caja;
 }
 // Una respuesta larga, fácil de leer: «En corto» destacado arriba y cada sección (##) como un título que se abre al tocarlo
-function respuestaLegible(texto) {
+function respuestaLegible(texto, op = {}) {
   const caja = el("div", "legible"), lineas = (texto || "").split(/\r?\n/);
   const partes = [{ titulo: null, lineas: [] }];
-  for (const l of lineas) { const m = l.trim().match(/^#{1,3}\s+(.*)$/); if (m) partes.push({ titulo: m[1].replace(/[*`]/g, ""), lineas: [] }); else partes[partes.length - 1].lineas.push(l); }
+  for (const l of lineas) { const m = l.trim().match(/^(#{1,3})\s+(.*)$/); if (m) partes.push({ titulo: m[2].replace(/[*`]/g, ""), nivel: m[1].length, lineas: [] }); else partes[partes.length - 1].lineas.push(l); }
+  // un título principal (#) al inicio: su texto va como introducción
+  if (op.tituloComoIntro && !partes[0].lineas.join("").trim() && partes[1] && partes[1].nivel === 1) { partes[0].lineas = partes[1].lineas; partes.splice(1, 1); }
   // lo de antes del primer título: si empieza con «En corto», va en su recuadro
   const intro = partes[0].lineas.join("\n").trim();
   if (intro) {
@@ -1862,43 +1934,254 @@ function respuestaLegible(texto) {
   }
   partes.slice(1).forEach((p, i) => {
     const d = el("details", "sec-legible"), s = el("summary", null, p.titulo);
-    if (/qué hacer|siguiente paso|próximo paso/i.test(p.titulo)) d.open = true;   // lo accionable, abierto
+    if ((op.abiertos || /qué hacer|siguiente paso|próximo paso/i).test(p.titulo)) d.open = true;   // lo accionable, abierto
     d.append(s, markdown(p.lineas.join("\n"))); caja.append(d);
   });
   return caja;
 }
 
-// 4. Ideas y radar
+// Pestañas sencillas para las herramientas (con su lucecita naranja en la escogida)
+function pestanasH(opciones, actual, alCambiar, etiqueta) {
+  const t = el("div", "tabs-h"); t.setAttribute("role", "tablist"); t.setAttribute("aria-label", etiqueta || "Secciones");
+  for (const [k, txt, num] of opciones) {
+    const b = el("button", null, txt); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(actual === k));
+    if (num) b.append(el("span", "u-cuenta", String(num)));
+    b.addEventListener("click", () => alCambiar(k)); t.append(b);
+  }
+  return t;
+}
+
+// ───────── 4. Ideas y radar ─────────
+let IDEAS_TAB = "banco", IDEAS_FILTRO = "todos";
 function dibujaIdeas(d) {
   const f = $("vista-ideas"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Ideas y radar"));
   const id = d.ideas;
-  if (!id) { f.append(el("p", "nota", "Todavía no hay ideas en el sitio.")); return; }
-  f.append(el("p", "bajada", "Banco de temas al día del " + (id.actualizado ? hora(id.actualizado) : "—") + (id.radar_info ? " · radar: " + id.radar_info.archivo.replace(/\.md$/, "") : "")));
-  // Quién ya sacó cada tema (de los rivales)
+  if (!id) { f.append(el("p", "bajada", "Todavía no hay ideas en el sitio.")); return; }
+  f.append(el("p", "bajada", "Banco al día del " + (id.actualizado ? hora(id.actualizado) : "—")));
+  // quién ya sacó cada tema (de los rivales)
   const ya = {}; if (d.rivales) for (const x of [...d.rivales.recientes, ...d.rivales.virales]) if (x.tema != null) (ya[x.tema] ||= new Map()).set(x.id, x);
-  const sec = el("section"); sec.append(el("h2", null, "Banco de temas"));
-  const l = el("div", "lista");
-  for (const t of id.temas) {
-    const c = el("div", "idea"), cab = el("div", "cab");
-    cab.append(el("span", "n", "#" + t.n), el("b", null, t.tema), el("span", "pill" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
-    c.append(cab);
-    if (t.completo && t.completo !== t.tema) c.append(el("div", "sub2", t.completo));
-    const dl = el("dl"); const par = (a, b) => { if (!b) return; dl.append(el("dt", null, a), el("dd", null, b)); };
-    par("Salió de", t.de_donde); par("El número", t.numero); par("Ojo", t.ojo); c.append(dl);
-    if (ya[t.n]) for (const x of ya[t.n].values()) c.append(el("div", "ya", "Ya lo sacó " + x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + "× lo normal" : "")));
-    l.append(c);
+  f.append(pestanasH([["banco", "Banco", id.temas.length], ["radar", "Radar"], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
+
+  if (IDEAS_TAB === "banco") {
+    const libres = id.temas.filter(t => !ya[t.n]).length;
+    f.append(pestanasH([["todos", "Todos"], ["libres", "Libres", libres], ["sacados", "Ya sacados", id.temas.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
+    const lista = el("div", "ideas-lista");
+    const temas = id.temas.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !ya[t.n] : !!ya[t.n]));
+    for (const t of temas) {
+      const det = el("details", "idea-fila" + (ya[t.n] ? " sacado" : "")), sum = el("summary");
+      sum.append(el("span", "idea-n", "#" + t.n));
+      const tx = el("span", "idea-tx"); tx.append(el("b", null, t.tema));
+      const sub = t.completo && t.completo !== t.tema ? t.completo.replace(t.tema, "").replace(/^[:\s—-]+/, "") : "";
+      if (sub) tx.append(el("small", null, sub));
+      sum.append(tx);
+      const marcas = el("span", "idea-marcas");
+      if (t.estado && !/^(pendiente|propuesto)$/i.test(t.estado)) marcas.append(el("span", "chip-h" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
+      if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode("Ya lo sacaron")); marcas.append(c); }
+      else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Libre")); marcas.append(c); }
+      sum.append(marcas); det.append(sum);
+      const cuerpo = el("div", "idea-cuerpo");
+      const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
+      dato("Por qué", t.numero); dato("Ojo", t.ojo); dato("De dónde salió", t.de_donde);
+      if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }
+      det.append(cuerpo); lista.append(det);
+    }
+    if (!temas.length) lista.append(el("p", "nota", "Ningún tema en este filtro."));
+    f.append(lista);
+  } else if (IDEAS_TAB === "radar") {
+    if (!id.radar) { f.append(el("p", "nota", "Todavía no hay radar.")); return; }
+    if (id.radar_info) f.append(el("p", "nota", "Radar del " + hora(id.radar_info.cambiado)));
+    f.append(respuestaLegible(id.radar, { tituloComoIntro: true, abiertos: /lo más importante|qué hacer/i }));
+  } else {
+    const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "Ya hechos"));
+    const l1 = el("div", "ideas-lista");
+    for (const h of id.hechos) { const r = el("div", "hecho-fila"); r.append(el("b", null, h.tema), el("small", null, h.publicado)); l1.append(r); }
+    if (!id.hechos.length) l1.append(el("p", "nota", "Todavía ninguno."));
+    s1.append(l1); f.append(s1);
+    if (id.descartados.length) {
+      const s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Descartados"));
+      const l2 = el("div", "ideas-lista");
+      for (const h of id.descartados) { const r = el("div", "hecho-fila descartado"); r.append(el("b", null, h.tema), el("small", null, h.porque + (h.cuando ? " (" + h.cuando + ")" : ""))); l2.append(r); }
+      s2.append(l2); f.append(s2);
+    }
   }
-  sec.append(l); f.append(sec);
-  if (id.hechos.length) {
-    const s = el("section"); s.append(el("h2", null, "Hechos"));
-    const ul = el("div", "md"); const lista = el("ul"); for (const h of id.hechos) { const li = el("li"); li.append(el("b", null, h.tema), document.createTextNode(" · " + h.publicado)); lista.append(li); } ul.append(lista); s.append(ul); f.append(s);
+}
+
+// ───────── 6. Mejor hora para publicar ─────────
+const horaBonita = h => new Date(Date.UTC(2000, 0, 1, h)).toLocaleTimeString("es-MX", { timeZone: "UTC", hour: "numeric", hour12: true }).replace(/\s/g, " ");
+function dibujaHoras(d) {
+  const f = $("vista-horas"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Mejor hora para publicar"));
+  const hs = d.horas;
+  if (!hs) { f.append(el("p", "bajada", "Todavía no hay mediciones.")); return; }
+  f.append(el("p", "bajada", "A qué hora del día (centro de México) entran más vistas en cada red. Es cuándo ve tu público, que es cuando conviene que el video ya esté arriba."));
+  // La respuesta directa: las horas que mejor van sumando las cuatro redes (cada red pesa igual)
+  const puntaje = Array.from({ length: 24 }, () => ({ s: 0, n: 0 }));
+  for (const r of REDES) {
+    const datos = (hs.redes[r] || []).filter(x => x.por_hora != null), max = Math.max(0, ...datos.map(x => x.por_hora));
+    if (max > 0) for (const x of datos) { puntaje[x.h].s += x.por_hora / max; puntaje[x.h].n++; }
   }
-  if (id.descartados.length) {
-    const s = el("section"); s.append(el("h2", null, "Descartados"));
-    const ul = el("div", "md"); const lista = el("ul"); for (const h of id.descartados) { const li = el("li"); li.append(el("b", null, h.tema), document.createTextNode(": " + h.porque + " (" + h.cuando + ")")); lista.append(li); } ul.append(lista); s.append(ul); f.append(s);
+  const conPuntaje = puntaje.map((p, h) => ({ h, v: p.n ? p.s / p.n : null })).filter(p => p.v != null).sort((a, b) => b.v - a.v);
+  const resp = el("div", "respuesta-h");
+  const seguro = hs.medidas_h >= 72;
+  const est = el("div", "f-estado " + (seguro ? "ok" : "probar")); est.append(el("i"), document.createTextNode(seguro ? "Con " + Math.round(hs.medidas_h / 24) + " días medidos" : "Por probar: van " + hs.medidas_h + " horas medidas de 72"));
+  resp.append(est);
+  if (conPuntaje.length >= 3) {
+    const top = conPuntaje.slice(0, 3).map(p => p.h).sort((a, b) => a - b);
+    { const frase = "Tu público ve más a las " + top.map(horaBonita).join(", ").replace(/, ([^,]*)$/, " y $1"); resp.append(el("p", "respuesta-h-grande", /.$/.test(frase) ? frase : frase + ".")); }
+    resp.append(el("p", "respuesta-h-sub", seguro ? "Publica una o dos horas antes para que el video ya esté arriba cuando entren." : "Todavía faltan horas del día por medir: tómalo como pista y espera a tener 3 días para decidir."));
+  } else resp.append(el("p", "respuesta-h-grande", "Todavía no hay suficientes horas medidas para decirlo."));
+  f.append(resp);
+  const cont = el("div", "graficas"); f.append(cont);
+  const cajas = REDES.map(r => { const c = el("div", "grafica"); cont.append(c); return c; });
+  REDES.forEach((r, i) => {
+    const caja = cajas[i], datos = hs.redes[r] || [];
+    caja.style.setProperty("--color", `var(--${r})`);
+    const con = datos.filter(x => x.por_hora != null);
+    const tit = el("div", "tit"); tit.append(el("span", "tapa-g", NOMBRE[r]));
+    const top = con.slice().sort((a, b) => b.por_hora - a.por_hora).slice(0, 3);
+    tit.append(el("span", "resumen-g", top.length ? "Mejores: " + top.map(x => horaBonita(x.h)).join(", ") : "sin dato"));
+    caja.append(tit);
+    if (con.length < 2) { caja.append(el("div", "vacia", "Todavía sin dato de esta red.")); return; }
+    columnasLED(caja, Array.from({ length: 24 }, (_, h) => { const x = datos.find(y => y.h === h);
+      return { v: x && x.por_hora != null ? Math.max(0, x.por_hora) : null, etq: horaBonita(h),
+        tip: [el("div", "gris", "A las " + horaBonita(h)), el("b", "num", x && x.por_hora != null ? fmt(x.por_hora) + " vistas por hora" : "sin dato"), ...(x && x.n ? [el("div", "gris", x.n + (x.n === 1 ? " medición" : " mediciones"))] : [])] }; }),
+      r, { aria: "Vistas por hora de " + NOMBRE[r] + " en cada hora del día", cadaEtq: caja.clientWidth < 420 ? 6 : 3 });
+  });
+}
+
+// ───────── 7. Comparar videos (por edad: horas desde que salió) ─────────
+let CMP = null, CMP_RED = "facebook";
+const COLORES_CMP = ["#EE8A0E", "#4FC3E8", "#E26AA0"];
+function dibujaComparar(d) {
+  const f = $("vista-comparar"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Comparar videos"), el("p", "bajada", "Pon lado a lado hasta tres videos, a la misma edad (horas desde que salió)."));
+  const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+  if (!CMP) CMP = d.videos.slice().sort((a, b) => total(b) - total(a)).slice(0, 2).map(v => v.nombre);
+  CMP = CMP.filter(n => d.videos.some(v => v.nombre === n));
+  // Paso 1: los videos
+  const p1 = el("section", "paso"); p1.append(el("h3", null, "1. Escoge hasta 3 videos"));
+  const elige = el("div", "elige"); elige.setAttribute("role", "group"); elige.setAttribute("aria-label", "Videos");
+  for (const v of d.videos.slice().sort((a, b) => total(b) - total(a))) {
+    const i = CMP.indexOf(v.nombre), b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", String(i >= 0));
+    if (i >= 0) { b.style.setProperty("--c", COLORES_CMP[i]); const p = el("i", "punto-c"); b.append(p); }
+    b.append(document.createTextNode(v.nombre));
+    b.addEventListener("click", () => { if (i >= 0) CMP.splice(i, 1); else { if (CMP.length >= 3) CMP.shift(); CMP.push(v.nombre); } dibujaComparar(DATOS); });
+    elige.append(b);
   }
-  if (id.radar) { const s = el("section"); s.append(el("h2", null, "El radar más nuevo"), markdown(id.radar)); f.append(s); }
+  p1.append(elige); f.append(p1);
+  // Paso 2: la red
+  const p2 = el("section", "paso"); p2.append(el("h3", null, "2. Escoge la red"));
+  p2.append(pestanasH(REDES.map(r => [r, NOMBRE[r]]), CMP_RED, k => { CMP_RED = k; dibujaComparar(DATOS); }, "Red")); f.append(p2);
+  const elegidos = CMP.map(n => d.videos.find(v => v.nombre === n)).filter(Boolean);
+  if (!elegidos.length) { f.append(el("p", "nota", "Escoge al menos un video.")); return; }
+  // La gráfica: una línea por video, con su nombre al final
+  const caja = el("div", "grafica"); f.append(caja);
+  caja.append(el("div", "tit", "Cómo suben sus vistas en " + NOMBRE[CMP_RED]));
+  const lineas = elegidos.map((v, i) => {
+    const x = v.redes[CMP_RED]; const pub = x ? Date.parse(x.publicado) : null;
+    const pts = x && x.serie ? x.serie.map(p => [(p[0] - pub) / 36e5, p[1]]).filter(p => p[0] >= 0) : [];
+    return { v, pts, color: COLORES_CMP[i], falta: !x };
+  });
+  const conLinea = lineas.filter(l => l.pts.length);
+  if (!conLinea.length) caja.append(el("div", "vacia", "Sin mediciones para comparar en " + NOMBRE[CMP_RED] + "."));
+  else {
+    const W = Math.max(260, caja.clientWidth - 28), H = 210, m = { l: 46, r: 8, t: 12, b: 22 };
+    const xs = conLinea.flatMap(l => l.pts.map(p => p[0])), ys = conLinea.flatMap(l => l.pts.map(p => p[1]));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), y1 = Math.max(...ys) * 1.1 || 1;
+    const X = h => m.l + (h - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (1 - v / y1) * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas por edad del video en " + NOMBRE[CMP_RED] });
+    ejeY(svg, 0, y1, Y, m, W);
+    for (let i = 0; i <= 4; i++) { const h = x0 + (x1 - x0) * i / 4; const tx = sv("text", { x: X(h), y: H - 5, "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = (h < 48 ? Math.round(h) + " h" : (h / 24).toFixed(1) + " días"); svg.append(tx); }
+    for (const l of conLinea) {
+      const dPath = l.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      svg.append(sv("path", { d: dPath, fill: "none", stroke: l.color, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      const u = l.pts[l.pts.length - 1];
+      svg.append(sv("circle", { cx: X(u[0]), cy: Y(u[1]), r: 4.5, fill: l.color, stroke: "#1C1D20", "stroke-width": 2 }));
+    }
+    caja.append(svg);
+    // leyenda clara: color, nombre y vistas de ahora
+    const ley = el("div", "leyenda-cmp2");
+    for (const l of lineas) { const s = el("div"); s.style.setProperty("--c", l.color); s.append(el("i"), el("b", null, l.v.nombre), l.falta ? el("small", null, "no está en " + NOMBRE[CMP_RED]) : cifra("small", "num", l.v.redes[CMP_RED].vistas)); ley.append(s); }
+    caja.append(ley);
+  }
+  caja.append(el("p", "nota", "Las líneas empiezan a la edad que tenía cada video cuando la nube empezó a medir (27 de noviembre); los videos nuevos se verán desde su primera hora."));
+  // Dato por dato, con barritas: el que gana lleva su luz verde
+  const datos = el("section", "u-bloque"); datos.append(el("h3", null, "Dato por dato"));
+  const metricas = [
+    ["Vistas", x => x.vistas], ["Veces lo normal", x => x.outlier, v => v.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + "×"],
+    ["Por hora, desde que salió", x => x.por_hora_prom], ["Interacción", x => x.interaccion_pct, v => v.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " %"],
+    ["Me gusta", x => x.me_gusta], ["Comentarios", x => x.comentarios], ["Compartidos", x => x.compartidos],
+  ];
+  for (const [nombre, fn, formato] of metricas) {
+    const vals = elegidos.map((v, i) => { const x = v.redes[CMP_RED]; const val = x ? fn(x) : null; return { v, i, val: val == null ? null : Number(val) }; });
+    if (vals.every(x => x.val == null)) continue;
+    const max = Math.max(...vals.map(x => x.val || 0)) || 1, mejor = vals.reduce((a, x) => x.val != null && (a == null || x.val > a.val) ? x : a, null);
+    const bloque = el("div", "cmp-dato"); bloque.append(el("span", "cmp-et", nombre));
+    for (const x of vals) {
+      const fila = el("div", "cmp-fila" + (x === mejor && vals.filter(y => y.val != null).length > 1 ? " gana" : "")); fila.style.setProperty("--c", COLORES_CMP[x.i]);
+      const barra = el("span", "cmp-barra"), lleno = el("i"); lleno.style.width = (x.val == null ? 0 : Math.max(2, x.val / max * 100)) + "%"; barra.append(lleno);
+      fila.append(el("span", "cmp-nom", x.v.nombre), barra, x.val == null ? el("b", "nada", "—") : (formato ? el("b", "num", formato(x.val)) : cifra("b", "num", x.val)));
+      bloque.append(fila);
+    }
+    datos.append(bloque);
+  }
+  f.append(datos);
+}
+
+// ───────── 8. ¿Ya está hecho? ─────────
+let ULTIMA_BUSQUEDA = "";
+function dibujaBuscar(d) {
+  const f = $("vista-buscar"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "¿Ya está hecho?"));
+  const cat = d.catalogo;
+  f.append(el("p", "bajada", cat ? "Escribe un aparato y te digo si alguno de tus " + cat.canales.length + " rivales ya lo sacó, si ya lo hiciste tú o si está en tu banco." : "Todavía no hay catálogo de rivales."));
+  const forma = el("form", "busca"); forma.setAttribute("role", "search");
+  const inp = el("input"); inp.type = "search"; inp.placeholder = "Escribe un aparato, por ejemplo: escalera eléctrica"; inp.value = ULTIMA_BUSQUEDA; inp.setAttribute("aria-label", "Aparato a buscar"); inp.autocomplete = "off";
+  const bt = el("button", null, "Buscar"); bt.type = "submit";
+  forma.append(inp, bt);
+  const err = el("p", "error-busca"); err.setAttribute("role", "alert");
+  const res = el("div", "lista");
+  f.append(forma, err);
+  // temas del banco para tocar y buscar
+  if (d.ideas && d.ideas.temas.length) {
+    const sug = el("div", "sugerencias-h"); sug.append(el("span", null, "Prueba con un tema de tu banco:"));
+    const chips = el("div", "elige");
+    for (const t of d.ideas.temas.slice(0, 8)) { const b = el("button", null, t.tema.replace(/^(El|La|Los|Las)\s+/i, "")); b.type = "button"; b.addEventListener("click", () => { inp.value = b.textContent; ULTIMA_BUSQUEDA = b.textContent; busca(d, b.textContent, res); }); chips.append(b); }
+    sug.append(chips); f.append(sug);
+  }
+  f.append(res);
+  inp.addEventListener("input", () => { err.textContent = ""; });
+  forma.addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (q.length < 3) { err.textContent = "Escribe al menos 3 letras."; return; } ULTIMA_BUSQUEDA = q; busca(d, q, res); });
+  if (ULTIMA_BUSQUEDA) busca(d, ULTIMA_BUSQUEDA, res);
+}
+function busca(d, q, res) {
+  res.replaceChildren();
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]+/g, " ");
+  const palabras = norm(q).split(/\s+/).filter(w => w.length >= 3).map(w => w.replace(/(es|s)$/, ""));
+  const coincide = t => { const n = " " + norm(t) + " "; return palabras.every(w => n.includes(" " + w) || n.includes(w)); };
+  const cat = d.catalogo || { videos: [], canales: [] };
+  const hallados = cat.videos.filter(v => coincide(v.t)).sort((a, b) => b.v - a.v);
+  const mios = d.videos.filter(v => REDES.some(r => v.redes[r] && coincide(v.redes[r].titulo)) || coincide(v.nombre));
+  const banco = d.ideas ? d.ideas.temas.filter(t => coincide(t.tema + " " + t.completo)) : [];
+  // El veredicto, con su luz
+  const ver = el("div", "veredicto-h " + (hallados.length ? "sacado" : "libre"));
+  const cab = el("div", "veredicto-cab"); cab.append(el("i"), el("b", null, hallados.length ? "Ya lo sacaron: " + hallados.length + (hallados.length === 1 ? " video" : " videos") + " de tus rivales" : "Libre en tus rivales"));
+  ver.append(cab);
+  if (hallados.length) {
+    const mejor = hallados[0], c = cat.canales[mejor.c] || {};
+    ver.append(el("p", null, "El que más jaló: «" + sinHashtags(mejor.t) + "» de " + (c.n || "un rival") + ", " + compacto(mejor.v) + " vistas" + (mejor.o != null ? " (" + mejor.o + " veces lo normal de su canal)" : "") + ". Si lo haces, busca otra pieza o un ángulo que no hayan enseñado."));
+  } else ver.append(el("p", null, "Ninguno de los Shorts más nuevos de tus rivales lo tiene. Ojo: esto no revisa todo YouTube, solo a tus rivales."));
+  const extras = el("div", "veredicto-extras");
+  if (mios.length) { const s = el("span", "chip-h fuerte"); s.textContent = "Ya lo hiciste tú: " + mios.map(v => v.nombre).join(", "); extras.append(s); }
+  if (banco.length) { const s = el("span", "chip-h"); s.textContent = "En tu banco: " + banco.map(t => "#" + t.n + " " + t.tema).join(", "); extras.append(s); }
+  if (extras.children.length) ver.append(extras);
+  res.append(ver);
+  if (hallados.length) {
+    const l = el("div", "riv-lista");
+    for (const v of hallados.slice(0, 20)) { const c = cat.canales[v.c] || {}; l.append(tarjetaRival({ canal: c.n, idioma: c.i, id: v.id, titulo: v.t, horas: (Date.now() - Date.parse(v.p)) / 36e5, vistas: v.v, por_hora: null, outlier: v.o, tema: null }, d.rivales || { temas: {} })); }
+    res.append(l);
+  }
 }
 
 // 5. Comentarios
@@ -2009,144 +2292,6 @@ function dibujaComentarios(d) {
   }
   if (!l.length) caja.append(el("p", "nota", "No hay comentarios en este filtro."));
   f.append(caja);
-}
-
-// 6. Mejor hora para publicar
-function dibujaHoras(d) {
-  const f = $("vista-horas"); f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "Mejor hora para publicar"));
-  const hs = d.horas;
-  if (!hs) return;
-  f.append(el("p", "bajada", "Cuántas vistas sube cada red, en promedio, en cada hora del día (hora del centro de México). Es a qué hora ve tu público, no a qué hora publicaste."));
-  if (hs.medidas_h < 72) f.append(el("p", "nota", "Por probar: van " + hs.medidas_h + " horas medidas. Hace falta medir al menos 3 días para que se pueda confiar; hasta entonces muchas horas salen sin dato."));
-  const cont = el("div", "graficas");
-  const cajas = REDES.map(r => { const c = el("div", "horas-red"); cont.append(c); return c; });
-  f.append(cont);
-  REDES.forEach((r, i) => {
-    const c = cajas[i], datos = hs.redes[r] || [];
-    const tit = el("div", "tit"); tit.style.setProperty("--color", `var(--${r})`); tit.append(el("span", "punto"), document.createTextNode(NOMBRE[r])); c.append(tit);
-    const con = datos.filter(x => x.por_hora != null);
-    const top = con.slice().sort((a, b) => b.por_hora - a.por_hora).slice(0, 3);
-    c.append(el("div", "top", top.length ? "Sube más a las " + top.map(x => x.h + ":00").join(", ") : "Todavía sin dato"));
-    const W = Math.max(260, c.clientWidth - 28), H = 120, m = { l: 40, r: 6, t: 8, b: 20 };
-    const v1 = Math.max(1, ...con.map(x => x.por_hora)) * 1.1, Y = v => m.t + (1 - v / v1) * (H - m.t - m.b);
-    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas por hora de " + NOMBRE[r] + " en cada hora del día" });
-    ejeY(svg, 0, v1, Y, m, W);
-    const banda = (W - m.l - m.r) / 24, ancho = Math.max(3, banda - 2), base = H - m.b, mejores = new Set(top.map(x => x.h));
-    for (const x of datos) {
-      const cx = m.l + banda * (x.h + .5);
-      if (x.por_hora == null) { svg.append(sv("line", { x1: cx - ancho / 2, x2: cx + ancho / 2, y1: base - 1, y2: base - 1, stroke: "var(--texto3)", "stroke-width": 2, "stroke-opacity": .4 })); continue; }
-      const y = Math.min(Y(Math.max(0, x.por_hora)), base - 2);
-      const rect = sv("rect", { x: cx - ancho / 2, y, width: ancho, height: base - y, rx: Math.min(3, ancho / 2), fill: `var(--${r})`, "fill-opacity": mejores.has(x.h) ? 1 : .45 });
-      const t = sv("title"); t.textContent = x.h + ":00 · " + fmt(x.por_hora) + " vistas por hora (" + x.n + " mediciones)"; rect.append(t); svg.append(rect);
-    }
-    for (const h of [0, 6, 12, 18, 23]) { const tx = sv("text", { x: m.l + banda * (h + .5), y: H - 4, "text-anchor": "middle", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = h + "h"; svg.append(tx); }
-    c.append(svg);
-  });
-}
-
-// 7. Comparar videos (por edad: horas desde que salió)
-let CMP = null, CMP_RED = "facebook";
-const COLORES_CMP = ["#EE8A0E", "#1FB5D6", "#D06A90"];
-function dibujaComparar(d) {
-  const f = $("vista-comparar"); f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "Comparar videos"), el("p", "bajada", "Escoge hasta tres videos y una red. Cada línea es un video según las horas que lleva publicado, así se comparan a la misma edad."));
-  const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
-  if (!CMP) CMP = d.videos.slice().sort((a, b) => total(b) - total(a)).slice(0, 2).map(v => v.nombre);
-  CMP = CMP.filter(n => d.videos.some(v => v.nombre === n));
-  const elige = el("div", "elige"); elige.setAttribute("role", "group"); elige.setAttribute("aria-label", "Videos");
-  for (const v of d.videos) {
-    const i = CMP.indexOf(v.nombre), b = el("button", null, v.nombre); b.type = "button"; b.setAttribute("aria-pressed", String(i >= 0));
-    if (i >= 0) b.style.setProperty("--c", COLORES_CMP[i]);
-    b.addEventListener("click", () => { if (i >= 0) CMP.splice(i, 1); else { if (CMP.length >= 3) CMP.shift(); CMP.push(v.nombre); } dibujaComparar(DATOS); });
-    elige.append(b);
-  }
-  const red = el("span", "rango"); red.setAttribute("role", "group"); red.setAttribute("aria-label", "Red");
-  for (const r of REDES) { const b = el("button", null, NOMBRE[r]); b.type = "button"; b.setAttribute("aria-pressed", String(CMP_RED === r)); b.addEventListener("click", () => { CMP_RED = r; dibujaComparar(DATOS); }); red.append(b); }
-  f.append(elige, red);
-  const elegidos = CMP.map(n => d.videos.find(v => v.nombre === n)).filter(Boolean);
-  // La gráfica
-  const caja = el("div", "grafica"); f.append(caja);
-  const ley = el("div", "leyenda-cmp"); caja.append(ley);
-  const lineas = elegidos.map((v, i) => {
-    const x = v.redes[CMP_RED]; const pub = x ? Date.parse(x.publicado) : null;
-    const pts = x && x.serie ? x.serie.map(p => [(p[0] - pub) / 36e5, p[1]]).filter(p => p[0] >= 0) : [];
-    const s = el("span"); s.style.setProperty("--c", COLORES_CMP[i]); s.append(el("i"), document.createTextNode(v.nombre + (x ? "" : " (no está en " + NOMBRE[CMP_RED] + ")"))); ley.append(s);
-    return { v, pts, color: COLORES_CMP[i] };
-  }).filter(l => l.pts.length);
-  if (!lineas.length) { caja.append(el("div", "vacia", "Sin mediciones para comparar en " + NOMBRE[CMP_RED] + ".")); }
-  else {
-    const W = Math.max(260, caja.clientWidth - 28), H = 200, m = { l: 46, r: 8, t: 10, b: 22 };
-    const xs = lineas.flatMap(l => l.pts.map(p => p[0])), ys = lineas.flatMap(l => l.pts.map(p => p[1]));
-    const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), y1 = Math.max(...ys) * 1.08 || 1;
-    const X = h => m.l + (h - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (1 - v / y1) * (H - m.t - m.b);
-    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vistas por edad del video en " + NOMBRE[CMP_RED] });
-    ejeY(svg, 0, y1, Y, m, W);
-    for (let i = 0; i <= 4; i++) { const h = x0 + (x1 - x0) * i / 4; const tx = sv("text", { x: X(h), y: H - 5, "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = (h < 48 ? Math.round(h) + " h" : (h / 24).toFixed(1) + " d"); svg.append(tx); }
-    for (const l of lineas) {
-      const dPath = l.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
-      svg.append(sv("path", { d: dPath, fill: "none", stroke: l.color, "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
-      const u = l.pts[l.pts.length - 1]; const c = sv("circle", { cx: X(u[0]), cy: Y(u[1]), r: 4, fill: l.color, stroke: "var(--caja)", "stroke-width": 2 });
-      const t = sv("title"); t.textContent = l.v.nombre + ": " + fmt(u[1]) + " vistas a las " + Math.round(u[0]) + " horas"; c.append(t); svg.append(c);
-    }
-    caja.append(svg);
-  }
-  caja.append(el("p", "nota", "Cada línea empieza a la edad que tenía el video cuando la nube empezó a medir (27 de noviembre); los videos nuevos se verán desde su primera hora."));
-  // La tabla lado a lado
-  if (elegidos.length) {
-    const envol = el("div", "cmp-tabla"), t = el("table"), cab = el("tr");
-    cab.append(el("th", null, NOMBRE[CMP_RED])); for (const [i, v] of elegidos.entries()) { const th = el("th", null, v.nombre); th.style.color = COLORES_CMP[i]; cab.append(th); }
-    const thead = el("thead"); thead.append(cab); t.append(thead);
-    const tb = el("tbody");
-    const filaCmp = (etq, fn) => { const tr = el("tr"); tr.append(el("td", null, etq)); for (const v of elegidos) { const x = v.redes[CMP_RED]; const val = x ? fn(x) : null; tr.append(val == null ? el("td", "nada", "—") : (typeof val === "string" ? el("td", "num", val) : cifra("td", "num", val))); } tb.append(tr); };
-    filaCmp("Vistas", x => x.vistas); filaCmp("Veces lo normal", x => x.outlier != null ? x.outlier + "×" : null);
-    filaCmp("Por hora, desde que salió", x => x.por_hora_prom); filaCmp("Interacción", x => x.interaccion_pct != null ? x.interaccion_pct + " %" : null);
-    filaCmp("Me gusta", x => x.me_gusta); filaCmp("Comentarios", x => x.comentarios); filaCmp("Compartidos", x => x.compartidos);
-    filaCmp("Edad", x => x.edad_h < 48 ? Math.round(x.edad_h) + " h" : Math.round(x.edad_h / 24) + " días");
-    t.append(tb); envol.append(t); f.append(envol);
-  }
-}
-
-// 8. ¿Ya está hecho? (busca en los últimos 30 Shorts de cada canal rival, en tus videos y en tu banco)
-let ULTIMA_BUSQUEDA = "";
-function dibujaBuscar(d) {
-  const f = $("vista-buscar"); f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "¿Ya está hecho?"));
-  const cat = d.catalogo;
-  f.append(el("p", "bajada", cat ? "Busca un aparato entre los " + cat.videos.length + " Shorts más nuevos de tus " + cat.canales.length + " canales rivales, en tus videos y en tu banco de temas." : "Todavía no hay catálogo de rivales."));
-  const forma = el("form", "busca"); forma.setAttribute("role", "search");
-  const inp = el("input"); inp.type = "search"; inp.placeholder = "escalera eléctrica"; inp.value = ULTIMA_BUSQUEDA; inp.setAttribute("aria-label", "Aparato a buscar"); inp.autocomplete = "off";
-  const bt = el("button", null, "Buscar"); bt.type = "submit";
-  forma.append(inp, bt);
-  const err = el("p", "error-busca"); err.setAttribute("role", "alert");
-  const res = el("div", "lista");
-  f.append(forma, err, res);
-  inp.addEventListener("input", () => { err.textContent = ""; });
-  forma.addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (q.length < 3) { err.textContent = "Escribe al menos 3 letras."; return; } ULTIMA_BUSQUEDA = q; busca(d, q, res); });
-  if (ULTIMA_BUSQUEDA) busca(d, ULTIMA_BUSQUEDA, res);
-}
-function busca(d, q, res) {
-  res.replaceChildren();
-  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]+/g, " ");
-  const palabras = norm(q).split(/\s+/).filter(w => w.length >= 3).map(w => w.replace(/(es|s)$/, ""));
-  const coincide = t => { const n = " " + norm(t) + " "; return palabras.every(w => n.includes(" " + w) || n.includes(w)); };
-  const cat = d.catalogo || { videos: [], canales: [] };
-  const hallados = cat.videos.filter(v => coincide(v.t)).sort((a, b) => b.v - a.v);
-  const mios = d.videos.filter(v => REDES.some(r => v.redes[r] && coincide(v.redes[r].titulo)) || coincide(v.nombre));
-  const banco = d.ideas ? d.ideas.temas.filter(t => coincide(t.tema + " " + t.completo)) : [];
-  const ver = el("div", "veredicto");
-  if (hallados.length) {
-    const mejor = hallados[0], c = cat.canales[mejor.c] || {};
-    ver.append(el("b", "grande-v", "Sí: " + hallados.length + (hallados.length === 1 ? " video" : " videos") + " de tus rivales"),
-      el("span", null, "El que más jaló: «" + sinHashtags(mejor.t) + "» de " + (c.n || "") + ", " + compacto(mejor.v) + " vistas" + (mejor.o != null ? ", " + mejor.o + "× lo normal de su canal" : "") + "."));
-  } else ver.append(el("b", "grande-v", "No aparece en tus rivales"), el("span", null, "En los Shorts más nuevos de tus canales rivales no hay ninguno. Eso no quiere decir que nadie en YouTube lo haya hecho: esta búsqueda no cubre todo YouTube."));
-  if (mios.length) ver.append(el("span", null, "Ya lo hiciste tú: " + mios.map(v => v.nombre).join(", ") + "."));
-  if (banco.length) ver.append(el("span", null, "Está en tu banco: " + banco.map(t => "#" + t.n + " " + t.tema).join(", ") + "."));
-  res.append(ver);
-  for (const v of hallados.slice(0, 20)) {
-    const c = cat.canales[v.c] || {};
-    res.append(tarjetaRival({ canal: c.n, idioma: c.i, id: v.id, titulo: v.t, horas: (Date.now() - Date.parse(v.p)) / 36e5, vistas: v.v, por_hora: null, outlier: v.o, tema: null }, d.rivales || { temas: {} }));
-  }
 }
 
 // ───────── celebración al llegar a una meta ─────────
