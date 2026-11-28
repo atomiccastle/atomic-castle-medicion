@@ -1,5 +1,5 @@
 {
- "leido": "2026-11-28T10:38:11.588Z",
+ "leido": "2026-11-28T12:37:58.860Z",
  "unidades": 46,
  "canales": [
   {
@@ -7,7 +7,7 @@
    "nombre": "Stupy Doo",
    "idioma": "es",
    "subs": 392000,
-   "mediana": 589172,
+   "mediana": 589864.5,
    "shorts": 30
   },
   {
@@ -15,15 +15,15 @@
    "nombre": "Construyelo Wey",
    "idioma": "es",
    "subs": 24300,
-   "mediana": 120348,
+   "mediana": 120354,
    "shorts": 30
   },
   {
    "id": "UC4LEEgF8aIhz6BEmH_NSlDw",
    "nombre": "Desarmado",
    "idioma": "es",
-   "subs": 239000,
-   "mediana": 1059706.5,
+   "subs": 240000,
+   "mediana": 1062105,
    "shorts": 30
   },
   {
@@ -31,7 +31,7 @@
    "nombre": "1Cell1Life",
    "idioma": "es",
    "subs": 121000,
-   "mediana": 44443,
+   "mediana": 44469,
    "shorts": 30
   },
   {
@@ -39,23 +39,23 @@
    "nombre": "Ingenieria detras del Material",
    "idioma": "es",
    "subs": 29800,
-   "mediana": 29480,
+   "mediana": 29484,
    "shorts": 30
   },
   {
    "id": "UCFDCzXUttP6ifTzb1eDLC3A",
    "nombre": "Entrañas electrónicas",
    "idioma": "es",
-   "subs": 6850,
-   "mediana": 69871.5,
+   "subs": 6870,
+   "mediana": 70080,
    "shorts": 9
   },
   {
    "id": "UCjzsyVsj52WG1gw5jIezARg",
    "nombre": "Soy Prototipo Cero",
    "idioma": "es",
-   "subs": 5130,
-   "mediana": 8413,
+   "subs": 5140,
+   "mediana": 8414,
    "shorts": 30
   },
   {
@@ -63,7 +63,7 @@
    "nombre": "Física Imposible",
    "idioma": "es",
    "subs": 9060,
-   "mediana": 2316.5,
+   "mediana": 2287.5,
    "shorts": 30
   },
   {
@@ -71,14 +71,14 @@
    "nombre": "¿Por Qué Funciona?",
    "idioma": "es",
    "subs": 19500,
-   "mediana": 19918,
+   "mediana": 19920,
    "shorts": 30
   },
   {
    "id": "UCJ9Gg0nRXeqz7qQLfgas_iw",
    "nombre": "Un Poco De Ingenieria",
    "idioma": "es",
-   "subs": 16200,
+   "subs": 16300,
    "mediana": 47695,
    "shorts": 30
   },
@@ -86,8 +86,8 @@
    "id": "UCDdVgKUWtxAQ0YyxWvQNcxg",
    "nombre": "Sin Protocolo",
    "idioma": "es",
-   "subs": 2000,
-   "mediana": 4427.5,
+   "subs": 2010,
+   "mediana": 4439.5,
    "shorts": 8
   },
   {
@@ -95,7 +95,7 @@
    "nombre": "Según un estudio",
    "idioma": "es",
    "subs": 2460,
-   "mediana": 17108.5,
+   "mediana": 17114.5,
    "shorts": 30
   },
   {
@@ -134,32 +134,32 @@
    "id": "UCJOerx6OeQqegn02G6qsPMg",
    "nombre": "Anatomía de las cosas",
    "idioma": "es",
-   "subs": 1500,
-   "mediana": 7490.5,
+   "subs": 1510,
+   "mediana": 7493,
    "shorts": 30
   },
   {
    "id": "UCbKDSvTt0kfLsZ6H1qhS_vg",
    "nombre": "Con Razón",
    "idioma": "es",
-   "subs": 9270,
-   "mediana": 25888.5,
+   "subs": 9300,
+   "mediana": 25895.5,
    "shorts": 29
   },
   {
    "id": "UC9Viy_66nkPr_chDdVSM48Q",
    "nombre": "TerpyCurioso2023",
    "idioma": "es",
-   "subs": 6160,
-   "mediana": 9634,
+   "subs": 6190,
+   "mediana": 10831,
    "shorts": 30
   },
   {
    "id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
    "nombre": "Numeronauta",
    "idioma": "es",
-   "subs": 108000,
-   "mediana": 601591.5,
+   "subs": 109000,
+   "mediana": 602026,
    "shorts": 30
   },
   {
@@ -167,7 +167,7 @@
    "nombre": "APRENDE CON CURIO",
    "idioma": "es",
    "subs": 2010,
-   "mediana": 24361.5,
+   "mediana": 24371,
    "shorts": 30
   },
   {
@@ -182,7 +182,7 @@
    "id": "UCm_XDrw8OdZ_pjDKKYCPU2g",
    "nombre": "NORION",
    "idioma": "en",
-   "subs": 1140,
+   "subs": 1150,
    "mediana": 20193.5,
    "shorts": 30
   },
@@ -190,16 +190,16 @@
    "id": "UC8GY44e3JQW-WZpVwUsxOUg",
    "nombre": "Cutaway",
    "idioma": "en",
-   "subs": 7330,
-   "mediana": 3772.5,
+   "subs": 7340,
+   "mediana": 3773.5,
    "shorts": 20
   },
   {
    "id": "UCU_IwIS37nbuObyzg5qlSLg",
    "nombre": "One Hidden Part",
    "idioma": "en",
-   "subs": 352,
-   "mediana": 9822,
+   "subs": 354,
+   "mediana": 9858,
    "shorts": 30
   },
   {
@@ -207,7 +207,7 @@
    "nombre": "8BitEngineering",
    "idioma": "en",
    "subs": 24600,
-   "mediana": 98279,
+   "mediana": 98523,
    "shorts": 16
   },
   {
@@ -231,7 +231,7 @@
    "nombre": "Inner Workings",
    "idioma": "en",
    "subs": 613,
-   "mediana": 8180.5,
+   "mediana": 13775,
    "shorts": 30
   }
  ],
@@ -243,10 +243,10 @@
    "id": "O_U6txhEpn0",
    "titulo": "Tu granja de hormigas NO necesita muchas hormigas: necesita una 👑🐜",
    "publicado": "2026-11-27T15:00:01Z",
-   "horas": 19.6,
-   "vistas": 1654332,
-   "por_hora": 84258,
-   "outlier": 1.6,
+   "horas": 21.6,
+   "vistas": 1754422,
+   "por_hora": 81107,
+   "outlier": 1.7,
    "dur": 134,
    "tema": null
   },
@@ -257,9 +257,9 @@
    "id": "itIyc-gmrQM",
    "titulo": "La caja de tus gatitos NO va en medio de la sala 🐱",
    "publicado": "2026-11-26T19:00:06Z",
-   "horas": 39.6,
-   "vistas": 2733014,
-   "por_hora": 68958,
+   "horas": 41.6,
+   "vistas": 2734352,
+   "por_hora": 65683,
    "outlier": 2.6,
    "dur": 176,
    "tema": null
@@ -271,9 +271,9 @@
    "id": "s92M-lf0-ac",
    "titulo": "La nutria marina duerme amarrada… a un bosque 🦦🌊",
    "publicado": "2026-11-26T23:00:32Z",
-   "horas": 35.6,
-   "vistas": 1911681,
-   "por_hora": 53660,
+   "horas": 37.6,
+   "vistas": 1948853,
+   "por_hora": 51801,
    "outlier": 1.8,
    "dur": 179,
    "tema": null
@@ -285,10 +285,10 @@
    "id": "NR93iL9RfR4",
    "titulo": "Cómo se hace un cajero automático",
    "publicado": "2026-11-26T15:00:38Z",
-   "horas": 43.6,
-   "vistas": 2281614,
-   "por_hora": 52302,
-   "outlier": 88.1,
+   "horas": 45.6,
+   "vistas": 2285545,
+   "por_hora": 50099,
+   "outlier": 88.3,
    "dur": 68,
    "tema": 1
   },
@@ -299,9 +299,9 @@
    "id": "-jZiEP8E_Cw",
    "titulo": "Quedarte quieto NO te esconde de tu T-Rex 🦖",
    "publicado": "2026-11-26T15:00:15Z",
-   "horas": 43.6,
-   "vistas": 2251874,
-   "por_hora": 51613,
+   "horas": 45.6,
+   "vistas": 2253922,
+   "por_hora": 49399,
    "outlier": 2.1,
    "dur": 171,
    "tema": null
@@ -313,9 +313,9 @@
    "id": "Htjyw6faLt0",
    "titulo": "Tu pato NO necesita un estanque 🦆",
    "publicado": "2026-11-25T19:11:57Z",
-   "horas": 63.4,
-   "vistas": 2720703,
-   "por_hora": 42889,
+   "horas": 65.4,
+   "vistas": 2728168,
+   "por_hora": 41695,
    "outlier": 2.6,
    "dur": 176,
    "tema": null
@@ -327,9 +327,9 @@
    "id": "lxY9hKFiIzU",
    "titulo": "Si tu perro se te pierde, lo peor que puedes hacer es esperar a que regrese solo 🐕",
    "publicado": "2026-11-27T23:01:03Z",
-   "horas": 11.6,
-   "vistas": 341815,
-   "por_hora": 29424,
+   "horas": 13.6,
+   "vistas": 372703,
+   "por_hora": 27377,
    "outlier": 0.6,
    "dur": 133,
    "tema": null
@@ -341,9 +341,9 @@
    "id": "JXB6i00Ccdc",
    "titulo": "Lo más importante de la casa de tu humano NO es un mueble 🧍🏠",
    "publicado": "2026-11-25T21:00:25Z",
-   "horas": 61.6,
-   "vistas": 1735442,
-   "por_hora": 28160,
+   "horas": 63.6,
+   "vistas": 1736293,
+   "por_hora": 27290,
    "outlier": 1.6,
    "dur": 169,
    "tema": null
@@ -355,9 +355,9 @@
    "id": "duYqsmvZyFQ",
    "titulo": "Tu pingüino NO necesita hielo 🐧🧊",
    "publicado": "2026-11-27T17:00:05Z",
-   "horas": 17.6,
-   "vistas": 422012,
-   "por_hora": 23933,
+   "horas": 19.6,
+   "vistas": 451875,
+   "por_hora": 23020,
    "outlier": 0.4,
    "dur": 133,
    "tema": null
@@ -369,9 +369,9 @@
    "id": "cuSjN9LeW3E",
    "titulo": "Si un bicho se te mete al oído, lo peor que puedes hacer es meterte un cotonete 🪳",
    "publicado": "2026-11-26T17:01:00Z",
-   "horas": 41.6,
-   "vistas": 832536,
-   "por_hora": 20004,
+   "horas": 43.6,
+   "vistas": 833154,
+   "por_hora": 19103,
    "outlier": 1.4,
    "dur": 122,
    "tema": null
@@ -383,9 +383,9 @@
    "id": "dQZ9KtAtRaQ",
    "titulo": "Esas ranuritas en la rosca de tu Coca NO son de adorno",
    "publicado": "2026-11-27T20:00:21Z",
-   "horas": 14.6,
-   "vistas": 278300,
-   "por_hora": 19024,
+   "horas": 16.6,
+   "vistas": 294561,
+   "por_hora": 17718,
    "outlier": 0.5,
    "dur": 177,
    "tema": null
@@ -397,9 +397,9 @@
    "id": "q3iAg8rOO8c",
    "titulo": "Si un chango se te acerca, lo peor que puedes hacer es sonreírle 🐒",
    "publicado": "2026-11-26T20:31:06Z",
-   "horas": 38.1,
-   "vistas": 669165,
-   "por_hora": 17556,
+   "horas": 40.1,
+   "vistas": 673897,
+   "por_hora": 16800,
    "outlier": 1.1,
    "dur": 122,
    "tema": null
@@ -411,25 +411,11 @@
    "id": "RCXugDIHIhA",
    "titulo": "Si te persigue un avestruz, tírate al suelo 🪶",
    "publicado": "2026-11-27T02:01:39Z",
-   "horas": 32.6,
-   "vistas": 523191,
-   "por_hora": 16045,
+   "horas": 34.6,
+   "vistas": 533951,
+   "por_hora": 15430,
    "outlier": 0.9,
    "dur": 136,
-   "tema": null
-  },
-  {
-   "canal": "Desarmado",
-   "canal_id": "UC4LEEgF8aIhz6BEmH_NSlDw",
-   "idioma": "es",
-   "id": "eVE1Sih3SaE",
-   "titulo": "Las suricatas les dan clases a sus crías… con escorpiones 🦂",
-   "publicado": "2026-11-27T20:00:10Z",
-   "horas": 14.6,
-   "vistas": 227746,
-   "por_hora": 15565,
-   "outlier": 0.2,
-   "dur": 156,
    "tema": null
   },
   {
@@ -439,11 +425,25 @@
    "id": "-mJrCxFvhYw",
    "titulo": "Lo que te pone rojos los ojos en la alberca no es el cloro: es pipí 🏊",
    "publicado": "2026-11-27T00:00:00Z",
-   "horas": 34.6,
-   "vistas": 530718,
-   "por_hora": 15323,
-   "outlier": 11.9,
+   "horas": 36.6,
+   "vistas": 532999,
+   "por_hora": 14550,
+   "outlier": 12,
    "dur": 114,
+   "tema": null
+  },
+  {
+   "canal": "Desarmado",
+   "canal_id": "UC4LEEgF8aIhz6BEmH_NSlDw",
+   "idioma": "es",
+   "id": "eVE1Sih3SaE",
+   "titulo": "Las suricatas les dan clases a sus crías… con escorpiones 🦂",
+   "publicado": "2026-11-27T20:00:10Z",
+   "horas": 16.6,
+   "vistas": 241016,
+   "por_hora": 14494,
+   "outlier": 0.2,
+   "dur": 156,
    "tema": null
   },
   {
@@ -453,9 +453,9 @@
    "id": "5lJSUJtLBPU",
    "titulo": "La casa del perrito de la pradera tiene aire acondicionado",
    "publicado": "2026-11-27T15:00:03Z",
-   "horas": 19.6,
-   "vistas": 273046,
-   "por_hora": 13907,
+   "horas": 21.6,
+   "vistas": 285882,
+   "por_hora": 13217,
    "outlier": 0.5,
    "dur": 140,
    "tema": null
@@ -467,9 +467,9 @@
    "id": "2ykuC97SjEo",
    "titulo": "Debajo del paño de la mesa de billar NO hay madera 🎱",
    "publicado": "2026-11-26T01:00:06Z",
-   "horas": 57.6,
-   "vistas": 772188,
-   "por_hora": 13398,
+   "horas": 59.6,
+   "vistas": 773847,
+   "por_hora": 12978,
    "outlier": 0.7,
    "dur": 163,
    "tema": null
@@ -481,9 +481,9 @@
    "id": "kXkoVqitTCc",
    "titulo": "A veces el arco del aeropuerto te pita a proposito",
    "publicado": "2026-11-26T15:00:04Z",
-   "horas": 43.6,
-   "vistas": 423847,
-   "por_hora": 9714,
+   "horas": 45.6,
+   "vistas": 429559,
+   "por_hora": 9414,
    "outlier": 0.7,
    "dur": 177,
    "tema": null
@@ -495,10 +495,10 @@
    "id": "AJ5Z1WLFzN4",
    "titulo": "Los primeros aviones de caza le disparaban a su propia hélice",
    "publicado": "2026-11-27T18:30:18Z",
-   "horas": 16.1,
-   "vistas": 144288,
-   "por_hora": 8946,
-   "outlier": 0.2,
+   "horas": 18.1,
+   "vistas": 160494,
+   "por_hora": 8854,
+   "outlier": 0.3,
    "dur": 152,
    "tema": null
   },
@@ -509,10 +509,10 @@
    "id": "JsU1kVb-Vsk",
    "titulo": "Un recién nacido aguanta su peso colgado de tus dedos 👶",
    "publicado": "2026-11-27T18:00:03Z",
-   "horas": 16.6,
-   "vistas": 132908,
-   "por_hora": 7990,
-   "outlier": 3,
+   "horas": 18.6,
+   "vistas": 140196,
+   "por_hora": 7525,
+   "outlier": 3.2,
    "dur": 135,
    "tema": null
   },
@@ -523,9 +523,9 @@
    "id": "1WvQMwuEmpk",
    "titulo": "Si a tu máquina de coser se le enreda el hilo abajo de la tela, el problema está arriba",
    "publicado": "2026-11-26T20:00:20Z",
-   "horas": 38.6,
-   "vistas": 250612,
-   "por_hora": 6488,
+   "horas": 40.6,
+   "vistas": 251725,
+   "por_hora": 6196,
    "outlier": 0.4,
    "dur": 171,
    "tema": null
@@ -537,39 +537,11 @@
    "id": "kCYHieDLl2E",
    "titulo": "Esta caja para lechuza empezó siendo un cajón de fruta 🦉",
    "publicado": "2026-11-25T14:01:18Z",
-   "horas": 68.6,
-   "vistas": 414391,
-   "por_hora": 6040,
+   "horas": 70.6,
+   "vistas": 416909,
+   "por_hora": 5904,
    "outlier": 0.7,
    "dur": 151,
-   "tema": null
-  },
-  {
-   "canal": "Stupy Doo",
-   "canal_id": "UCqcBBLm-AxgCl68H--jDxFA",
-   "idioma": "es",
-   "id": "8eZ7U9VTTZg",
-   "titulo": "La campanita de la máquina de escribir suena antes de tiempo, y es a propósito",
-   "publicado": "2026-11-26T18:30:35Z",
-   "horas": 40.1,
-   "vistas": 200067,
-   "por_hora": 4986,
-   "outlier": 0.3,
-   "dur": 138,
-   "tema": null
-  },
-  {
-   "canal": "Numeronauta",
-   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
-   "idioma": "es",
-   "id": "fG-eoXUWL6A",
-   "titulo": "Esta granja de gusanos de seda empezó siendo una caja de galletas 🐛",
-   "publicado": "2026-11-26T05:01:23Z",
-   "horas": 53.6,
-   "vistas": 266621,
-   "por_hora": 4973,
-   "outlier": 0.4,
-   "dur": 160,
    "tema": null
   },
   {
@@ -579,11 +551,39 @@
    "id": "38Xn4-b4BJs",
    "titulo": "Este hotel para catarinas empezó siendo una lata de chiles 🐞",
    "publicado": "2026-11-25T17:01:20Z",
-   "horas": 65.6,
-   "vistas": 323909,
-   "por_hora": 4937,
+   "horas": 67.6,
+   "vistas": 326208,
+   "por_hora": 4825,
    "outlier": 0.5,
    "dur": 153,
+   "tema": null
+  },
+  {
+   "canal": "Numeronauta",
+   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
+   "idioma": "es",
+   "id": "fG-eoXUWL6A",
+   "titulo": "Esta granja de gusanos de seda empezó siendo una caja de galletas 🐛",
+   "publicado": "2026-11-26T05:01:23Z",
+   "horas": 55.6,
+   "vistas": 266890,
+   "por_hora": 4799,
+   "outlier": 0.4,
+   "dur": 160,
+   "tema": null
+  },
+  {
+   "canal": "Stupy Doo",
+   "canal_id": "UCqcBBLm-AxgCl68H--jDxFA",
+   "idioma": "es",
+   "id": "8eZ7U9VTTZg",
+   "titulo": "La campanita de la máquina de escribir suena antes de tiempo, y es a propósito",
+   "publicado": "2026-11-26T18:30:35Z",
+   "horas": 42.1,
+   "vistas": 200891,
+   "por_hora": 4769,
+   "outlier": 0.3,
+   "dur": 138,
    "tema": null
   },
   {
@@ -593,10 +593,10 @@
    "id": "eRBvIPQj6e8",
    "titulo": "Si tienes dos gatos, su casita necesita dos agujeros",
    "publicado": "2026-11-27T16:30:23Z",
-   "horas": 18.1,
-   "vistas": 87453,
-   "por_hora": 4824,
-   "outlier": 0.1,
+   "horas": 20.1,
+   "vistas": 89438,
+   "por_hora": 4444,
+   "outlier": 0.2,
    "dur": 137,
    "tema": null
   },
@@ -607,9 +607,9 @@
    "id": "kU9JNcb_mqM",
    "titulo": "Si te persigue un hipopótamo, lo peor que puedes hacer es meterte al agua 🦛",
    "publicado": "2026-11-25T23:01:22Z",
-   "horas": 59.6,
-   "vistas": 254531,
-   "por_hora": 4270,
+   "horas": 61.6,
+   "vistas": 255746,
+   "por_hora": 4151,
    "outlier": 0.4,
    "dur": 111,
    "tema": null
@@ -621,25 +621,11 @@
    "id": "Z8qJ4PkuCFU",
    "titulo": "Si ves a alguien ahogándose, lo peor que puedes hacer es tirarte a salvarlo 🛟",
    "publicado": "2026-11-26T05:00:09Z",
-   "horas": 53.6,
-   "vistas": 220983,
-   "por_hora": 4120,
+   "horas": 55.6,
+   "vistas": 222495,
+   "por_hora": 4000,
    "outlier": 0.2,
    "dur": 87,
-   "tema": null
-  },
-  {
-   "canal": "Desarmado",
-   "canal_id": "UC4LEEgF8aIhz6BEmH_NSlDw",
-   "idioma": "es",
-   "id": "jzyIRsBpTaA",
-   "titulo": "¿Qué pasaría si nunca volvieras a sentir dolor? 🤕⚡",
-   "publicado": "2026-11-27T22:00:32Z",
-   "horas": 12.6,
-   "vistas": 42675,
-   "por_hora": 3380,
-   "outlier": 0,
-   "dur": 85,
    "tema": null
   },
   {
@@ -649,25 +635,25 @@
    "id": "vGmorIU01s0",
    "titulo": "Si hundís uranio en una pileta, ¿ya tenés un reactor? Construí una central pieza por pieza ⚛️",
    "publicado": "2026-11-25T15:54:18Z",
-   "horas": 66.7,
-   "vistas": 218762,
-   "por_hora": 3278,
+   "horas": 68.7,
+   "vistas": 220736,
+   "por_hora": 3212,
    "outlier": 4.6,
    "dur": 172,
    "tema": null
   },
   {
-   "canal": "One Hidden Part",
-   "canal_id": "UCU_IwIS37nbuObyzg5qlSLg",
-   "idioma": "en",
-   "id": "A77sShlX_OE",
-   "titulo": "What Happens If You Take the U-Bend Off Your Sink?",
-   "publicado": "2026-11-27T01:29:18Z",
-   "horas": 33.1,
-   "vistas": 96930,
-   "por_hora": 2924,
-   "outlier": 9.9,
-   "dur": 28,
+   "canal": "Desarmado",
+   "canal_id": "UC4LEEgF8aIhz6BEmH_NSlDw",
+   "idioma": "es",
+   "id": "jzyIRsBpTaA",
+   "titulo": "¿Qué pasaría si nunca volvieras a sentir dolor? 🤕⚡",
+   "publicado": "2026-11-27T22:00:32Z",
+   "horas": 14.6,
+   "vistas": 43581,
+   "por_hora": 2980,
+   "outlier": 0,
+   "dur": 85,
    "tema": null
   },
   {
@@ -677,11 +663,25 @@
    "id": "Lq90KClkbZw",
    "titulo": "Tu apéndice no es un sobrante: podría guardar bacterias de repuesto 🦠",
    "publicado": "2026-11-25T22:00:37Z",
-   "horas": 60.6,
-   "vistas": 175051,
-   "por_hora": 2887,
-   "outlier": 3.9,
+   "horas": 62.6,
+   "vistas": 175750,
+   "por_hora": 2807,
+   "outlier": 4,
    "dur": 117,
+   "tema": null
+  },
+  {
+   "canal": "One Hidden Part",
+   "canal_id": "UCU_IwIS37nbuObyzg5qlSLg",
+   "idioma": "en",
+   "id": "A77sShlX_OE",
+   "titulo": "What Happens If You Take the U-Bend Off Your Sink?",
+   "publicado": "2026-11-27T01:29:18Z",
+   "horas": 35.1,
+   "vistas": 96930,
+   "por_hora": 2758,
+   "outlier": 9.8,
+   "dur": 28,
    "tema": null
   },
   {
@@ -691,9 +691,9 @@
    "id": "5x4WVJ-Gfww",
    "titulo": "¿Cómo un gas helado hace correr tu carro a lo wey? ❄️🚗",
    "publicado": "2026-11-26T16:07:57Z",
-   "horas": 42.5,
-   "vistas": 113411,
-   "por_hora": 2668,
+   "horas": 44.5,
+   "vistas": 113656,
+   "por_hora": 2554,
    "outlier": 0.9,
    "dur": 135,
    "tema": null
@@ -705,9 +705,9 @@
    "id": "3bjv2sl0KHo",
    "titulo": "Nunca le quites los hulitos a la rejilla de tu freidora de aire",
    "publicado": "2026-11-26T16:30:09Z",
-   "horas": 42.1,
-   "vistas": 105372,
-   "por_hora": 2501,
+   "horas": 44.1,
+   "vistas": 105787,
+   "por_hora": 2397,
    "outlier": 0.2,
    "dur": 139,
    "tema": null
@@ -719,9 +719,9 @@
    "id": "m20cgWaJsPE",
    "titulo": "Eres una gallina. Pero literal 🐔 No eres cobarde: vienes de los dinosaurios y recuerdas 100 caras",
    "publicado": "2026-11-26T11:01:31Z",
-   "horas": 47.6,
-   "vistas": 115857,
-   "por_hora": 2434,
+   "horas": 49.6,
+   "vistas": 116053,
+   "por_hora": 2340,
    "outlier": 0.2,
    "dur": 108,
    "tema": null
@@ -733,10 +733,10 @@
    "id": "YPCzeE78Ogw",
    "titulo": "Conformado por explosión. Hidroformado por explosión - Ingeniería Detrás del Material",
    "publicado": "2026-11-27T15:00:28Z",
-   "horas": 19.6,
-   "vistas": 45780,
-   "por_hora": 2333,
-   "outlier": 1.6,
+   "horas": 21.6,
+   "vistas": 49895,
+   "por_hora": 2307,
+   "outlier": 1.7,
    "dur": 161,
    "tema": null
   },
@@ -747,26 +747,12 @@
    "id": "lv4_U42Y694",
    "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
    "publicado": "2026-11-25T16:07:57Z",
-   "horas": 66.5,
-   "vistas": 153954,
-   "por_hora": 2315,
+   "horas": 68.5,
+   "vistas": 154352,
+   "por_hora": 2253,
    "outlier": 20.6,
    "dur": 62,
    "tema": 10
-  },
-  {
-   "canal": "1Cell1Life",
-   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
-   "idioma": "es",
-   "id": "1h_61xAMll8",
-   "titulo": "Antes de vomitar se te llena la boca de saliva: no es asco, es un escudo 🛡️",
-   "publicado": "2026-11-28T02:00:08Z",
-   "horas": 8.6,
-   "vistas": 19167,
-   "por_hora": 2220,
-   "outlier": 0.4,
-   "dur": 100,
-   "tema": null
   },
   {
    "canal": "Construyelo Wey",
@@ -775,11 +761,25 @@
    "id": "MLhVVzMjXJw",
    "titulo": "¿Qué es eso que sale del cofre a lo wey? 🏎️💨",
    "publicado": "2026-11-25T15:00:04Z",
-   "horas": 67.6,
-   "vistas": 136077,
-   "por_hora": 2012,
+   "horas": 69.6,
+   "vistas": 136236,
+   "por_hora": 1957,
    "outlier": 1.1,
    "dur": 168,
+   "tema": null
+  },
+  {
+   "canal": "1Cell1Life",
+   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
+   "idioma": "es",
+   "id": "1h_61xAMll8",
+   "titulo": "Antes de vomitar se te llena la boca de saliva: no es asco, es un escudo 🛡️",
+   "publicado": "2026-11-28T02:00:08Z",
+   "horas": 10.6,
+   "vistas": 20753,
+   "por_hora": 1953,
+   "outlier": 0.5,
+   "dur": 100,
    "tema": null
   },
   {
@@ -789,9 +789,9 @@
    "id": "5H_51Xna6Rk",
    "titulo": "Si un ganso te persigue, lo peor que puedes hacer es darle la espalda 🪿",
    "publicado": "2026-11-26T23:01:22Z",
-   "horas": 35.6,
-   "vistas": 69582,
-   "por_hora": 1954,
+   "horas": 37.6,
+   "vistas": 70235,
+   "por_hora": 1868,
    "outlier": 0.1,
    "dur": 121,
    "tema": null
@@ -803,25 +803,11 @@
    "id": "aDaqdAKqqho",
    "titulo": "Cómo se hace un puente",
    "publicado": "2026-11-27T15:00:48Z",
-   "horas": 19.6,
-   "vistas": 35192,
-   "por_hora": 1794,
+   "horas": 21.6,
+   "vistas": 35744,
+   "por_hora": 1653,
    "outlier": 1.4,
    "dur": 74,
-   "tema": null
-  },
-  {
-   "canal": "APRENDE CON CURIO",
-   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
-   "idioma": "es",
-   "id": "aUtdhUYbcow",
-   "titulo": "El truco de girar la rueda a medias para sacar bolas gratis de la máquina de chicles",
-   "publicado": "2026-11-27T17:00:11Z",
-   "horas": 17.6,
-   "vistas": 30624,
-   "por_hora": 1737,
-   "outlier": 1.3,
-   "dur": 20,
    "tema": null
   },
   {
@@ -831,25 +817,25 @@
    "id": "0xJga0OD-sw",
    "titulo": "La canasta del globo aerostático NO es de mimbre por tradición 🎈",
    "publicado": "2026-11-27T03:00:29Z",
-   "horas": 31.6,
-   "vistas": 54753,
-   "por_hora": 1731,
+   "horas": 33.6,
+   "vistas": 55048,
+   "por_hora": 1637,
    "outlier": 0.1,
    "dur": 162,
    "tema": null
   },
   {
-   "canal": "1Cell1Life",
-   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
+   "canal": "APRENDE CON CURIO",
+   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
    "idioma": "es",
-   "id": "q40u3MoMZeo",
-   "titulo": "Tu pedo casi no huele: lo que apesta es menos del 1 % 💨",
-   "publicado": "2026-11-27T22:00:36Z",
-   "horas": 12.6,
-   "vistas": 21028,
-   "por_hora": 1666,
-   "outlier": 0.5,
-   "dur": 128,
+   "id": "aUtdhUYbcow",
+   "titulo": "El truco de girar la rueda a medias para sacar bolas gratis de la máquina de chicles",
+   "publicado": "2026-11-27T17:00:11Z",
+   "horas": 19.6,
+   "vistas": 30954,
+   "por_hora": 1577,
+   "outlier": 1.3,
+   "dur": 20,
    "tema": null
   },
   {
@@ -859,11 +845,25 @@
    "id": "-CubPvU9JA4",
    "titulo": "How the Tomahawk Missle works #engineering #pixelart #gaming #physics",
    "publicado": "2026-11-27T11:21:15Z",
-   "horas": 23.3,
-   "vistas": 38240,
-   "por_hora": 1643,
+   "horas": 25.3,
+   "vistas": 39103,
+   "por_hora": 1547,
    "outlier": 0.4,
    "dur": 35,
+   "tema": null
+  },
+  {
+   "canal": "1Cell1Life",
+   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
+   "idioma": "es",
+   "id": "q40u3MoMZeo",
+   "titulo": "Tu pedo casi no huele: lo que apesta es menos del 1 % 💨",
+   "publicado": "2026-11-27T22:00:36Z",
+   "horas": 14.6,
+   "vistas": 22454,
+   "por_hora": 1536,
+   "outlier": 0.5,
+   "dur": 128,
    "tema": null
   },
   {
@@ -873,9 +873,9 @@
    "id": "Xcbg3iQCDvQ",
    "titulo": "Este bebedero para abejas empezó siendo un plato de maceta 🐝",
    "publicado": "2026-11-25T20:01:34Z",
-   "horas": 62.6,
-   "vistas": 97730,
-   "por_hora": 1561,
+   "horas": 64.6,
+   "vistas": 97895,
+   "por_hora": 1515,
    "outlier": 0.2,
    "dur": 128,
    "tema": null
@@ -887,9 +887,9 @@
    "id": "PZrHtWjvDCM",
    "titulo": "Este nido para golondrinas empezó siendo un jarrito de barro 🐦",
    "publicado": "2026-11-27T14:01:25Z",
-   "horas": 20.6,
-   "vistas": 31839,
-   "por_hora": 1545,
+   "horas": 22.6,
+   "vistas": 32301,
+   "por_hora": 1429,
    "outlier": 0.1,
    "dur": 137,
    "tema": null
@@ -901,25 +901,11 @@
    "id": "31kQhxtcauc",
    "titulo": "Este terrario para gecko leopardo empezó siendo un tóper 🦎",
    "publicado": "2026-11-27T21:31:34Z",
-   "horas": 13.1,
-   "vistas": 19788,
-   "por_hora": 1510,
+   "horas": 15.1,
+   "vistas": 20145,
+   "por_hora": 1334,
    "outlier": 0,
    "dur": 151,
-   "tema": null
-  },
-  {
-   "canal": "Numeronauta",
-   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
-   "idioma": "es",
-   "id": "A1fvYCR98UA",
-   "titulo": "Si los árboles no existieran, no habría carbón ni coches 🌳",
-   "publicado": "2026-11-27T11:01:02Z",
-   "horas": 23.6,
-   "vistas": 32949,
-   "por_hora": 1395,
-   "outlier": 0.1,
-   "dur": 112,
    "tema": null
   },
   {
@@ -929,9 +915,9 @@
    "id": "5FJ5cXclX_s",
    "titulo": "¿Qué lo detiene de caerse a lo wey? 🚗😱",
    "publicado": "2026-11-26T01:38:52Z",
-   "horas": 57,
-   "vistas": 76157,
-   "por_hora": 1336,
+   "horas": 59,
+   "vistas": 76361,
+   "por_hora": 1295,
    "outlier": 0.6,
    "dur": 141,
    "tema": null
@@ -940,14 +926,14 @@
    "canal": "Numeronauta",
    "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
    "idioma": "es",
-   "id": "6bcbpQfjMGQ",
-   "titulo": "Este iglú para tu mamut empezó siendo un raspado 🦣🧊",
-   "publicado": "2026-11-28T02:01:37Z",
-   "horas": 8.6,
-   "vistas": 11306,
-   "por_hora": 1314,
-   "outlier": 0,
-   "dur": 135,
+   "id": "A1fvYCR98UA",
+   "titulo": "Si los árboles no existieran, no habría carbón ni coches 🌳",
+   "publicado": "2026-11-27T11:01:02Z",
+   "horas": 25.6,
+   "vistas": 33152,
+   "por_hora": 1294,
+   "outlier": 0.1,
+   "dur": 112,
    "tema": null
   },
   {
@@ -957,9 +943,9 @@
    "id": "y0T_e06Ok7o",
    "titulo": "El olor a pasto recién cortado es un grito de auxilio 🌱",
    "publicado": "2026-11-28T04:00:28Z",
-   "horas": 6.6,
-   "vistas": 8445,
-   "por_hora": 1274,
+   "horas": 8.6,
+   "vistas": 10645,
+   "por_hora": 1234,
    "outlier": 0.2,
    "dur": 118,
    "tema": null
@@ -968,14 +954,14 @@
    "canal": "Numeronauta",
    "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
    "idioma": "es",
-   "id": "VmfyuMTlfHM",
-   "titulo": "Este terrario para cangrejo ermitaño empezó siendo una hielera 🦀",
-   "publicado": "2026-11-25T11:01:24Z",
-   "horas": 71.6,
-   "vistas": 83167,
-   "por_hora": 1161,
-   "outlier": 0.1,
-   "dur": 149,
+   "id": "6bcbpQfjMGQ",
+   "titulo": "Este iglú para tu mamut empezó siendo un raspado 🦣🧊",
+   "publicado": "2026-11-28T02:01:37Z",
+   "horas": 10.6,
+   "vistas": 12904,
+   "por_hora": 1217,
+   "outlier": 0,
+   "dur": 135,
    "tema": null
   },
   {
@@ -985,9 +971,9 @@
    "id": "opzGQAp6Qn0",
    "titulo": "¿Qué pasaría si cavaras un agujero en tu jardín y no pararas nunca?",
    "publicado": "2026-11-26T20:31:21Z",
-   "horas": 38.1,
-   "vistas": 38291,
-   "por_hora": 1005,
+   "horas": 40.1,
+   "vistas": 38406,
+   "por_hora": 958,
    "outlier": 1.5,
    "dur": 80,
    "tema": null
@@ -999,9 +985,9 @@
    "id": "_LLPfx945Gc",
    "titulo": "Tu gato se lastima más si cae de un segundo piso que de un séptimo 🐈",
    "publicado": "2026-11-28T05:01:17Z",
-   "horas": 5.6,
-   "vistas": 5558,
-   "por_hora": 990,
+   "horas": 7.6,
+   "vistas": 7291,
+   "por_hora": 958,
    "outlier": 0,
    "dur": 143,
    "tema": null
@@ -1013,10 +999,10 @@
    "id": "bQEkaKsAqHE",
    "titulo": "¿Qué pasaría si tu crucero empezara a hundirse?",
    "publicado": "2026-11-27T20:31:26Z",
-   "horas": 14.1,
-   "vistas": 13424,
-   "por_hora": 951,
-   "outlier": 0.5,
+   "horas": 16.1,
+   "vistas": 15126,
+   "por_hora": 939,
+   "outlier": 0.6,
    "dur": 75,
    "tema": null
   },
@@ -1027,10 +1013,10 @@
    "id": "InHOqQ0R9ck",
    "titulo": "Why Garbage Trucks Never Seem to Get Full",
    "publicado": "2026-11-27T19:27:05Z",
-   "horas": 15.2,
-   "vistas": 13521,
-   "por_hora": 891,
-   "outlier": 0.7,
+   "horas": 17.2,
+   "vistas": 15460,
+   "por_hora": 900,
+   "outlier": 0.8,
    "dur": 48,
    "tema": null
   },
@@ -1041,9 +1027,9 @@
    "id": "5sON3ZhyK8Q",
    "titulo": "Este bambú florece cada 120 años, en todo el mundo a la vez… y luego muere 🎋",
    "publicado": "2026-11-25T20:30:09Z",
-   "horas": 62.1,
-   "vistas": 54195,
-   "por_hora": 872,
+   "horas": 64.1,
+   "vistas": 54536,
+   "por_hora": 850,
    "outlier": 1.2,
    "dur": 114,
    "tema": null
@@ -1055,25 +1041,11 @@
    "id": "XjU_hwZWsgo",
    "titulo": "Trufas de chocolate: 3 ingredientes y sin horno, las cuaja el refri 🍫🐭",
    "publicado": "2026-11-26T14:01:29Z",
-   "horas": 44.6,
-   "vistas": 38611,
-   "por_hora": 866,
+   "horas": 46.6,
+   "vistas": 38657,
+   "por_hora": 829,
    "outlier": 0.1,
    "dur": 80,
-   "tema": null
-  },
-  {
-   "canal": "1Cell1Life",
-   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
-   "idioma": "es",
-   "id": "aGAd87l6jMI",
-   "titulo": "Las mariposas en el estómago son tu tripa quedándose sin sangre 🦋",
-   "publicado": "2026-11-28T00:48:38Z",
-   "horas": 9.8,
-   "vistas": 8412,
-   "por_hora": 856,
-   "outlier": 0.2,
-   "dur": 105,
    "tema": null
   },
   {
@@ -1083,11 +1055,25 @@
    "id": "sOqvKNkeJtI",
    "titulo": "El ser vivo más pesado del mundo no es una ballena: es un hongo bajo un bosque 🍄",
    "publicado": "2026-11-26T21:00:19Z",
-   "horas": 37.6,
-   "vistas": 29893,
-   "por_hora": 794,
+   "horas": 39.6,
+   "vistas": 30165,
+   "por_hora": 761,
    "outlier": 0.7,
    "dur": 113,
+   "tema": null
+  },
+  {
+   "canal": "1Cell1Life",
+   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
+   "idioma": "es",
+   "id": "aGAd87l6jMI",
+   "titulo": "Las mariposas en el estómago son tu tripa quedándose sin sangre 🦋",
+   "publicado": "2026-11-28T00:48:38Z",
+   "horas": 11.8,
+   "vistas": 8731,
+   "por_hora": 739,
+   "outlier": 0.2,
+   "dur": 105,
    "tema": null
   },
   {
@@ -1097,25 +1083,11 @@
    "id": "JYII566HmHY",
    "titulo": "GTA 6 se juega mejor en PlayStation… las pruebas dicen otra cosa",
    "publicado": "2026-11-26T18:30:04Z",
-   "horas": 40.1,
-   "vistas": 28114,
-   "por_hora": 701,
-   "outlier": 1.6,
+   "horas": 42.1,
+   "vistas": 28307,
+   "por_hora": 672,
+   "outlier": 1.7,
    "dur": 86,
-   "tema": null
-  },
-  {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "MEKkJaKNico",
-   "titulo": "Why You Shouldn't Towel-Rub Wet Hair 😳",
-   "publicado": "2026-11-27T19:00:15Z",
-   "horas": 15.6,
-   "vistas": 10631,
-   "por_hora": 680,
-   "outlier": 1.3,
-   "dur": 11,
    "tema": null
   },
   {
@@ -1125,25 +1097,25 @@
    "id": "5yUIBL3uqnw",
    "titulo": "This Is What Combing Does To Lice 😳",
    "publicado": "2026-11-26T19:00:36Z",
-   "horas": 39.6,
-   "vistas": 26829,
-   "por_hora": 677,
-   "outlier": 3.3,
+   "horas": 41.6,
+   "vistas": 27123,
+   "por_hora": 652,
+   "outlier": 2,
    "dur": 14,
    "tema": null
   },
   {
-   "canal": "1Cell1Life",
-   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
-   "idioma": "es",
-   "id": "zNtdMhr2KZc",
-   "titulo": "En los caballitos de mar, el que se embaraza es el papá 🐴🌊",
-   "publicado": "2026-11-27T20:00:11Z",
-   "horas": 14.6,
-   "vistas": 9202,
-   "por_hora": 629,
-   "outlier": 0.2,
-   "dur": 100,
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "MEKkJaKNico",
+   "titulo": "Why You Shouldn't Towel-Rub Wet Hair 😳",
+   "publicado": "2026-11-27T19:00:15Z",
+   "horas": 17.6,
+   "vistas": 11479,
+   "por_hora": 651,
+   "outlier": 0.8,
+   "dur": 11,
    "tema": null
   },
   {
@@ -1153,9 +1125,9 @@
    "id": "ipXyJO-qV2s",
    "titulo": "¿Cómo funciona una tostadora por dentro? 🍞",
    "publicado": "2026-11-26T17:49:48Z",
-   "horas": 40.8,
-   "vistas": 25360,
-   "por_hora": 622,
+   "horas": 42.8,
+   "vistas": 25372,
+   "por_hora": 593,
    "outlier": 3.4,
    "dur": 48,
    "tema": 23
@@ -1167,25 +1139,53 @@
    "id": "P8iFtrUnjrU",
    "titulo": "Cómo funciona una cafetera por dentro #ciencia  #ingenieria #fisica #curiosidades",
    "publicado": "2026-11-26T19:42:26Z",
-   "horas": 38.9,
-   "vistas": 23070,
-   "por_hora": 593,
+   "horas": 40.9,
+   "vistas": 23745,
+   "por_hora": 580,
    "outlier": 1.2,
    "dur": 105,
    "tema": null
   },
   {
-   "canal": "Según un estudio",
-   "canal_id": "UCzith3_YEF2-Thb73GsE_-w",
+   "canal": "1Cell1Life",
+   "canal_id": "UCHpLzc0gw2uGVYn7Pn4ezOw",
    "idioma": "es",
-   "id": "5FUl5OlBkbM",
-   "titulo": "Por qué la piñata tiene 7 picos",
-   "publicado": "2026-11-27T22:53:10Z",
-   "horas": 11.7,
-   "vistas": 6248,
-   "por_hora": 532,
-   "outlier": 0.4,
-   "dur": 65,
+   "id": "zNtdMhr2KZc",
+   "titulo": "En los caballitos de mar, el que se embaraza es el papá 🐴🌊",
+   "publicado": "2026-11-27T20:00:11Z",
+   "horas": 16.6,
+   "vistas": 9429,
+   "por_hora": 567,
+   "outlier": 0.2,
+   "dur": 100,
+   "tema": null
+  },
+  {
+   "canal": "TerpyCurioso2023",
+   "canal_id": "UC9Viy_66nkPr_chDdVSM48Q",
+   "idioma": "es",
+   "id": "ZjpgVPurSvM",
+   "titulo": "¿Por qué en la máquina de las monedas casi nunca cae nada?  #curiosidades  #comofunciona #ingenieria",
+   "publicado": "2026-11-28T11:10:01Z",
+   "horas": 1.5,
+   "vistas": 816,
+   "por_hora": 557,
+   "outlier": 0.1,
+   "dur": 98,
+   "tema": null
+  },
+  {
+   "canal": "Numeronauta",
+   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
+   "idioma": "es",
+   "id": "zHgoPoGnklc",
+   "titulo": "Chocoflan casero: el pastel y el flan cambian de lugar en el horno 🍮🐭",
+   "publicado": "2026-11-28T11:01:34Z",
+   "horas": 1.6,
+   "vistas": 819,
+   "por_hora": 510,
+   "outlier": 0,
+   "dur": 114,
    "tema": null
   },
   {
@@ -1195,10 +1195,10 @@
    "id": "8QHRA4FRhoQ",
    "titulo": "Why You Shouldn't Scrub Off Mascara 😱",
    "publicado": "2026-11-27T16:00:16Z",
-   "horas": 18.6,
-   "vistas": 9885,
-   "por_hora": 531,
-   "outlier": 1.2,
+   "horas": 20.6,
+   "vistas": 9958,
+   "por_hora": 483,
+   "outlier": 0.7,
    "dur": 10,
    "tema": null
   },
@@ -1209,9 +1209,9 @@
    "id": "ZgDcrthdDOQ",
    "titulo": "El truco de la marcha atrás para lavar el coche gratis",
    "publicado": "2026-11-25T17:00:33Z",
-   "horas": 65.6,
-   "vistas": 32517,
-   "por_hora": 495,
+   "horas": 67.6,
+   "vistas": 32528,
+   "por_hora": 481,
    "outlier": 1.3,
    "dur": 21,
    "tema": null
@@ -1223,11 +1223,25 @@
    "id": "VRScSyGKIEc",
    "titulo": "SI ABRAZAS, CAMBIAS DE ROPA!!! 🤗👕",
    "publicado": "2026-11-26T02:01:07Z",
-   "horas": 56.6,
-   "vistas": 27874,
-   "por_hora": 492,
+   "horas": 58.6,
+   "vistas": 27954,
+   "por_hora": 477,
    "outlier": 0,
    "dur": 143,
+   "tema": null
+  },
+  {
+   "canal": "Según un estudio",
+   "canal_id": "UCzith3_YEF2-Thb73GsE_-w",
+   "idioma": "es",
+   "id": "5FUl5OlBkbM",
+   "titulo": "Por qué la piñata tiene 7 picos",
+   "publicado": "2026-11-27T22:53:10Z",
+   "horas": 13.7,
+   "vistas": 6454,
+   "por_hora": 470,
+   "outlier": 0.4,
+   "dur": 65,
    "tema": null
   },
   {
@@ -1237,25 +1251,11 @@
    "id": "sUEb4d6ZYMQ",
    "titulo": "La sangre azul de este animal revisa tu vacuna (y es más viejo que los dinosaurios) 🦀",
    "publicado": "2026-11-26T02:00:04Z",
-   "horas": 56.6,
-   "vistas": 26855,
-   "por_hora": 474,
+   "horas": 58.6,
+   "vistas": 27134,
+   "por_hora": 463,
    "outlier": 0.6,
    "dur": 120,
-   "tema": null
-  },
-  {
-   "canal": "TerpyCurioso2023",
-   "canal_id": "UC9Viy_66nkPr_chDdVSM48Q",
-   "idioma": "es",
-   "id": "VlxwH8kcINI",
-   "titulo": "¿Cómo sabe la máquina que tu billete es de verdad? #curiosidades  #comofunciona #ingenieria",
-   "publicado": "2026-11-27T20:18:14Z",
-   "horas": 14.3,
-   "vistas": 6483,
-   "por_hora": 452,
-   "outlier": 0.7,
-   "dur": 107,
    "tema": null
   },
   {
@@ -1265,12 +1265,26 @@
    "id": "IqLwlHTTsMc",
    "titulo": "Why You Can't Pull a Security Tag Off a Shirt",
    "publicado": "2026-11-25T16:59:17Z",
-   "horas": 65.6,
+   "horas": 67.6,
    "vistas": 29138,
-   "por_hora": 444,
+   "por_hora": 431,
    "outlier": 1.4,
    "dur": 47,
    "tema": 2
+  },
+  {
+   "canal": "TerpyCurioso2023",
+   "canal_id": "UC9Viy_66nkPr_chDdVSM48Q",
+   "idioma": "es",
+   "id": "VlxwH8kcINI",
+   "titulo": "¿Cómo sabe la máquina que tu billete es de verdad? #curiosidades  #comofunciona #ingenieria",
+   "publicado": "2026-11-27T20:18:14Z",
+   "horas": 16.3,
+   "vistas": 6825,
+   "por_hora": 418,
+   "outlier": 0.6,
+   "dur": 107,
+   "tema": null
   },
   {
    "canal": "1Cell1Life",
@@ -1279,25 +1293,11 @@
    "id": "m5B743grBX4",
    "titulo": "El toro no odia el rojo: ni siquiera puede verlo 🐂",
    "publicado": "2026-11-26T19:33:41Z",
-   "horas": 39.1,
-   "vistas": 16434,
-   "por_hora": 421,
+   "horas": 41.1,
+   "vistas": 16580,
+   "por_hora": 404,
    "outlier": 0.4,
    "dur": 108,
-   "tema": null
-  },
-  {
-   "canal": "APRENDE CON CURIO",
-   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
-   "idioma": "es",
-   "id": "da4m_ZAzeWA",
-   "titulo": "El truco de sacudir la máquina de refrescos para que cayera la lata gratis",
-   "publicado": "2026-11-26T17:00:26Z",
-   "horas": 41.6,
-   "vistas": 16339,
-   "por_hora": 393,
-   "outlier": 0.7,
-   "dur": 21,
    "tema": null
   },
   {
@@ -1307,25 +1307,25 @@
    "id": "aGlPb9-SYew",
    "titulo": "Fundición centrifuga - Ingeniería Detrás del Material",
    "publicado": "2026-11-25T15:00:24Z",
-   "horas": 67.6,
-   "vistas": 26502,
-   "por_hora": 392,
+   "horas": 69.6,
+   "vistas": 26955,
+   "por_hora": 387,
    "outlier": 0.9,
    "dur": 153,
    "tema": null
   },
   {
-   "canal": "Según un estudio",
-   "canal_id": "UCzith3_YEF2-Thb73GsE_-w",
+   "canal": "APRENDE CON CURIO",
+   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
    "idioma": "es",
-   "id": "fDlQ_t1oCKI",
-   "titulo": "La Coca de vidrio NO sabe igual que la de lata… y es la misma receta",
-   "publicado": "2026-11-26T14:00:15Z",
-   "horas": 44.6,
-   "vistas": 17094,
-   "por_hora": 383,
-   "outlier": 1,
-   "dur": 64,
+   "id": "da4m_ZAzeWA",
+   "titulo": "El truco de sacudir la máquina de refrescos para que cayera la lata gratis",
+   "publicado": "2026-11-26T17:00:26Z",
+   "horas": 43.6,
+   "vistas": 16380,
+   "por_hora": 375,
+   "outlier": 0.7,
+   "dur": 21,
    "tema": null
   },
   {
@@ -1335,11 +1335,25 @@
    "id": "wpftueMqTSA",
    "titulo": "This Is What Threading Does To Eyebrows 😳",
    "publicado": "2026-11-25T16:00:22Z",
-   "horas": 66.6,
-   "vistas": 25364,
-   "por_hora": 381,
-   "outlier": 3.1,
+   "horas": 68.6,
+   "vistas": 25362,
+   "por_hora": 370,
+   "outlier": 1.8,
    "dur": 15,
+   "tema": null
+  },
+  {
+   "canal": "Según un estudio",
+   "canal_id": "UCzith3_YEF2-Thb73GsE_-w",
+   "idioma": "es",
+   "id": "fDlQ_t1oCKI",
+   "titulo": "La Coca de vidrio NO sabe igual que la de lata… y es la misma receta",
+   "publicado": "2026-11-26T14:00:15Z",
+   "horas": 46.6,
+   "vistas": 17180,
+   "por_hora": 368,
+   "outlier": 1,
+   "dur": 64,
    "tema": null
   },
   {
@@ -1349,10 +1363,10 @@
    "id": "KoCk2J-tY7s",
    "titulo": "El agujero es más grande que la llave, y aun así fallas #curiosidades  #comofunciona #ingenieria",
    "publicado": "2026-11-26T08:05:01Z",
-   "horas": 50.6,
-   "vistas": 19220,
-   "por_hora": 380,
-   "outlier": 2,
+   "horas": 52.5,
+   "vistas": 19335,
+   "por_hora": 368,
+   "outlier": 1.8,
    "dur": 140,
    "tema": null
   },
@@ -1363,10 +1377,10 @@
    "id": "DOsUNWmLPls",
    "titulo": "How a Ventless Heat Pump Dryer Works (it makes it rain inside)",
    "publicado": "2026-11-27T00:20:29Z",
-   "horas": 34.3,
-   "vistas": 12822,
-   "por_hora": 374,
-   "outlier": 3.4,
+   "horas": 36.3,
+   "vistas": 13058,
+   "por_hora": 360,
+   "outlier": 3.5,
    "dur": 84,
    "tema": null
   },
@@ -1377,11 +1391,25 @@
    "id": "-a568Vu23wM",
    "titulo": "¿Por qué zumba un transformador si adentro no hay NADA suelto?",
    "publicado": "2026-11-26T23:00:39Z",
-   "horas": 35.6,
-   "vistas": 13229,
-   "por_hora": 371,
+   "horas": 37.6,
+   "vistas": 13335,
+   "por_hora": 354,
    "outlier": 1.6,
    "dur": 88,
+   "tema": null
+  },
+  {
+   "canal": "Numeronauta",
+   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
+   "idioma": "es",
+   "id": "1hUjCygiZKY",
+   "titulo": "Esta casa para tu gato empezó siendo una caja de cartón 🐱",
+   "publicado": "2026-11-28T08:01:06Z",
+   "horas": 4.6,
+   "vistas": 1614,
+   "por_hora": 350,
+   "outlier": 0,
+   "dur": 132,
    "tema": null
   },
   {
@@ -1391,9 +1419,9 @@
    "id": "8iu9cm3rQq8",
    "titulo": "¿Cómo funciona por dentro una pantalla OLED flexible? #ciencia #fisica #electronica",
    "publicado": "2026-11-27T06:39:39Z",
-   "horas": 28,
-   "vistas": 10021,
-   "por_hora": 358,
+   "horas": 30,
+   "vistas": 10292,
+   "por_hora": 343,
    "outlier": 0.5,
    "dur": 92,
    "tema": null
@@ -1405,9 +1433,9 @@
    "id": "BKaJoVi4234",
    "titulo": "Qué pasaría realmente si la Tierra se detuviera por un solo segundo #fisica #ciencia #curiosidades",
    "publicado": "2026-11-25T14:08:41Z",
-   "horas": 68.5,
-   "vistas": 23177,
-   "por_hora": 338,
+   "horas": 70.5,
+   "vistas": 23190,
+   "por_hora": 329,
    "outlier": 1.2,
    "dur": 86,
    "tema": null
@@ -1419,10 +1447,10 @@
    "id": "8-qfUWDbHOY",
    "titulo": "Así funciona un IGBT por dentro: 1200V y 40A capa a capa ⚡🔬 #Shorts #electronica",
    "publicado": "2026-11-27T01:48:38Z",
-   "horas": 32.8,
-   "vistas": 10370,
-   "por_hora": 316,
-   "outlier": 0.1,
+   "horas": 34.8,
+   "vistas": 10578,
+   "por_hora": 304,
+   "outlier": 0.2,
    "dur": 163,
    "tema": null
   },
@@ -1433,25 +1461,11 @@
    "id": "7t6M39cGfF8",
    "titulo": "What Happens If You Drop Your Hair Dryer in the Sink?",
    "publicado": "2026-11-26T02:26:44Z",
-   "horas": 56.2,
-   "vistas": 17457,
-   "por_hora": 311,
+   "horas": 58.2,
+   "vistas": 17482,
+   "por_hora": 300,
    "outlier": 1.8,
    "dur": 32,
-   "tema": null
-  },
-  {
-   "canal": "Numeronauta",
-   "canal_id": "UC9YXD4iXV3K3iFZ5Beg6nLQ",
-   "idioma": "es",
-   "id": "1hUjCygiZKY",
-   "titulo": "Esta casa para tu gato empezó siendo una caja de cartón 🐱",
-   "publicado": "2026-11-28T08:01:06Z",
-   "horas": 2.6,
-   "vistas": 806,
-   "por_hora": 308,
-   "outlier": 0,
-   "dur": 132,
    "tema": null
   },
   {
@@ -1461,9 +1475,9 @@
    "id": "DQamWjlveYE",
    "titulo": "Cómo funciona un secador de pelo por dentro #ingenieria #tecnologia #fisica #ciencia",
    "publicado": "2026-11-28T09:23:50Z",
-   "horas": 1.2,
-   "vistas": 338,
-   "por_hora": 273,
+   "horas": 3.2,
+   "vistas": 843,
+   "por_hora": 261,
    "outlier": 0,
    "dur": 103,
    "tema": null
@@ -1475,25 +1489,11 @@
    "id": "pmP_0jB3xDg",
    "titulo": "¿Cómo captura la luz una cámara? 📷",
    "publicado": "2026-11-27T19:40:45Z",
-   "horas": 15,
-   "vistas": 3866,
-   "por_hora": 259,
-   "outlier": 0.5,
+   "horas": 17,
+   "vistas": 4190,
+   "por_hora": 247,
+   "outlier": 0.6,
    "dur": 79,
-   "tema": null
-  },
-  {
-   "canal": "Física Imposible",
-   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
-   "idioma": "es",
-   "id": "22U9qoJBnI4",
-   "titulo": "Si la Tierra fuera un grano de pimienta, esta estrella mediría casi una torre Eiffel 🌟",
-   "publicado": "2026-11-28T08:00:12Z",
-   "horas": 2.6,
-   "vistas": 669,
-   "por_hora": 254,
-   "outlier": 0.3,
-   "dur": 86,
    "tema": null
   },
   {
@@ -1503,25 +1503,11 @@
    "id": "8ZXtTwHVHts",
    "titulo": "El spray NO acaba con las cucarachas",
    "publicado": "2026-11-25T17:00:04Z",
-   "horas": 65.6,
-   "vistas": 16268,
-   "por_hora": 248,
+   "horas": 67.6,
+   "vistas": 16336,
+   "por_hora": 242,
    "outlier": 1,
    "dur": 113,
-   "tema": null
-  },
-  {
-   "canal": "¿Por Qué Funciona?",
-   "canal_id": "UCiy0dCeXboHFJWEUiFQTD8A",
-   "idioma": "es",
-   "id": "cMYTsMG3FJs",
-   "titulo": "El cañón de electrones en las teles viejas frente a millones de píxeles actuales #fisica #ingenieria",
-   "publicado": "2026-11-27T15:43:37Z",
-   "horas": 18.9,
-   "vistas": 4653,
-   "por_hora": 246,
-   "outlier": 0.2,
-   "dur": 109,
    "tema": null
   },
   {
@@ -1531,25 +1517,25 @@
    "id": "5XLt7BT5h_Q",
    "titulo": "¿Qué pasaría si te quedaras sin frenos bajando un puerto?",
    "publicado": "2026-11-25T20:30:44Z",
-   "horas": 62.1,
-   "vistas": 14743,
-   "por_hora": 237,
+   "horas": 64.1,
+   "vistas": 14897,
+   "por_hora": 232,
    "outlier": 0.6,
    "dur": 77,
    "tema": null
   },
   {
-   "canal": "Anatomía de las cosas",
-   "canal_id": "UCJOerx6OeQqegn02G6qsPMg",
+   "canal": "¿Por Qué Funciona?",
+   "canal_id": "UCiy0dCeXboHFJWEUiFQTD8A",
    "idioma": "es",
-   "id": "v1zdrR91Xuo",
-   "titulo": "¿Cómo funciona un tanque por dentro? ⚙️",
-   "publicado": "2026-11-27T12:59:34Z",
-   "horas": 21.6,
-   "vistas": 4931,
-   "por_hora": 228,
-   "outlier": 0.7,
-   "dur": 69,
+   "id": "cMYTsMG3FJs",
+   "titulo": "El cañón de electrones en las teles viejas frente a millones de píxeles actuales #fisica #ingenieria",
+   "publicado": "2026-11-27T15:43:37Z",
+   "horas": 20.9,
+   "vistas": 4814,
+   "por_hora": 230,
+   "outlier": 0.2,
+   "dur": 109,
    "tema": null
   },
   {
@@ -1559,25 +1545,39 @@
    "id": "eKaZqvB3BEE",
    "titulo": "El truco de la moneda aplastada que engañaba al túnel de lavado",
    "publicado": "2026-11-25T20:00:00Z",
-   "horas": 62.6,
-   "vistas": 14295,
-   "por_hora": 228,
+   "horas": 64.6,
+   "vistas": 14308,
+   "por_hora": 221,
    "outlier": 0.6,
    "dur": 23,
    "tema": null
   },
   {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "sogDF0ce9sk",
-   "titulo": "Why You Shouldn't Wear Heavy Earrings 😬",
-   "publicado": "2026-11-25T12:00:34Z",
-   "horas": 70.6,
-   "vistas": 14831,
-   "por_hora": 210,
-   "outlier": 1.8,
-   "dur": 10,
+   "canal": "Física Imposible",
+   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "idioma": "es",
+   "id": "22U9qoJBnI4",
+   "titulo": "Si la Tierra fuera un grano de pimienta, esta estrella mediría casi una torre Eiffel 🌟",
+   "publicado": "2026-11-28T08:00:12Z",
+   "horas": 4.6,
+   "vistas": 1016,
+   "por_hora": 220,
+   "outlier": 0.4,
+   "dur": 86,
+   "tema": null
+  },
+  {
+   "canal": "Anatomía de las cosas",
+   "canal_id": "UCJOerx6OeQqegn02G6qsPMg",
+   "idioma": "es",
+   "id": "v1zdrR91Xuo",
+   "titulo": "¿Cómo funciona un tanque por dentro? ⚙️",
+   "publicado": "2026-11-27T12:59:34Z",
+   "horas": 23.6,
+   "vistas": 5060,
+   "por_hora": 214,
+   "outlier": 0.7,
+   "dur": 69,
    "tema": null
   },
   {
@@ -1587,53 +1587,11 @@
    "id": "D9oqEWy6nP4",
    "titulo": "El Zelda del Switch 2 sabe horrible, y es a propósito",
    "publicado": "2026-11-26T03:47:34Z",
-   "horas": 54.8,
-   "vistas": 9880,
-   "por_hora": 180,
+   "horas": 56.8,
+   "vistas": 10063,
+   "por_hora": 177,
    "outlier": 0.6,
    "dur": 93,
-   "tema": null
-  },
-  {
-   "canal": "Soy Prototipo Cero",
-   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
-   "idioma": "es",
-   "id": "2L-bPYni3aY",
-   "titulo": "El truco para que tu ESP32 sí encuentre tu wifi",
-   "publicado": "2026-11-27T23:00:36Z",
-   "horas": 11.6,
-   "vistas": 2055,
-   "por_hora": 177,
-   "outlier": 0.2,
-   "dur": 96,
-   "tema": null
-  },
-  {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "_oXkCETryDs",
-   "titulo": "His Jaw Locked Open Mid-Yawn 😨",
-   "publicado": "2026-11-27T14:00:11Z",
-   "horas": 20.6,
-   "vistas": 3558,
-   "por_hora": 172,
-   "outlier": 0.4,
-   "dur": 23,
-   "tema": null
-  },
-  {
-   "canal": "APRENDE CON CURIO",
-   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
-   "idioma": "es",
-   "id": "wQvDqP5XGzg",
-   "titulo": "El truco para llenar el álbum de cromos comprando la mitad de sobres",
-   "publicado": "2026-11-27T14:00:04Z",
-   "horas": 20.6,
-   "vistas": 3533,
-   "por_hora": 171,
-   "outlier": 0.1,
-   "dur": 24,
    "tema": null
   },
   {
@@ -1643,9 +1601,9 @@
    "id": "FUtf-y4ViY4",
    "titulo": "How a Candle on Your Tree Turned Into the Bulbs You Plug In",
    "publicado": "2026-11-26T05:37:03Z",
-   "horas": 53,
-   "vistas": 8909,
-   "por_hora": 168,
+   "horas": 55,
+   "vistas": 8977,
+   "por_hora": 163,
    "outlier": 0.9,
    "dur": 35,
    "tema": null
@@ -1654,14 +1612,28 @@
    "canal": "Inner Workings",
    "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
    "idioma": "en",
-   "id": "uf5UQ5FIIr8",
-   "titulo": "Why You Shouldn't Wear Nail Polish Nonstop 😬",
-   "publicado": "2026-11-28T04:00:20Z",
-   "horas": 6.6,
-   "vistas": 1085,
-   "por_hora": 164,
-   "outlier": 0.1,
-   "dur": 10,
+   "id": "_oXkCETryDs",
+   "titulo": "His Jaw Locked Open Mid-Yawn 😨",
+   "publicado": "2026-11-27T14:00:11Z",
+   "horas": 22.6,
+   "vistas": 3651,
+   "por_hora": 161,
+   "outlier": 0.3,
+   "dur": 23,
+   "tema": null
+  },
+  {
+   "canal": "Soy Prototipo Cero",
+   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
+   "idioma": "es",
+   "id": "2L-bPYni3aY",
+   "titulo": "El truco para que tu ESP32 sí encuentre tu wifi",
+   "publicado": "2026-11-27T23:00:36Z",
+   "horas": 13.6,
+   "vistas": 2177,
+   "por_hora": 160,
+   "outlier": 0.3,
+   "dur": 96,
    "tema": null
   },
   {
@@ -1671,25 +1643,39 @@
    "id": "ZoxTD9OhpVk",
    "titulo": "Why You Shouldn't Shave Over Pimples 😖",
    "publicado": "2026-11-26T02:00:14Z",
-   "horas": 56.6,
-   "vistas": 9204,
-   "por_hora": 163,
-   "outlier": 1.1,
+   "horas": 58.6,
+   "vistas": 9215,
+   "por_hora": 157,
+   "outlier": 0.7,
    "dur": 11,
    "tema": null
   },
   {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "bJxKckES0P4",
-   "titulo": "Never Chew The Inside Of Your Cheeks 😨",
-   "publicado": "2026-11-27T21:00:09Z",
-   "horas": 13.6,
-   "vistas": 2214,
-   "por_hora": 162,
-   "outlier": 0.3,
-   "dur": 10,
+   "canal": "Física Imposible",
+   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "idioma": "es",
+   "id": "eWpwAmwNvJo",
+   "titulo": "Con la mina de un lápiz y 50.000 atmósferas sale un diamante de verdad 💎",
+   "publicado": "2026-11-28T11:00:15Z",
+   "horas": 1.6,
+   "vistas": 254,
+   "por_hora": 156,
+   "outlier": 0.1,
+   "dur": 120,
+   "tema": null
+  },
+  {
+   "canal": "APRENDE CON CURIO",
+   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
+   "idioma": "es",
+   "id": "wQvDqP5XGzg",
+   "titulo": "El truco para llenar el álbum de cromos comprando la mitad de sobres",
+   "publicado": "2026-11-27T14:00:04Z",
+   "horas": 22.6,
+   "vistas": 3537,
+   "por_hora": 156,
+   "outlier": 0.1,
+   "dur": 24,
    "tema": null
   },
   {
@@ -1699,9 +1685,9 @@
    "id": "REZ2K15VSXc",
    "titulo": "Los árboles de este bosque están hechos, en parte, de salmón 🐟🌲",
    "publicado": "2026-11-26T00:00:25Z",
-   "horas": 58.6,
-   "vistas": 8921,
-   "por_hora": 152,
+   "horas": 60.6,
+   "vistas": 8924,
+   "por_hora": 147,
    "outlier": 0.2,
    "dur": 110,
    "tema": null
@@ -1710,12 +1696,12 @@
    "canal": "Inner Workings",
    "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
    "idioma": "en",
-   "id": "o9n3WXJboqY",
-   "titulo": "Why You Shouldn't Peel Apart Split Ends 😬",
-   "publicado": "2026-11-28T00:00:15Z",
-   "horas": 10.6,
-   "vistas": 1538,
-   "por_hora": 145,
+   "id": "bJxKckES0P4",
+   "titulo": "Never Chew The Inside Of Your Cheeks 😨",
+   "publicado": "2026-11-27T21:00:09Z",
+   "horas": 15.6,
+   "vistas": 2233,
+   "por_hora": 143,
    "outlier": 0.2,
    "dur": 10,
    "tema": null
@@ -1727,25 +1713,11 @@
    "id": "EVMCzImDgEI",
    "titulo": "Cómo funciona una resonancia magnética #ciencia #fisica #ingenieria #curiosidades",
    "publicado": "2026-11-26T13:49:39Z",
-   "horas": 44.8,
-   "vistas": 6360,
-   "por_hora": 142,
+   "horas": 46.8,
+   "vistas": 6398,
+   "por_hora": 137,
    "outlier": 0.3,
    "dur": 110,
-   "tema": null
-  },
-  {
-   "canal": "Soy Prototipo Cero",
-   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
-   "idioma": "es",
-   "id": "c_AuVWZEop4",
-   "titulo": "Tu LED blanco en realidad es azul",
-   "publicado": "2026-11-27T19:00:34Z",
-   "horas": 15.6,
-   "vistas": 2190,
-   "por_hora": 140,
-   "outlier": 0.3,
-   "dur": 67,
    "tema": null
   },
   {
@@ -1755,12 +1727,54 @@
    "id": "OPbo79wnW2Y",
    "titulo": "¿Por qué es tan difícil abrir una caja fuerte? #Ingeniería #curiosidades  #comofunciona",
    "publicado": "2026-11-25T13:02:14Z",
-   "horas": 69.6,
-   "vistas": 9357,
-   "por_hora": 134,
-   "outlier": 1,
+   "horas": 71.6,
+   "vistas": 9358,
+   "por_hora": 131,
+   "outlier": 0.9,
    "dur": 131,
    "tema": 18
+  },
+  {
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "uf5UQ5FIIr8",
+   "titulo": "Why You Shouldn't Wear Nail Polish Nonstop 😬",
+   "publicado": "2026-11-28T04:00:20Z",
+   "horas": 8.6,
+   "vistas": 1085,
+   "por_hora": 126,
+   "outlier": 0.1,
+   "dur": 10,
+   "tema": null
+  },
+  {
+   "canal": "Soy Prototipo Cero",
+   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
+   "idioma": "es",
+   "id": "c_AuVWZEop4",
+   "titulo": "Tu LED blanco en realidad es azul",
+   "publicado": "2026-11-27T19:00:34Z",
+   "horas": 17.6,
+   "vistas": 2211,
+   "por_hora": 125,
+   "outlier": 0.3,
+   "dur": 67,
+   "tema": null
+  },
+  {
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "o9n3WXJboqY",
+   "titulo": "Why You Shouldn't Peel Apart Split Ends 😬",
+   "publicado": "2026-11-28T00:00:15Z",
+   "horas": 12.6,
+   "vistas": 1538,
+   "por_hora": 122,
+   "outlier": 0.1,
+   "dur": 10,
+   "tema": null
   },
   {
    "canal": "Soy Prototipo Cero",
@@ -1769,9 +1783,9 @@
    "id": "FueZXQmbsZE",
    "titulo": "¿Por qué el LED azul tardó 30 años en existir?",
    "publicado": "2026-11-25T22:00:38Z",
-   "horas": 60.6,
-   "vistas": 7564,
-   "por_hora": 125,
+   "horas": 62.6,
+   "vistas": 7562,
+   "por_hora": 121,
    "outlier": 0.9,
    "dur": 69,
    "tema": null
@@ -1783,9 +1797,9 @@
    "id": "xpKthQkCsrk",
    "titulo": "¿Cómo funciona el termostato magnético de una arrocera eléctrica? #tecnologia #fisica #ingenieria",
    "publicado": "2026-11-25T22:21:40Z",
-   "horas": 60.3,
-   "vistas": 7286,
-   "por_hora": 121,
+   "horas": 62.3,
+   "vistas": 7338,
+   "por_hora": 118,
    "outlier": 0.4,
    "dur": 96,
    "tema": null
@@ -1797,25 +1811,11 @@
    "id": "RNPL8yZHrwI",
    "titulo": "Tu GTA no se hace en Estados Unidos",
    "publicado": "2026-11-27T05:03:36Z",
-   "horas": 29.6,
-   "vistas": 3404,
-   "por_hora": 115,
+   "horas": 31.6,
+   "vistas": 3451,
+   "por_hora": 109,
    "outlier": 0.2,
    "dur": 92,
-   "tema": null
-  },
-  {
-   "canal": "TerpyCurioso2023",
-   "canal_id": "UC9Viy_66nkPr_chDdVSM48Q",
-   "idioma": "es",
-   "id": "MmkqTNHGrsw",
-   "titulo": "¿Cómo sabe tu microondas que la puerta está cerrada de verdad?  #Ingeniería #comofunciona",
-   "publicado": "2026-11-27T14:11:41Z",
-   "horas": 20.4,
-   "vistas": 2323,
-   "por_hora": 114,
-   "outlier": 0.2,
-   "dur": 119,
    "tema": null
   },
   {
@@ -1825,25 +1825,25 @@
    "id": "ifyD5iOwVmo",
    "titulo": "Tu cafetera saca el café caliente aunque no guarde agua caliente  #café #ingenieria #comofunciona",
    "publicado": "2026-11-26T20:56:06Z",
-   "horas": 37.7,
-   "vistas": 4154,
-   "por_hora": 110,
+   "horas": 39.7,
+   "vistas": 4190,
+   "por_hora": 106,
    "outlier": 0.4,
    "dur": 127,
    "tema": null
   },
   {
-   "canal": "Soy Prototipo Cero",
-   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
+   "canal": "TerpyCurioso2023",
+   "canal_id": "UC9Viy_66nkPr_chDdVSM48Q",
    "idioma": "es",
-   "id": "q581RNCMC_M",
-   "titulo": "El colombiano detrás de Arduino",
-   "publicado": "2026-11-27T22:30:33Z",
-   "horas": 12.1,
-   "vistas": 1238,
-   "por_hora": 102,
-   "outlier": 0.1,
-   "dur": 82,
+   "id": "MmkqTNHGrsw",
+   "titulo": "¿Cómo sabe tu microondas que la puerta está cerrada de verdad?  #Ingeniería #comofunciona",
+   "publicado": "2026-11-27T14:11:41Z",
+   "horas": 22.4,
+   "vistas": 2359,
+   "por_hora": 105,
+   "outlier": 0.2,
+   "dur": 119,
    "tema": null
   },
   {
@@ -1853,39 +1853,25 @@
    "id": "S4OwZitkz-0",
    "titulo": "Por qué un capacitor te da choque aunque esté desconectado",
    "publicado": "2026-11-25T23:00:12Z",
-   "horas": 59.6,
-   "vistas": 6016,
-   "por_hora": 101,
+   "horas": 61.6,
+   "vistas": 6040,
+   "por_hora": 98,
    "outlier": 0.7,
    "dur": 97,
    "tema": null
   },
   {
-   "canal": "APRENDE CON CURIO",
-   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
+   "canal": "Soy Prototipo Cero",
+   "canal_id": "UCjzsyVsj52WG1gw5jIezARg",
    "idioma": "es",
-   "id": "6toBvC6c7cw",
-   "titulo": "El truco de sacudir el pinball para ganar partidas gratis",
-   "publicado": "2026-11-27T20:00:19Z",
-   "horas": 14.6,
-   "vistas": 1256,
-   "por_hora": 86,
-   "outlier": 0.1,
-   "dur": 21,
-   "tema": null
-  },
-  {
-   "canal": "Física Imposible",
-   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
-   "idioma": "es",
-   "id": "svY5jcOza0I",
-   "titulo": "El agujero más hondo del mundo baja 12 kilómetros 🕳️",
-   "publicado": "2026-11-27T16:30:37Z",
-   "horas": 18.1,
-   "vistas": 1475,
-   "por_hora": 81,
-   "outlier": 0.6,
-   "dur": 68,
+   "id": "q581RNCMC_M",
+   "titulo": "El colombiano detrás de Arduino",
+   "publicado": "2026-11-27T22:30:33Z",
+   "horas": 14.1,
+   "vistas": 1295,
+   "por_hora": 92,
+   "outlier": 0.2,
+   "dur": 82,
    "tema": null
   },
   {
@@ -1895,25 +1881,25 @@
    "id": "GMj15BbwNkA",
    "titulo": "Por dentro de un MOTOR DE ARRANQUE ⚙️ | POR DENTRO #shorts",
    "publicado": "2026-11-26T13:00:35Z",
-   "horas": 45.6,
-   "vistas": 3702,
-   "por_hora": 81,
+   "horas": 47.6,
+   "vistas": 3757,
+   "por_hora": 79,
    "outlier": 1.2,
    "dur": 16,
    "tema": null
   },
   {
-   "canal": "Física Imposible",
-   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "canal": "APRENDE CON CURIO",
+   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
    "idioma": "es",
-   "id": "bADJ-8wfuV0",
-   "titulo": "Este cañón pesaba 1.350 toneladas y cada proyectil, 7 💥",
-   "publicado": "2026-11-27T19:30:21Z",
-   "horas": 15.1,
-   "vistas": 1183,
-   "por_hora": 78,
-   "outlier": 0.5,
-   "dur": 66,
+   "id": "6toBvC6c7cw",
+   "titulo": "El truco de sacudir el pinball para ganar partidas gratis",
+   "publicado": "2026-11-27T20:00:19Z",
+   "horas": 16.6,
+   "vistas": 1261,
+   "por_hora": 76,
+   "outlier": 0.1,
+   "dur": 21,
    "tema": null
   },
   {
@@ -1923,10 +1909,10 @@
    "id": "IAA16zU3s5A",
    "titulo": "Why You Shouldn't Squeeze A Blood Blister 😬",
    "publicado": "2026-11-26T21:00:27Z",
-   "horas": 37.6,
-   "vistas": 2916,
-   "por_hora": 77,
-   "outlier": 0.4,
+   "horas": 39.6,
+   "vistas": 2954,
+   "por_hora": 75,
+   "outlier": 0.2,
    "dur": 16,
    "tema": null
   },
@@ -1937,11 +1923,39 @@
    "id": "OwuPNWQ8u6E",
    "titulo": "Why You Shouldn't Detangle From The Roots 😬",
    "publicado": "2026-11-26T14:00:39Z",
-   "horas": 44.6,
-   "vistas": 3403,
-   "por_hora": 76,
-   "outlier": 0.4,
+   "horas": 46.6,
+   "vistas": 3504,
+   "por_hora": 75,
+   "outlier": 0.3,
    "dur": 11,
+   "tema": null
+  },
+  {
+   "canal": "Física Imposible",
+   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "idioma": "es",
+   "id": "svY5jcOza0I",
+   "titulo": "El agujero más hondo del mundo baja 12 kilómetros 🕳️",
+   "publicado": "2026-11-27T16:30:37Z",
+   "horas": 20.1,
+   "vistas": 1477,
+   "por_hora": 73,
+   "outlier": 0.6,
+   "dur": 68,
+   "tema": null
+  },
+  {
+   "canal": "Física Imposible",
+   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "idioma": "es",
+   "id": "bADJ-8wfuV0",
+   "titulo": "Este cañón pesaba 1.350 toneladas y cada proyectil, 7 💥",
+   "publicado": "2026-11-27T19:30:21Z",
+   "horas": 17.1,
+   "vistas": 1198,
+   "por_hora": 70,
+   "outlier": 0.5,
+   "dur": 66,
    "tema": null
   },
   {
@@ -1951,11 +1965,25 @@
    "id": "F-ISjo8nhBA",
    "titulo": "El geólogo que sabía qué rasca y gana tenía premio sin rascarlo",
    "publicado": "2026-11-27T15:30:07Z",
-   "horas": 19.1,
-   "vistas": 1414,
-   "por_hora": 74,
+   "horas": 21.1,
+   "vistas": 1423,
+   "por_hora": 67,
    "outlier": 0.1,
    "dur": 30,
+   "tema": null
+  },
+  {
+   "canal": "APRENDE CON CURIO",
+   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
+   "idioma": "es",
+   "id": "udnodT1dg_8",
+   "titulo": "Por qué la bolsa de patatas viene medio llena de aire",
+   "publicado": "2026-11-26T14:00:26Z",
+   "horas": 46.6,
+   "vistas": 3090,
+   "por_hora": 66,
+   "outlier": 0.1,
+   "dur": 24,
    "tema": null
   },
   {
@@ -1965,9 +1993,9 @@
    "id": "YZ_1F6Bh4VE",
    "titulo": "POR DENTRO de un MARTILLO NEUMÁTICO: ¡Así destroza el hormigón!  #shorts",
    "publicado": "2026-11-27T13:00:39Z",
-   "horas": 21.6,
-   "vistas": 1535,
-   "por_hora": 71,
+   "horas": 23.6,
+   "vistas": 1564,
+   "por_hora": 66,
    "outlier": 0.5,
    "dur": 18,
    "tema": null
@@ -1979,39 +2007,11 @@
    "id": "-2RkJwyNYZQ",
    "titulo": "Este avión de pasajeros crecía hasta 30 centímetros en cada vuelo ✈️",
    "publicado": "2026-11-27T13:30:17Z",
-   "horas": 21.1,
-   "vistas": 1466,
-   "por_hora": 69,
+   "horas": 23.1,
+   "vistas": 1470,
+   "por_hora": 64,
    "outlier": 0.6,
    "dur": 71,
-   "tema": null
-  },
-  {
-   "canal": "APRENDE CON CURIO",
-   "canal_id": "UC_WYpIlUz7VddiQ_AHsb90A",
-   "idioma": "es",
-   "id": "udnodT1dg_8",
-   "titulo": "Por qué la bolsa de patatas viene medio llena de aire",
-   "publicado": "2026-11-26T14:00:26Z",
-   "horas": 44.6,
-   "vistas": 3087,
-   "por_hora": 69,
-   "outlier": 0.1,
-   "dur": 24,
-   "tema": null
-  },
-  {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "qmZnL32X0vA",
-   "titulo": "Never Scratch Your Scalp While Shampooing 😖",
-   "publicado": "2026-11-28T02:00:12Z",
-   "horas": 8.6,
-   "vistas": 574,
-   "por_hora": 67,
-   "outlier": 0.1,
-   "dur": 11,
    "tema": null
   },
   {
@@ -2021,11 +2021,25 @@
    "id": "aThL5xQM_GQ",
    "titulo": "El átomo que arruinó el LED azul durante años",
    "publicado": "2026-11-26T22:00:03Z",
-   "horas": 36.6,
-   "vistas": 2275,
-   "por_hora": 62,
+   "horas": 38.6,
+   "vistas": 2295,
+   "por_hora": 59,
    "outlier": 0.3,
    "dur": 70,
+   "tema": null
+  },
+  {
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "qmZnL32X0vA",
+   "titulo": "Never Scratch Your Scalp While Shampooing 😖",
+   "publicado": "2026-11-28T02:00:12Z",
+   "horas": 10.6,
+   "vistas": 576,
+   "por_hora": 54,
+   "outlier": 0,
+   "dur": 11,
    "tema": null
   },
   {
@@ -2035,25 +2049,11 @@
    "id": "Yc50ntiPSxM",
    "titulo": "El truco del botón escondido para montar gratis en el caballito del súper",
    "publicado": "2026-11-26T20:00:04Z",
-   "horas": 38.6,
-   "vistas": 2154,
-   "por_hora": 56,
+   "horas": 40.6,
+   "vistas": 2156,
+   "por_hora": 53,
    "outlier": 0.1,
    "dur": 22,
-   "tema": null
-  },
-  {
-   "canal": "motion C",
-   "canal_id": "UC5S8KZXsu-34r-6SBm9wQHw",
-   "idioma": "en",
-   "id": "GksCAKTGgcA",
-   "titulo": "How Do F1 Drivers SURVIVE Insane Crashes?! 😱 #f1  #engineering  #science  #shorts",
-   "publicado": "2026-11-27T14:59:35Z",
-   "horas": 19.6,
-   "vistas": 1082,
-   "por_hora": 55,
-   "outlier": 1.1,
-   "dur": 30,
    "tema": null
   },
   {
@@ -2063,25 +2063,25 @@
    "id": "DRD5N8MrbxI",
    "titulo": "Her Broken Wrist Healed Crooked 😳",
    "publicado": "2026-11-27T12:00:38Z",
-   "horas": 22.6,
-   "vistas": 1240,
-   "por_hora": 55,
-   "outlier": 0.2,
+   "horas": 24.6,
+   "vistas": 1245,
+   "por_hora": 51,
+   "outlier": 0.1,
    "dur": 21,
    "tema": null
   },
   {
-   "canal": "Física Imposible",
-   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
-   "idioma": "es",
-   "id": "svI6V6fptQA",
-   "titulo": "Si echas de golpe el hormigón de esta presa, tarda 125 años en enfriarse 🔥",
-   "publicado": "2026-11-27T11:00:08Z",
-   "horas": 23.6,
-   "vistas": 1147,
-   "por_hora": 49,
-   "outlier": 0.5,
-   "dur": 79,
+   "canal": "motion C",
+   "canal_id": "UC5S8KZXsu-34r-6SBm9wQHw",
+   "idioma": "en",
+   "id": "GksCAKTGgcA",
+   "titulo": "How Do F1 Drivers SURVIVE Insane Crashes?! 😱 #f1  #engineering  #science  #shorts",
+   "publicado": "2026-11-27T14:59:35Z",
+   "horas": 21.6,
+   "vistas": 1079,
+   "por_hora": 50,
+   "outlier": 1.1,
+   "dur": 30,
    "tema": null
   },
   {
@@ -2091,9 +2091,9 @@
    "id": "sQiquSPrADc",
    "titulo": "Este caza aterriza en vertical, como un helicóptero 🚁",
    "publicado": "2026-11-27T08:00:06Z",
-   "horas": 26.6,
+   "horas": 28.6,
    "vistas": 1313,
-   "por_hora": 49,
+   "por_hora": 46,
    "outlier": 0.6,
    "dur": 76,
    "tema": null
@@ -2105,11 +2105,25 @@
    "id": "6kFx2XwYiqw",
    "titulo": "Never Peel Hot Glue Off Your Skin 😱",
    "publicado": "2026-11-27T00:00:13Z",
-   "horas": 34.6,
-   "vistas": 1679,
-   "por_hora": 48,
-   "outlier": 0.2,
+   "horas": 36.6,
+   "vistas": 1681,
+   "por_hora": 46,
+   "outlier": 0.1,
    "dur": 13,
+   "tema": null
+  },
+  {
+   "canal": "Física Imposible",
+   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
+   "idioma": "es",
+   "id": "svI6V6fptQA",
+   "titulo": "Si echas de golpe el hormigón de esta presa, tarda 125 años en enfriarse 🔥",
+   "publicado": "2026-11-27T11:00:08Z",
+   "horas": 25.6,
+   "vistas": 1151,
+   "por_hora": 45,
+   "outlier": 0.5,
+   "dur": 79,
    "tema": null
   },
   {
@@ -2119,9 +2133,9 @@
    "id": "YRSsnsdK4Xc",
    "titulo": "El profesor que le ganó 11.000 $ al casino haciendo cuentas",
    "publicado": "2026-11-26T15:30:06Z",
-   "horas": 43.1,
-   "vistas": 2021,
-   "por_hora": 47,
+   "horas": 45.1,
+   "vistas": 2022,
+   "por_hora": 45,
    "outlier": 0.1,
    "dur": 32,
    "tema": null
@@ -2133,10 +2147,10 @@
    "id": "aJtKGU6Ufm0",
    "titulo": "Never Pick Keratosis Pilaris Bumps 😬",
    "publicado": "2026-11-26T04:00:10Z",
-   "horas": 54.6,
+   "horas": 56.6,
    "vistas": 2463,
-   "por_hora": 45,
-   "outlier": 0.3,
+   "por_hora": 43,
+   "outlier": 0.2,
    "dur": 16,
    "tema": null
   },
@@ -2147,10 +2161,10 @@
    "id": "rjaGx8gttPo",
    "titulo": "Never Cram Your Toes Into Narrow Shoes 😖",
    "publicado": "2026-11-27T04:00:39Z",
-   "horas": 30.6,
-   "vistas": 1266,
-   "por_hora": 41,
-   "outlier": 0.2,
+   "horas": 32.6,
+   "vistas": 1270,
+   "por_hora": 39,
+   "outlier": 0.1,
    "dur": 15,
    "tema": null
   },
@@ -2161,10 +2175,10 @@
    "id": "C4ib1B46VLI",
    "titulo": "Never Scratch Athlete's Foot 😖",
    "publicado": "2026-11-26T16:00:35Z",
-   "horas": 42.6,
+   "horas": 44.6,
    "vistas": 1718,
-   "por_hora": 40,
-   "outlier": 0.2,
+   "por_hora": 39,
+   "outlier": 0.1,
    "dur": 15,
    "tema": null
   },
@@ -2175,9 +2189,9 @@
    "id": "EnjAynnblWQ",
    "titulo": "¿Qué ocurre POR DENTRO de un compresor centrífugo industrial? ⚙️ #shorts",
    "publicado": "2026-11-25T13:00:07Z",
-   "horas": 69.6,
-   "vistas": 2719,
-   "por_hora": 39,
+   "horas": 71.6,
+   "vistas": 2727,
+   "por_hora": 38,
    "outlier": 0.9,
    "dur": 18,
    "tema": null
@@ -2189,10 +2203,10 @@
    "id": "FBtrH42ZaUw",
    "titulo": "This Is What Cauterizing Does To Nosebleeds 😨",
    "publicado": "2026-11-26T12:00:36Z",
-   "horas": 46.6,
+   "horas": 48.6,
    "vistas": 1521,
-   "por_hora": 33,
-   "outlier": 0.2,
+   "por_hora": 31,
+   "outlier": 0.1,
    "dur": 15,
    "tema": null
   },
@@ -2203,10 +2217,10 @@
    "id": "RyUurnCtwDM",
    "titulo": "She Popped A Pimple Inside Her Nose 😨",
    "publicado": "2026-11-25T19:00:13Z",
-   "horas": 63.6,
-   "vistas": 2061,
-   "por_hora": 32,
-   "outlier": 0.3,
+   "horas": 65.6,
+   "vistas": 2066,
+   "por_hora": 31,
+   "outlier": 0.1,
    "dur": 21,
    "tema": null
   },
@@ -2217,9 +2231,9 @@
    "id": "5wmulne4WnI",
    "titulo": "Este avión espía vuela a más de 21 kilómetros de altura…",
    "publicado": "2026-11-26T19:30:03Z",
-   "horas": 39.1,
+   "horas": 41.1,
    "vistas": 1105,
-   "por_hora": 28,
+   "por_hora": 27,
    "outlier": 0.5,
    "dur": 73,
    "tema": null
@@ -2231,10 +2245,10 @@
    "id": "AcJEnUI-2rI",
    "titulo": "En 1978 un físico soviético metió la cabeza en el haz de un acelerador de partículas ⚡",
    "publicado": "2026-11-26T13:30:01Z",
-   "horas": 45.1,
-   "vistas": 1258,
-   "por_hora": 28,
-   "outlier": 0.5,
+   "horas": 47.1,
+   "vistas": 1260,
+   "por_hora": 27,
+   "outlier": 0.6,
    "dur": 69,
    "tema": null
   },
@@ -2245,9 +2259,9 @@
    "id": "g7Jwp8OFxGw",
    "titulo": "Why Your Burrito Is Lava Outside and Frozen Inside #shorts",
    "publicado": "2026-11-25T23:07:02Z",
-   "horas": 59.5,
-   "vistas": 1643,
-   "por_hora": 28,
+   "horas": 61.5,
+   "vistas": 1650,
+   "por_hora": 27,
    "outlier": 0.4,
    "dur": 133,
    "tema": null
@@ -2259,8 +2273,8 @@
    "id": "ssxGKLpP318",
    "titulo": "El puente que el viento dobló como si fuera de goma",
    "publicado": "2026-11-26T19:00:13Z",
-   "horas": 39.6,
-   "vistas": 981,
+   "horas": 41.6,
+   "vistas": 1025,
    "por_hora": 25,
    "outlier": 0,
    "dur": 27,
@@ -2270,25 +2284,11 @@
    "canal": "Física Imposible",
    "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
    "idioma": "es",
-   "id": "5IMpG_ktu8I",
-   "titulo": "Este submarino ruso mide 175 metros y aguanta 4 meses bajo el agua sin salir a respirar 🌊",
-   "publicado": "2026-11-25T13:30:16Z",
-   "horas": 69.1,
-   "vistas": 1669,
-   "por_hora": 24,
-   "outlier": 0.7,
-   "dur": 83,
-   "tema": null
-  },
-  {
-   "canal": "Física Imposible",
-   "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
-   "idioma": "es",
    "id": "p900N1RNU0Q",
    "titulo": "En Islandia hay una central eléctrica encima de un volcán",
    "publicado": "2026-11-26T11:00:23Z",
-   "horas": 47.6,
-   "vistas": 1118,
+   "horas": 49.6,
+   "vistas": 1124,
    "por_hora": 23,
    "outlier": 0.5,
    "dur": 70,
@@ -2298,28 +2298,42 @@
    "canal": "Física Imposible",
    "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
    "idioma": "es",
-   "id": "hAWTpuiwTZc",
-   "titulo": "Este tanque pesa 66 toneladas y aun así corre a 67 km/h 💥",
-   "publicado": "2026-11-26T08:00:00Z",
-   "horas": 50.6,
-   "vistas": 1167,
+   "id": "5IMpG_ktu8I",
+   "titulo": "Este submarino ruso mide 175 metros y aguanta 4 meses bajo el agua sin salir a respirar 🌊",
+   "publicado": "2026-11-25T13:30:16Z",
+   "horas": 71.1,
+   "vistas": 1670,
    "por_hora": 23,
-   "outlier": 0.5,
-   "dur": 67,
+   "outlier": 0.7,
+   "dur": 83,
    "tema": null
   },
   {
    "canal": "Física Imposible",
    "canal_id": "UCBpJsN6XvXumxTnhXwJ62RA",
    "idioma": "es",
-   "id": "d9iqLo0L_68",
-   "titulo": "Este barco no navega: lo enchufan a un pueblo del Ártico como un alargador 🔌",
-   "publicado": "2026-11-25T11:00:35Z",
-   "horas": 71.6,
-   "vistas": 1659,
-   "por_hora": 23,
-   "outlier": 0.7,
-   "dur": 65,
+   "id": "hAWTpuiwTZc",
+   "titulo": "Este tanque pesa 66 toneladas y aun así corre a 67 km/h 💥",
+   "publicado": "2026-11-26T08:00:00Z",
+   "horas": 52.6,
+   "vistas": 1167,
+   "por_hora": 22,
+   "outlier": 0.5,
+   "dur": 67,
+   "tema": null
+  },
+  {
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "Izf83TRYbyQ",
+   "titulo": "A Stone Grew Inside His Nose 😱",
+   "publicado": "2026-11-26T00:00:23Z",
+   "horas": 60.6,
+   "vistas": 1253,
+   "por_hora": 21,
+   "outlier": 0.1,
+   "dur": 23,
    "tema": null
   },
   {
@@ -2329,10 +2343,10 @@
    "id": "8hGRIx-nueg",
    "titulo": "Never Scratch Your Eczema 😖",
    "publicado": "2026-11-25T14:00:17Z",
-   "horas": 68.6,
-   "vistas": 1501,
-   "por_hora": 22,
-   "outlier": 0.2,
+   "horas": 70.6,
+   "vistas": 1513,
+   "por_hora": 21,
+   "outlier": 0.1,
    "dur": 15,
    "tema": null
   },
@@ -2343,25 +2357,11 @@
    "id": "iebDpb9Uanc",
    "titulo": "El heladero que ganó 110.000 $ memorizando el tablero de un concurso",
    "publicado": "2026-11-25T14:00:25Z",
-   "horas": 68.6,
+   "horas": 70.6,
    "vistas": 1407,
-   "por_hora": 21,
+   "por_hora": 20,
    "outlier": 0.1,
    "dur": 33,
-   "tema": null
-  },
-  {
-   "canal": "Inner Workings",
-   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
-   "idioma": "en",
-   "id": "Izf83TRYbyQ",
-   "titulo": "A Stone Grew Inside His Nose 😱",
-   "publicado": "2026-11-26T00:00:23Z",
-   "horas": 58.6,
-   "vistas": 1252,
-   "por_hora": 21,
-   "outlier": 0.2,
-   "dur": 23,
    "tema": null
   },
   {
@@ -2371,10 +2371,10 @@
    "id": "ZJAxi_A0EAg",
    "titulo": "This Is What Picking Does To Psoriasis 😳",
    "publicado": "2026-11-25T21:00:36Z",
-   "horas": 61.6,
-   "vistas": 1234,
-   "por_hora": 20,
-   "outlier": 0.2,
+   "horas": 63.6,
+   "vistas": 1235,
+   "por_hora": 19,
+   "outlier": 0.1,
    "dur": 16,
    "tema": null
   },
@@ -2385,9 +2385,9 @@
    "id": "kEvktWsI3Qo",
    "titulo": "¿Por qué un perfume dura más en algunas personas? 🧴 #Perfumes #Ciencia #Curiosidades #SabíasQue",
    "publicado": "2026-11-25T21:00:30Z",
-   "horas": 61.6,
+   "horas": 63.6,
    "vistas": 1028,
-   "por_hora": 17,
+   "por_hora": 16,
    "outlier": 0.9,
    "dur": 51,
    "tema": null
@@ -2399,11 +2399,25 @@
    "id": "rBi7CSSmrQU",
    "titulo": "¿Por qué se te tapan los oídos en un avión? ✈️👂 #Ciencia #Curiosidades #SabíasQue #Aviones",
    "publicado": "2026-11-25T17:00:07Z",
-   "horas": 65.6,
+   "horas": 67.6,
    "vistas": 1029,
-   "por_hora": 16,
+   "por_hora": 15,
    "outlier": 0.9,
    "dur": 52,
+   "tema": null
+  },
+  {
+   "canal": "Inner Workings",
+   "canal_id": "UCNBfZx_e2mr_MxzZ8Nj73Cg",
+   "idioma": "en",
+   "id": "WyOsd3y6uJk",
+   "titulo": "Why You Shouldn't Press Gua Sha Hard 😳",
+   "publicado": "2026-11-28T12:00:26Z",
+   "horas": 0.6,
+   "vistas": 8,
+   "por_hora": 13,
+   "outlier": 0,
+   "dur": 11,
    "tema": null
   },
   {
@@ -2413,7 +2427,7 @@
    "id": "MfraVzuIv-U",
    "titulo": "¿Cómo se jugará la LigaPro 2027? ⚽🇪🇨 #LigaPro #CopaEcuador #Fútbol #Ecuador #playoffs",
    "publicado": "2026-11-25T16:00:06Z",
-   "horas": 66.6,
+   "horas": 68.6,
    "vistas": 584,
    "por_hora": 9,
    "outlier": 0.5,
@@ -2427,8 +2441,8 @@
    "id": "sQmE271P0D4",
    "titulo": "How Do GIANT Rockets Reach SPACE?! 🚀 #engineering  #space  #science  #shorts",
    "publicado": "2026-11-26T14:22:06Z",
-   "horas": 44.3,
-   "vistas": 381,
+   "horas": 46.3,
+   "vistas": 397,
    "por_hora": 9,
    "outlier": 0.4,
    "dur": 31,
@@ -2441,7 +2455,7 @@
    "id": "QNukNLEEqps",
    "titulo": "Why Don't Submarines IMPLODE?! 😱 #engineering  #science  #facts  #shorts",
    "publicado": "2026-11-25T20:23:04Z",
-   "horas": 62.2,
+   "horas": 64.2,
    "vistas": 577,
    "por_hora": 9,
    "outlier": 0.6,
@@ -2455,8 +2469,8 @@
    "id": "OLehWZTSPYM",
    "titulo": "Este avión de los años 50 llevaba un reactor nuclear encendido en la bodega de las bombas ☢️",
    "publicado": "2026-11-25T19:30:06Z",
-   "horas": 63.1,
-   "vistas": 504,
+   "horas": 65.1,
+   "vistas": 505,
    "por_hora": 8,
    "outlier": 0.2,
    "dur": 79,
@@ -2469,8 +2483,8 @@
    "id": "2-WPTJFceIo",
    "titulo": "Bajo el desierto de Arizona hay un pozo con un misil nuclear de 31 metros 🚀",
    "publicado": "2026-11-25T16:30:19Z",
-   "horas": 66.1,
-   "vistas": 523,
+   "horas": 68.1,
+   "vistas": 525,
    "por_hora": 8,
    "outlier": 0.2,
    "dur": 69,
@@ -2483,9 +2497,9 @@
    "id": "cegxE4ruxQI",
    "titulo": "Stop Wearing Hair Ties On Your Wrist 😳",
    "publicado": "2026-11-27T02:00:18Z",
-   "horas": 32.6,
+   "horas": 34.6,
    "vistas": 83,
-   "por_hora": 3,
+   "por_hora": 2,
    "outlier": 0,
    "dur": 16,
    "tema": null
@@ -2499,10 +2513,10 @@
    "id": "WkNiJa0AE2g",
    "titulo": "¿Cómo sabe una máquina si tu moneda es de verdad? 🪙 #ciencia #ingenieria #comofunciona #curiosidades",
    "publicado": "2026-11-21T13:32:16Z",
-   "horas": 165.1,
-   "vistas": 4036065,
-   "por_hora": 24447,
-   "outlier": 418.9,
+   "horas": 167.1,
+   "vistas": 4045309,
+   "por_hora": 24210,
+   "outlier": 373.5,
    "dur": 125,
    "tema": null
   },
@@ -2513,9 +2527,9 @@
    "id": "AYnnf-52fTM",
    "titulo": "How Does a GIANT Ship Anchor Actually Work?! 😱⚓ #shorts   #engineering  #ships  #howitworks",
    "publicado": "2026-11-13T16:52:06Z",
-   "horas": 353.8,
+   "horas": 355.8,
    "vistas": 177598,
-   "por_hora": 502,
+   "por_hora": 499,
    "outlier": 177.4,
    "dur": 26,
    "tema": 20
@@ -2527,10 +2541,10 @@
    "id": "rePkpQVjzb8",
    "titulo": "Los numeritos del anillo de tu taladro no son la velocidad 🪛🔩",
    "publicado": "2026-11-21T21:00:16Z",
-   "horas": 157.6,
-   "vistas": 651121,
-   "por_hora": 4131,
-   "outlier": 147.1,
+   "horas": 159.6,
+   "vistas": 652780,
+   "por_hora": 4089,
+   "outlier": 147,
    "dur": 171,
    "tema": null
   },
@@ -2541,10 +2555,10 @@
    "id": "9liOyLNg3R8",
    "titulo": "Front Load vs Top Load Washer: The Data Picks a Winner #washingmachine #laundry",
    "publicado": "2026-11-19T18:53:06Z",
-   "horas": 207.7,
-   "vistas": 487621,
-   "por_hora": 2347,
-   "outlier": 129.3,
+   "horas": 209.7,
+   "vistas": 488112,
+   "por_hora": 2327,
+   "outlier": 129.4,
    "dur": 88,
    "tema": null
   },
@@ -2555,10 +2569,10 @@
    "id": "7r8zN6gbjdQ",
    "titulo": "¿Qué pasaría si levantaras un edificio de dos kilómetros?",
    "publicado": "2026-11-19T20:01:03Z",
-   "horas": 206.6,
-   "vistas": 2745474,
-   "por_hora": 13288,
-   "outlier": 106,
+   "horas": 208.6,
+   "vistas": 2751722,
+   "por_hora": 13191,
+   "outlier": 106.3,
    "dur": 72,
    "tema": null
   },
@@ -2569,10 +2583,10 @@
    "id": "x62LbH2ZAqo",
    "titulo": "How the Turkey Pop-Up Timer Knows It’s Done",
    "publicado": "2026-11-12T15:35:19Z",
-   "horas": 379,
-   "vistas": 2063128,
-   "por_hora": 5443,
-   "outlier": 102.2,
+   "horas": 381,
+   "vistas": 2068579,
+   "por_hora": 5429,
+   "outlier": 102.4,
    "dur": 53,
    "tema": null
   },
@@ -2583,10 +2597,10 @@
    "id": "NR93iL9RfR4",
    "titulo": "Cómo se hace un cajero automático",
    "publicado": "2026-11-26T15:00:38Z",
-   "horas": 43.6,
-   "vistas": 2281614,
-   "por_hora": 52302,
-   "outlier": 88.1,
+   "horas": 45.6,
+   "vistas": 2285545,
+   "por_hora": 50099,
+   "outlier": 88.3,
    "dur": 68,
    "tema": 1
   },
@@ -2597,10 +2611,10 @@
    "id": "GairzgqSqk8",
    "titulo": "El verdadero motivo por el que tu iPhone deja de cargar #iphone #tecnologia #ingenieria #electrones",
    "publicado": "2026-11-21T06:20:03Z",
-   "horas": 172.3,
-   "vistas": 1536081,
-   "por_hora": 8915,
-   "outlier": 77.1,
+   "horas": 174.3,
+   "vistas": 1538550,
+   "por_hora": 8827,
+   "outlier": 77.2,
    "dur": 61,
    "tema": null
   },
@@ -2611,9 +2625,9 @@
    "id": "pV6ishSQOEM",
    "titulo": "¿Sabias como funcionaba una olla exprés?",
    "publicado": "2026-10-31T14:57:30Z",
-   "horas": 667.7,
-   "vistas": 1944724,
-   "por_hora": 2913,
+   "horas": 669.7,
+   "vistas": 1944727,
+   "por_hora": 2904,
    "outlier": 75.1,
    "dur": 72,
    "tema": 7
@@ -2625,10 +2639,10 @@
    "id": "5IYvcxR_bIo",
    "titulo": "Cuánto pesa GTA 6: ya no cabe en ningún disco",
    "publicado": "2026-11-18T14:00:27Z",
-   "horas": 236.6,
-   "vistas": 1159019,
-   "por_hora": 4898,
-   "outlier": 67.7,
+   "horas": 238.6,
+   "vistas": 1159590,
+   "por_hora": 4859,
+   "outlier": 67.8,
    "dur": 117,
    "tema": null
   },
@@ -2639,9 +2653,9 @@
    "id": "0KDScygVmbo",
    "titulo": "¿Cómo evolucionó la bicicleta? 🚲",
    "publicado": "2026-11-22T16:47:06Z",
-   "horas": 137.8,
-   "vistas": 496249,
-   "por_hora": 3600,
+   "horas": 139.8,
+   "vistas": 496694,
+   "por_hora": 3552,
    "outlier": 66.3,
    "dur": 63,
    "tema": null
@@ -2653,10 +2667,10 @@
    "id": "KoyWbdW5H34",
    "titulo": "Cavitación: el poder destructivo del colapso de burbujas- Ingeniería Detrás del Material",
    "publicado": "2026-11-07T14:00:19Z",
-   "horas": 500.6,
-   "vistas": 1622501,
-   "por_hora": 3241,
-   "outlier": 55,
+   "horas": 502.6,
+   "vistas": 1624172,
+   "por_hora": 3231,
+   "outlier": 55.1,
    "dur": 178,
    "tema": null
   },
@@ -2667,10 +2681,10 @@
    "id": "6kw1sJRsLE0",
    "titulo": "Cómo un vertedero se convierte en parque",
    "publicado": "2026-11-19T10:01:19Z",
-   "horas": 216.6,
-   "vistas": 1393125,
-   "por_hora": 6431,
-   "outlier": 53.8,
+   "horas": 218.6,
+   "vistas": 1402038,
+   "por_hora": 6413,
+   "outlier": 54.1,
    "dur": 81,
    "tema": null
   },
@@ -2681,9 +2695,9 @@
    "id": "-u1smoCkjNI",
    "titulo": "Le atravesó la cabeza el haz de un acelerador. ¿Cómo sobrevivió?",
    "publicado": "2026-11-11T16:56:03Z",
-   "horas": 401.7,
-   "vistas": 2546038,
-   "por_hora": 6338,
+   "horas": 403.7,
+   "vistas": 2548874,
+   "por_hora": 6314,
    "outlier": 53.4,
    "dur": 152,
    "tema": null
@@ -2695,10 +2709,10 @@
    "id": "t1TLrS8jXPc",
    "titulo": "Una casa que se esconde bajo tierra de los tornados",
    "publicado": "2026-11-14T20:00:56Z",
-   "horas": 326.6,
-   "vistas": 1035836,
-   "por_hora": 3171,
-   "outlier": 40,
+   "horas": 328.6,
+   "vistas": 1037894,
+   "por_hora": 3158,
+   "outlier": 40.1,
    "dur": 75,
    "tema": null
   },
@@ -2709,9 +2723,9 @@
    "id": "IP7Ks7PzOvk",
    "titulo": "How A Wankel Rotary Engine Works⚙️ #physics #automobile #engineering #pixelart #engineeringexplained",
    "publicado": "2026-11-05T19:32:26Z",
-   "horas": 543.1,
-   "vistas": 3010692,
-   "por_hora": 5544,
+   "horas": 545.1,
+   "vistas": 3015912,
+   "por_hora": 5533,
    "outlier": 30.6,
    "dur": 36,
    "tema": null
@@ -2723,9 +2737,9 @@
    "id": "jMxZhGPFudk",
    "titulo": "Este barco se hunde a propósito para ponerse de pie",
    "publicado": "2026-10-31T12:00:36Z",
-   "horas": 670.6,
-   "vistas": 199042,
-   "por_hora": 297,
+   "horas": 672.6,
+   "vistas": 199242,
+   "por_hora": 296,
    "outlier": 30.3,
    "dur": 39,
    "tema": null
@@ -2737,10 +2751,10 @@
    "id": "rxgFOMPCILc",
    "titulo": "POR DENTRO de un GATO HIDRÁULICO: ¿Cómo levanta TONELADAS? #shorts",
    "publicado": "2026-11-24T13:00:32Z",
-   "horas": 93.6,
-   "vistas": 95869,
-   "por_hora": 1024,
-   "outlier": 30.1,
+   "horas": 95.6,
+   "vistas": 96433,
+   "por_hora": 1008,
+   "outlier": 30.3,
    "dur": 16,
    "tema": 5
   },
@@ -2751,9 +2765,9 @@
    "id": "BsYfC6eMczM",
    "titulo": "Why Drilling a Safe Locks It Forever",
    "publicado": "2026-10-30T11:17:10Z",
-   "horas": 695.3,
+   "horas": 697.3,
    "vistas": 217333,
-   "por_hora": 313,
+   "por_hora": 312,
    "outlier": 30.1,
    "dur": 46,
    "tema": null
@@ -2765,9 +2779,9 @@
    "id": "Cxg7r-ic8D0",
    "titulo": "Your Dishwasher Uses Less Water Than Your Sink #shorts #howitworks",
    "publicado": "2026-11-18T20:00:24Z",
-   "horas": 230.6,
-   "vistas": 110846,
-   "por_hora": 481,
+   "horas": 232.6,
+   "vistas": 110877,
+   "por_hora": 477,
    "outlier": 29.4,
    "dur": 119,
    "tema": null
@@ -2779,9 +2793,9 @@
    "id": "czFgv1cXNQk",
    "titulo": "How One Tiny Pebble Changed Skateboards Wheels Forever",
    "publicado": "2026-11-08T18:22:12Z",
-   "horas": 472.3,
-   "vistas": 468423,
-   "por_hora": 992,
+   "horas": 474.3,
+   "vistas": 468571,
+   "por_hora": 988,
    "outlier": 23.2,
    "dur": 47,
    "tema": null
@@ -2793,9 +2807,9 @@
    "id": "17ajUZriAEU",
    "titulo": "La bomba de hidrógeno: 700 veces Hiroshima… ¿qué la hace tan fuerte? 💥",
    "publicado": "2026-11-14T14:21:25Z",
-   "horas": 332.3,
-   "vistas": 1071865,
-   "por_hora": 3226,
+   "horas": 334.3,
+   "vistas": 1073369,
+   "por_hora": 3211,
    "outlier": 22.5,
    "dur": 134,
    "tema": null
@@ -2807,9 +2821,9 @@
    "id": "lv4_U42Y694",
    "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
    "publicado": "2026-11-25T16:07:57Z",
-   "horas": 66.5,
-   "vistas": 153954,
-   "por_hora": 2315,
+   "horas": 68.5,
+   "vistas": 154352,
+   "por_hora": 2253,
    "outlier": 20.6,
    "dur": 62,
    "tema": 10
@@ -2821,9 +2835,9 @@
    "id": "QcaRdViUXX0",
    "titulo": "Your Washing Machine Settings, Explained Simply   #washingmachine #laundry #laundrytips #howitworks",
    "publicado": "2026-11-21T16:47:41Z",
-   "horas": 161.8,
-   "vistas": 69634,
-   "por_hora": 430,
+   "horas": 163.8,
+   "vistas": 69669,
+   "por_hora": 425,
    "outlier": 18.5,
    "dur": 89,
    "tema": 11
@@ -2835,10 +2849,10 @@
    "id": "SZQJ02RoKHU",
    "titulo": "¿Qué pasa si viajas al 99,9999 % de la velocidad de la luz?",
    "publicado": "2026-11-24T18:44:27Z",
-   "horas": 87.9,
-   "vistas": 678215,
-   "por_hora": 7716,
-   "outlier": 14.2,
+   "horas": 89.9,
+   "vistas": 681696,
+   "por_hora": 7584,
+   "outlier": 14.3,
    "dur": 171,
    "tema": null
   },
@@ -2849,10 +2863,10 @@
    "id": "y8NhCOpOq_M",
    "titulo": "Lo que nunca debes meter en el puerto de carga de tu móvil #tecnologia #ingenieria #curiosidades",
    "publicado": "2026-11-23T18:16:13Z",
-   "horas": 112.4,
-   "vistas": 269589,
-   "por_hora": 2399,
-   "outlier": 13.5,
+   "horas": 114.4,
+   "vistas": 270374,
+   "por_hora": 2364,
+   "outlier": 13.6,
    "dur": 70,
    "tema": null
   },
@@ -2863,9 +2877,9 @@
    "id": "QM_1b7Hkn6w",
    "titulo": "¿Qué ocurre DENTRO de una PISTOLA DE IMPACTO? 😱⚙️ #shorts",
    "publicado": "2026-11-22T13:30:10Z",
-   "horas": 141.1,
-   "vistas": 40635,
-   "por_hora": 288,
+   "horas": 143.1,
+   "vistas": 40662,
+   "por_hora": 284,
    "outlier": 12.8,
    "dur": 16,
    "tema": null
@@ -2877,9 +2891,9 @@
    "id": "LOuAaJliQO8",
    "titulo": "HOW A RADIAL ENGINE WORKS ⚙️✈️ #engineering #physics #automobile #marinediesel #pixelart",
    "publicado": "2026-11-19T15:30:15Z",
-   "horas": 211.1,
-   "vistas": 1250897,
-   "por_hora": 5925,
+   "horas": 213.1,
+   "vistas": 1255756,
+   "por_hora": 5892,
    "outlier": 12.7,
    "dur": 25,
    "tema": null
@@ -2891,10 +2905,10 @@
    "id": "-mJrCxFvhYw",
    "titulo": "Lo que te pone rojos los ojos en la alberca no es el cloro: es pipí 🏊",
    "publicado": "2026-11-27T00:00:00Z",
-   "horas": 34.6,
-   "vistas": 530718,
-   "por_hora": 15323,
-   "outlier": 11.9,
+   "horas": 36.6,
+   "vistas": 532999,
+   "por_hora": 14550,
+   "outlier": 12,
    "dur": 114,
    "tema": null
   },
@@ -2905,10 +2919,10 @@
    "id": "KAAfaw5-8ZM",
    "titulo": "¿Cómo sabe la máquina que tu snack ha caído?  #Ingeniería #curiosidades  #comofunciona",
    "publicado": "2026-11-22T13:26:52Z",
-   "horas": 141.2,
-   "vistas": 109277,
-   "por_hora": 774,
-   "outlier": 11.3,
+   "horas": 143.2,
+   "vistas": 109488,
+   "por_hora": 765,
+   "outlier": 10.1,
    "dur": 125,
    "tema": null
   },
@@ -2919,10 +2933,10 @@
    "id": "A77sShlX_OE",
    "titulo": "What Happens If You Take the U-Bend Off Your Sink?",
    "publicado": "2026-11-27T01:29:18Z",
-   "horas": 33.1,
+   "horas": 35.1,
    "vistas": 96930,
-   "por_hora": 2924,
-   "outlier": 9.9,
+   "por_hora": 2758,
+   "outlier": 9.8,
    "dur": 28,
    "tema": null
   },
@@ -2933,7 +2947,7 @@
    "id": "XfG4aWqtuAM",
    "titulo": "Las rayas de los aviones NO son humo ✈️",
    "publicado": "2026-11-07T13:00:06Z",
-   "horas": 501.6,
+   "horas": 503.6,
    "vistas": 20497,
    "por_hora": 41,
    "outlier": 9.2,
@@ -2947,9 +2961,9 @@
    "id": "ZJLIAJU61p8",
    "titulo": "How a 2 Stroke Engine Works⚙️ #engineering #automobile #pixelart #engineeringexplained #physics",
    "publicado": "2026-11-16T20:30:25Z",
-   "horas": 278.1,
-   "vistas": 868034,
-   "por_hora": 3121,
+   "horas": 280.1,
+   "vistas": 870334,
+   "por_hora": 3107,
    "outlier": 8.8,
    "dur": 36,
    "tema": null
@@ -2961,7 +2975,7 @@
    "id": "OALuJAP493o",
    "titulo": "Por qué la punta del ala está doblada ✈️",
    "publicado": "2026-11-07T19:00:01Z",
-   "horas": 495.6,
+   "horas": 497.6,
    "vistas": 18838,
    "por_hora": 38,
    "outlier": 8.4,
@@ -2975,9 +2989,9 @@
    "id": "qKlNUmIbupQ",
    "titulo": "Al barco que atascó el canal de Suez no lo sacaron los remolcadores: lo sacó la Luna",
    "publicado": "2026-10-30T12:00:33Z",
-   "horas": 694.6,
+   "horas": 696.6,
    "vistas": 53929,
-   "por_hora": 78,
+   "por_hora": 77,
    "outlier": 8.2,
    "dur": 49,
    "tema": null
@@ -2989,9 +3003,9 @@
    "id": "X3rN-jnu7wI",
    "titulo": "¿Cómo sabe tu chapa cuál es tu llave? 🔑",
    "publicado": "2026-11-14T02:00:11Z",
-   "horas": 344.6,
-   "vistas": 953628,
-   "por_hora": 2767,
+   "horas": 346.6,
+   "vistas": 953954,
+   "por_hora": 2752,
    "outlier": 7.9,
    "dur": 101,
    "tema": null
@@ -3003,7 +3017,7 @@
    "id": "lGZPFAs8Y0Y",
    "titulo": "Por qué casi todos los aviones son blancos ✈️",
    "publicado": "2026-11-19T13:00:22Z",
-   "horas": 213.6,
+   "horas": 215.6,
    "vistas": 17591,
    "por_hora": 82,
    "outlier": 7.9,
@@ -3017,9 +3031,9 @@
    "id": "R0xm0xP56Bg",
    "titulo": "El truco de la arandela que engañaba a las máquinas expendedoras",
    "publicado": "2026-11-22T14:00:00Z",
-   "horas": 140.6,
-   "vistas": 192363,
-   "por_hora": 1368,
+   "horas": 142.6,
+   "vistas": 192578,
+   "por_hora": 1350,
    "outlier": 7.9,
    "dur": 21,
    "tema": null
@@ -3031,9 +3045,9 @@
    "id": "heULwAmLJqU",
    "titulo": "What Happens If You Connect Too Many Christmas Lights?",
    "publicado": "2026-11-21T19:22:24Z",
-   "horas": 159.3,
-   "vistas": 76175,
-   "por_hora": 478,
+   "horas": 161.3,
+   "vistas": 76440,
+   "por_hora": 474,
    "outlier": 7.8,
    "dur": 26,
    "tema": 15
@@ -3045,7 +3059,7 @@
    "id": "RkCFfW9zQVg",
    "titulo": "Por qué el avión más grande lleva 22 ruedas 🛞",
    "publicado": "2026-11-08T19:00:05Z",
-   "horas": 471.6,
+   "horas": 473.6,
    "vistas": 17117,
    "por_hora": 36,
    "outlier": 7.7,
@@ -3059,7 +3073,7 @@
    "id": "dQZ9KtAtRaQ",
    "t": "Esas ranuritas en la rosca de tu Coca NO son de adorno",
    "p": "2026-11-27",
-   "v": 278300,
+   "v": 294561,
    "o": 0.5
   },
   {
@@ -3067,23 +3081,23 @@
    "id": "AJ5Z1WLFzN4",
    "t": "Los primeros aviones de caza le disparaban a su propia hélice",
    "p": "2026-11-27",
-   "v": 144288,
-   "o": 0.2
+   "v": 160494,
+   "o": 0.3
   },
   {
    "c": 0,
    "id": "eRBvIPQj6e8",
    "t": "Si tienes dos gatos, su casita necesita dos agujeros",
    "p": "2026-11-27",
-   "v": 87453,
-   "o": 0.1
+   "v": 89438,
+   "o": 0.2
   },
   {
    "c": 0,
    "id": "5lJSUJtLBPU",
    "t": "La casa del perrito de la pradera tiene aire acondicionado",
    "p": "2026-11-27",
-   "v": 273046,
+   "v": 285882,
    "o": 0.5
   },
   {
@@ -3091,7 +3105,7 @@
    "id": "1WvQMwuEmpk",
    "t": "Si a tu máquina de coser se le enreda el hilo abajo de la tela, el problema está arriba",
    "p": "2026-11-26",
-   "v": 250612,
+   "v": 251725,
    "o": 0.4
   },
   {
@@ -3099,7 +3113,7 @@
    "id": "8eZ7U9VTTZg",
    "t": "La campanita de la máquina de escribir suena antes de tiempo, y es a propósito",
    "p": "2026-11-26",
-   "v": 200067,
+   "v": 200891,
    "o": 0.3
   },
   {
@@ -3107,7 +3121,7 @@
    "id": "3bjv2sl0KHo",
    "t": "Nunca le quites los hulitos a la rejilla de tu freidora de aire",
    "p": "2026-11-26",
-   "v": 105372,
+   "v": 105787,
    "o": 0.2
   },
   {
@@ -3115,7 +3129,7 @@
    "id": "kXkoVqitTCc",
    "t": "A veces el arco del aeropuerto te pita a proposito",
    "p": "2026-11-26",
-   "v": 423847,
+   "v": 429559,
    "o": 0.7
   },
   {
@@ -3123,7 +3137,7 @@
    "id": "HgXb_PX5jpc",
    "t": "Ese golpeteo de la resonancia magnética no es un motor: son tres bobinas que el imán sacude",
    "p": "2026-11-24",
-   "v": 540148,
+   "v": 541876,
    "o": 0.9
   },
   {
@@ -3131,7 +3145,7 @@
    "id": "5AKHlB52s6g",
    "t": "Ese pedal de en medio del piano NO está de adorno",
    "p": "2026-11-23",
-   "v": 415305,
+   "v": 415709,
    "o": 0.7
   },
   {
@@ -3139,7 +3153,7 @@
    "id": "cef3VDXNQ5w",
    "t": "Si este vidrio se rompe, tu caja fuerte ya no abre ni con la combinación",
    "p": "2026-11-22",
-   "v": 564324,
+   "v": 565363,
    "o": 1
   },
   {
@@ -3147,7 +3161,7 @@
    "id": "_Ny6PRSikM4",
    "t": "Las tres vueltas a la derecha del candado no son de adorno",
    "p": "2026-11-21",
-   "v": 313049,
+   "v": 313330,
    "o": 0.5
   },
   {
@@ -3155,7 +3169,7 @@
    "id": "YfbJeSIz5TE",
    "t": "En un cuarto chico, la cama en medio es el peor lugar donde la puedes poner",
    "p": "2026-11-20",
-   "v": 1576971,
+   "v": 1578883,
    "o": 2.7
   },
   {
@@ -3163,7 +3177,7 @@
    "id": "-6URN-kqrKI",
    "t": "Así se hace un travesaño",
    "p": "2026-11-19",
-   "v": 2032064,
+   "v": 2033347,
    "o": 3.4
   },
   {
@@ -3171,7 +3185,7 @@
    "id": "xmiWBElYwUk",
    "t": "¿Para qué le ponen una gota de aceite a la lente más fuerte del microscopio?",
    "p": "2026-11-18",
-   "v": 331783,
+   "v": 331965,
    "o": 0.6
   },
   {
@@ -3179,7 +3193,7 @@
    "id": "HpWEPfD4NE4",
    "t": "Para qué es el cinchito de plástico de tu extintor. Ojo: si está ROTO, no le creas a la aguja verde",
    "p": "2026-11-18",
-   "v": 214542,
+   "v": 214592,
    "o": 0.4
   },
   {
@@ -3187,7 +3201,7 @@
    "id": "Ip9vQS_h1zQ",
    "t": "El telescopio chiquito que va encima del telescopio no está de adorno",
    "p": "2026-11-18",
-   "v": 333635,
+   "v": 333720,
    "o": 0.6
   },
   {
@@ -3195,7 +3209,7 @@
    "id": "t4ZtpJqcDlM",
    "t": "Lo que tu celular hace en un segundo, a ti te tomaría un millón de años",
    "p": "2026-11-16",
-   "v": 472940,
+   "v": 473032,
    "o": 0.8
   },
   {
@@ -3203,7 +3217,7 @@
    "id": "3mFFqeG2WI0",
    "t": "Todas las cámaras de la historia son la misma caja oscura",
    "p": "2026-11-16",
-   "v": 614020,
+   "v": 614366,
    "o": 1
   },
   {
@@ -3211,7 +3225,7 @@
    "id": "3bFEEYN9kPs",
    "t": "Esta avioneta va más lento que un tren bala",
    "p": "2026-11-16",
-   "v": 633092,
+   "v": 633152,
    "o": 1.1
   },
   {
@@ -3219,7 +3233,7 @@
    "id": "Xvl5GXZOksc",
    "t": "Esa ventanita del tubo de tu estufa NO está de adorno",
    "p": "2026-11-16",
-   "v": 172034,
+   "v": 172067,
    "o": 0.3
   },
   {
@@ -3227,7 +3241,7 @@
    "id": "H92DXHdXIYg",
    "t": "Ese triángulo con flecha de una casita de juegos NO es de adorno",
    "p": "2026-11-14",
-   "v": 715764,
+   "v": 715789,
    "o": 1.2
   },
   {
@@ -3235,7 +3249,7 @@
    "id": "IhJFmAr_5Vc",
    "t": "Esas tablitas en diagonal de arriba de un columpio NO están de adorno",
    "p": "2026-11-14",
-   "v": 2115842,
+   "v": 2116578,
    "o": 3.6
   },
   {
@@ -3243,7 +3257,7 @@
    "id": "bERsipZYp5w",
    "t": "De una botella de refresco al Starship, todos los cohetes hacen lo mismo",
    "p": "2026-11-14",
-   "v": 91106,
+   "v": 91118,
    "o": 0.2
   },
   {
@@ -3251,7 +3265,7 @@
    "id": "JCyh_kNEBFw",
    "t": "Llevas adentro un tubo tres veces más largo que tú",
    "p": "2026-11-14",
-   "v": 867860,
+   "v": 868270,
    "o": 1.5
   },
   {
@@ -3259,7 +3273,7 @@
    "id": "bcohuzpyOTo",
    "t": "Esa lucecita que parpadea en tu medidor de luz NO está de adorno",
    "p": "2026-11-14",
-   "v": 924797,
+   "v": 925130,
    "o": 1.6
   },
   {
@@ -3267,7 +3281,7 @@
    "id": "RDH_0mBKVg8",
    "t": "La consola más potente casi nunca gana",
    "p": "2026-11-13",
-   "v": 4100289,
+   "v": 4103659,
    "o": 7
   },
   {
@@ -3283,7 +3297,7 @@
    "id": "lVdavCp-iAo",
    "t": "Esa varilla larga del arco olímpico NO está de adorno",
    "p": "2026-11-13",
-   "v": 1433415,
+   "v": 1435028,
    "o": 2.4
   },
   {
@@ -3291,7 +3305,7 @@
    "id": "vx1uWaemfN8",
    "t": "Esos tubos de vidrio de tu calentador solar no son tubos: son termos",
    "p": "2026-11-13",
-   "v": 1551340,
+   "v": 1551496,
    "o": 2.6
   },
   {
@@ -3299,7 +3313,7 @@
    "id": "5x4WVJ-Gfww",
    "t": "¿Cómo un gas helado hace correr tu carro a lo wey? ❄️🚗",
    "p": "2026-11-26",
-   "v": 113411,
+   "v": 113656,
    "o": 0.9
   },
   {
@@ -3307,7 +3321,7 @@
    "id": "5FJ5cXclX_s",
    "t": "¿Qué lo detiene de caerse a lo wey? 🚗😱",
    "p": "2026-11-26",
-   "v": 76157,
+   "v": 76361,
    "o": 0.6
   },
   {
@@ -3315,7 +3329,7 @@
    "id": "MLhVVzMjXJw",
    "t": "¿Qué es eso que sale del cofre a lo wey? 🏎️💨",
    "p": "2026-11-25",
-   "v": 136077,
+   "v": 136236,
    "o": 1.1
   },
   {
@@ -3323,7 +3337,7 @@
    "id": "lvK9N43AMY4",
    "t": "¿Por qué no debes andar en reserva a lo wey? ⛽🚗",
    "p": "2026-11-24",
-   "v": 76620,
+   "v": 76665,
    "o": 0.6
   },
   {
@@ -3331,7 +3345,7 @@
    "id": "haEM4AgLQFo",
    "t": "¿Qué esconden tus limpiadores a lo wey? 🌧️🚗",
    "p": "2026-11-23",
-   "v": 193785,
+   "v": 194027,
    "o": 1.6
   },
   {
@@ -3339,7 +3353,7 @@
    "id": "0kRv3tWM7GQ",
    "t": "¿Cómo frena un tráiler de 40 toneladas a lo wey? 🚛💨",
    "p": "2026-11-22",
-   "v": 49955,
+   "v": 49985,
    "o": 0.4
   },
   {
@@ -3347,7 +3361,7 @@
    "id": "ji7ReSt1vwo",
    "t": "¿Por qué tiembla tu pedal cuando frenas a lo wey? 🚗🛑",
    "p": "2026-11-21",
-   "v": 29991,
+   "v": 29998,
    "o": 0.2
   },
   {
@@ -3355,7 +3369,7 @@
    "id": "K2gS-rdyHAc",
    "t": "¿Por qué tu automático camina solo a lo wey? 🚗⚙️",
    "p": "2026-11-20",
-   "v": 57709,
+   "v": 57737,
    "o": 0.5
   },
   {
@@ -3363,7 +3377,7 @@
    "id": "aDSiTnXme9I",
    "t": "¿Qué pasa dentro del motor a lo wey? 🚗🔥",
    "p": "2026-11-19",
-   "v": 109459,
+   "v": 109482,
    "o": 0.9
   },
   {
@@ -3371,7 +3385,7 @@
    "id": "vbcBwss69ac",
    "t": "¿Por qué tu carro truena como cohete a lo wey? 🚗💥",
    "p": "2026-11-19",
-   "v": 195165,
+   "v": 195204,
    "o": 1.6
   },
   {
@@ -3379,7 +3393,7 @@
    "id": "Q1HTvLgxT5M",
    "t": "¿Por qué tu carro se jala de lado a lo wey? 🚗🔧",
    "p": "2026-11-18",
-   "v": 91969,
+   "v": 92027,
    "o": 0.8
   },
   {
@@ -3387,7 +3401,7 @@
    "id": "zCkgF9Z7bdw",
    "t": "¿Cómo sabe tu carro que chocaste a lo wey? 💥🚗",
    "p": "2026-11-17",
-   "v": 300861,
+   "v": 300968,
    "o": 2.5
   },
   {
@@ -3395,7 +3409,7 @@
    "id": "d_5rV-QYS8o",
    "t": "¿Por qué tu carro brinca a lo wey? 🚙💥",
    "p": "2026-11-16",
-   "v": 262611,
+   "v": 262759,
    "o": 2.2
   },
   {
@@ -3403,7 +3417,7 @@
    "id": "KPlitPhb_sY",
    "t": "¿Cómo el humo hace correr tu carro a lo wey? 🚗💨",
    "p": "2026-11-15",
-   "v": 756042,
+   "v": 756260,
    "o": 6.3
   },
   {
@@ -3411,7 +3425,7 @@
    "id": "QKFc86ByIQE",
    "t": "¿Por qué tu 4x4 brinca a lo wey? 🛻⚙️",
    "p": "2026-11-15",
-   "v": 228194,
+   "v": 228367,
    "o": 1.9
   },
   {
@@ -3419,7 +3433,7 @@
    "id": "Dr--YFxvymg",
    "t": "¿Por qué tu CVT se muere a lo wey? ⚙️🚗",
    "p": "2026-11-14",
-   "v": 37663,
+   "v": 37676,
    "o": 0.3
   },
   {
@@ -3427,7 +3441,7 @@
    "id": "Yr3UUXYmXqA",
    "t": "¿Por qué tu carro chilla en reversa? ⚙️🚗",
    "p": "2026-11-14",
-   "v": 97854,
+   "v": 97878,
    "o": 0.8
   },
   {
@@ -3435,7 +3449,7 @@
    "id": "6pvAO5B1rZ8",
    "t": "¿Cómo funciona un portón eléctrico? 🔥",
    "p": "2026-11-14",
-   "v": 534437,
+   "v": 534550,
    "o": 4.4
   },
   {
@@ -3443,7 +3457,7 @@
    "id": "X3rN-jnu7wI",
    "t": "¿Cómo sabe tu chapa cuál es tu llave? 🔑",
    "p": "2026-11-14",
-   "v": 953628,
+   "v": 953954,
    "o": 7.9
   },
   {
@@ -3451,7 +3465,7 @@
    "id": "EfBHmYEcFp8",
    "t": "¿Por qué tu carro tira agua a lo wey? 💧🚗",
    "p": "2026-11-14",
-   "v": 28769,
+   "v": 28771,
    "o": 0.2
   },
   {
@@ -3459,7 +3473,7 @@
    "id": "m5usYvS8r7U",
    "t": "¿Para qué es la bola de las camionetas? 🛻",
    "p": "2026-11-13",
-   "v": 106154,
+   "v": 106161,
    "o": 0.9
   },
   {
@@ -3467,7 +3481,7 @@
    "id": "79BTzWzTf8s",
    "t": "¿Por qué hay que pasarle corriente a tu carro? 🔋🚗",
    "p": "2026-11-13",
-   "v": 144367,
+   "v": 144385,
    "o": 1.2
   },
   {
@@ -3475,7 +3489,7 @@
    "id": "vcopHqCnGVg",
    "t": "¿Por qué tu moto no tiene radiador? 🏍️",
    "p": "2026-11-12",
-   "v": 223474,
+   "v": 223511,
    "o": 1.9
   },
   {
@@ -3491,7 +3505,7 @@
    "id": "H_AE2_mSXZc",
    "t": "¿Cómo funciona una mortálika? 🏍️",
    "p": "2026-11-12",
-   "v": 880713,
+   "v": 881180,
    "o": 7.3
   },
   {
@@ -3499,7 +3513,7 @@
    "id": "bBh_9Kf-NSk",
    "t": "¿Qué significa este foquito rojo? 🛢️🚗",
    "p": "2026-11-11",
-   "v": 120348,
+   "v": 120354,
    "o": 1
   },
   {
@@ -3507,7 +3521,7 @@
    "id": "P817QtqzuoI",
    "t": "¿Por qué se traban las llantas? Construimos los frenos de un carro 🚗",
    "p": "2026-11-10",
-   "v": 457719,
+   "v": 457758,
    "o": 3.8
   },
   {
@@ -3515,7 +3529,7 @@
    "id": "JConmyWWyR4",
    "t": "¿Por qué nunca debes abrir el tapón del radiador en caliente? 🚗",
    "p": "2026-11-10",
-   "v": 248418,
+   "v": 248471,
    "o": 2.1
   },
   {
@@ -3539,7 +3553,7 @@
    "id": "jzyIRsBpTaA",
    "t": "¿Qué pasaría si nunca volvieras a sentir dolor? 🤕⚡",
    "p": "2026-11-27",
-   "v": 42675,
+   "v": 43581,
    "o": 0
   },
   {
@@ -3547,7 +3561,7 @@
    "id": "eVE1Sih3SaE",
    "t": "Las suricatas les dan clases a sus crías… con escorpiones 🦂",
    "p": "2026-11-27",
-   "v": 227746,
+   "v": 241016,
    "o": 0.2
   },
   {
@@ -3555,7 +3569,7 @@
    "id": "duYqsmvZyFQ",
    "t": "Tu pingüino NO necesita hielo 🐧🧊",
    "p": "2026-11-27",
-   "v": 422012,
+   "v": 451875,
    "o": 0.4
   },
   {
@@ -3563,15 +3577,15 @@
    "id": "O_U6txhEpn0",
    "t": "Tu granja de hormigas NO necesita muchas hormigas: necesita una 👑🐜",
    "p": "2026-11-27",
-   "v": 1654332,
-   "o": 1.6
+   "v": 1754422,
+   "o": 1.7
   },
   {
    "c": 2,
    "id": "0xJga0OD-sw",
    "t": "La canasta del globo aerostático NO es de mimbre por tradición 🎈",
    "p": "2026-11-27",
-   "v": 54753,
+   "v": 55048,
    "o": 0.1
   },
   {
@@ -3579,7 +3593,7 @@
    "id": "s92M-lf0-ac",
    "t": "La nutria marina duerme amarrada… a un bosque 🦦🌊",
    "p": "2026-11-26",
-   "v": 1911681,
+   "v": 1948853,
    "o": 1.8
   },
   {
@@ -3587,7 +3601,7 @@
    "id": "itIyc-gmrQM",
    "t": "La caja de tus gatitos NO va en medio de la sala 🐱",
    "p": "2026-11-26",
-   "v": 2733014,
+   "v": 2734352,
    "o": 2.6
   },
   {
@@ -3595,7 +3609,7 @@
    "id": "-jZiEP8E_Cw",
    "t": "Quedarte quieto NO te esconde de tu T-Rex 🦖",
    "p": "2026-11-26",
-   "v": 2251874,
+   "v": 2253922,
    "o": 2.1
   },
   {
@@ -3603,7 +3617,7 @@
    "id": "Z8qJ4PkuCFU",
    "t": "Si ves a alguien ahogándose, lo peor que puedes hacer es tirarte a salvarlo 🛟",
    "p": "2026-11-26",
-   "v": 220983,
+   "v": 222495,
    "o": 0.2
   },
   {
@@ -3611,7 +3625,7 @@
    "id": "2ykuC97SjEo",
    "t": "Debajo del paño de la mesa de billar NO hay madera 🎱",
    "p": "2026-11-26",
-   "v": 772188,
+   "v": 773847,
    "o": 0.7
   },
   {
@@ -3619,7 +3633,7 @@
    "id": "JXB6i00Ccdc",
    "t": "Lo más importante de la casa de tu humano NO es un mueble 🧍🏠",
    "p": "2026-11-25",
-   "v": 1735442,
+   "v": 1736293,
    "o": 1.6
   },
   {
@@ -3627,7 +3641,7 @@
    "id": "Htjyw6faLt0",
    "t": "Tu pato NO necesita un estanque 🦆",
    "p": "2026-11-25",
-   "v": 2720703,
+   "v": 2728168,
    "o": 2.6
   },
   {
@@ -3635,7 +3649,7 @@
    "id": "vOlvqTEF11k",
    "t": "Si un cable de luz cae sobre tu coche, lo peor que puedes hacer es bajarte ⚡",
    "p": "2026-11-25",
-   "v": 877935,
+   "v": 878886,
    "o": 0.8
   },
   {
@@ -3643,7 +3657,7 @@
    "id": "NPZa0q3pOyU",
    "t": "Bañar a tu hurón NO le quita el olor 🛁",
    "p": "2026-11-25",
-   "v": 1751233,
+   "v": 1756976,
    "o": 1.7
   },
   {
@@ -3651,7 +3665,7 @@
    "id": "pgbzz3rmxfI",
    "t": "Tu chinchilla NO se baña con agua 🐭",
    "p": "2026-11-24",
-   "v": 1477207,
+   "v": 1479425,
    "o": 1.4
   },
   {
@@ -3659,7 +3673,7 @@
    "id": "77V1U7mx46I",
    "t": "El plato de agua de tu rana NO es para que beba 🐸",
    "p": "2026-11-24",
-   "v": 296090,
+   "v": 296517,
    "o": 0.3
   },
   {
@@ -3667,7 +3681,7 @@
    "id": "PYne6FKy5Lk",
    "t": "Si se te prende el aceite del sartén, lo peor que puedes hacer es echarle agua 🔥",
    "p": "2026-11-24",
-   "v": 72531,
+   "v": 72634,
    "o": 0.1
   },
   {
@@ -3675,7 +3689,7 @@
    "id": "DdY-_UbpXAo",
    "t": "Esa barra en la caja de los cachorros NO es para sentarse 🐶",
    "p": "2026-11-23",
-   "v": 7083501,
+   "v": 7106013,
    "o": 6.7
   },
   {
@@ -3683,15 +3697,15 @@
    "id": "f39JvW0JlvQ",
    "t": "El terrario de tu tarántula NO debe ser alto 🕷️",
    "p": "2026-11-23",
-   "v": 901831,
-   "o": 0.9
+   "v": 902412,
+   "o": 0.8
   },
   {
    "c": 2,
    "id": "k5CV6G8oR-M",
    "t": "Los cangrejos ermitaños hacen fila para cambiar de casa 🐚🦀",
    "p": "2026-11-23",
-   "v": 1163763,
+   "v": 1170435,
    "o": 1.1
   },
   {
@@ -3699,7 +3713,7 @@
    "id": "fLj5iedyQDs",
    "t": "El agua sucia enferma a tu cocodrilo… aunque viva en pantanos 🐊💧",
    "p": "2026-11-22",
-   "v": 573908,
+   "v": 574121,
    "o": 0.5
   },
   {
@@ -3707,7 +3721,7 @@
    "id": "2lCnDguS3nw",
    "t": "El escondite húmedo de tu gecko NO es para esconderse 🦎💧",
    "p": "2026-11-22",
-   "v": 383051,
+   "v": 383174,
    "o": 0.4
   },
   {
@@ -3715,7 +3729,7 @@
    "id": "EMwbKJxx28w",
    "t": "La caja de arena de tu conejo NO es como la de tu gato 🐰",
    "p": "2026-11-22",
-   "v": 4641403,
+   "v": 4645381,
    "o": 4.4
   },
   {
@@ -3723,7 +3737,7 @@
    "id": "YQsccDNlEys",
    "t": "No puedes hacerte cosquillas tú solo… y la culpa es de tu cerebelo 🪶🧠",
    "p": "2026-11-21",
-   "v": 96167,
+   "v": 96265,
    "o": 0.1
   },
   {
@@ -3731,7 +3745,7 @@
    "id": "L_uXoUelt6Q",
    "t": "Si un canguro se te para enfrente, lo peor que puedes hacer es ponerte a boxear 🦘",
    "p": "2026-11-21",
-   "v": 1109346,
+   "v": 1113887,
    "o": 1
   },
   {
@@ -3739,7 +3753,7 @@
    "id": "nSc2xnao8Rs",
    "t": "Tu iguana NO come insectos 🦎🥬",
    "p": "2026-11-21",
-   "v": 1663233,
+   "v": 1663479,
    "o": 1.6
   },
   {
@@ -3747,7 +3761,7 @@
    "id": "BD-TscaT6LE",
    "t": "El techo de la jaula de tus codornices NO debe ser duro 🐦",
    "p": "2026-11-21",
-   "v": 1010067,
+   "v": 1010323,
    "o": 1
   },
   {
@@ -3755,7 +3769,7 @@
    "id": "3UjfAWP9KdU",
    "t": "Los palitos de la jaula de tu perico NO deben ser todos iguales 🦜",
    "p": "2026-11-20",
-   "v": 5119987,
+   "v": 5123799,
    "o": 4.8
   },
   {
@@ -3763,7 +3777,7 @@
    "id": "tTclK2mxWrM",
    "t": "Si hoy tu cuerpo dejara de sudar, un día de verano bastaría para ponerte en peligro 🥵💧",
    "p": "2026-11-20",
-   "v": 85245,
+   "v": 85296,
    "o": 0.1
   },
   {
@@ -3771,7 +3785,7 @@
    "id": "eZNCD9h4HNU",
    "t": "Esos pisos de rejilla en la jaula de tu rata NO son para sus patas 🐀",
    "p": "2026-11-20",
-   "v": 2544961,
+   "v": 2545928,
    "o": 2.4
   },
   {
@@ -3779,7 +3793,7 @@
    "id": "y0T_e06Ok7o",
    "t": "El olor a pasto recién cortado es un grito de auxilio 🌱",
    "p": "2026-11-28",
-   "v": 8445,
+   "v": 10645,
    "o": 0.2
   },
   {
@@ -3787,15 +3801,15 @@
    "id": "1h_61xAMll8",
    "t": "Antes de vomitar se te llena la boca de saliva: no es asco, es un escudo 🛡️",
    "p": "2026-11-28",
-   "v": 19167,
-   "o": 0.4
+   "v": 20753,
+   "o": 0.5
   },
   {
    "c": 3,
    "id": "aGAd87l6jMI",
    "t": "Las mariposas en el estómago son tu tripa quedándose sin sangre 🦋",
    "p": "2026-11-28",
-   "v": 8412,
+   "v": 8731,
    "o": 0.2
   },
   {
@@ -3803,7 +3817,7 @@
    "id": "q40u3MoMZeo",
    "t": "Tu pedo casi no huele: lo que apesta es menos del 1 % 💨",
    "p": "2026-11-27",
-   "v": 21028,
+   "v": 22454,
    "o": 0.5
   },
   {
@@ -3811,7 +3825,7 @@
    "id": "zNtdMhr2KZc",
    "t": "En los caballitos de mar, el que se embaraza es el papá 🐴🌊",
    "p": "2026-11-27",
-   "v": 9202,
+   "v": 9429,
    "o": 0.2
   },
   {
@@ -3819,23 +3833,23 @@
    "id": "JsU1kVb-Vsk",
    "t": "Un recién nacido aguanta su peso colgado de tus dedos 👶",
    "p": "2026-11-27",
-   "v": 132908,
-   "o": 3
+   "v": 140196,
+   "o": 3.2
   },
   {
    "c": 3,
    "id": "-mJrCxFvhYw",
    "t": "Lo que te pone rojos los ojos en la alberca no es el cloro: es pipí 🏊",
    "p": "2026-11-27",
-   "v": 530718,
-   "o": 11.9
+   "v": 532999,
+   "o": 12
   },
   {
    "c": 3,
    "id": "sOqvKNkeJtI",
    "t": "El ser vivo más pesado del mundo no es una ballena: es un hongo bajo un bosque 🍄",
    "p": "2026-11-26",
-   "v": 29893,
+   "v": 30165,
    "o": 0.7
   },
   {
@@ -3843,7 +3857,7 @@
    "id": "m5B743grBX4",
    "t": "El toro no odia el rojo: ni siquiera puede verlo 🐂",
    "p": "2026-11-26",
-   "v": 16434,
+   "v": 16580,
    "o": 0.4
   },
   {
@@ -3851,7 +3865,7 @@
    "id": "sUEb4d6ZYMQ",
    "t": "La sangre azul de este animal revisa tu vacuna (y es más viejo que los dinosaurios) 🦀",
    "p": "2026-11-26",
-   "v": 26855,
+   "v": 27134,
    "o": 0.6
   },
   {
@@ -3859,7 +3873,7 @@
    "id": "REZ2K15VSXc",
    "t": "Los árboles de este bosque están hechos, en parte, de salmón 🐟🌲",
    "p": "2026-11-26",
-   "v": 8921,
+   "v": 8924,
    "o": 0.2
   },
   {
@@ -3867,15 +3881,15 @@
    "id": "Lq90KClkbZw",
    "t": "Tu apéndice no es un sobrante: podría guardar bacterias de repuesto 🦠",
    "p": "2026-11-25",
-   "v": 175051,
-   "o": 3.9
+   "v": 175750,
+   "o": 4
   },
   {
    "c": 3,
    "id": "5sON3ZhyK8Q",
    "t": "Este bambú florece cada 120 años, en todo el mundo a la vez… y luego muere 🎋",
    "p": "2026-11-25",
-   "v": 54195,
+   "v": 54536,
    "o": 1.2
   },
   {
@@ -3883,7 +3897,7 @@
    "id": "F0pGiPDkKlM",
    "t": "¿Por qué te pones rojo de pena? Ningún otro animal lo hace 😳",
    "p": "2026-11-24",
-   "v": 25383,
+   "v": 25421,
    "o": 0.6
   },
   {
@@ -3891,7 +3905,7 @@
    "id": "IUUvh39IlE8",
    "t": "Los ojos de tu gato no brillan en la oscuridad: llevan un espejo 🐱",
    "p": "2026-11-24",
-   "v": 7100,
+   "v": 7123,
    "o": 0.2
   },
   {
@@ -3899,15 +3913,15 @@
    "id": "RwP8k_zG7WI",
    "t": "Mete la cara en agua helada y tu corazón se frena solo 🧊",
    "p": "2026-11-24",
-   "v": 161593,
-   "o": 3.6
+   "v": 162377,
+   "o": 3.7
   },
   {
    "c": 3,
    "id": "DnmcMgSoXws",
    "t": "El nopal respira de noche, y por eso amanece más ácido 🌵",
    "p": "2026-11-23",
-   "v": 12650,
+   "v": 12682,
    "o": 0.3
   },
   {
@@ -3915,7 +3929,7 @@
    "id": "or7zUiKh8Hs",
    "t": "Los puntitos blancos de tus uñas no son falta de calcio 💅",
    "p": "2026-11-23",
-   "v": 52261,
+   "v": 52279,
    "o": 1.2
   },
   {
@@ -3923,7 +3937,7 @@
    "id": "Mo4uS-PlZ_k",
    "t": "Te duele el diente con el helado, y lo que siente el frío no es el nervio 🦷",
    "p": "2026-11-23",
-   "v": 44443,
+   "v": 44469,
    "o": 1
   },
   {
@@ -3931,7 +3945,7 @@
    "id": "YV5SMppQVso",
    "t": "Mientras duermes, tu cerebro se lava 🌊🧠",
    "p": "2026-11-23",
-   "v": 74967,
+   "v": 75022,
    "o": 1.7
   },
   {
@@ -3939,7 +3953,7 @@
    "id": "yas3yTyr2sw",
    "t": "Tu planta con sed está tronando y tú no la oyes 🌱",
    "p": "2026-11-23",
-   "v": 19343,
+   "v": 19370,
    "o": 0.4
   },
   {
@@ -3947,7 +3961,7 @@
    "id": "Xi4HrhXnqJA",
    "t": "Este calamar se esconde de la luna con una linterna de bacterias 🦑",
    "p": "2026-11-22",
-   "v": 15211,
+   "v": 15228,
    "o": 0.3
   },
   {
@@ -3955,7 +3969,7 @@
    "id": "CExafTXUOFw",
    "t": "El espermatozoide que llega primero casi nunca es el que fecunda 🏁",
    "p": "2026-11-22",
-   "v": 158719,
+   "v": 159111,
    "o": 3.6
   },
   {
@@ -3963,7 +3977,7 @@
    "id": "0fTfYk1wE5s",
    "t": "El pájaro carpintero no tiene un casco en la cabeza: su cráneo no amortigua nada 🐦",
    "p": "2026-11-22",
-   "v": 19534,
+   "v": 19545,
    "o": 0.4
   },
   {
@@ -3971,7 +3985,7 @@
    "id": "-eZegS3HZyU",
    "t": "El hueso del aguacate es enorme porque lo comían animales gigantes que ya no existen 🥑",
    "p": "2026-11-22",
-   "v": 298372,
+   "v": 299093,
    "o": 6.7
   },
   {
@@ -3979,7 +3993,7 @@
    "id": "Iw6dSRdejbw",
    "t": "Esta mariposa nunca ha estado en México… y llega al bosque de su tatarabuela 🦋",
    "p": "2026-11-21",
-   "v": 19142,
+   "v": 19180,
    "o": 0.4
   },
   {
@@ -3987,7 +4001,7 @@
    "id": "DJgLgCiSsBY",
    "t": "¿Ves estrellas cuando te paras rápido? Medio litro de tu sangre se fue a las piernas ✨",
    "p": "2026-11-21",
-   "v": 45028,
+   "v": 45050,
    "o": 1
   },
   {
@@ -3995,7 +4009,7 @@
    "id": "cSa8jlfyKYs",
    "t": "Tus glóbulos rojos escupen su núcleo al nacer, y un macrófago se lo come 🩸",
    "p": "2026-11-21",
-   "v": 46029,
+   "v": 46050,
    "o": 1
   },
   {
@@ -4003,7 +4017,7 @@
    "id": "OoFAat7rpZQ",
    "t": "Casi toda la vainilla del mundo se poliniza a mano, flor por flor, con un palito 🌼",
    "p": "2026-11-21",
-   "v": 78692,
+   "v": 78721,
    "o": 1.8
   },
   {
@@ -4011,7 +4025,7 @@
    "id": "a8vxggpDJYI",
    "t": "Después de comer espárragos tu pipí huele a azufre, pero 6 de cada 10 no lo pueden oler 👃",
    "p": "2026-11-19",
-   "v": 26607,
+   "v": 26619,
    "o": 0.6
   },
   {
@@ -4019,15 +4033,15 @@
    "id": "YPCzeE78Ogw",
    "t": "Conformado por explosión. Hidroformado por explosión - Ingeniería Detrás del Material",
    "p": "2026-11-27",
-   "v": 45780,
-   "o": 1.6
+   "v": 49895,
+   "o": 1.7
   },
   {
    "c": 4,
    "id": "aGlPb9-SYew",
    "t": "Fundición centrifuga - Ingeniería Detrás del Material",
    "p": "2026-11-25",
-   "v": 26502,
+   "v": 26955,
    "o": 0.9
   },
   {
@@ -4035,7 +4049,7 @@
    "id": "A56e63LlWjk",
    "t": "Proyección de Metal liquido. Proyección metálica - Ingeniería Detrás del Material",
    "p": "2026-11-21",
-   "v": 117158,
+   "v": 117532,
    "o": 4
   },
   {
@@ -4043,7 +4057,7 @@
    "id": "THjppZ90eu4",
    "t": "¿Concreto no Newtoniano? Concreto UHPC - Ingeniería Detrás del Material",
    "p": "2026-11-20",
-   "v": 20928,
+   "v": 20995,
    "o": 0.7
   },
   {
@@ -4051,7 +4065,7 @@
    "id": "zYCBBdJATuM",
    "t": "Un liquido que se endurece al golpearlo (Liquido no Newtoniano)- Ingeniería Detrás del Material",
    "p": "2026-11-18",
-   "v": 65462,
+   "v": 65629,
    "o": 2.2
   },
   {
@@ -4059,7 +4073,7 @@
    "id": "a6Jcic0aLUg",
    "t": "Chalecos antibalas ¿De cerámica?- Ingeniería Detrás del Material",
    "p": "2026-11-14",
-   "v": 20602,
+   "v": 20605,
    "o": 0.7
   },
   {
@@ -4067,7 +4081,7 @@
    "id": "Ode_VSl4F0Y",
    "t": "Corte por chorro de agua- Ingeniería Detrás del Material",
    "p": "2026-11-12",
-   "v": 30470,
+   "v": 30476,
    "o": 1
   },
   {
@@ -4075,15 +4089,15 @@
    "id": "KoyWbdW5H34",
    "t": "Cavitación: el poder destructivo del colapso de burbujas- Ingeniería Detrás del Material",
    "p": "2026-11-07",
-   "v": 1622501,
-   "o": 55
+   "v": 1624172,
+   "o": 55.1
   },
   {
    "c": 4,
    "id": "7w2mjFhLHoA",
    "t": "¿Corte con luz? -Corte con laser. Ingeniería Detrás del Material",
    "p": "2026-11-05",
-   "v": 64547,
+   "v": 64551,
    "o": 2.2
   },
   {
@@ -4091,7 +4105,7 @@
    "id": "9sdg1E1k10s",
    "t": "Acero a partir de Hidrogeno ¿Solución a las emisiones de CO2? Ingeniería Detrás del Material",
    "p": "2026-11-01",
-   "v": 14128,
+   "v": 14140,
    "o": 0.5
   },
   {
@@ -4099,7 +4113,7 @@
    "id": "Fszaod74H0g",
    "t": "Corte con plasma - Ingeniería Detrás del Material.",
    "p": "2026-10-29",
-   "v": 69094,
+   "v": 69157,
    "o": 2.3
   },
   {
@@ -4107,7 +4121,7 @@
    "id": "whnxW_gshCI",
    "t": "Vidrio templado ¿Qué lo hace tan resistente? Ingeniería Detrás del Material",
    "p": "2026-10-24",
-   "v": 55035,
+   "v": 55064,
    "o": 1.9
   },
   {
@@ -4115,7 +4129,7 @@
    "id": "zBefgLZSAaE",
    "t": "Corte de acero ¿Quemandolo?(Proceso Oxicorte)-Ingenieria Detras del Material",
    "p": "2026-10-21",
-   "v": 53908,
+   "v": 53915,
    "o": 1.8
   },
   {
@@ -4123,7 +4137,7 @@
    "id": "9U2k-sIsabw",
    "t": "Este horno parece un Volcán (Altos Hornos). Ingeniería detrás del material",
    "p": "2026-10-17",
-   "v": 22032,
+   "v": 22038,
    "o": 0.7
   },
   {
@@ -4131,7 +4145,7 @@
    "id": "T4mzIqslKWY",
    "t": "Vidrio Antibalas-¿Como es tan resistente? Ingeniería Detrás del Material.",
    "p": "2026-10-15",
-   "v": 418453,
+   "v": 418486,
    "o": 14.2
   },
   {
@@ -4139,7 +4153,7 @@
    "id": "ErzqzB6qrvs",
    "t": "Diamantes a partir de plasma. Proceso CVD - Ingeniería Detrás del Material",
    "p": "2026-10-10",
-   "v": 28490,
+   "v": 28492,
    "o": 1
   },
   {
@@ -4147,7 +4161,7 @@
    "id": "kNwTCwFESFw",
    "t": "¿Cultivo de Diamantes?- Proceso HPHT. Ingeniería detrás del material",
    "p": "2026-10-07",
-   "v": 387840,
+   "v": 387872,
    "o": 13.2
   },
   {
@@ -4155,7 +4169,7 @@
    "id": "NbruN8Ut9nA",
    "t": "El horno que genera truenos- Horno de Arco Eléctrico. Ingeniería Detras del Material",
    "p": "2026-10-03",
-   "v": 282158,
+   "v": 282163,
    "o": 9.6
   },
   {
@@ -4163,7 +4177,7 @@
    "id": "LWvEdIqkol4",
    "t": "De metal exótico a su uso masivo. Ingeniería detrás de material.",
    "p": "2026-10-01",
-   "v": 10043,
+   "v": 10045,
    "o": 0.3
   },
   {
@@ -4171,7 +4185,7 @@
    "id": "2ApT6jUBKcU",
    "t": "AVCOAT- El escudo autodestructivo para el reingreso a al tierra.",
    "p": "2026-09-29",
-   "v": 39366,
+   "v": 39368,
    "o": 1.3
   },
   {
@@ -4179,7 +4193,7 @@
    "id": "9wro_HZeqPI",
    "t": "Uno de los materiales que se produce... y ¿lo desechamos? Ingeniería detrás del material",
    "p": "2026-09-26",
-   "v": 435056,
+   "v": 435105,
    "o": 14.8
   },
   {
@@ -4187,7 +4201,7 @@
    "id": "11_PQfsEqP8",
    "t": "De acero liquido a una explosión de chispas. Ciencia e ingeniería detrás de los materiales.",
    "p": "2026-09-24",
-   "v": 5338,
+   "v": 5339,
    "o": 0.2
   },
   {
@@ -4195,7 +4209,7 @@
    "id": "rRRWjYeAjug",
    "t": "¿Por que forjamos el acero? Ciencia e ingenieria detras de los materiales.",
    "p": "2026-09-22",
-   "v": 4683,
+   "v": 4685,
    "o": 0.2
   },
   {
@@ -4203,7 +4217,7 @@
    "id": "DNhWtjrsKEc",
    "t": "Así es como los metales son tan buenos conductores térmicos. Conductividad térmica en metales.",
    "p": "2026-09-20",
-   "v": 4517,
+   "v": 4518,
    "o": 0.2
   },
   {
@@ -4211,7 +4225,7 @@
    "id": "qUOpPRepjm0",
    "t": "Por esto es tan resistente el tungsteno. Punto de fusión - Ciencia en materiales",
    "p": "2026-09-18",
-   "v": 136037,
+   "v": 136043,
    "o": 4.6
   },
   {
@@ -4259,15 +4273,15 @@
    "id": "8-qfUWDbHOY",
    "t": "Así funciona un IGBT por dentro: 1200V y 40A capa a capa ⚡🔬 #Shorts #electronica",
    "p": "2026-11-27",
-   "v": 10370,
-   "o": 0.1
+   "v": 10578,
+   "o": 0.2
   },
   {
    "c": 5,
    "id": "sgld1LWrh7Q",
    "t": "Así funciona un CAPACITOR por dentro (Desenrollado 3D + Vista Microscópica) ⚡🔋 #Shorts",
    "p": "2026-11-23",
-   "v": 82157,
+   "v": 82442,
    "o": 1.2
   },
   {
@@ -4275,7 +4289,7 @@
    "id": "Idewf62RR2c",
    "t": "Cómo Funciona el Núcleo de Silicio P-N del Diodo 1N4007 por Dentro (Parte 2) 🔬⚡ #Shorts",
    "p": "2026-11-20",
-   "v": 5108,
+   "v": 5117,
    "o": 0.1
   },
   {
@@ -4283,7 +4297,7 @@
    "id": "fCRBBzhEwqc",
    "t": "Así un diodo de 5 mm frena 1,000 Voltios por dentro ⚡🔬 1N4007 #Shorts",
    "p": "2026-11-19",
-   "v": 87758,
+   "v": 87886,
    "o": 1.3
   },
   {
@@ -4291,7 +4305,7 @@
    "id": "-ypJF5GKMn0",
    "t": "¿Qué hay DENTRO de una Resistencia Eléctrica? Espiral Láser y Efecto Joule ⚡🔥 #Shorts",
    "p": "2026-11-19",
-   "v": 167070,
+   "v": 167204,
    "o": 2.4
   },
   {
@@ -4299,7 +4313,7 @@
    "id": "LNNeVVVmVtY",
    "t": "¿Cómo funciona un LED por dentro? 🔴 Micro-núcleo AlGaInP a escala atómica #Shorts",
    "p": "2026-11-18",
-   "v": 57586,
+   "v": 57718,
    "o": 0.8
   },
   {
@@ -4307,7 +4321,7 @@
    "id": "6rBoOv5v-J0",
    "t": "¿Cómo funciona un Relé 12V por dentro? 🔌 SONGLE SRD-12VDC-SL-C #Shorts",
    "p": "2026-11-18",
-   "v": 16250,
+   "v": 16305,
    "o": 0.2
   },
   {
@@ -4315,7 +4329,7 @@
    "id": "6Cph0i_Vcwo",
    "t": "¿Cómo funciona un MOSFET por dentro? Desentrañando el IRFZ44N en 3D ⚡🔬 #Shorts #electronica",
    "p": "2026-11-17",
-   "v": 131614,
+   "v": 131989,
    "o": 1.9
   },
   {
@@ -4323,7 +4337,7 @@
    "id": "pJXqSczDlZQ",
    "t": "¿Cómo late un Oscilador NE555? Construcción 3D #Shorts",
    "p": "2026-11-17",
-   "v": 17817,
+   "v": 17844,
    "o": 0.3
   },
   {
@@ -4331,23 +4345,23 @@
    "id": "2L-bPYni3aY",
    "t": "El truco para que tu ESP32 sí encuentre tu wifi",
    "p": "2026-11-27",
-   "v": 2055,
-   "o": 0.2
+   "v": 2177,
+   "o": 0.3
   },
   {
    "c": 6,
    "id": "q581RNCMC_M",
    "t": "El colombiano detrás de Arduino",
    "p": "2026-11-27",
-   "v": 1238,
-   "o": 0.1
+   "v": 1295,
+   "o": 0.2
   },
   {
    "c": 6,
    "id": "c_AuVWZEop4",
    "t": "Tu LED blanco en realidad es azul",
    "p": "2026-11-27",
-   "v": 2190,
+   "v": 2211,
    "o": 0.3
   },
   {
@@ -4355,7 +4369,7 @@
    "id": "-a568Vu23wM",
    "t": "¿Por qué zumba un transformador si adentro no hay NADA suelto?",
    "p": "2026-11-26",
-   "v": 13229,
+   "v": 13335,
    "o": 1.6
   },
   {
@@ -4363,7 +4377,7 @@
    "id": "aThL5xQM_GQ",
    "t": "El átomo que arruinó el LED azul durante años",
    "p": "2026-11-26",
-   "v": 2275,
+   "v": 2295,
    "o": 0.3
   },
   {
@@ -4371,7 +4385,7 @@
    "id": "S4OwZitkz-0",
    "t": "Por qué un capacitor te da choque aunque esté desconectado",
    "p": "2026-11-25",
-   "v": 6016,
+   "v": 6040,
    "o": 0.7
   },
   {
@@ -4379,7 +4393,7 @@
    "id": "FueZXQmbsZE",
    "t": "¿Por qué el LED azul tardó 30 años en existir?",
    "p": "2026-11-25",
-   "v": 7564,
+   "v": 7562,
    "o": 0.9
   },
   {
@@ -4387,7 +4401,7 @@
    "id": "wpT2pAi2x50",
    "t": "MOSFET: el objeto más fabricado de la historia",
    "p": "2026-11-24",
-   "v": 13381,
+   "v": 13392,
    "o": 1.6
   },
   {
@@ -4395,7 +4409,7 @@
    "id": "OTXyf5g10Ts",
    "t": "Tira LED WS2812: cada lucecita tiene su propio chip",
    "p": "2026-11-23",
-   "v": 52710,
+   "v": 52833,
    "o": 6.3
   },
   {
@@ -4411,7 +4425,7 @@
    "id": "ZK-V1m5friY",
    "t": "Tu pila puede ponerse al revés sola",
    "p": "2026-11-21",
-   "v": 16280,
+   "v": 16286,
    "o": 1.9
   },
   {
@@ -4435,7 +4449,7 @@
    "id": "B1eI6LBjPjA",
    "t": "Por qué un capacitor al revés explota",
    "p": "2026-11-20",
-   "v": 34721,
+   "v": 34740,
    "o": 4.1
   },
   {
@@ -4443,7 +4457,7 @@
    "id": "BO2J6mJ3C5Y",
    "t": "¿Por qué un LED sin resistencia se quema en segundos?",
    "p": "2026-11-20",
-   "v": 20690,
+   "v": 20724,
    "o": 2.5
   },
   {
@@ -4467,7 +4481,7 @@
    "id": "0SXRthUZtkg",
    "t": "El ESP32 siente tu dedo sin botón ni sensor",
    "p": "2026-11-19",
-   "v": 8008,
+   "v": 8018,
    "o": 1
   },
   {
@@ -4475,7 +4489,7 @@
    "id": "vq4yeAOkxNA",
    "t": "Por qué tu celular no funciona con guantes (el truco del ESP32)arte 3   el tacto",
    "p": "2026-11-18",
-   "v": 3014,
+   "v": 3015,
    "o": 0.4
   },
   {
@@ -4483,7 +4497,7 @@
    "id": "JKDGuQxHols",
    "t": "El ESP32 puede durar meses con una batería (así duerme)",
    "p": "2026-11-18",
-   "v": 15853,
+   "v": 15884,
    "o": 1.9
   },
   {
@@ -4491,7 +4505,7 @@
    "id": "-1t2dVHQyog",
    "t": "El truco con el que tu celular sabe dónde está el suelo",
    "p": "2026-11-17",
-   "v": 8413,
+   "v": 8414,
    "o": 1
   },
   {
@@ -4507,7 +4521,7 @@
    "id": "Hz811xzMCF0",
    "t": "Tu ESP32 es 300 veces más rápido que el primer microprocesador",
    "p": "2026-11-15",
-   "v": 27175,
+   "v": 27189,
    "o": 3.2
   },
   {
@@ -4515,7 +4529,7 @@
    "id": "LTmHXV0ViJM",
    "t": "El capacitor que quema tu Arduino… apagado",
    "p": "2026-11-14",
-   "v": 10564,
+   "v": 10565,
    "o": 1.3
   },
   {
@@ -4523,7 +4537,7 @@
    "id": "_7EitWsbKYM",
    "t": "El truco para que tu Arduino no se reinicie con un motor",
    "p": "2026-11-14",
-   "v": 15661,
+   "v": 15666,
    "o": 1.9
   },
   {
@@ -4547,7 +4561,7 @@
    "id": "N6TJ6SdwrKU",
    "t": "Tu LED se quema por esto (y tu Arduino también)",
    "p": "2026-11-13",
-   "v": 10029,
+   "v": 10031,
    "o": 1.2
   },
   {
@@ -4555,7 +4569,7 @@
    "id": "-nOXkGuuYug",
    "t": "El truco para ver la luz invisible de tu control remoto",
    "p": "2026-11-12",
-   "v": 6625,
+   "v": 6627,
    "o": 0.8
   },
   {
@@ -4563,23 +4577,31 @@
    "id": "PD2bpfnEu_o",
    "t": "Chips de 2 nm: partes más finas que tu ADN",
    "p": "2026-11-12",
-   "v": 5263,
+   "v": 5258,
    "o": 0.6
+  },
+  {
+   "c": 7,
+   "id": "eWpwAmwNvJo",
+   "t": "Con la mina de un lápiz y 50.000 atmósferas sale un diamante de verdad 💎",
+   "p": "2026-11-28",
+   "v": 254,
+   "o": 0.1
   },
   {
    "c": 7,
    "id": "22U9qoJBnI4",
    "t": "Si la Tierra fuera un grano de pimienta, esta estrella mediría casi una torre Eiffel 🌟",
    "p": "2026-11-28",
-   "v": 669,
-   "o": 0.3
+   "v": 1016,
+   "o": 0.4
   },
   {
    "c": 7,
    "id": "bADJ-8wfuV0",
    "t": "Este cañón pesaba 1.350 toneladas y cada proyectil, 7 💥",
    "p": "2026-11-27",
-   "v": 1183,
+   "v": 1198,
    "o": 0.5
   },
   {
@@ -4587,7 +4609,7 @@
    "id": "svY5jcOza0I",
    "t": "El agujero más hondo del mundo baja 12 kilómetros 🕳️",
    "p": "2026-11-27",
-   "v": 1475,
+   "v": 1477,
    "o": 0.6
   },
   {
@@ -4595,7 +4617,7 @@
    "id": "-2RkJwyNYZQ",
    "t": "Este avión de pasajeros crecía hasta 30 centímetros en cada vuelo ✈️",
    "p": "2026-11-27",
-   "v": 1466,
+   "v": 1470,
    "o": 0.6
   },
   {
@@ -4603,7 +4625,7 @@
    "id": "svI6V6fptQA",
    "t": "Si echas de golpe el hormigón de esta presa, tarda 125 años en enfriarse 🔥",
    "p": "2026-11-27",
-   "v": 1147,
+   "v": 1151,
    "o": 0.5
   },
   {
@@ -4627,15 +4649,15 @@
    "id": "AcJEnUI-2rI",
    "t": "En 1978 un físico soviético metió la cabeza en el haz de un acelerador de partículas ⚡",
    "p": "2026-11-26",
-   "v": 1258,
-   "o": 0.5
+   "v": 1260,
+   "o": 0.6
   },
   {
    "c": 7,
    "id": "p900N1RNU0Q",
    "t": "En Islandia hay una central eléctrica encima de un volcán",
    "p": "2026-11-26",
-   "v": 1118,
+   "v": 1124,
    "o": 0.5
   },
   {
@@ -4651,7 +4673,7 @@
    "id": "OLehWZTSPYM",
    "t": "Este avión de los años 50 llevaba un reactor nuclear encendido en la bodega de las bombas ☢️",
    "p": "2026-11-25",
-   "v": 504,
+   "v": 505,
    "o": 0.2
   },
   {
@@ -4659,7 +4681,7 @@
    "id": "2-WPTJFceIo",
    "t": "Bajo el desierto de Arizona hay un pozo con un misil nuclear de 31 metros 🚀",
    "p": "2026-11-25",
-   "v": 523,
+   "v": 525,
    "o": 0.2
   },
   {
@@ -4667,7 +4689,7 @@
    "id": "5IMpG_ktu8I",
    "t": "Este submarino ruso mide 175 metros y aguanta 4 meses bajo el agua sin salir a respirar 🌊",
    "p": "2026-11-25",
-   "v": 1669,
+   "v": 1670,
    "o": 0.7
   },
   {
@@ -4675,7 +4697,7 @@
    "id": "d9iqLo0L_68",
    "t": "Este barco no navega: lo enchufan a un pueblo del Ártico como un alargador 🔌",
    "p": "2026-11-25",
-   "v": 1659,
+   "v": 1664,
    "o": 0.7
   },
   {
@@ -4684,7 +4706,7 @@
    "t": "Una rueda que sube barcos 24 metros gastando lo mismo que hervir ocho teteras ☕🚤",
    "p": "2026-11-25",
    "v": 1272,
-   "o": 0.5
+   "o": 0.6
   },
   {
    "c": 7,
@@ -4692,7 +4714,7 @@
    "t": "A 4 km bajo tierra la roca quema a 66 °C: es Mponeng, en Sudáfrica, la mina más honda del mundo ⛏️",
    "p": "2026-11-24",
    "v": 1957,
-   "o": 0.8
+   "o": 0.9
   },
   {
    "c": 7,
@@ -4707,7 +4729,7 @@
    "id": "RmRElpKLJ_8",
    "t": "Podrías nadar en la piscina de un reactor nuclear y recibir menos radiación que paseando",
    "p": "2026-11-24",
-   "v": 2492,
+   "v": 2498,
    "o": 1.1
   },
   {
@@ -4715,7 +4737,7 @@
    "id": "j_FMLsxBIQ4",
    "t": "Este globo era más fino que un pelo y subió a Felix Baumgartner a 39 km sobre Nuevo México 🎈",
    "p": "2026-11-24",
-   "v": 1193,
+   "v": 1191,
    "o": 0.5
   },
   {
@@ -4723,7 +4745,7 @@
    "id": "H5W_UVaIKZw",
    "t": "Saturno no tiene suelo. 🪐",
    "p": "2026-11-23",
-   "v": 4341,
+   "v": 4344,
    "o": 1.9
   },
   {
@@ -4747,7 +4769,7 @@
    "id": "PcsJnti0EQc",
    "t": "Si metes la basura nuclear a 430 metros bajo la roca, tendrás tu propia tumba de 100.000 años ☢️",
    "p": "2026-11-22",
-   "v": 8279,
+   "v": 8285,
    "o": 3.6
   },
   {
@@ -4763,7 +4785,7 @@
    "id": "Vy2pCwaZveE",
    "t": "Un viento de 68 km/h tumbó un puente de casi un kilómetro. 🌬️",
    "p": "2026-11-22",
-   "v": 2237,
+   "v": 2238,
    "o": 1
   },
   {
@@ -4771,7 +4793,7 @@
    "id": "qe0I-rav6Zg",
    "t": "Una partícula más pequeña que un átomo pegó como una pelota de béisbol. ⚾",
    "p": "2026-11-21",
-   "v": 3205,
+   "v": 3206,
    "o": 1.4
   },
   {
@@ -4779,7 +4801,7 @@
    "id": "WjR9S8e1_30",
    "t": "A oscuras y con los ojos cerrados, los astronautas ven destellos de luz 🌌",
    "p": "2026-11-21",
-   "v": 2338,
+   "v": 2337,
    "o": 1
   },
   {
@@ -4799,19 +4821,11 @@
    "o": 1.1
   },
   {
-   "c": 7,
-   "id": "KZWapRXMzTs",
-   "t": "La ola más alta de la historia no la hizo el mar.",
-   "p": "2026-11-20",
-   "v": 2295,
-   "o": 1
-  },
-  {
    "c": 8,
    "id": "DQamWjlveYE",
    "t": "Cómo funciona un secador de pelo por dentro #ingenieria #tecnologia #fisica #ciencia",
    "p": "2026-11-28",
-   "v": 338,
+   "v": 843,
    "o": 0
   },
   {
@@ -4819,7 +4833,7 @@
    "id": "cMYTsMG3FJs",
    "t": "El cañón de electrones en las teles viejas frente a millones de píxeles actuales #fisica #ingenieria",
    "p": "2026-11-27",
-   "v": 4653,
+   "v": 4814,
    "o": 0.2
   },
   {
@@ -4827,7 +4841,7 @@
    "id": "8iu9cm3rQq8",
    "t": "¿Cómo funciona por dentro una pantalla OLED flexible? #ciencia #fisica #electronica",
    "p": "2026-11-27",
-   "v": 10021,
+   "v": 10292,
    "o": 0.5
   },
   {
@@ -4835,7 +4849,7 @@
    "id": "P8iFtrUnjrU",
    "t": "Cómo funciona una cafetera por dentro #ciencia  #ingenieria #fisica #curiosidades",
    "p": "2026-11-26",
-   "v": 23070,
+   "v": 23745,
    "o": 1.2
   },
   {
@@ -4843,7 +4857,7 @@
    "id": "EVMCzImDgEI",
    "t": "Cómo funciona una resonancia magnética #ciencia #fisica #ingenieria #curiosidades",
    "p": "2026-11-26",
-   "v": 6360,
+   "v": 6398,
    "o": 0.3
   },
   {
@@ -4851,7 +4865,7 @@
    "id": "xpKthQkCsrk",
    "t": "¿Cómo funciona el termostato magnético de una arrocera eléctrica? #tecnologia #fisica #ingenieria",
    "p": "2026-11-25",
-   "v": 7286,
+   "v": 7338,
    "o": 0.4
   },
   {
@@ -4859,7 +4873,7 @@
    "id": "BKaJoVi4234",
    "t": "Qué pasaría realmente si la Tierra se detuviera por un solo segundo #fisica #ciencia #curiosidades",
    "p": "2026-11-25",
-   "v": 23177,
+   "v": 23190,
    "o": 1.2
   },
   {
@@ -4867,7 +4881,7 @@
    "id": "Klc2NQxzyGI",
    "t": "¿Cómo funciona por dentro el sensor cardíaco reloj inteligente? #curiosidades #fisica #ingenieria",
    "p": "2026-11-24",
-   "v": 58836,
+   "v": 58842,
    "o": 3
   },
   {
@@ -4875,7 +4889,7 @@
    "id": "95yOVLjWjKo",
    "t": "El motivo físico por el que un airbag no mide la fuerza del golpe #fisica #mecanica #ingenieria",
    "p": "2026-11-24",
-   "v": 12207,
+   "v": 12264,
    "o": 0.6
   },
   {
@@ -4891,7 +4905,7 @@
    "id": "HejhZafZMNI",
    "t": "El péndulo magnético escondido dentro de un nivelador láser #ingenieria #tecnologia #fisica",
    "p": "2026-11-23",
-   "v": 19918,
+   "v": 19920,
    "o": 1
   },
   {
@@ -4899,15 +4913,15 @@
    "id": "y8NhCOpOq_M",
    "t": "Lo que nunca debes meter en el puerto de carga de tu móvil #tecnologia #ingenieria #curiosidades",
    "p": "2026-11-23",
-   "v": 269589,
-   "o": 13.5
+   "v": 270374,
+   "o": 13.6
   },
   {
    "c": 8,
    "id": "av3COUSNWts",
    "t": "¿Cómo te pueden robar los datos de tu tarjeta bancaria? #ciberseguridad #tecnologia #electronica",
    "p": "2026-11-23",
-   "v": 91402,
+   "v": 91729,
    "o": 4.6
   },
   {
@@ -4915,7 +4929,7 @@
    "id": "iWPSYf9lrAA",
    "t": "¿Cómo funciona por dentro un distanciometro láser? #fisica #laser #ingenieria",
    "p": "2026-11-22",
-   "v": 61379,
+   "v": 61398,
    "o": 3.1
   },
   {
@@ -4923,7 +4937,7 @@
    "id": "q-UYNUUkYbo",
    "t": "El truco neumático dentro del mango dentro de una pistola de clavos #fisica #mecanica #ingenieria",
    "p": "2026-11-22",
-   "v": 25071,
+   "v": 25095,
    "o": 1.3
   },
   {
@@ -4931,7 +4945,7 @@
    "id": "p0Yvo6kpSRo",
    "t": "¿Cómo funciona realmente el bluetooth y la transmisión de audio inalámbrico? #ciencia #fisica",
    "p": "2026-11-21",
-   "v": 12143,
+   "v": 12145,
    "o": 0.6
   },
   {
@@ -4939,7 +4953,7 @@
    "id": "g0MJt-YYNqk",
    "t": "Cómo un panel solar saca electricidad de la luz #energiasolar #fisica #ingenieria #electrones",
    "p": "2026-11-21",
-   "v": 17443,
+   "v": 17448,
    "o": 0.9
   },
   {
@@ -4947,15 +4961,15 @@
    "id": "GairzgqSqk8",
    "t": "El verdadero motivo por el que tu iPhone deja de cargar #iphone #tecnologia #ingenieria #electrones",
    "p": "2026-11-21",
-   "v": 1536081,
-   "o": 77.1
+   "v": 1538550,
+   "o": 77.2
   },
   {
    "c": 8,
    "id": "T6yUP_LiKRg",
    "t": "Por qué los pájaros no se electrocutan en los cables de alta tensión #electricidad #fisica #ciencia",
    "p": "2026-11-20",
-   "v": 20662,
+   "v": 20659,
    "o": 1
   },
   {
@@ -4963,7 +4977,7 @@
    "id": "w-qYyT4sFg4",
    "t": "Tu ratón saca miles de fotos por segundo para mover el cursor #tecnologia #informatica #ingenieria",
    "p": "2026-11-20",
-   "v": 18518,
+   "v": 18529,
    "o": 0.9
   },
   {
@@ -4971,7 +4985,7 @@
    "id": "Xq9g2adxgSc",
    "t": "Hay más partidas de ajedrez posibles que átomos en todo el universo #matematicas #ciencia #fisica",
    "p": "2026-11-20",
-   "v": 12892,
+   "v": 12898,
    "o": 0.6
   },
   {
@@ -4979,7 +4993,7 @@
    "id": "0L9dtnk8ru8",
    "t": "La verdad del GATO DE SCHRÖDINGER: burlarse de la física cuántica 🐈‍⬛ #fisica #cuantica #ciencia",
    "p": "2026-11-19",
-   "v": 17910,
+   "v": 17925,
    "o": 0.9
   },
   {
@@ -4987,7 +5001,7 @@
    "id": "V-_lAytKJIg",
    "t": "Cómo un mono tecleando al azar acabaría escribiendo El Quijote entero #matematicas #infinito #fisica",
    "p": "2026-11-18",
-   "v": 18068,
+   "v": 18078,
    "o": 0.9
   },
   {
@@ -4995,7 +5009,7 @@
    "id": "T89uT2Ktg7A",
    "t": "¿Es posible construir una estrella de la muerte en la Tierra? #ciencia #curiosidades #ingenieria",
    "p": "2026-11-18",
-   "v": 32906,
+   "v": 32913,
    "o": 1.7
   },
   {
@@ -5003,7 +5017,7 @@
    "id": "0-jrz1cGZws",
    "t": "Por qué nunca atrapas una mosca: así es como te ven a cámara lenta #biologia #ciencia #fisica",
    "p": "2026-11-18",
-   "v": 44354,
+   "v": 44363,
    "o": 2.2
   },
   {
@@ -5011,7 +5025,7 @@
    "id": "rw9GAHhgcTI",
    "t": "El truco matemático de Kepler para calcular la masa del Sol con una regla  #fisica #ciencia #ciencia",
    "p": "2026-11-17",
-   "v": 33512,
+   "v": 33518,
    "o": 1.7
   },
   {
@@ -5027,7 +5041,7 @@
    "id": "fF7xp338B60",
    "t": "la reacción química que infla el airbag antes de que golpees el volante #ingenieria #fisica #airbag",
    "p": "2026-11-16",
-   "v": 4397,
+   "v": 4404,
    "o": 0.2
   },
   {
@@ -5035,7 +5049,7 @@
    "id": "D4HF7ZeQ2A8",
    "t": "la física del sable de luz: por qué se haría de plasma #plasma #ingenieria #física #sablesdeluz",
    "p": "2026-11-16",
-   "v": 67843,
+   "v": 67856,
    "o": 3.4
   },
   {
@@ -5043,7 +5057,7 @@
    "id": "BJ2CeL91eCo",
    "t": "la locura de ingeniería detrás de los primeros satélites de reconocimiento #ingenieria #tecnologia",
    "p": "2026-11-15",
-   "v": 5039,
+   "v": 5043,
    "o": 0.3
   },
   {
@@ -5051,7 +5065,7 @@
    "id": "vGmorIU01s0",
    "t": "Si hundís uranio en una pileta, ¿ya tenés un reactor? Construí una central pieza por pieza ⚛️",
    "p": "2026-11-25",
-   "v": 218762,
+   "v": 220736,
    "o": 4.6
   },
   {
@@ -5059,15 +5073,15 @@
    "id": "SZQJ02RoKHU",
    "t": "¿Qué pasa si viajas al 99,9999 % de la velocidad de la luz?",
    "p": "2026-11-24",
-   "v": 678215,
-   "o": 14.2
+   "v": 681696,
+   "o": 14.3
   },
   {
    "c": 9,
    "id": "17ajUZriAEU",
    "t": "La bomba de hidrógeno: 700 veces Hiroshima… ¿qué la hace tan fuerte? 💥",
    "p": "2026-11-14",
-   "v": 1071865,
+   "v": 1073369,
    "o": 22.5
   },
   {
@@ -5075,15 +5089,15 @@
    "id": "ObKgsq-zC9k",
    "t": "La Luna se está yendo… ¿algún día se va a ir del todo? 🌕",
    "p": "2026-11-12",
-   "v": 269160,
-   "o": 5.6
+   "v": 270519,
+   "o": 5.7
   },
   {
    "c": 9,
    "id": "e6quMS87hXk",
    "t": "¿Qué pasaría si la Luna explotara? 🌕",
    "p": "2026-11-11",
-   "v": 29290,
+   "v": 29298,
    "o": 0.6
   },
   {
@@ -5091,7 +5105,7 @@
    "id": "-u1smoCkjNI",
    "t": "Le atravesó la cabeza el haz de un acelerador. ¿Cómo sobrevivió?",
    "p": "2026-11-11",
-   "v": 2546038,
+   "v": 2548874,
    "o": 53.4
   },
   {
@@ -5099,7 +5113,7 @@
    "id": "HFJTEVuyP54",
    "t": "¿Cómo hizo Roberto Carlos para que la pelota doble así?",
    "p": "2026-11-10",
-   "v": 19453,
+   "v": 19449,
    "o": 0.4
   },
   {
@@ -5107,7 +5121,7 @@
    "id": "AnA0kyMwB5M",
    "t": "Construí un tren a 600 km/h… sin ruedas 🚄",
    "p": "2026-11-10",
-   "v": 335392,
+   "v": 335406,
    "o": 7
   },
   {
@@ -5115,7 +5129,7 @@
    "id": "ILDXGjVvFto",
    "t": "El hormigón romano dura 2.000 años. ¿Qué tenía que el nuestro no?",
    "p": "2026-11-10",
-   "v": 15170,
+   "v": 15171,
    "o": 0.3
   },
   {
@@ -5131,7 +5145,7 @@
    "id": "LkmBTPCRS0s",
    "t": "Este muñeco señala el sur sin imán. ¿Cómo sabe?",
    "p": "2026-11-06",
-   "v": 57923,
+   "v": 57922,
    "o": 1.2
   },
   {
@@ -5139,7 +5153,7 @@
    "id": "2en6ZfVgOCI",
    "t": "¿Cómo construís la base de un puente en medio del mar… en 1933?",
    "p": "2026-11-06",
-   "v": 134887,
+   "v": 134890,
    "o": 2.8
   },
   {
@@ -5155,7 +5169,7 @@
    "id": "KYkfYR9XCDA",
    "t": "En 1850 la luz salía de cazar ballenas. Hoy, de romper roca 🛢️",
    "p": "2026-11-04",
-   "v": 27418,
+   "v": 27419,
    "o": 0.6
   },
   {
@@ -5179,7 +5193,7 @@
    "id": "ndM1LZj_SEs",
    "t": "Meto esta pesa al agua sin soltarla. ¿Qué marca la balanza?",
    "p": "2026-11-03",
-   "v": 37421,
+   "v": 37422,
    "o": 0.8
   },
   {
@@ -5187,7 +5201,7 @@
    "id": "qkVvrrBG6sU",
    "t": "Una pila, un imán y un anillo partido: así gira un motor eléctrico",
    "p": "2026-10-31",
-   "v": 364450,
+   "v": 364553,
    "o": 7.6
   },
   {
@@ -5195,7 +5209,7 @@
    "id": "LmV-McnhVJ0",
    "t": "Sacás esta piedra y el arco se cae. ¿Cómo aguanta 2000 años?",
    "p": "2026-10-30",
-   "v": 19595,
+   "v": 19597,
    "o": 0.4
   },
   {
@@ -5211,7 +5225,7 @@
    "id": "KPFHyre2Guc",
    "t": "¿Cómo sabe un submarino dónde está si bajo el agua no hay GPS?",
    "p": "2026-10-28",
-   "v": 345223,
+   "v": 345229,
    "o": 7.2
   },
   {
@@ -5219,7 +5233,7 @@
    "id": "Gw7b8Rvuc84",
    "t": "Tu cafetera italiana funciona con la misma idea que una central eléctrica",
    "p": "2026-10-28",
-   "v": 9401,
+   "v": 9402,
    "o": 0.2
   },
   {
@@ -5227,7 +5241,7 @@
    "id": "qi2PihrW9E4",
    "t": "¿Por qué la tiza siempre se rompe en espiral cuando la retorcés?",
    "p": "2026-10-28",
-   "v": 202966,
+   "v": 203035,
    "o": 4.3
   },
   {
@@ -5235,7 +5249,7 @@
    "id": "hZ6iELx-VsY",
    "t": "¿Por qué la tiza siempre se rompe en espiral cuando la retorcés?",
    "p": "2026-10-27",
-   "v": 7204,
+   "v": 7205,
    "o": 0.2
   },
   {
@@ -5243,7 +5257,7 @@
    "id": "UkVFb_CINXs",
    "t": "¿Por qué los cazas lanzan fuego y los aviones de pasajeros no?",
    "p": "2026-10-26",
-   "v": 106127,
+   "v": 106376,
    "o": 2.2
   },
   {
@@ -5275,8 +5289,8 @@
    "id": "i3XNr7iPh9c",
    "t": "¿Cómo sabemos que el tiempo pasa? La entropía y la flecha del tiempo",
    "p": "2026-10-24",
-   "v": 321941,
-   "o": 6.7
+   "v": 321989,
+   "o": 6.8
   },
   {
    "c": 9,
@@ -5291,7 +5305,7 @@
    "id": "v-1Q4jy8s5I",
    "t": "Ese taponcito de hule de tu olla exprés NO es un defecto 🍲",
    "p": "2026-11-24",
-   "v": 27267,
+   "v": 27306,
    "o": 6.2
   },
   {
@@ -5299,7 +5313,7 @@
    "id": "Mh5zdyRifGU",
    "t": "Una película en 4K pesa 4 terabytes. Netflix te la manda en 14 gigas 📺",
    "p": "2026-11-23",
-   "v": 3265,
+   "v": 3278,
    "o": 0.7
   },
   {
@@ -5307,7 +5321,7 @@
    "id": "6teFLQvApHE",
    "t": "GTA VI pesa hasta 212 GB y tu PS5 nunca lo tiene completo 🎮",
    "p": "2026-11-22",
-   "v": 20365,
+   "v": 20374,
    "o": 4.6
   },
   {
@@ -5315,15 +5329,15 @@
    "id": "rePkpQVjzb8",
    "t": "Los numeritos del anillo de tu taladro no son la velocidad 🪛🔩",
    "p": "2026-11-21",
-   "v": 651121,
-   "o": 147.1
+   "v": 652780,
+   "o": 147
   },
   {
    "c": 10,
    "id": "lO8CBrprEr0",
    "t": "Ese foquito de tu plancha NO está de adorno 👕",
    "p": "2026-11-20",
-   "v": 5590,
+   "v": 5601,
    "o": 1.3
   },
   {
@@ -5331,7 +5345,7 @@
    "id": "AoYmX-oAGVQ",
    "t": "Esa palanquita de tu ventilador NO está de adorno",
    "p": "2026-11-17",
-   "v": 1999,
+   "v": 2001,
    "o": 0.5
   },
   {
@@ -5339,7 +5353,7 @@
    "id": "CGJE6m028uA",
    "t": "Esa barrita en el fondo de tu llanta NO es un defecto del molde",
    "p": "2026-11-15",
-   "v": 1846,
+   "v": 1848,
    "o": 0.4
   },
   {
@@ -5347,7 +5361,7 @@
    "id": "rGdEbcxaVCM",
    "t": "Un cohete carga su propio aire, y por eso pesa tanto",
    "p": "2026-11-12",
-   "v": 2028,
+   "v": 2030,
    "o": 0.5
   },
   {
@@ -5355,7 +5369,7 @@
    "id": "5FUl5OlBkbM",
    "t": "Por qué la piñata tiene 7 picos",
    "p": "2026-11-27",
-   "v": 6248,
+   "v": 6454,
    "o": 0.4
   },
   {
@@ -5363,7 +5377,7 @@
    "id": "RNPL8yZHrwI",
    "t": "Tu GTA no se hace en Estados Unidos",
    "p": "2026-11-27",
-   "v": 3404,
+   "v": 3451,
    "o": 0.2
   },
   {
@@ -5371,15 +5385,15 @@
    "id": "JYII566HmHY",
    "t": "GTA 6 se juega mejor en PlayStation… las pruebas dicen otra cosa",
    "p": "2026-11-26",
-   "v": 28114,
-   "o": 1.6
+   "v": 28307,
+   "o": 1.7
   },
   {
    "c": 11,
    "id": "fDlQ_t1oCKI",
    "t": "La Coca de vidrio NO sabe igual que la de lata… y es la misma receta",
    "p": "2026-11-26",
-   "v": 17094,
+   "v": 17180,
    "o": 1
   },
   {
@@ -5387,7 +5401,7 @@
    "id": "D9oqEWy6nP4",
    "t": "El Zelda del Switch 2 sabe horrible, y es a propósito",
    "p": "2026-11-26",
-   "v": 9880,
+   "v": 10063,
    "o": 0.6
   },
   {
@@ -5395,7 +5409,7 @@
    "id": "8ZXtTwHVHts",
    "t": "El spray NO acaba con las cucarachas",
    "p": "2026-11-25",
-   "v": 16268,
+   "v": 16336,
    "o": 1
   },
   {
@@ -5403,7 +5417,7 @@
    "id": "bEbbHX-1HNE",
    "t": "Esa textura del balón del Mundial NO es de adorno",
    "p": "2026-11-25",
-   "v": 20984,
+   "v": 21019,
    "o": 1.2
   },
   {
@@ -5411,7 +5425,7 @@
    "id": "gDRJjJkulXA",
    "t": "¿Cuántas horas tienes que trabajar para comprar GTA 6?",
    "p": "2026-11-25",
-   "v": 2745,
+   "v": 2749,
    "o": 0.2
   },
   {
@@ -5419,7 +5433,7 @@
    "id": "_6dvtEDSFxs",
    "t": "Filtraron GTA 6 completo… y en tu PC solo da pantalla negra",
    "p": "2026-11-24",
-   "v": 24568,
+   "v": 24587,
    "o": 1.4
   },
   {
@@ -5435,7 +5449,7 @@
    "id": "G7b4n9KGwJs",
    "t": "Tu cámara de vigilancia tiene una lámpara que tú no puedes ver",
    "p": "2026-11-24",
-   "v": 5537,
+   "v": 5539,
    "o": 0.3
   },
   {
@@ -5443,7 +5457,7 @@
    "id": "AFZguWQ-Q5o",
    "t": "Pesa como 50 coches: ¿por qué un avión no hunde la pista?",
    "p": "2026-11-23",
-   "v": 15741,
+   "v": 15753,
    "o": 0.9
   },
   {
@@ -5483,7 +5497,7 @@
    "id": "uvyEEYeJFQU",
    "t": "GTA 6 sí cabía en 3 discos",
    "p": "2026-11-21",
-   "v": 72234,
+   "v": 72271,
    "o": 4.2
   },
   {
@@ -5491,7 +5505,7 @@
    "id": "hFdtDKgXF_I",
    "t": "El cajero sabe si te va a dar dos billetes pegados",
    "p": "2026-11-19",
-   "v": 115043,
+   "v": 115132,
    "o": 6.7
   },
   {
@@ -5507,15 +5521,15 @@
    "id": "5IYvcxR_bIo",
    "t": "Cuánto pesa GTA 6: ya no cabe en ningún disco",
    "p": "2026-11-18",
-   "v": 1159019,
-   "o": 67.7
+   "v": 1159590,
+   "o": 67.8
   },
   {
    "c": 11,
    "id": "e83q2rfvM0Q",
    "t": "El pararrayos NO atrae los rayos",
    "p": "2026-11-17",
-   "v": 12168,
+   "v": 12169,
    "o": 0.7
   },
   {
@@ -5555,7 +5569,7 @@
    "id": "BMiRRCobDlA",
    "t": "El tabique con hoyos aguanta MÁS que el rojo de toda la vida",
    "p": "2026-11-15",
-   "v": 67344,
+   "v": 67346,
    "o": 3.9
   },
   {
@@ -5587,7 +5601,7 @@
    "id": "uSBv-0COdVw",
    "t": "Así se construye un candado, pieza por pieza",
    "p": "2026-11-13",
-   "v": 44540,
+   "v": 44541,
    "o": 2.6
   },
   {
@@ -5595,7 +5609,7 @@
    "id": "oAyR_7lWfhA",
    "t": "Por qué rocían los aviones con líquido naranja 🧊✈️",
    "p": "2026-11-22",
-   "v": 1993,
+   "v": 1994,
    "o": 0.9
   },
   {
@@ -5603,7 +5617,7 @@
    "id": "1-JD7wPuuzk",
    "t": "Por qué el piloto aterriza de golpe a propósito ✈️",
    "p": "2026-11-21",
-   "v": 1354,
+   "v": 1355,
    "o": 0.6
   },
   {
@@ -6059,7 +6073,7 @@
    "id": "jMxZhGPFudk",
    "t": "Este barco se hunde a propósito para ponerse de pie",
    "p": "2026-10-31",
-   "v": 199042,
+   "v": 199242,
    "o": 30.3
   },
   {
@@ -6299,7 +6313,7 @@
    "id": "JJ3_PGIvO3E",
    "t": "¿Cómo se fabrican los imanes? 🧲 #Ciencia #Magnetismo #Tecnología #Curiosidades #SabíasQue",
    "p": "2026-11-24",
-   "v": 1019,
+   "v": 1020,
    "o": 0.9
   },
   {
@@ -6507,15 +6521,15 @@
    "id": "pmP_0jB3xDg",
    "t": "¿Cómo captura la luz una cámara? 📷",
    "p": "2026-11-27",
-   "v": 3866,
-   "o": 0.5
+   "v": 4190,
+   "o": 0.6
   },
   {
    "c": 16,
    "id": "v1zdrR91Xuo",
    "t": "¿Cómo funciona un tanque por dentro? ⚙️",
    "p": "2026-11-27",
-   "v": 4931,
+   "v": 5060,
    "o": 0.7
   },
   {
@@ -6523,7 +6537,7 @@
    "id": "ipXyJO-qV2s",
    "t": "¿Cómo funciona una tostadora por dentro? 🍞",
    "p": "2026-11-26",
-   "v": 25360,
+   "v": 25372,
    "o": 3.4
   },
   {
@@ -6531,7 +6545,7 @@
    "id": "lv4_U42Y694",
    "t": "¿Cómo funciona una escalera mecánica? ⚙️",
    "p": "2026-11-25",
-   "v": 153954,
+   "v": 154352,
    "o": 20.6
   },
   {
@@ -6539,7 +6553,7 @@
    "id": "Z1L8kqg9y9Q",
    "t": "Del carro al automóvil: ¿cómo funciona por dentro? 🚗",
    "p": "2026-11-24",
-   "v": 5752,
+   "v": 5758,
    "o": 0.8
   },
   {
@@ -6547,7 +6561,7 @@
    "id": "CVU9yMXreyA",
    "t": "¿Cómo evolucionaron las cerraduras? 🔑",
    "p": "2026-11-24",
-   "v": 27170,
+   "v": 27179,
    "o": 3.6
   },
   {
@@ -6563,7 +6577,7 @@
    "id": "vJA90f3lHWs",
    "t": "¿Cómo funciona una catapulta de contrapeso? 🏰",
    "p": "2026-11-22",
-   "v": 8077,
+   "v": 8078,
    "o": 1.1
   },
   {
@@ -6571,7 +6585,7 @@
    "id": "0KDScygVmbo",
    "t": "¿Cómo evolucionó la bicicleta? 🚲",
    "p": "2026-11-22",
-   "v": 496249,
+   "v": 496694,
    "o": 66.3
   },
   {
@@ -6579,7 +6593,7 @@
    "id": "ZYmuiSw_T-0",
    "t": "¿Cómo evolucionaron los trenes? 🚂",
    "p": "2026-11-22",
-   "v": 2812,
+   "v": 2813,
    "o": 0.4
   },
   {
@@ -6595,7 +6609,7 @@
    "id": "H1Fc_pVF9UA",
    "t": "¿Cómo se mueve una base en la Antártida? ❄️",
    "p": "2026-11-20",
-   "v": 2489,
+   "v": 2490,
    "o": 0.3
   },
   {
@@ -6611,7 +6625,7 @@
    "id": "x6WJKNTjrIs",
    "t": "¿Cómo se construyeron las pirámides de Egipto? 🔺",
    "p": "2026-11-18",
-   "v": 6366,
+   "v": 6367,
    "o": 0.8
   },
   {
@@ -6619,7 +6633,7 @@
    "id": "V8Jq0OB7OKk",
    "t": "¿Cómo funciona un faro marítimo? 🌊",
    "p": "2026-11-16",
-   "v": 6904,
+   "v": 6908,
    "o": 0.9
   },
   {
@@ -6627,7 +6641,7 @@
    "id": "dWbKtG-Sobc",
    "t": "¿Cómo funciona un velero? ⛵",
    "p": "2026-11-16",
-   "v": 8617,
+   "v": 8623,
    "o": 1.2
   },
   {
@@ -6731,7 +6745,7 @@
    "id": "WqKk-QZcPcY",
    "t": "¿Cómo funciona un pozo de agua? 💧🔎",
    "p": "2026-11-08",
-   "v": 25709,
+   "v": 25712,
    "o": 3.4
   },
   {
@@ -6747,15 +6761,15 @@
    "id": "bQEkaKsAqHE",
    "t": "¿Qué pasaría si tu crucero empezara a hundirse?",
    "p": "2026-11-27",
-   "v": 13424,
-   "o": 0.5
+   "v": 15126,
+   "o": 0.6
   },
   {
    "c": 17,
    "id": "aDaqdAKqqho",
    "t": "Cómo se hace un puente",
    "p": "2026-11-27",
-   "v": 35192,
+   "v": 35744,
    "o": 1.4
   },
   {
@@ -6763,7 +6777,7 @@
    "id": "opzGQAp6Qn0",
    "t": "¿Qué pasaría si cavaras un agujero en tu jardín y no pararas nunca?",
    "p": "2026-11-26",
-   "v": 38291,
+   "v": 38406,
    "o": 1.5
   },
   {
@@ -6771,15 +6785,15 @@
    "id": "NR93iL9RfR4",
    "t": "Cómo se hace un cajero automático",
    "p": "2026-11-26",
-   "v": 2281614,
-   "o": 88.1
+   "v": 2285545,
+   "o": 88.3
   },
   {
    "c": 17,
    "id": "5XLt7BT5h_Q",
    "t": "¿Qué pasaría si te quedaras sin frenos bajando un puerto?",
    "p": "2026-11-25",
-   "v": 14743,
+   "v": 14897,
    "o": 0.6
   },
   {
@@ -6787,7 +6801,7 @@
    "id": "zBMzv48cRhk",
    "t": "¿Qué pasaría si metieras un tenedor en el microondas?",
    "p": "2026-11-23",
-   "v": 3795,
+   "v": 3792,
    "o": 0.1
   },
   {
@@ -6795,7 +6809,7 @@
    "id": "_jem7HSpE-M",
    "t": "Cómo se hace un reloj",
    "p": "2026-11-23",
-   "v": 21390,
+   "v": 21411,
    "o": 0.8
   },
   {
@@ -6803,15 +6817,15 @@
    "id": "TP9UJ8lfTYs",
    "t": "Cómo se hace una casa contenedor",
    "p": "2026-11-22",
-   "v": 187495,
-   "o": 7.2
+   "v": 188314,
+   "o": 7.3
   },
   {
    "c": 17,
    "id": "sNwyz-XKZPA",
    "t": "¿Qué pasaría si volaras un edificio en mitad de tu ciudad?",
    "p": "2026-11-21",
-   "v": 20649,
+   "v": 20646,
    "o": 0.8
   },
   {
@@ -6819,7 +6833,7 @@
    "id": "j64bU-9TlaQ",
    "t": "Cómo se hace una puerta secreta",
    "p": "2026-11-21",
-   "v": 27187,
+   "v": 27196,
    "o": 1.1
   },
   {
@@ -6827,7 +6841,7 @@
    "id": "8tZU1ChHubU",
    "t": "¿Qué pasaría si ataras globos de helio a tu casa?",
    "p": "2026-11-20",
-   "v": 37173,
+   "v": 37172,
    "o": 1.4
   },
   {
@@ -6835,7 +6849,7 @@
    "id": "KoyBFNsFZBk",
    "t": "Cómo se hace un airbag",
    "p": "2026-11-20",
-   "v": 24590,
+   "v": 24595,
    "o": 0.9
   },
   {
@@ -6843,15 +6857,15 @@
    "id": "7r8zN6gbjdQ",
    "t": "¿Qué pasaría si levantaras un edificio de dos kilómetros?",
    "p": "2026-11-19",
-   "v": 2745474,
-   "o": 106
+   "v": 2751722,
+   "o": 106.3
   },
   {
    "c": 17,
    "id": "9tvMpp0Ji3E",
    "t": "Cómo se hace un lavavajillas",
    "p": "2026-11-19",
-   "v": 28429,
+   "v": 28428,
    "o": 1.1
   },
   {
@@ -6859,15 +6873,15 @@
    "id": "6kw1sJRsLE0",
    "t": "Cómo un vertedero se convierte en parque",
    "p": "2026-11-19",
-   "v": 1393125,
-   "o": 53.8
+   "v": 1402038,
+   "o": 54.1
   },
   {
    "c": 17,
    "id": "zMN5Zt_VHsY",
    "t": "Cómo se hace una grúa torre",
    "p": "2026-11-18",
-   "v": 57760,
+   "v": 57765,
    "o": 2.2
   },
   {
@@ -6875,7 +6889,7 @@
    "id": "9qZ_gmCxR2Q",
    "t": "Cómo se hace una limusina",
    "p": "2026-11-18",
-   "v": 185718,
+   "v": 186504,
    "o": 7.2
   },
   {
@@ -6883,7 +6897,7 @@
    "id": "dh0Q2k988FQ",
    "t": "¿Qué pasaría si le echaras agua a una sartén de aceite ardiendo?",
    "p": "2026-11-17",
-   "v": 9411,
+   "v": 9412,
    "o": 0.4
   },
   {
@@ -6891,7 +6905,7 @@
    "id": "Sbhj93ObZVs",
    "t": "Cómo se hace un grifo",
    "p": "2026-11-17",
-   "v": 34845,
+   "v": 34846,
    "o": 1.3
   },
   {
@@ -6907,7 +6921,7 @@
    "id": "lZYqsnYpEQQ",
    "t": "Cómo se hace una piscina",
    "p": "2026-11-16",
-   "v": 34137,
+   "v": 34138,
    "o": 1.3
   },
   {
@@ -6915,7 +6929,7 @@
    "id": "vMpNzDZLqGw",
    "t": "Cómo se hace una nevera",
    "p": "2026-11-16",
-   "v": 22188,
+   "v": 22189,
    "o": 0.9
   },
   {
@@ -6923,7 +6937,7 @@
    "id": "dvK8mk3IVnY",
    "t": "Por qué nos estamos quedando sin agua dulce",
    "p": "2026-11-15",
-   "v": 21196,
+   "v": 21200,
    "o": 0.8
   },
   {
@@ -6931,8 +6945,8 @@
    "id": "t1TLrS8jXPc",
    "t": "Una casa que se esconde bajo tierra de los tornados",
    "p": "2026-11-14",
-   "v": 1035836,
-   "o": 40
+   "v": 1037894,
+   "o": 40.1
   },
   {
    "c": 17,
@@ -6947,7 +6961,7 @@
    "id": "F453E6x2oVk",
    "t": "¿Por qué el techo del Maracaná no se cae?",
    "p": "2026-11-12",
-   "v": 940,
+   "v": 943,
    "o": 0
   },
   {
@@ -6955,7 +6969,7 @@
    "id": "R2y1Ks1NxKE",
    "t": "Cómo se hace un rascacielos",
    "p": "2026-11-11",
-   "v": 914,
+   "v": 915,
    "o": 0
   },
   {
@@ -6963,7 +6977,7 @@
    "id": "pV6ishSQOEM",
    "t": "¿Sabias como funcionaba una olla exprés?",
    "p": "2026-10-31",
-   "v": 1944724,
+   "v": 1944727,
    "o": 75.1
   },
   {
@@ -6976,18 +6990,26 @@
   },
   {
    "c": 18,
+   "id": "ZjpgVPurSvM",
+   "t": "¿Por qué en la máquina de las monedas casi nunca cae nada?  #curiosidades  #comofunciona #ingenieria",
+   "p": "2026-11-28",
+   "v": 816,
+   "o": 0.1
+  },
+  {
+   "c": 18,
    "id": "VlxwH8kcINI",
    "t": "¿Cómo sabe la máquina que tu billete es de verdad? #curiosidades  #comofunciona #ingenieria",
    "p": "2026-11-27",
-   "v": 6483,
-   "o": 0.7
+   "v": 6825,
+   "o": 0.6
   },
   {
    "c": 18,
    "id": "MmkqTNHGrsw",
    "t": "¿Cómo sabe tu microondas que la puerta está cerrada de verdad?  #Ingeniería #comofunciona",
    "p": "2026-11-27",
-   "v": 2323,
+   "v": 2359,
    "o": 0.2
   },
   {
@@ -6995,7 +7017,7 @@
    "id": "ifyD5iOwVmo",
    "t": "Tu cafetera saca el café caliente aunque no guarde agua caliente  #café #ingenieria #comofunciona",
    "p": "2026-11-26",
-   "v": 4154,
+   "v": 4190,
    "o": 0.4
   },
   {
@@ -7003,32 +7025,32 @@
    "id": "KoCk2J-tY7s",
    "t": "El agujero es más grande que la llave, y aun así fallas #curiosidades  #comofunciona #ingenieria",
    "p": "2026-11-26",
-   "v": 19220,
-   "o": 2
+   "v": 19335,
+   "o": 1.8
   },
   {
    "c": 18,
    "id": "OPbo79wnW2Y",
    "t": "¿Por qué es tan difícil abrir una caja fuerte? #Ingeniería #curiosidades  #comofunciona",
    "p": "2026-11-25",
-   "v": 9357,
-   "o": 1
+   "v": 9358,
+   "o": 0.9
   },
   {
    "c": 18,
    "id": "eOlAYBJgiRc",
    "t": "¿Cómo sabe el hervidor que el agua ya ha hervido? #ciencia  #Ingeniería #comofunciona",
    "p": "2026-11-24",
-   "v": 6448,
-   "o": 0.7
+   "v": 6487,
+   "o": 0.6
   },
   {
    "c": 18,
    "id": "8iM8ZAA3O7k",
    "t": "¿Cómo decide la tragaperras cuándo darte premio? #ciencia  #curiosidades  #comofunciona #ingenieria",
    "p": "2026-11-24",
-   "v": 17104,
-   "o": 1.8
+   "v": 17109,
+   "o": 1.6
   },
   {
    "c": 18,
@@ -7036,7 +7058,7 @@
    "t": "¿Cómo sabe el parquímetro que tu coche se ha ido? #ciencia  #curiosidades  #comofunciona #ingenieria",
    "p": "2026-11-24",
    "v": 14898,
-   "o": 1.5
+   "o": 1.4
   },
   {
    "c": 18,
@@ -7044,39 +7066,39 @@
    "t": "¿Cómo sabe el cajero que no te ha dado dinero de más? #cajeros  #curiosidades  #comofunciona",
    "p": "2026-11-23",
    "v": 19512,
-   "o": 2
+   "o": 1.8
   },
   {
    "c": 18,
    "id": "SR1Tsra35cA",
    "t": "¿Cómo sabe la caja que has metido algo sin escanear?  #tecnologia #curiosidades #comofunciona",
    "p": "2026-11-23",
-   "v": 24880,
-   "o": 2.6
+   "v": 24883,
+   "o": 2.3
   },
   {
    "c": 18,
    "id": "R4rvIxLvcb8",
    "t": "¿Cómo sabe la barrera que viene un tren antes de verlo? #trenes  #Ingeniería #comofunciona",
    "p": "2026-11-23",
-   "v": 30326,
-   "o": 3.1
+   "v": 30339,
+   "o": 2.8
   },
   {
    "c": 18,
    "id": "9olXOey4sCE",
    "t": "¿Cómo decide la máquina de peluches cuándo dejarte ganar? #curiosidades  #Ingeniería #comofunciona",
    "p": "2026-11-22",
-   "v": 64766,
-   "o": 6.7
+   "v": 65621,
+   "o": 6.1
   },
   {
    "c": 18,
    "id": "KAAfaw5-8ZM",
    "t": "¿Cómo sabe la máquina que tu snack ha caído?  #Ingeniería #curiosidades  #comofunciona",
    "p": "2026-11-22",
-   "v": 109277,
-   "o": 11.3
+   "v": 109488,
+   "o": 10.1
   },
   {
    "c": 18,
@@ -7084,39 +7106,39 @@
    "t": "¿Cómo sabe el torno del metro que has pagado? 🚇 #metro  #Ingeniería #comofunciona  #curiosidades",
    "p": "2026-11-22",
    "v": 29684,
-   "o": 3.1
+   "o": 2.7
   },
   {
    "c": 18,
    "id": "L7U4l0gqMAA",
    "t": "¿Para qué sirve el tornillito de arriba de tu radiador?  #hogar  #comofunciona #curiosidades",
    "p": "2026-11-21",
-   "v": 5366,
-   "o": 0.6
+   "v": 5364,
+   "o": 0.5
   },
   {
    "c": 18,
    "id": "WkNiJa0AE2g",
    "t": "¿Cómo sabe una máquina si tu moneda es de verdad? 🪙 #ciencia #ingenieria #comofunciona #curiosidades",
    "p": "2026-11-21",
-   "v": 4036065,
-   "o": 418.9
+   "v": 4045309,
+   "o": 373.5
   },
   {
    "c": 18,
    "id": "zUVEcfSPmY4",
    "t": "¿Por qué este trozo de vía se mueve solo?  #Trenes #Ingeniería #comofunciona #curiosidades",
    "p": "2026-11-21",
-   "v": 12027,
-   "o": 1.2
+   "v": 12028,
+   "o": 1.1
   },
   {
    "c": 18,
    "id": "np4zGyV3Y4s",
    "t": "¿Por qué los molinos se paran cuando más viento hace? #Ingeniería #ciencia #comofunciona",
    "p": "2026-11-20",
-   "v": 35145,
-   "o": 3.6
+   "v": 35148,
+   "o": 3.2
   },
   {
    "c": 18,
@@ -7124,7 +7146,7 @@
    "t": "¿Por qué la escalera mecánica tiene dientes al final? #Ingeniería #curiosidades  #comofunciona",
    "p": "2026-11-20",
    "v": 35825,
-   "o": 3.7
+   "o": 3.3
   },
   {
    "c": 18,
@@ -7140,7 +7162,7 @@
    "t": "El tubo del centro de tu cisterna no está de adorno #fontanería #curiosidades  #comofunciona",
    "p": "2026-11-19",
    "v": 3661,
-   "o": 0.4
+   "o": 0.3
   },
   {
    "c": 18,
@@ -7148,7 +7170,7 @@
    "t": "Los puntitos negros de tu parabrisas no están de adorno 🚗 #coches  #Ingeniería #comofunciona",
    "p": "2026-11-19",
    "v": 2638,
-   "o": 0.3
+   "o": 0.2
   },
   {
    "c": 18,
@@ -7180,7 +7202,7 @@
    "t": "Toneladas de medusas pararon una central nuclear 🪼 #ciencia  #curiosidades  #nuclear  #comofunciona",
    "p": "2026-11-16",
    "v": 1446,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 18,
@@ -7188,7 +7210,7 @@
    "t": "Tu semáforo puede sentir tu coche sin verte 🚦#coches  #ingenieria ía #curiosidades  #comofunciona",
    "p": "2026-11-16",
    "v": 1493,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 18,
@@ -7196,7 +7218,7 @@
    "t": "Las piedras de la vía del tren no están de adorno #trenes  #ingenieria #curiosidades #comofunciona",
    "p": "2026-11-16",
    "v": 9634,
-   "o": 1
+   "o": 0.9
   },
   {
    "c": 18,
@@ -7207,19 +7229,19 @@
    "o": 0.4
   },
   {
-   "c": 18,
-   "id": "gGs1Hw4yFiM",
-   "t": "El laberinto negro de tu detector de humo NO está de adorno 🔔 #ciencia  #ingenieria  #comofunciona",
-   "p": "2026-11-15",
-   "v": 2086,
-   "o": 0.2
+   "c": 19,
+   "id": "zHgoPoGnklc",
+   "t": "Chocoflan casero: el pastel y el flan cambian de lugar en el horno 🍮🐭",
+   "p": "2026-11-28",
+   "v": 819,
+   "o": 0
   },
   {
    "c": 19,
    "id": "1hUjCygiZKY",
    "t": "Esta casa para tu gato empezó siendo una caja de cartón 🐱",
    "p": "2026-11-28",
-   "v": 806,
+   "v": 1614,
    "o": 0
   },
   {
@@ -7227,7 +7249,7 @@
    "id": "_LLPfx945Gc",
    "t": "Tu gato se lastima más si cae de un segundo piso que de un séptimo 🐈",
    "p": "2026-11-28",
-   "v": 5558,
+   "v": 7291,
    "o": 0
   },
   {
@@ -7235,7 +7257,7 @@
    "id": "6bcbpQfjMGQ",
    "t": "Este iglú para tu mamut empezó siendo un raspado 🦣🧊",
    "p": "2026-11-28",
-   "v": 11306,
+   "v": 12904,
    "o": 0
   },
   {
@@ -7243,7 +7265,7 @@
    "id": "lxY9hKFiIzU",
    "t": "Si tu perro se te pierde, lo peor que puedes hacer es esperar a que regrese solo 🐕",
    "p": "2026-11-27",
-   "v": 341815,
+   "v": 372703,
    "o": 0.6
   },
   {
@@ -7251,7 +7273,7 @@
    "id": "31kQhxtcauc",
    "t": "Este terrario para gecko leopardo empezó siendo un tóper 🦎",
    "p": "2026-11-27",
-   "v": 19788,
+   "v": 20145,
    "o": 0
   },
   {
@@ -7259,7 +7281,7 @@
    "id": "PZrHtWjvDCM",
    "t": "Este nido para golondrinas empezó siendo un jarrito de barro 🐦",
    "p": "2026-11-27",
-   "v": 31839,
+   "v": 32301,
    "o": 0.1
   },
   {
@@ -7267,7 +7289,7 @@
    "id": "A1fvYCR98UA",
    "t": "Si los árboles no existieran, no habría carbón ni coches 🌳",
    "p": "2026-11-27",
-   "v": 32949,
+   "v": 33152,
    "o": 0.1
   },
   {
@@ -7275,7 +7297,7 @@
    "id": "RCXugDIHIhA",
    "t": "Si te persigue un avestruz, tírate al suelo 🪶",
    "p": "2026-11-27",
-   "v": 523191,
+   "v": 533951,
    "o": 0.9
   },
   {
@@ -7283,7 +7305,7 @@
    "id": "5H_51Xna6Rk",
    "t": "Si un ganso te persigue, lo peor que puedes hacer es darle la espalda 🪿",
    "p": "2026-11-26",
-   "v": 69582,
+   "v": 70235,
    "o": 0.1
   },
   {
@@ -7291,7 +7313,7 @@
    "id": "q3iAg8rOO8c",
    "t": "Si un chango se te acerca, lo peor que puedes hacer es sonreírle 🐒",
    "p": "2026-11-26",
-   "v": 669165,
+   "v": 673897,
    "o": 1.1
   },
   {
@@ -7299,7 +7321,7 @@
    "id": "cuSjN9LeW3E",
    "t": "Si un bicho se te mete al oído, lo peor que puedes hacer es meterte un cotonete 🪳",
    "p": "2026-11-26",
-   "v": 832536,
+   "v": 833154,
    "o": 1.4
   },
   {
@@ -7307,7 +7329,7 @@
    "id": "XjU_hwZWsgo",
    "t": "Trufas de chocolate: 3 ingredientes y sin horno, las cuaja el refri 🍫🐭",
    "p": "2026-11-26",
-   "v": 38611,
+   "v": 38657,
    "o": 0.1
   },
   {
@@ -7315,7 +7337,7 @@
    "id": "m20cgWaJsPE",
    "t": "Eres una gallina. Pero literal 🐔 No eres cobarde: vienes de los dinosaurios y recuerdas 100 caras",
    "p": "2026-11-26",
-   "v": 115857,
+   "v": 116053,
    "o": 0.2
   },
   {
@@ -7323,7 +7345,7 @@
    "id": "fG-eoXUWL6A",
    "t": "Esta granja de gusanos de seda empezó siendo una caja de galletas 🐛",
    "p": "2026-11-26",
-   "v": 266621,
+   "v": 266890,
    "o": 0.4
   },
   {
@@ -7331,7 +7353,7 @@
    "id": "VRScSyGKIEc",
    "t": "SI ABRAZAS, CAMBIAS DE ROPA!!! 🤗👕",
    "p": "2026-11-26",
-   "v": 27874,
+   "v": 27954,
    "o": 0
   },
   {
@@ -7339,7 +7361,7 @@
    "id": "kU9JNcb_mqM",
    "t": "Si te persigue un hipopótamo, lo peor que puedes hacer es meterte al agua 🦛",
    "p": "2026-11-25",
-   "v": 254531,
+   "v": 255746,
    "o": 0.4
   },
   {
@@ -7347,7 +7369,7 @@
    "id": "Xcbg3iQCDvQ",
    "t": "Este bebedero para abejas empezó siendo un plato de maceta 🐝",
    "p": "2026-11-25",
-   "v": 97730,
+   "v": 97895,
    "o": 0.2
   },
   {
@@ -7355,7 +7377,7 @@
    "id": "38Xn4-b4BJs",
    "t": "Este hotel para catarinas empezó siendo una lata de chiles 🐞",
    "p": "2026-11-25",
-   "v": 323909,
+   "v": 326208,
    "o": 0.5
   },
   {
@@ -7363,7 +7385,7 @@
    "id": "kCYHieDLl2E",
    "t": "Esta caja para lechuza empezó siendo un cajón de fruta 🦉",
    "p": "2026-11-25",
-   "v": 414391,
+   "v": 416909,
    "o": 0.7
   },
   {
@@ -7371,7 +7393,7 @@
    "id": "VmfyuMTlfHM",
    "t": "Este terrario para cangrejo ermitaño empezó siendo una hielera 🦀",
    "p": "2026-11-25",
-   "v": 83167,
+   "v": 83256,
    "o": 0.1
   },
   {
@@ -7379,7 +7401,7 @@
    "id": "qu42NsfZzKY",
    "t": "Esta medusa no se muere de vieja: cuando envejece vuelve a ser bebé 🪼",
    "p": "2026-11-24",
-   "v": 41375,
+   "v": 41400,
    "o": 0.1
   },
   {
@@ -7387,7 +7409,7 @@
    "id": "dArn9peNXoI",
    "t": "Eres una víbora. Pero literal 🐍 Sientes el calor de quien se te acerca aunque no lo veas",
    "p": "2026-11-24",
-   "v": 84995,
+   "v": 85089,
    "o": 0.1
   },
   {
@@ -7395,7 +7417,7 @@
    "id": "0hmNY0SuDhw",
    "t": "Si un cocodrilo te persigue, lo peor que puedes hacer es correr en zigzag 🐊",
    "p": "2026-11-24",
-   "v": 791342,
+   "v": 792841,
    "o": 1.3
   },
   {
@@ -7403,7 +7425,7 @@
    "id": "q0e1a51b-uo",
    "t": "Ponche navideño: el truco es echar la guayaba al final 🍹🐭",
    "p": "2026-11-24",
-   "v": 55215,
+   "v": 55278,
    "o": 0.1
   },
   {
@@ -7411,7 +7433,7 @@
    "id": "c-SucmKj5Kc",
    "t": "Si te pica un alacrán, lo peor que puedes hacer es esperar a ver si se te pasa 🦂",
    "p": "2026-11-24",
-   "v": 1068365,
+   "v": 1068598,
    "o": 1.8
   },
   {
@@ -7419,7 +7441,7 @@
    "id": "lUb5_S9uQ8M",
    "t": "Si tu perro te gruñe, lo peor que puedes hacer es regañarlo 🐶",
    "p": "2026-11-23",
-   "v": 531458,
+   "v": 532043,
    "o": 0.9
   },
   {
@@ -7427,7 +7449,7 @@
    "id": "HOeWkXmtcrY",
    "t": "Esta casa para gorila empezó siendo una casita de perro 🦍",
    "p": "2026-11-23",
-   "v": 671725,
+   "v": 672009,
    "o": 1.1
   },
   {
@@ -7435,7 +7457,7 @@
    "id": "SmsBCJdbJH8",
    "t": "Este mariposario empezó siendo un garrafón 🦋",
    "p": "2026-11-23",
-   "v": 1190647,
+   "v": 1192566,
    "o": 2
   },
   {
@@ -7443,23 +7465,15 @@
    "id": "LPupd4j6DyI",
    "t": "Este estanque para peces empezó siendo una llanta 🐟",
    "p": "2026-11-23",
-   "v": 683864,
+   "v": 685379,
    "o": 1.1
-  },
-  {
-   "c": 19,
-   "id": "u81bl1_LtaY",
-   "t": "Si los perros no existieran, sacarías a pasear a tu gato 🐕",
-   "p": "2026-11-23",
-   "v": 66779,
-   "o": 0.1
   },
   {
    "c": 20,
    "id": "6toBvC6c7cw",
    "t": "El truco de sacudir el pinball para ganar partidas gratis",
    "p": "2026-11-27",
-   "v": 1256,
+   "v": 1261,
    "o": 0.1
   },
   {
@@ -7467,7 +7481,7 @@
    "id": "aUtdhUYbcow",
    "t": "El truco de girar la rueda a medias para sacar bolas gratis de la máquina de chicles",
    "p": "2026-11-27",
-   "v": 30624,
+   "v": 30954,
    "o": 1.3
   },
   {
@@ -7475,7 +7489,7 @@
    "id": "F-ISjo8nhBA",
    "t": "El geólogo que sabía qué rasca y gana tenía premio sin rascarlo",
    "p": "2026-11-27",
-   "v": 1414,
+   "v": 1423,
    "o": 0.1
   },
   {
@@ -7483,7 +7497,7 @@
    "id": "wQvDqP5XGzg",
    "t": "El truco para llenar el álbum de cromos comprando la mitad de sobres",
    "p": "2026-11-27",
-   "v": 3533,
+   "v": 3537,
    "o": 0.1
   },
   {
@@ -7491,7 +7505,7 @@
    "id": "Yc50ntiPSxM",
    "t": "El truco del botón escondido para montar gratis en el caballito del súper",
    "p": "2026-11-26",
-   "v": 2154,
+   "v": 2156,
    "o": 0.1
   },
   {
@@ -7499,7 +7513,7 @@
    "id": "ssxGKLpP318",
    "t": "El puente que el viento dobló como si fuera de goma",
    "p": "2026-11-26",
-   "v": 981,
+   "v": 1025,
    "o": 0
   },
   {
@@ -7507,7 +7521,7 @@
    "id": "da4m_ZAzeWA",
    "t": "El truco de sacudir la máquina de refrescos para que cayera la lata gratis",
    "p": "2026-11-26",
-   "v": 16339,
+   "v": 16380,
    "o": 0.7
   },
   {
@@ -7515,7 +7529,7 @@
    "id": "YRSsnsdK4Xc",
    "t": "El profesor que le ganó 11.000 $ al casino haciendo cuentas",
    "p": "2026-11-26",
-   "v": 2021,
+   "v": 2022,
    "o": 0.1
   },
   {
@@ -7523,7 +7537,7 @@
    "id": "udnodT1dg_8",
    "t": "Por qué la bolsa de patatas viene medio llena de aire",
    "p": "2026-11-26",
-   "v": 3087,
+   "v": 3090,
    "o": 0.1
   },
   {
@@ -7531,7 +7545,7 @@
    "id": "eKaZqvB3BEE",
    "t": "El truco de la moneda aplastada que engañaba al túnel de lavado",
    "p": "2026-11-25",
-   "v": 14295,
+   "v": 14308,
    "o": 0.6
   },
   {
@@ -7539,7 +7553,7 @@
    "id": "ZgDcrthdDOQ",
    "t": "El truco de la marcha atrás para lavar el coche gratis",
    "p": "2026-11-25",
-   "v": 32517,
+   "v": 32528,
    "o": 1.3
   },
   {
@@ -7555,7 +7569,7 @@
    "id": "aPk7k9hFhdk",
    "t": "La combinación secreta para sacar café gratis de la máquina",
    "p": "2026-11-24",
-   "v": 24328,
+   "v": 24333,
    "o": 1
   },
   {
@@ -7563,7 +7577,7 @@
    "id": "bCtVm0w2J7c",
    "t": "El truco de pulsar la cabina telefónica para llamar gratis",
    "p": "2026-11-24",
-   "v": 4900,
+   "v": 4905,
    "o": 0.2
   },
   {
@@ -7571,7 +7585,7 @@
    "id": "u0w_XlQFQvQ",
    "t": "El mito del disco colgado del espejo que cegaba a los radares",
    "p": "2026-11-24",
-   "v": 24395,
+   "v": 24409,
    "o": 1
   },
   {
@@ -7579,7 +7593,7 @@
    "id": "WshQWOqHvRM",
    "t": "El truco de aguantar la palanca del futbolín para jugar gratis",
    "p": "2026-11-23",
-   "v": 77495,
+   "v": 77642,
    "o": 3.2
   },
   {
@@ -7587,7 +7601,7 @@
    "id": "bnkPRnGhBT4",
    "t": "El truco del imán en la báscula de la farmacia para pesarte gratis",
    "p": "2026-11-23",
-   "v": 30957,
+   "v": 30979,
    "o": 1.3
   },
   {
@@ -7595,7 +7609,7 @@
    "id": "SuYtBkNEJgg",
    "t": "El truco de la arandela en la cesta del peaje",
    "p": "2026-11-23",
-   "v": 28869,
+   "v": 28871,
    "o": 1.2
   },
   {
@@ -7611,7 +7625,7 @@
    "id": "f95ScFMMjrM",
    "t": "La combinación de botones que reiniciaba las máquinas de refrescos",
    "p": "2026-11-22",
-   "v": 17566,
+   "v": 17571,
    "o": 0.7
   },
   {
@@ -7619,7 +7633,7 @@
    "id": "R0xm0xP56Bg",
    "t": "El truco de la arandela que engañaba a las máquinas expendedoras",
    "p": "2026-11-22",
-   "v": 192363,
+   "v": 192578,
    "o": 7.9
   },
   {
@@ -7691,7 +7705,7 @@
    "id": "m-C-MozYPx0",
    "t": "La Coca-Cola que costó cinco centavos durante setenta años",
    "p": "2026-11-19",
-   "v": 7006,
+   "v": 7009,
    "o": 0.3
   },
   {
@@ -7699,7 +7713,7 @@
    "id": "YZ_1F6Bh4VE",
    "t": "POR DENTRO de un MARTILLO NEUMÁTICO: ¡Así destroza el hormigón!  #shorts",
    "p": "2026-11-27",
-   "v": 1535,
+   "v": 1564,
    "o": 0.5
   },
   {
@@ -7707,7 +7721,7 @@
    "id": "GMj15BbwNkA",
    "t": "Por dentro de un MOTOR DE ARRANQUE ⚙️ | POR DENTRO #shorts",
    "p": "2026-11-26",
-   "v": 3702,
+   "v": 3757,
    "o": 1.2
   },
   {
@@ -7715,7 +7729,7 @@
    "id": "EnjAynnblWQ",
    "t": "¿Qué ocurre POR DENTRO de un compresor centrífugo industrial? ⚙️ #shorts",
    "p": "2026-11-25",
-   "v": 2719,
+   "v": 2727,
    "o": 0.9
   },
   {
@@ -7723,15 +7737,15 @@
    "id": "rxgFOMPCILc",
    "t": "POR DENTRO de un GATO HIDRÁULICO: ¿Cómo levanta TONELADAS? #shorts",
    "p": "2026-11-24",
-   "v": 95869,
-   "o": 30.1
+   "v": 96433,
+   "o": 30.3
   },
   {
    "c": 21,
    "id": "SBr9om8g37o",
    "t": "¿Qué ocurre POR DENTRO de una RADIAL? ⚙️🔥 #shorts",
    "p": "2026-11-23",
-   "v": 1710,
+   "v": 1709,
    "o": 0.5
   },
   {
@@ -7739,7 +7753,7 @@
    "id": "QM_1b7Hkn6w",
    "t": "¿Qué ocurre DENTRO de una PISTOLA DE IMPACTO? 😱⚙️ #shorts",
    "p": "2026-11-22",
-   "v": 40635,
+   "v": 40662,
    "o": 12.8
   },
   {
@@ -7787,8 +7801,8 @@
    "id": "InHOqQ0R9ck",
    "t": "Why Garbage Trucks Never Seem to Get Full",
    "p": "2026-11-27",
-   "v": 13521,
-   "o": 0.7
+   "v": 15460,
+   "o": 0.8
   },
   {
    "c": 22,
@@ -7811,7 +7825,7 @@
    "id": "kErsy2UCEbc",
    "t": "Why Pringles Chips Are Shaped Like Saddles",
    "p": "2026-11-23",
-   "v": 17640,
+   "v": 17642,
    "o": 0.9
   },
   {
@@ -7819,7 +7833,7 @@
    "id": "UxMWGQwz9C0",
    "t": "Why a Fake Casino Chip Gets Caught Instantly",
    "p": "2026-11-22",
-   "v": 10953,
+   "v": 10957,
    "o": 0.5
   },
   {
@@ -7835,7 +7849,7 @@
    "id": "LioNQuRWDSw",
    "t": "Why Old Glasses Had a Line and Yours Don't",
    "p": "2026-11-21",
-   "v": 6962,
+   "v": 6963,
    "o": 0.3
   },
   {
@@ -7843,7 +7857,7 @@
    "id": "joss0YunvII",
    "t": "How Your Toaster Knows When to Pop",
    "p": "2026-11-20",
-   "v": 10858,
+   "v": 10859,
    "o": 0.5
   },
   {
@@ -7851,7 +7865,7 @@
    "id": "hD18h00Q67g",
    "t": "Why Old Washing Machines Ate Your Buttons",
    "p": "2026-11-19",
-   "v": 38272,
+   "v": 38279,
    "o": 1.9
   },
   {
@@ -7867,7 +7881,7 @@
    "id": "g-1tD6bdhIE",
    "t": "Why Your Lawn Mower Stops When You Let Go",
    "p": "2026-11-17",
-   "v": 19558,
+   "v": 19565,
    "o": 1
   },
   {
@@ -7939,7 +7953,7 @@
    "id": "u-Svn4M9nD4",
    "t": "Why Old Computer Mouse Had a Ball Inside",
    "p": "2026-11-12",
-   "v": 37901,
+   "v": 37905,
    "o": 1.9
   },
   {
@@ -7947,8 +7961,8 @@
    "id": "x62LbH2ZAqo",
    "t": "How the Turkey Pop-Up Timer Knows It’s Done",
    "p": "2026-11-12",
-   "v": 2063128,
-   "o": 102.2
+   "v": 2068579,
+   "o": 102.4
   },
   {
    "c": 22,
@@ -8003,7 +8017,7 @@
    "id": "czFgv1cXNQk",
    "t": "How One Tiny Pebble Changed Skateboards Wheels Forever",
    "p": "2026-11-08",
-   "v": 468423,
+   "v": 468571,
    "o": 23.2
   },
   {
@@ -8019,7 +8033,7 @@
    "id": "0zbGdlOz1M0",
    "t": "Why Early Tractors Flipped Over Backwards",
    "p": "2026-11-07",
-   "v": 71141,
+   "v": 71142,
    "o": 3.5
   },
   {
@@ -8027,15 +8041,15 @@
    "id": "DOsUNWmLPls",
    "t": "How a Ventless Heat Pump Dryer Works (it makes it rain inside)",
    "p": "2026-11-27",
-   "v": 12822,
-   "o": 3.4
+   "v": 13058,
+   "o": 3.5
   },
   {
    "c": 23,
    "id": "g7Jwp8OFxGw",
    "t": "Why Your Burrito Is Lava Outside and Frozen Inside #shorts",
    "p": "2026-11-25",
-   "v": 1643,
+   "v": 1650,
    "o": 0.4
   },
   {
@@ -8043,7 +8057,7 @@
    "id": "F6mVKV_HDgM",
    "t": "The Part of Your Air Fryer You Never Clean #shorts #minifryer #ilveappliances",
    "p": "2026-11-24",
-   "v": 2609,
+   "v": 2619,
    "o": 0.7
   },
   {
@@ -8051,7 +8065,7 @@
    "id": "5JfsbsyCx04",
    "t": "Why Your Washer Twitches Before It Fills #howitworks #tech",
    "p": "2026-11-22",
-   "v": 7153,
+   "v": 7156,
    "o": 1.9
   },
   {
@@ -8059,7 +8073,7 @@
    "id": "6fPi02mX944",
    "t": "\"SOS\" Doesn't Mean No Signal (Here's What It Means) #shorts",
    "p": "2026-11-21",
-   "v": 2470,
+   "v": 2475,
    "o": 0.7
   },
   {
@@ -8067,7 +8081,7 @@
    "id": "QcaRdViUXX0",
    "t": "Your Washing Machine Settings, Explained Simply   #washingmachine #laundry #laundrytips #howitworks",
    "p": "2026-11-21",
-   "v": 69634,
+   "v": 69669,
    "o": 18.5
   },
   {
@@ -8075,15 +8089,15 @@
    "id": "9liOyLNg3R8",
    "t": "Front Load vs Top Load Washer: The Data Picks a Winner #washingmachine #laundry",
    "p": "2026-11-19",
-   "v": 487621,
-   "o": 129.3
+   "v": 488112,
+   "o": 129.4
   },
   {
    "c": 23,
    "id": "s5hPYxYJizg",
    "t": "Why Is GTA 6 212 GB? (Do This Before Launch) #shorts",
    "p": "2026-11-19",
-   "v": 3528,
+   "v": 3530,
    "o": 0.9
   },
   {
@@ -8091,7 +8105,7 @@
    "id": "Cxg7r-ic8D0",
    "t": "Your Dishwasher Uses Less Water Than Your Sink #shorts #howitworks",
    "p": "2026-11-18",
-   "v": 110846,
+   "v": 110877,
    "o": 29.4
   },
   {
@@ -8099,7 +8113,7 @@
    "id": "tKQPFHUdHz0",
    "t": "Your Top Loader Never Looks at the Water #shorts  #howitworks #tech",
    "p": "2026-11-18",
-   "v": 7081,
+   "v": 7086,
    "o": 1.9
   },
   {
@@ -8107,7 +8121,7 @@
    "id": "-a2773kkJpI",
    "t": "This Table Saw Stops in 5 Milliseconds When It Touches Skin",
    "p": "2026-11-17",
-   "v": 4233,
+   "v": 4231,
    "o": 1.1
   },
   {
@@ -8115,7 +8129,7 @@
    "id": "idwIn8KNrWg",
    "t": "How Does a Jet Engine Start? (A320 APU Start)",
    "p": "2026-11-16",
-   "v": 5296,
+   "v": 5298,
    "o": 1.4
   },
   {
@@ -8147,7 +8161,7 @@
    "id": "wn4bOnAykQ0",
    "t": "Your Phone Keyboard Has Invisible Keys",
    "p": "2026-11-13",
-   "v": 3442,
+   "v": 3444,
    "o": 0.9
   },
   {
@@ -8155,7 +8169,7 @@
    "id": "LV18-vH4t9s",
    "t": "What happens to the current when you jam a motor? #physics #science #shorts",
    "p": "2026-11-13",
-   "v": 3471,
+   "v": 3469,
    "o": 0.9
   },
   {
@@ -8163,7 +8177,7 @@
    "id": "CsleGq5SLE8",
    "t": "Store Gates Don't Scan Your Bag. They Listen.",
    "p": "2026-11-11",
-   "v": 3170,
+   "v": 3171,
    "o": 0.8
   },
   {
@@ -8171,7 +8185,7 @@
    "id": "vSPqx7T7ozs",
    "t": "Your MacBook Trackpad Doesn't Actually Click",
    "p": "2026-11-09",
-   "v": 3029,
+   "v": 3032,
    "o": 0.8
   },
   {
@@ -8188,14 +8202,14 @@
    "t": "What Happens If You Take the U-Bend Off Your Sink?",
    "p": "2026-11-27",
    "v": 96930,
-   "o": 9.9
+   "o": 9.8
   },
   {
    "c": 24,
    "id": "FUtf-y4ViY4",
    "t": "How a Candle on Your Tree Turned Into the Bulbs You Plug In",
    "p": "2026-11-26",
-   "v": 8909,
+   "v": 8977,
    "o": 0.9
   },
   {
@@ -8203,7 +8217,7 @@
    "id": "7t6M39cGfF8",
    "t": "What Happens If You Drop Your Hair Dryer in the Sink?",
    "p": "2026-11-26",
-   "v": 17457,
+   "v": 17482,
    "o": 1.8
   },
   {
@@ -8211,7 +8225,7 @@
    "id": "Lx24wR6IHRo",
    "t": "How a Wall Socket Becomes a Strip That Cuts Power",
    "p": "2026-11-25",
-   "v": 46914,
+   "v": 47448,
    "o": 4.8
   },
   {
@@ -8219,8 +8233,8 @@
    "id": "Frd9SWbwesQ",
    "t": "How a Dead Bulb Becomes Christmas Lights Again",
    "p": "2026-11-24",
-   "v": 63160,
-   "o": 6.4
+   "v": 63875,
+   "o": 6.5
   },
   {
    "c": 24,
@@ -8243,15 +8257,15 @@
    "id": "i7iPuw8saWo",
    "t": "Why a Red Handle Hangs From Your Garage Ceiling",
    "p": "2026-11-23",
-   "v": 30038,
-   "o": 3.1
+   "v": 30060,
+   "o": 3
   },
   {
    "c": 24,
    "id": "7S0BzJLhu_Y",
    "t": "What's Actually Spinning Under Your Sink",
    "p": "2026-11-23",
-   "v": 73095,
+   "v": 73140,
    "o": 7.4
   },
   {
@@ -8259,7 +8273,7 @@
    "id": "Cq1lV2Nm1js",
    "t": "Why Your HEPA Filter's Weakest Spot Isn't the Tiniest Speck",
    "p": "2026-11-22",
-   "v": 4612,
+   "v": 4614,
    "o": 0.5
   },
   {
@@ -8275,7 +8289,7 @@
    "id": "heULwAmLJqU",
    "t": "What Happens If You Connect Too Many Christmas Lights?",
    "p": "2026-11-21",
-   "v": 76175,
+   "v": 76440,
    "o": 7.8
   },
   {
@@ -8283,7 +8297,7 @@
    "id": "tkLVydj0lXY",
    "t": "What Happens If One Bulb Comes Loose in Your Lights?",
    "p": "2026-11-21",
-   "v": 9822,
+   "v": 9858,
    "o": 1
   },
   {
@@ -8299,7 +8313,7 @@
    "id": "IbOC-d8C_IM",
    "t": "What Happens If You Crank Your Thermostat to 90?",
    "p": "2026-11-21",
-   "v": 3526,
+   "v": 3530,
    "o": 0.4
   },
   {
@@ -8315,7 +8329,7 @@
    "id": "Ul3i4yGkdag",
    "t": "Why You Shouldn't Trust Your Turkey's Pop-Up Timer",
    "p": "2026-11-21",
-   "v": 6346,
+   "v": 6348,
    "o": 0.6
   },
   {
@@ -8347,7 +8361,7 @@
    "id": "a43v7_Mn8XQ",
    "t": "Why You Shouldn't Spray Canned Air Upside Down",
    "p": "2026-11-19",
-   "v": 27604,
+   "v": 27602,
    "o": 2.8
   },
   {
@@ -8404,14 +8418,14 @@
    "t": "Your Doorbell's Second Note Comes When You Let Go",
    "p": "2026-11-18",
    "v": 27035,
-   "o": 2.8
+   "o": 2.7
   },
   {
    "c": 24,
    "id": "NHnWnWgfgj8",
    "t": "What Happens When Your AC Fan Blows Too Hard",
    "p": "2026-11-17",
-   "v": 27424,
+   "v": 27428,
    "o": 2.8
   },
   {
@@ -8427,7 +8441,7 @@
    "id": "-CubPvU9JA4",
    "t": "How the Tomahawk Missle works #engineering #pixelart #gaming #physics",
    "p": "2026-11-27",
-   "v": 38240,
+   "v": 39103,
    "o": 0.4
   },
   {
@@ -8435,15 +8449,15 @@
    "id": "cMrg9GGRSc8",
    "t": "Why does a Subaru RUMBLE? 🔊 #engineering #gaming #marinediesel #physics #gameplay #pixelart",
    "p": "2026-11-24",
-   "v": 260097,
-   "o": 2.6
+   "v": 261580,
+   "o": 2.7
   },
   {
    "c": 25,
    "id": "LOuAaJliQO8",
    "t": "HOW A RADIAL ENGINE WORKS ⚙️✈️ #engineering #physics #automobile #marinediesel #pixelart",
    "p": "2026-11-19",
-   "v": 1250897,
+   "v": 1255756,
    "o": 12.7
   },
   {
@@ -8451,7 +8465,7 @@
    "id": "ZJLIAJU61p8",
    "t": "How a 2 Stroke Engine Works⚙️ #engineering #automobile #pixelart #engineeringexplained #physics",
    "p": "2026-11-16",
-   "v": 868034,
+   "v": 870334,
    "o": 8.8
   },
   {
@@ -8459,7 +8473,7 @@
    "id": "rhD7jWor3oQ",
    "t": "Why does a V8 sound like THAT? 🔊#engineering #gaming #physics #pixelart #engineeringexplained #retro",
    "p": "2026-11-10",
-   "v": 407362,
+   "v": 408128,
    "o": 4.1
   },
   {
@@ -8467,7 +8481,7 @@
    "id": "YJNtGB3Mrt8",
    "t": "How Ship Engines Work 🚢",
    "p": "2026-11-08",
-   "v": 278717,
+   "v": 279696,
    "o": 2.8
   },
   {
@@ -8475,7 +8489,7 @@
    "id": "IP7Ks7PzOvk",
    "t": "How A Wankel Rotary Engine Works⚙️ #physics #automobile #engineering #pixelart #engineeringexplained",
    "p": "2026-11-05",
-   "v": 3010692,
+   "v": 3015912,
    "o": 30.6
   },
   {
@@ -8483,7 +8497,7 @@
    "id": "fp54Fmf371k",
    "t": "How do helicopters change direction with no wings? 🚁 #engineering #physics #automobile #aviation",
    "p": "2026-11-02",
-   "v": 98279,
+   "v": 98523,
    "o": 1
   },
   {
@@ -8491,7 +8505,7 @@
    "id": "gQTw-SViik4",
    "t": "HOW DO YOU HIT A ROCKET WITH A ROCKET? 🚀💥#missiledefense #irondome #pixelart #engineeringexplained",
    "p": "2026-10-31",
-   "v": 94157,
+   "v": 94383,
    "o": 1
   },
   {
@@ -8499,7 +8513,7 @@
    "id": "a2w7T3iOPzI",
    "t": "How maglev trains floats #engineering #physics #automobile #pixelart #maglev",
    "p": "2026-10-30",
-   "v": 79467,
+   "v": 79644,
    "o": 0.8
   },
   {
@@ -8507,7 +8521,7 @@
    "id": "nMIcHQHzA3M",
    "t": "How a Rocket Engine Actually Works 🚀#RocketScience #RocketEngine #AerospaceEngineering #Engineering",
    "p": "2026-10-29",
-   "v": 88635,
+   "v": 88916,
    "o": 0.9
   },
   {
@@ -8515,7 +8529,7 @@
    "id": "b4whXjv0lZE",
    "t": "How Do Rockets Escape Earth?🚀#Engineering #RocketScience #Aerospace #Physics #Spaceflight #Rocketry",
    "p": "2026-10-28",
-   "v": 56751,
+   "v": 56860,
    "o": 0.6
   },
   {
@@ -8523,7 +8537,7 @@
    "id": "DutmI0EJURI",
    "t": "How a Car Engine Works🔥#carengine #engine #howitworks #engineering #physics #cars #pixelart #3dart",
    "p": "2026-10-27",
-   "v": 481376,
+   "v": 483070,
    "o": 4.9
   },
   {
@@ -8531,7 +8545,7 @@
    "id": "wx5IT6Upcpo",
    "t": "How does a jet engine work?✈️#jetengine #engineering #physics #aerospace #turbofan #pixelart",
    "p": "2026-10-27",
-   "v": 81746,
+   "v": 81990,
    "o": 0.8
   },
   {
@@ -8539,7 +8553,7 @@
    "id": "SCHqlEix_2w",
    "t": "Nuclear Fission: From Power Plants to Atomic Bombs #nuclearfission  #physics #engineering #pixelart",
    "p": "2026-10-26",
-   "v": 61801,
+   "v": 61935,
    "o": 0.6
   },
   {
@@ -8547,7 +8561,7 @@
    "id": "O1leQum75ZI",
    "t": "Breaking the Sound Barrier 💥",
    "p": "2026-10-26",
-   "v": 66059,
+   "v": 66259,
    "o": 0.7
   },
   {
@@ -8731,7 +8745,7 @@
    "id": "GksCAKTGgcA",
    "t": "How Do F1 Drivers SURVIVE Insane Crashes?! 😱 #f1  #engineering  #science  #shorts",
    "p": "2026-11-27",
-   "v": 1082,
+   "v": 1079,
    "o": 1.1
   },
   {
@@ -8739,7 +8753,7 @@
    "id": "sQmE271P0D4",
    "t": "How Do GIANT Rockets Reach SPACE?! 🚀 #engineering  #space  #science  #shorts",
    "p": "2026-11-26",
-   "v": 381,
+   "v": 397,
    "o": 0.4
   },
   {
@@ -8968,6 +8982,14 @@
   },
   {
    "c": 28,
+   "id": "WyOsd3y6uJk",
+   "t": "Why You Shouldn't Press Gua Sha Hard 😳",
+   "p": "2026-11-28",
+   "v": 8,
+   "o": 0
+  },
+  {
+   "c": 28,
    "id": "uf5UQ5FIIr8",
    "t": "Why You Shouldn't Wear Nail Polish Nonstop 😬",
    "p": "2026-11-28",
@@ -8979,8 +9001,8 @@
    "id": "qmZnL32X0vA",
    "t": "Never Scratch Your Scalp While Shampooing 😖",
    "p": "2026-11-28",
-   "v": 574,
-   "o": 0.1
+   "v": 576,
+   "o": 0
   },
   {
    "c": 28,
@@ -8988,55 +9010,55 @@
    "t": "Why You Shouldn't Peel Apart Split Ends 😬",
    "p": "2026-11-28",
    "v": 1538,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "bJxKckES0P4",
    "t": "Never Chew The Inside Of Your Cheeks 😨",
    "p": "2026-11-27",
-   "v": 2214,
-   "o": 0.3
+   "v": 2233,
+   "o": 0.2
   },
   {
    "c": 28,
    "id": "MEKkJaKNico",
    "t": "Why You Shouldn't Towel-Rub Wet Hair 😳",
    "p": "2026-11-27",
-   "v": 10631,
-   "o": 1.3
+   "v": 11479,
+   "o": 0.8
   },
   {
    "c": 28,
    "id": "8QHRA4FRhoQ",
    "t": "Why You Shouldn't Scrub Off Mascara 😱",
    "p": "2026-11-27",
-   "v": 9885,
-   "o": 1.2
+   "v": 9958,
+   "o": 0.7
   },
   {
    "c": 28,
    "id": "_oXkCETryDs",
    "t": "His Jaw Locked Open Mid-Yawn 😨",
    "p": "2026-11-27",
-   "v": 3558,
-   "o": 0.4
+   "v": 3651,
+   "o": 0.3
   },
   {
    "c": 28,
    "id": "DRD5N8MrbxI",
    "t": "Her Broken Wrist Healed Crooked 😳",
    "p": "2026-11-27",
-   "v": 1240,
-   "o": 0.2
+   "v": 1245,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "rjaGx8gttPo",
    "t": "Never Cram Your Toes Into Narrow Shoes 😖",
    "p": "2026-11-27",
-   "v": 1266,
-   "o": 0.2
+   "v": 1270,
+   "o": 0.1
   },
   {
    "c": 28,
@@ -9051,24 +9073,24 @@
    "id": "6kFx2XwYiqw",
    "t": "Never Peel Hot Glue Off Your Skin 😱",
    "p": "2026-11-27",
-   "v": 1679,
-   "o": 0.2
+   "v": 1681,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "IAA16zU3s5A",
    "t": "Why You Shouldn't Squeeze A Blood Blister 😬",
    "p": "2026-11-26",
-   "v": 2916,
-   "o": 0.4
+   "v": 2954,
+   "o": 0.2
   },
   {
    "c": 28,
    "id": "5yUIBL3uqnw",
    "t": "This Is What Combing Does To Lice 😳",
    "p": "2026-11-26",
-   "v": 26829,
-   "o": 3.3
+   "v": 27123,
+   "o": 2
   },
   {
    "c": 28,
@@ -9076,15 +9098,15 @@
    "t": "Never Scratch Athlete's Foot 😖",
    "p": "2026-11-26",
    "v": 1718,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "OwuPNWQ8u6E",
    "t": "Why You Shouldn't Detangle From The Roots 😬",
    "p": "2026-11-26",
-   "v": 3403,
-   "o": 0.4
+   "v": 3504,
+   "o": 0.3
   },
   {
    "c": 28,
@@ -9092,7 +9114,7 @@
    "t": "This Is What Cauterizing Does To Nosebleeds 😨",
    "p": "2026-11-26",
    "v": 1521,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 28,
@@ -9100,63 +9122,63 @@
    "t": "Never Pick Keratosis Pilaris Bumps 😬",
    "p": "2026-11-26",
    "v": 2463,
-   "o": 0.3
+   "o": 0.2
   },
   {
    "c": 28,
    "id": "ZoxTD9OhpVk",
    "t": "Why You Shouldn't Shave Over Pimples 😖",
    "p": "2026-11-26",
-   "v": 9204,
-   "o": 1.1
+   "v": 9215,
+   "o": 0.7
   },
   {
    "c": 28,
    "id": "Izf83TRYbyQ",
    "t": "A Stone Grew Inside His Nose 😱",
    "p": "2026-11-26",
-   "v": 1252,
-   "o": 0.2
+   "v": 1253,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "ZJAxi_A0EAg",
    "t": "This Is What Picking Does To Psoriasis 😳",
    "p": "2026-11-25",
-   "v": 1234,
-   "o": 0.2
+   "v": 1235,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "RyUurnCtwDM",
    "t": "She Popped A Pimple Inside Her Nose 😨",
    "p": "2026-11-25",
-   "v": 2061,
-   "o": 0.3
+   "v": 2066,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "wpftueMqTSA",
    "t": "This Is What Threading Does To Eyebrows 😳",
    "p": "2026-11-25",
-   "v": 25364,
-   "o": 3.1
+   "v": 25362,
+   "o": 1.8
   },
   {
    "c": 28,
    "id": "8hGRIx-nueg",
    "t": "Never Scratch Your Eczema 😖",
    "p": "2026-11-25",
-   "v": 1501,
-   "o": 0.2
+   "v": 1513,
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "sogDF0ce9sk",
    "t": "Why You Shouldn't Wear Heavy Earrings 😬",
    "p": "2026-11-25",
-   "v": 14831,
-   "o": 1.8
+   "v": 14856,
+   "o": 1.1
   },
   {
    "c": 28,
@@ -9164,7 +9186,7 @@
    "t": "A Braces Band Hid In Her Gum 😳",
    "p": "2026-11-25",
    "v": 3172,
-   "o": 0.4
+   "o": 0.2
   },
   {
    "c": 28,
@@ -9172,39 +9194,31 @@
    "t": "This Is What Spacers Do To Teeth 😬",
    "p": "2026-11-25",
    "v": 1964,
-   "o": 0.2
+   "o": 0.1
   },
   {
    "c": 28,
    "id": "54VBJz230NE",
    "t": "Never Twist A Tick Out 😨",
    "p": "2026-11-25",
-   "v": 15600,
-   "o": 1.9
+   "v": 15621,
+   "o": 1.1
   },
   {
    "c": 28,
    "id": "Zd0Iwgl3WV0",
    "t": "Why You Shouldn't Stretch Skin To Shave 😖",
    "p": "2026-11-24",
-   "v": 12686,
-   "o": 1.6
+   "v": 12694,
+   "o": 0.9
   },
   {
    "c": 28,
    "id": "SBavmbfcTXU",
    "t": "Why You Shouldn't Rubber-Band Your Hair 😬",
    "p": "2026-11-24",
-   "v": 25857,
-   "o": 3.2
-  },
-  {
-   "c": 28,
-   "id": "R25fK2mAErA",
-   "t": "Never Pick At Milia Under Your Eyes 😖",
-   "p": "2026-11-24",
-   "v": 3675,
-   "o": 0.4
+   "v": 25877,
+   "o": 1.9
   }
  ],
  "errores": []
