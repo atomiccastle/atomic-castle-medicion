@@ -134,7 +134,7 @@ async function preguntar(req, env, cors, aFondo = false, ctx = null) {
   if (recordar) await guardaNota(env, "recuerda", "El usuario pidió recordar: " + recordar);
   const memoria = (await Promise.all([memoriaParaPregunta(env), evidenciaCanal(env)])).join("");
   const messages = [
-    { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta."
+    { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta. Aunque sea a fondo, escribe fácil de leer en el celular: frases cortas, un dato por renglón, números en palabras de todos los días y sin tablas (sigue «Cómo escribes»)."
       : "\nEsto es el chat rápido: contesta corto, de 2 a 5 frases (unas 80 palabras como máximo), con los números clave. Solo si te piden detalle, una lista o un borrador, alárgate lo necesario.") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
     ...historial,
     { role: "user", content: pregunta },
