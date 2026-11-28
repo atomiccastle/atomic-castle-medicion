@@ -117,7 +117,7 @@ const pideRecordar = p => { const m = p.match(/^\s*(recuerda|acuérdate|acuerdat
 
 // Un solo chat: Ultron decide si la pregunta es rápida (un dato, un número, un borrador corto → Gemma, al momento) o pide pensar
 // (por qué, qué conviene, comparar, planear, estrategia → DeepSeek pensando). Si dudas, rápida: siempre está «Piénsalo más».
-const PROFUNDA = /(por\s*qu[eé]|porque\s+(baj|sub|no\s)|conviene|recomiend|deber[ií]a|qu[eé]\s+(tema|video|aparato)\s+(sigue|hago|hacer|me)|siguiente\s+(tema|video)|pr[oó]ximo\s+(tema|video)|estrategia|planea|plan\s+(de|para)|compar|analiza|an[aá]lisis|expl[ií]came|c[oó]mo\s+(puedo|hago\s+para|le\s+hago)\s+(crecer|mejorar|llegar|subir)|para\s+(crecer|mejorar)|qu[eé]\s+(hago|har[ií]as|cambio|mejoro)|vale\s+la\s+pena|cu[aá]l\s+(es\s+)?mejor|diferencia\s+entre|ideas?\s+(de|para)|gui[oó]n|esta\s+semana|a\s+fondo|piensa)/i;
+const PROFUNDA = /(por\s*qu[eé]|porque\s+(baj|sub|no\s)|conviene|recomiend|deber[ií]a|qu[eé]\s+(tema|video|aparato)\s+(sigue|hago|hacer|me)|siguiente\s+(tema|video)|pr[oó]ximo\s+(tema|video)|estrategia|planea|plan\s+(de|para)|compar|analiza|an[aá]lisis|expl[ií]came|c[oó]mo\s+(puedo|hago\s+para|le\s+hago)\s+(crecer|mejorar|llegar|subir)|para\s+(crecer|mejorar)|qu[eé]\s+(hago|har[ií]as|cambio|mejoro)|vale\s+la\s+pena|cu[aá]l\s+(es\s+)?mejor|diferencia\s+entre|ideas?\s+(de|para)|gui[oó]n|esta\s+semana|a\s+fondo|piensa|que\s+me\s+sirv|me\s+sirve)/i;
 const esProfunda = p => PROFUNDA.test(p) || p.split(/\s+/).length > 30 || (p.match(/\?/g) || []).length > 1;
 
 async function preguntar(req, env, cors, aFondo = false, ctx = null, guardar = true) {   // guardar: false en las pruebas (no entran al cuaderno de entrenamiento)
@@ -142,7 +142,7 @@ async function preguntar(req, env, cors, aFondo = false, ctx = null, guardar = t
   const memoria = (await Promise.all([memoriaParaPregunta(env), evidenciaCanal(env)])).join("");
   const messages = [
     { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta. Aunque sea a fondo, escribe fácil de leer en el celular: frases cortas, un dato por renglón, números en palabras de todos los días y sin tablas (sigue «Cómo escribes»)."
-      : "\nEsto es el chat rápido: contesta corto, de 2 a 5 frases (unas 80 palabras como máximo), con los números clave. Solo si te piden detalle, una lista o un borrador, alárgate lo necesario.") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
+      : "\nEsto es el chat rápido: contesta corto, de 2 a 5 frases (unas 80 palabras como máximo), con los números clave. Solo si te piden detalle, una lista o un borrador, alárgate lo necesario. Escribe fácil de leer (sigue «Cómo escribes»): números redondeados y en palabras («43 mil vistas por hora», «89 veces mejor que sus videos de siempre»), nunca «/h», «veces lo normal» con decimales ni rangos entre paréntesis.") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
     ...historial,
     { role: "user", content: pregunta },
   ];

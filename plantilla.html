@@ -576,7 +576,7 @@
   .tema-ultron .respuesta small { color: #FF8A66; }
   /* ───── Ultron: fácil de leer y de usar. Arriba él; abajo tres pestañas: Hoy, Preguntar, A fondo ───── */
   .u-sub { margin: 4px 0 0; color: var(--texto2); font: 500 14.5px/1.5 var(--lectura); max-width: 46ch; }
-  .u-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: #0B0C0D; border: 1px solid #000; }
+  .u-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: #0B0C0D; border: 1px solid #000; }
   .u-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; border: 0; border-radius: 9px; background: none;
     color: var(--texto3); font-size: 15px; font-weight: 700; cursor: pointer; }
   .u-tabs button[aria-selected="true"] { background: linear-gradient(180deg, #34363C, #2A2C31); color: var(--texto); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
@@ -811,37 +811,78 @@
   .u-ayuda { margin: 0; color: var(--texto2); font: 500 14.5px/1.55 var(--lectura); max-width: 60ch; }
   .vista-ultron-limpia .tarjeta { background: none; }
   @media (min-width: 760px) { .u-tabs { max-width: 480px; } }
-  .u-chat { display: grid; gap: 12px; }
-  .u-chat-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .u-chat-cab h2 { margin: 0; font-size: 18px; }
-  .u-borrar { background: none; border: 0; color: #9CA3AF; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
-  .u-msgs { display: grid; gap: 10px; max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; }
-  .u-msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  /* ── El chat de Ultron (rediseño 28-nov-2026) ──
+     Tú: burbuja a la derecha con el naranja de la marca. Ultron: sin tarjeta, a todo lo ancho, letra cómoda para leer.
+     Debajo de cada respuesta, una sola fila de acciones. La caja para escribir, pegada abajo y siempre a la vista. */
+  .u-chat { display: grid; gap: 16px; }
+  .u-chat-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+  .u-chat-lema { color: var(--texto3); font: 600 13px/1.4 var(--lectura); }
+  .u-icono-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; border: 1px solid var(--borde); background: #15171B; color: var(--texto3); cursor: pointer; list-style: none; }
+  .u-icono-btn::-webkit-details-marker { display: none; }
+  .u-icono-btn .ico { width: 18px; height: 18px; }
+  .u-icono-btn:hover { color: var(--texto); }
+  .u-icono-btn.confirmar { color: #FF3B2F; border-color: #FF3B2F; }
+  .u-msgs { display: grid; gap: 22px; }
+  .u-msg { max-width: 100%; overflow-wrap: anywhere; }
   .u-msg p { margin: 0; }
-  .u-msg .md, .u-fondo-item .md { font-size: 14.5px; background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
+  .u-msg .md, .u-fondo-item .md { font: 500 15.5px/1.6 var(--lectura); background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
   .u-msg .md > :first-child { margin-top: 0; } .u-msg .md > :last-child { margin-bottom: 0; }
-  .u-msg.yo { justify-self: end; background: #3A2A28; border: 1px solid var(--borde); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-  .u-msg.ultron { justify-self: start; background: #0F1116; border: 1px solid var(--borde); border-bottom-left-radius: 4px; }
-  .u-msg.error { justify-self: start; border: 2px solid var(--amarillo); color: #C7CAD1; font-size: 13.5px; }
-  .u-msg.pensando p { color: #9CA3AF; animation: u-late 1.4s ease-in-out infinite; }
-  .u-quien { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .u-modo { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto2); font-size: 11.5px; font-weight: 800; }
-  .u-piensa { margin-top: 6px; }
-  .u-guardadas { margin-top: 14px; }
-  .u-guardadas > summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
-  .u-quien b { font-size: 12px; font-weight: 900; color: #FF8A66; }
+  .u-msg .md ul, .u-msg .md ol { padding-left: 1.2em; }
+  .u-msg .md li + li { margin-top: 4px; }
+  .u-msg.yo { justify-self: end; max-width: 86%; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: rgba(238, 138, 14, .14); border: 1px solid rgba(238, 138, 14, .38); color: #fff; font: 600 15px/1.45 var(--lectura); white-space: pre-wrap; }
+  .u-msg.ultron { justify-self: stretch; color: #E9EAEE; }
+  .u-msg.error { justify-self: start; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--amarillo); color: #C7CAD1; font-size: 13.5px; }
+  .u-msg.pensando p { color: var(--texto3); font: 600 14px/1.5 var(--lectura); }
+  .u-quien { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .u-quien b { font-size: 13px; font-weight: 900; color: #FF8A66; letter-spacing: .01em; }
   .u-quien small { color: #9CA3AF; font-size: 11.5px; margin-left: 4px; }
-  .u-vacio p { margin: 0 0 8px; color: #C7CAD1; font-size: 14px; }
-  .u-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-  .u-chip { background: #0F1116; border: 1px solid var(--borde); color: #E9EAEE; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; }
-  .u-chip:hover { background: #2A1D1C; }
-  .u-forma { display: grid; gap: 8px; }
-  .u-forma textarea { width: 100%; resize: vertical; min-height: 54px; max-height: 220px; padding: 11px 13px; border-radius: 12px; background: #0B0D11; border: 1px solid var(--borde); color: #fff; font: 600 15px/1.45 var(--letra); }
-  .u-forma textarea:focus { outline: none; border-color: #FF3B2F; }
+  .u-modo { padding: 2px 9px; border-radius: 999px; background: #15171B; border: 1px solid var(--borde); color: var(--texto3); font-size: 11.5px; font-weight: 800; }
+  .u-modo.fondo { color: #FFB4AD; border-color: rgba(255, 59, 47, .45); background: rgba(255, 59, 47, .08); }
+  /* tres puntos rojos que laten mientras Ultron piensa */
+  .u-puntos { display: inline-flex; gap: 5px; margin: 2px 0 6px; }
+  .u-puntos i { width: 7px; height: 7px; border-radius: 50%; background: #FF3B2F; box-shadow: 0 0 8px rgba(255, 59, 47, .7); animation: u-punto 1.2s ease-in-out infinite; }
+  .u-puntos i:nth-child(2) { animation-delay: .15s; } .u-puntos i:nth-child(3) { animation-delay: .3s; }
+  @keyframes u-punto { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .u-puntos i { animation: none; opacity: .8; } }
+  /* la fila de acciones de cada respuesta */
+  .u-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .u-acciones .u-califica { margin: 0; padding: 0; border: 0; gap: 6px; }
+  .u-acciones .u-calif-btn { min-height: 36px; min-width: 36px; border-radius: 10px; border-color: var(--borde); background: #15171B; }
+  .u-piensa { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 59, 47, .45); background: rgba(255, 59, 47, .08); color: #FFB4AD; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .u-piensa .ico { width: 15px; height: 15px; }
+  .u-piensa:hover { background: rgba(255, 59, 47, .16); }
+  .u-menu { position: relative; margin-left: auto; }
+  .u-menu-caja { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; display: grid; min-width: 230px; padding: 6px; border-radius: 12px; background: #1A1C21; border: 1px solid var(--borde); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  .u-menu-op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: none; color: #E9EAEE; font: 700 14px/1.2 var(--lectura); text-align: left; cursor: pointer; }
+  .u-menu-op .ico { width: 17px; height: 17px; color: var(--texto3); }
+  .u-menu-op:hover { background: #24262C; }
+  .u-menu-op.descartar { color: #FFB4AD; }
+  .u-menu-op.descartar.confirmar { background: rgba(255, 59, 47, .14); }
+  .u-msg .u-sabe { margin-top: 10px; }
+  .u-guardadas { margin-top: 4px; border-top: 1px solid var(--borde); padding-top: 8px; }
+  .u-guardadas > summary { cursor: pointer; font-weight: 800; padding: 6px 0; color: var(--texto2); }
+  /* sin conversación todavía */
+  .u-vacio { display: grid; justify-items: center; gap: 8px; padding: 18px 4px 4px; text-align: center; }
+  .u-vacio b { font-size: 17px; }
+  .u-vacio p { margin: 0; color: var(--texto3); font-size: 13.5px; }
+  .u-chips { display: grid; gap: 8px; width: 100%; max-width: 520px; margin-top: 4px; }
+  .u-chip { background: #15171B; border: 1px solid var(--borde); color: #E9EAEE; border-radius: 12px; padding: 11px 14px; font: 700 14px/1.35 var(--lectura); cursor: pointer; text-align: left; }
+  .u-chip:hover { border-color: rgba(238, 138, 14, .5); }
+  /* la caja para escribir: siempre a la vista, encima de las pestañas de abajo */
+  .u-forma { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 4; display: grid; gap: 4px; padding: 8px 0 4px; background: linear-gradient(to bottom, transparent, var(--fondo) 30%); }
+  @media (min-width: 700px) { .u-forma { bottom: 12px; } }
+  .u-caja-texto { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 22px; background: #121418; border: 1px solid var(--borde); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+  .u-caja-texto:focus-within { border-color: rgba(238, 138, 14, .7); }
+  .u-caja-texto textarea { flex: 1; min-height: 24px; max-height: 168px; padding: 7px 0; border: 0; background: none; color: #fff; font: 600 16px/1.45 var(--lectura); resize: none; }
+  .u-caja-texto textarea:focus { outline: none; }
+  .u-enviar { display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; background: #EE8A0E; color: #111; cursor: pointer; }
+  .u-enviar .ico { width: 20px; height: 20px; stroke-width: 2.6; }
+  .u-enviar:disabled { opacity: .45; cursor: default; }
+  .u-forma .u-estado { padding: 0 14px; color: var(--texto3); font-size: 12px; font-weight: 700; min-height: 1em; }
   .u-botones { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   .u-botones .u-estado { margin-right: auto; color: #9CA3AF; font-size: 12.5px; font-weight: 700; min-width: 0; }
   .u-botones button:disabled { opacity: .5; cursor: default; }
-  .u-nota { margin: 0; color: #9CA3AF; }
+  .u-nota { margin: 0; color: var(--texto3); font: 500 12.5px/1.5 var(--lectura); }
   .u-fondo { display: grid; gap: 9px; }
   .u-fondo:empty { display: none; }
   .u-fondo h3 { margin: 6px 0 0; font-size: 16px; }
@@ -1150,7 +1191,9 @@ const TRAZOS = { flecha: ["M9 6l6 6-6 6"], pulgar: ["M7 11v8a1 1 0 0 1-1 1H4a1 1
   ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"],
   cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"],
   chispa: ["M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z", "M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"],
-  trofeo: ["M8 21h8", "M12 17v4", "M7 4h10v5a5 5 0 0 1-10 0V4z", "M7 6H4v2a3 3 0 0 0 3 3", "M17 6h3v2a3 3 0 0 1-3 3"] };
+  trofeo: ["M8 21h8", "M12 17v4", "M7 4h10v5a5 5 0 0 1-10 0V4z", "M7 6H4v2a3 3 0 0 0 3 3", "M17 6h3v2a3 3 0 0 1-3 3"],
+  enviar: ["M12 19V5", "M6 11l6-6 6 6"], puntos: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
+  copiar: ["M9 9h11v11H9z", "M5 15H4V4h11v1"], basura: ["M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 13h10l1-13", "M9 7V4h6v3"] };
 const icono = (n, cls) => { const s = sv("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico " + (cls || "") }); for (const d of TRAZOS[n]) s.append(sv("path", { d })); return s; };
 
 // ───────── abrir ─────────
@@ -3067,27 +3110,58 @@ async function llamaUltron(d, ruta, cuerpo, alFragmento, espera = 60000, alMeta 
 
 function chatUltron(d) {
   if (CHAT.nodo) return CHAT.nodo;
-  const caja = el("section", "tarjeta u-chat");
-  const cab = el("div", "u-chat-cab"); cab.append(el("span", "u-ayuda", "Lo sencillo lo contesta al momento; lo que pide pensar, lo piensa a fondo."));
-  const borrar = el("button", "u-borrar", "Borrar conversación"); borrar.type = "button"; cab.append(borrar);
+  // Diseño (28-nov-2026): tu pregunta en burbuja a la derecha (naranja de la marca); la respuesta de Ultron sin tarjeta, a todo
+  // lo ancho, para leerla cómoda; debajo, una sola fila de acciones (pulgares, corregir, «Piénsalo más» y «⋯» con lo demás);
+  // y la caja para escribir siempre a la vista, pegada abajo.
+  const caja = el("section", "u-chat");
+  const cab = el("div", "u-chat-cab"); cab.append(el("span", "u-chat-lema", "Lo sencillo, al momento. Lo que pide pensar, a fondo."));
+  const borrar = el("button", "u-icono-btn", null); borrar.type = "button"; borrar.title = "Empezar de nuevo (borra la conversación de aquí; lo que aprendió se queda)"; borrar.setAttribute("aria-label", "Empezar de nuevo"); borrar.append(icono("basura"));
+  cab.append(borrar);
   const lista = el("div", "u-msgs"); lista.setAttribute("aria-live", "polite");
   const forma = el("form", "u-forma");
-  const campo = el("textarea"); campo.rows = 2; campo.maxLength = 1500; campo.placeholder = "Escribe tu pregunta…"; campo.setAttribute("aria-label", "Pregunta para Ultron");
-  const botones = el("div", "u-botones");
-  const bPreg = el("button", "boton-accion principal", "Preguntar"); bPreg.type = "submit";
-  const bFondo = el("button", "boton-accion", "A fondo"); bFondo.type = "button"; bFondo.title = "Analizar ahora con Ultron";
+  const campo = el("textarea"); campo.rows = 1; campo.maxLength = 1500; campo.placeholder = "Pregúntale a Ultron…"; campo.setAttribute("aria-label", "Pregunta para Ultron");
+  const bPreg = el("button", "u-enviar"); bPreg.type = "submit"; bPreg.title = "Preguntar"; bPreg.setAttribute("aria-label", "Preguntar"); bPreg.append(icono("enviar"));
+  const bFondo = el("button", "boton-accion"); bFondo.type = "button"; bFondo.hidden = true;   // (se queda por compatibilidad; «Piénsalo más» lo reemplaza)
   const estado = el("small", "u-estado");
-  botones.append(estado, bPreg); forma.append(campo, botones);
-  const nota = el("p", "nota u-nota", "Aprende con el uso: califica sus respuestas con el pulgar, corrígelo cuando se equivoque o empieza con «Recuerda que…» para enseñarle algo. Usa la IA gratis de Cloudflare: revisa los números importantes.");
+  const crece = () => { campo.style.height = "auto"; campo.style.height = Math.min(campo.scrollHeight, 168) + "px"; };
+  campo.addEventListener("input", crece);
+  const fila = el("div", "u-caja-texto"); fila.append(campo, bPreg);
+  forma.append(fila, estado);
+  const nota = el("p", "u-nota", "Aprende con el uso: califica con el pulgar, corrígelo cuando se equivoque, o empieza con «Recuerda que…» para enseñarle algo. Revisa los números importantes.");
   caja.append(cab, lista, forma);
   if (d.chat) caja.append(nota, loQueSabe(d));
   CHAT.nodo = caja;
+  // el menú «⋯» se cierra al tocar fuera de él
+  document.addEventListener("click", e => { for (const m of caja.querySelectorAll(".u-menu[open]")) if (!m.contains(e.target)) m.open = false; });
+  // Empezar de nuevo, con dos toques
+  let armadoBorrar = null;
+  borrar.addEventListener("click", () => {
+    if (!armadoBorrar) { borrar.classList.add("confirmar"); borrar.title = "Toca otra vez para borrar la conversación"; armadoBorrar = setTimeout(() => { armadoBorrar = null; borrar.classList.remove("confirmar"); }, 4000); return; }
+    clearTimeout(armadoBorrar); armadoBorrar = null; borrar.classList.remove("confirmar");
+    CHAT.mensajes = []; guardaChat(); estado.textContent = ""; pinta();
+  });
 
   const SUGERENCIAS = ["¿Qué video va mejor ahora y por qué?", "¿Cuánto me falta para la siguiente meta en cada red?", "Escribe una respuesta para la pregunta con más me gusta", "¿Qué subieron los rivales que me sirva?"];
+  // El menú «⋯» de una respuesta: copiar, «Probé esta recomendación» y descartar
+  const menuDe = (m, quitar) => {
+    const det = el("details", "u-menu"), sum = el("summary", "u-icono-btn"); sum.title = "Más"; sum.setAttribute("aria-label", "Más opciones"); sum.append(icono("puntos"));
+    const caj = el("div", "u-menu-caja");
+    const copiar = el("button", "u-menu-op"); copiar.type = "button"; copiar.append(icono("copiar"), document.createTextNode("Copiar"));
+    copiar.addEventListener("click", async () => { try { await navigator.clipboard.writeText(m.texto); copiar.lastChild.textContent = "Copiado"; } catch { copiar.lastChild.textContent = "No se pudo copiar"; } setTimeout(() => { copiar.lastChild.textContent = "Copiar"; det.open = false; }, 1200); });
+    caj.append(copiar);
+    if (!m.prueba && window.DATOS?.chat) {
+      const probe = el("button", "u-menu-op"); probe.type = "button"; probe.append(icono("palomita"), document.createTextNode("Probé esta recomendación"));
+      probe.addEventListener("click", () => { det.open = false; m._probe = !m._probe; pinta(); });
+      caj.append(probe);
+    }
+    const des = botonDescartar(quitar); des.className = "u-menu-op descartar"; caj.append(des);
+    det.append(sum, caj);
+    return det;
+  };
   const pinta = () => {
     lista.replaceChildren();
     if (!CHAT.mensajes.length) {
-      const v = el("div", "u-vacio"); v.append(el("p", null, "Pregúntale lo que quieras de tus números. Por ejemplo:"));
+      const v = el("div", "u-vacio"); v.append(ojosUltron(44), el("b", null, "¿Qué quieres saber de tus números?"), el("p", null, "Por ejemplo:"));
       const chips = el("div", "u-chips");
       for (const s of SUGERENCIAS) { const b = el("button", "u-chip", s); b.type = "button"; b.addEventListener("click", () => { campo.value = s; envia("auto"); }); chips.append(b); }
       v.append(chips); lista.append(v);
@@ -3097,34 +3171,45 @@ function chatUltron(d) {
       const b = el("div", "u-msg " + m.rol);
       if (m.rol === "yo") ultimaPregunta = m.texto;
       if (m.rol === "ultron") {
-        const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron"));
-        if (m.fondo) q.append(el("span", "u-modo", "Lo pensé a fondo" + (m.segundos ? " · " + m.segundos + " s" : "")));
+        const q = el("div", "u-quien"); q.append(ojosUltron(20), el("b", null, "Ultron"));
+        if (!m.local) q.append(el("span", "u-modo" + (m.fondo ? " fondo" : ""), m.fondo ? "Lo pensé a fondo" + (m.segundos ? " · " + m.segundos + " s" : "") : "Al momento"));
         b.append(q, markdown(m.texto));
         if (m.anotado) b.append(el("div", "u-anotado", "Lo anotó en su cuaderno"));
-        // Si una respuesta rápida se quedó corta: la misma pregunta, pensada a fondo
-        if (d.chat && !m.local && !m.fondo && !m.anotado && (m.pregunta || ultimaPregunta)) {
-          const pm = el("button", "u-calif-btn texto u-piensa", "Piénsalo más"); pm.type = "button"; pm.title = "Que Ultron la piense a fondo";
-          pm.addEventListener("click", () => CHAT.piensaMas && CHAT.piensaMas(m.pregunta || ultimaPregunta));
-          b.append(pm);
+        if (d.chat && !m.local) {
+          // Una sola fila: calificar, «Piénsalo más» (si fue al momento) y «⋯»
+          const quitar = async () => {
+            const i = CHAT.mensajes.indexOf(m); if (i < 0) return;
+            const desde = i > 0 && CHAT.mensajes[i - 1].rol === "yo" ? i - 1 : i;
+            CHAT.mensajes.splice(desde, i - desde + 1); guardaChat(); pinta();
+          };
+          const acc = el("div", "u-acciones");
+          acc.append(califica(m, ultimaPregunta));
+          if (!m.fondo && !m.anotado && (m.pregunta || ultimaPregunta)) {
+            const pm = el("button", "u-piensa"); pm.type = "button"; pm.title = "Que Ultron la piense a fondo"; pm.append(icono("chispa"), document.createTextNode("Piénsalo más"));
+            const p = m.pregunta || ultimaPregunta; pm.addEventListener("click", () => CHAT.piensaMas && CHAT.piensaMas(p));
+            acc.append(pm);
+          }
+          acc.append(menuDe(m, quitar));
+          b.append(acc);
+          if (m.prueba) b.append(el("small", "u-estado", m.prueba));
+          else if (m._probe) { const s = seguimientoUltron(window.DATOS || d, m); s.open = true; b.append(s); }
         }
-        if (d.chat && !m.local) b.append(califica(m, ultimaPregunta), m.prueba ? el("small", "u-estado", m.prueba) : seguimientoUltron(window.DATOS || d, m));
-        // Descartar: se quita de la conversación (con tu pregunta); lo que Ultron aprendió de ella se queda
-        const quita = botonDescartar(async () => {
-          const i = CHAT.mensajes.indexOf(m); if (i < 0) return;
-          const desde = i > 0 && CHAT.mensajes[i - 1].rol === "yo" ? i - 1 : i;
-          CHAT.mensajes.splice(desde, i - desde + 1); guardaChat(); pinta();
-        });
-        quita.classList.add("u-descartar"); b.append(quita);
       }
       else if (m.rol === "error") b.append(el("p", null, m.texto));
       else b.append(el("p", null, m.texto));
       lista.append(b);
     }
-    if (CHAT.ocupado) { const p = el("div", "u-msg ultron pensando"); const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); p.append(q, el("p", null, "Analizando…")); lista.append(p); }
+    if (CHAT.ocupado) {
+      const p = el("div", "u-msg ultron pensando"); const q = el("div", "u-quien"); q.append(ojosUltron(20), el("b", null, "Ultron"));
+      const puntos = el("span", "u-puntos"); puntos.append(el("i"), el("i"), el("i"));
+      p.append(q, puntos, el("p", null, "Analizando…")); lista.append(p);
+    }
     borrar.hidden = !CHAT.mensajes.length; borrar.disabled = CHAT.ocupado;
-    lista.scrollTop = lista.scrollHeight;
+    // la respuesta nueva a la vista
+    const ultimo = lista.lastElementChild;
+    if (ultimo && CHAT.mensajes.length && lista.isConnected) requestAnimationFrame(() => ultimo.scrollIntoView({ block: CHAT.ocupado ? "end" : "nearest", behavior: "smooth" }));
   };
-  const ocupa = si => { CHAT.ocupado = si; bPreg.disabled = bFondo.disabled = si; pinta(); };
+  const ocupa = si => { CHAT.ocupado = si; bPreg.disabled = bFondo.disabled = si; if (!si) { campo.style.height = "auto"; } pinta(); };
   // Un solo chat: Ultron decide si contesta rápido o se pone a pensar (modo «auto»). «Piénsalo más» manda la misma pregunta
   // con modo «fondo» (sin repetirla en la conversación).
   async function envia(modo = "auto", repregunta = null) {
@@ -3151,7 +3236,7 @@ function chatUltron(d) {
       const pendiente = lista.querySelector(".pensando > p");
       let parcial = false;
       const muestraTexto = texto => {
-        if (!parcial) { clearInterval(reloj); pendiente.replaceChildren(); parcial = true; }
+        if (!parcial) { clearInterval(reloj); pendiente.replaceChildren(); pendiente.parentElement?.querySelector(".u-puntos")?.remove(); parcial = true; }
         textoParcial += texto; pendiente.append(document.createTextNode(texto)); lista.scrollTop = lista.scrollHeight;
         midePrimera();
       };
