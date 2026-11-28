@@ -1,5 +1,5 @@
 {
- "calculado": "2026-11-28T22:38:14.063Z",
+ "calculado": "2026-11-28T23:07:57.374Z",
  "con_rivales_de": "2026-11-28T22:37:59.002Z",
  "metodo": "Beta-Binomial: «pegó» = 3× o más lo normal de su canal; solo Shorts de 3 días o más; el nicho pesa como 6 videos; rango del 80 %.",
  "nicho": {
@@ -529,6 +529,24 @@
    "palabras": [
     "sacapuntas",
     "pencil sharpener"
+   ],
+   "videos": 0,
+   "pegaron": 0,
+   "p": 21,
+   "p10": 4,
+   "p90": 43,
+   "recientes_14d": 0,
+   "canales_30d": 0,
+   "seguro": "por probar",
+   "ejemplos": []
+  },
+  {
+   "n": 24,
+   "origen": "banco",
+   "estado": "propuesto",
+   "tema": "¿Qué pasa si se usa un hilo o alambre más resistente?",
+   "palabras": [
+    "que pasa si se usa un hilo o alambre mas resistente"
    ],
    "videos": 0,
    "pegaron": 0,

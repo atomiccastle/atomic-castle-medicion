@@ -1,6 +1,6 @@
 {
- "_nota": "Lo escribe sincronizar_ideas.js desde «banco de temas.md». Las «palabras» son las que se buscan en los títulos de los rivales; se pueden corregir a mano y se conservan.",
- "actualizado": "2026-11-27T21:08:49.862Z",
+ "_nota": "Desde el 28-nov-2026 este es el banco de verdad: lo cambian los botones del sitio (banco_al_dia.js, en GitHub). Las «palabras» son las que se buscan en los títulos de los rivales; se pueden corregir a mano y se conservan.",
+ "actualizado": "2026-11-28T23:07:57.257Z",
  "temas": [
   {
    "n": 1,
@@ -301,6 +301,55 @@
     "tostadora",
     "toaster"
    ]
+  },
+  {
+   "n": 24,
+   "tema": "¿Qué pasa si se usa un hilo o alambre más resistente?",
+   "completo": "¿Qué pasa si se usa un hilo o alambre más resistente?",
+   "de_donde": "Preguntas del público",
+   "numero": "",
+   "ojo": "",
+   "estado": "propuesto",
+   "palabras": [
+    "que pasa si se usa un hilo o alambre mas resistente"
+   ],
+   "fuentes": [
+    {
+     "red": "facebook",
+     "id": "1298759789774502_1817288743178759",
+     "video": "Máquina expendedora",
+     "texto": "Y si el hilo es más resistente?😏",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1817288743178759"
+    },
+    {
+     "red": "facebook",
+     "id": "1298759789774502_1488126446615585",
+     "video": "Máquina expendedora",
+     "texto": "Y si la amarro con un hilo metálico? La máquina no lo podrá cortar😏😏",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1488126446615585"
+    },
+    {
+     "red": "instagram",
+     "id": "18123628091054128",
+     "video": "Máquina expendedora",
+     "texto": "Y si pensamos más mejor ponerle algo un vinilo más resistente anti Cortes",
+     "enlace": "https://www.instagram.com/reel/DgN6A4ah4ec/"
+    },
+    {
+     "red": "instagram",
+     "id": "17986796294899152",
+     "video": "Máquina expendedora",
+     "texto": "Y si le meto hilo de pescar ?",
+     "enlace": "https://www.instagram.com/reel/DgN6A4ah4ec/"
+    },
+    {
+     "red": "youtube",
+     "id": "UgzjSBFgdtZn-I0Lr1t4AaABAg",
+     "video": "Máquina expendedora",
+     "texto": "Y si le pongo un alambre ?",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzjSBFgdtZn-I0Lr1t4AaABAg"
+    }
+   ]
   }
  ],
  "hechos": [
@@ -348,5 +397,8 @@
    "porque": "No quieres segundas partes ni continuaciones de videos que ya hiciste",
    "cuando": "27-nov-2026"
   }
+ ],
+ "recibos_publico": [
+  "publico:1fac2c5e395a165d81036c9c627b089af30fbe52cf4642f06ac78a72a2cd5d84"
  ]
 }
