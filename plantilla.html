@@ -115,7 +115,9 @@
   .estado.actualizando .led-estado { background: var(--led-naranja); box-shadow: 0 0 7px var(--led-naranja); animation: late 1s ease-in-out infinite; }
   @keyframes late { 50% { opacity: .25; } }
   .estado .horas { grid-area: tiempo; display: flex; align-items: baseline; gap: 6px; line-height: 1; }
-  .estado #cuenta-et { color: #7E8288; font-size: 11px; font-weight: 600; display: none; }
+  .estado #cuenta-et { color: #9A9EA5; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  /* En el celular: la etiqueta arriba del número (a qué hora es la siguiente) y sin las rayitas */
+  @media (max-width: 699px) { .estado .horas { flex-direction: column; align-items: flex-start; gap: 2px; } .estado { grid-template-areas: "led tiempo"; } .estado .lcd-barra { display: none; } }
   .estado #cuenta { color: #FFB24A; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: .03em; text-shadow: 0 0 8px rgba(238, 138, 14, .5); }
   .lcd-barra { grid-area: barra; display: flex; gap: 2px; }
   .lcd-barra i { width: 4px; height: 3px; border-radius: 1px; background: #26282C; }
@@ -135,7 +137,7 @@
     .barra { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; gap: 14px; }
     .barra img { width: 38px; height: 38px; border-radius: 9px; }
     .nombre-corto { font-size: 24px; }
-    .estado #cuenta-et { display: inline; }
+    .estado #cuenta-et { font-size: 11px; }
     .ultron-cab, .boton-cab { width: 40px; height: 40px; }
     .lcd-barra i { width: 8px; }
   }
@@ -1231,15 +1233,21 @@ function cuenta() {
   const ahora = Date.now(), u = ultimaCorrida(), leido = Date.parse(DATOS.leido);
   const rayas = $("lcd-barra").children;
   const pintaRayas = n => { for (let i = 0; i < rayas.length; i++) rayas[i].classList.toggle("on", i < n); };
-  if (u && leido < u && ahora - u < 25 * 6e4) {
-    $("cuenta-et").textContent = "Actualizando"; $("cuenta").textContent = "…";
+  // Hasta 12 minutos después de la hora (la medición tarda 1 y GitHub tarda unos minutos en servir la página nueva)
+  if (u && leido < u && ahora - u < 12 * 6e4) {
+    $("cuenta-et").textContent = "Midiendo ahora"; $("cuenta").textContent = "…";
     $("estado").classList.add("actualizando"); pintaRayas(0);
     if (ahora - ultimoIntento > 30e3) { ultimoIntento = ahora; refresca(); }
     return;
   }
   $("estado").classList.remove("actualizando");
   const falta = Math.max(0, (proxima() || ahora) - ahora), m = Math.floor(falta / 6e4), s = Math.floor(falta / 1e3) % 60;
-  $("cuenta-et").textContent = "Próxima medición"; $("cuenta").textContent = m + ":" + String(s).padStart(2, "0");
+  const sig = proxima();
+  // La hora de la siguiente, corta (5:37): con una cada 30 minutos no hace falta el «p. m.»
+  const hm = sig ? new Date(sig).toLocaleTimeString("en-US", { timeZone: ZONA, hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[AP]M$/, "") : "";
+  $("cuenta-et").textContent = "Próxima, " + hm;
+  $("cuenta").textContent = m + ":" + String(s).padStart(2, "0");
+  $("estado").title = "La siguiente medición es a las " + hm + " (hora de San Diego); faltan " + m + " min.";
   // Las rayitas: las 10 prendidas al medir; se apaga una cada 3 minutos
   pintaRayas(Math.ceil(Math.min(1, falta / 18e5) * 10));
 }
