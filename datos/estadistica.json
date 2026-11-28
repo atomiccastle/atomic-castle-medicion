@@ -1,10 +1,10 @@
 {
- "calculado": "2026-11-28T21:06:06.296Z",
- "con_rivales_de": "2026-11-28T20:20:24.488Z",
+ "calculado": "2026-11-28T21:24:46.225Z",
+ "con_rivales_de": "2026-11-28T21:24:27.975Z",
  "metodo": "Beta-Binomial: «pegó» = 3× o más lo normal de su canal; solo Shorts de 3 días o más; el nicho pesa como 6 videos; rango del 80 %.",
  "nicho": {
   "videos": 741,
-  "pegaron": 142,
+  "pegaron": 143,
   "p": 19,
   "canales": 33
  },
@@ -21,7 +21,7 @@
    ],
    "videos": 2,
    "pegaron": 2,
-   "p": 39,
+   "p": 40,
    "p10": 19,
    "p90": 62,
    "recientes_14d": 1,
@@ -32,14 +32,14 @@
      "canal": "Con Razón",
      "titulo": "¿Sabias como funcionaba una olla exprés?",
      "veces": 74.8,
-     "vistas": 1945310,
+     "vistas": 1945409,
      "id": "pV6ishSQOEM"
     },
     {
      "canal": "Sin Protocolo",
      "titulo": "Ese taponcito de hule de tu olla exprés NO es un defecto 🍲",
-     "veces": 6.1,
-     "vistas": 27765,
+     "veces": 6,
+     "vistas": 27837,
      "id": "v-1Q4jy8s5I"
     }
    ]
@@ -57,7 +57,7 @@
    ],
    "videos": 2,
    "pegaron": 2,
-   "p": 39,
+   "p": 40,
    "p10": 19,
    "p90": 62,
    "recientes_14d": 2,
@@ -68,14 +68,14 @@
      "canal": "One Hidden Part",
      "titulo": "What Happens If You Connect Too Many Christmas Lights?",
      "veces": 7.7,
-     "vistas": 77211,
+     "vistas": 77288,
      "id": "heULwAmLJqU"
     },
     {
      "canal": "One Hidden Part",
      "titulo": "How a Dead Bulb Becomes Christmas Lights Again",
      "veces": 6.6,
-     "vistas": 66143,
+     "vistas": 66361,
      "id": "Frd9SWbwesQ"
     }
    ]
@@ -102,15 +102,15 @@
     {
      "canal": "Anatomía de las cosas",
      "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
-     "veces": 19.4,
-     "vistas": 162370,
+     "veces": 19.5,
+     "vistas": 163367,
      "id": "lv4_U42Y694"
     },
     {
      "canal": "TerpyCurioso2023",
      "titulo": "¿Por qué la escalera mecánica tiene dientes al final?",
-     "veces": 3.3,
-     "vistas": 35971,
+     "veces": 3,
+     "vistas": 35993,
      "id": "zdb0kL8uP1A"
     },
     {
@@ -143,8 +143,8 @@
     {
      "canal": "POR DENTRO",
      "titulo": "POR DENTRO de un GATO HIDRÁULICO: ¿Cómo levanta TONELADAS?",
-     "veces": 35.7,
-     "vistas": 99522,
+     "veces": 36.1,
+     "vistas": 100182,
      "id": "rxgFOMPCILc"
     }
    ]
@@ -171,7 +171,7 @@
     {
      "canal": "motion C",
      "titulo": "How Does a GIANT Ship Anchor Actually Work?! 😱⚓",
-     "veces": 192.4,
+     "veces": 210.2,
      "vistas": 177615,
      "id": "AYnnf-52fTM"
     }
@@ -196,8 +196,8 @@
     {
      "canal": "Un Poco De Ingenieria",
      "titulo": "La bomba de hidrógeno: 700 veces Hiroshima… ¿qué la hace tan fuerte? 💥",
-     "veces": 21.4,
-     "vistas": 1084671,
+     "veces": 21.5,
+     "vistas": 1086324,
      "id": "17ajUZriAEU"
     }
    ]
@@ -222,7 +222,7 @@
      "canal": "Denis Shmalts",
      "titulo": "How Air Force One Works Inside ✈️",
      "veces": 11.3,
-     "vistas": 10471441,
+     "vistas": 10481640,
      "id": "pg0jsx5-JAg"
     }
    ]
@@ -246,7 +246,7 @@
     {
      "canal": "POR DENTRO",
      "titulo": "¿Qué ocurre DENTRO de una PISTOLA DE IMPACTO? 😱⚙️",
-     "veces": 14.6,
+     "veces": 14.7,
      "vistas": 40737,
      "id": "QM_1b7Hkn6w"
     }
@@ -273,22 +273,22 @@
     {
      "canal": "Con Razón",
      "titulo": "Cómo se hace un cajero automático",
-     "veces": 89.5,
-     "vistas": 2329239,
+     "veces": 89.8,
+     "vistas": 2336644,
      "id": "NR93iL9RfR4"
     },
     {
      "canal": "Según un estudio",
      "titulo": "El cajero sabe si te va a dar dos billetes pegados",
      "veces": 6.9,
-     "vistas": 115317,
+     "vistas": 115351,
      "id": "hFdtDKgXF_I"
     },
     {
      "canal": "TerpyCurioso2023",
      "titulo": "¿Cómo sabe el cajero que no te ha dado dinero de más?",
-     "veces": 1.8,
-     "vistas": 19533,
+     "veces": 1.6,
+     "vistas": 19552,
      "id": "7xSa4nl0oBg"
     }
    ]
@@ -315,14 +315,14 @@
      "canal": "Cutaway",
      "titulo": "Your Washing Machine Settings, Explained Simply",
      "veces": 18.5,
-     "vistas": 69967,
+     "vistas": 70002,
      "id": "QcaRdViUXX0"
     },
     {
      "canal": "TerpyCurioso2023",
      "titulo": "¿Por qué tu lavadora lleva un bloque de hormigón dentro?",
-     "veces": 0.2,
-     "vistas": 1730,
+     "veces": 0.1,
+     "vistas": 1732,
      "id": "NQmfjRi-ais"
     }
    ]
@@ -346,8 +346,8 @@
     {
      "canal": "¿Por Qué Funciona?",
      "titulo": "El verdadero motivo por el que tu iPhone deja de cargar",
-     "veces": 77.3,
-     "vistas": 1573440,
+     "veces": 77.5,
+     "vistas": 1579642,
      "id": "GairzgqSqk8"
     },
     {
@@ -556,7 +556,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 1,
@@ -584,7 +584,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 0,
@@ -613,7 +613,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 0,
@@ -640,7 +640,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 1,
@@ -651,7 +651,7 @@
      "canal": "TerpyCurioso2023",
      "titulo": "Tu semáforo puede sentir tu coche sin verte 🚦#coches  ía",
      "veces": 0.1,
-     "vistas": 1494,
+     "vistas": 1496,
      "id": "Ke_p3OeuNZA"
     }
    ]
@@ -669,7 +669,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 1,
@@ -698,7 +698,7 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 16,
+   "p": 17,
    "p10": 3,
    "p90": 35,
    "recientes_14d": 1,
@@ -708,8 +708,8 @@
     {
      "canal": "TerpyCurioso2023",
      "titulo": "¿Cómo sabe el hervidor que el agua ya ha hervido?",
-     "veces": 0.7,
-     "vistas": 7454,
+     "veces": 0.6,
+     "vistas": 7770,
      "id": "eOlAYBJgiRc"
     }
    ]
@@ -725,7 +725,7 @@
    ],
    "videos": 2,
    "pegaron": 0,
-   "p": 14,
+   "p": 15,
    "p10": 2,
    "p90": 31,
    "recientes_14d": 2,
@@ -736,14 +736,14 @@
      "canal": "Stupy Doo",
      "titulo": "Si este vidrio se rompe, tu caja fuerte ya no abre ni con la combinación",
      "veces": 1,
-     "vistas": 575923,
+     "vistas": 577253,
      "id": "cef3VDXNQ5w"
     },
     {
      "canal": "TerpyCurioso2023",
      "titulo": "¿Por qué es tan difícil abrir una caja fuerte?",
-     "veces": 0.9,
-     "vistas": 9396,
+     "veces": 0.8,
+     "vistas": 9436,
      "id": "OPbo79wnW2Y"
     }
    ]
@@ -759,7 +759,7 @@
    ],
    "videos": 2,
    "pegaron": 0,
-   "p": 14,
+   "p": 15,
    "p10": 2,
    "p90": 31,
    "recientes_14d": 3,
@@ -777,7 +777,7 @@
      "canal": "One Hidden Part",
      "titulo": "Why You Shouldn't Dig Toast Out of a Toaster With a Fork",
      "veces": 0.6,
-     "vistas": 5527,
+     "vistas": 5525,
      "id": "lhtV4zvgiTU"
     },
     {
