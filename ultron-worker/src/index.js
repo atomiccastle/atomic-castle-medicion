@@ -115,7 +115,7 @@ async function memoriaParaPregunta(env) {
 // «Recuerda que…», «Anota que…», «Ten en cuenta que…» al inicio de una pregunta: se guarda como nota
 const pideRecordar = p => { const m = p.match(/^\s*(recuerda|acuérdate|acuerdate|anota|apunta|ten en cuenta|no olvides)( que|:|,)?\s+(.{6,})$/i); return m ? m[3] : null; };
 
-async function preguntar(req, env, cors, aFondo = false, ctx = null) {
+async function preguntar(req, env, cors, aFondo = false, ctx = null, guardar = true) {   // guardar: false en las pruebas (no entran al cuaderno de entrenamiento)
   const b = await leeJSON(req);
   const pregunta = texto(b && b.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
@@ -166,7 +166,7 @@ async function preguntar(req, env, cors, aFondo = false, ctx = null) {
     }
     const respuesta = sacaRespuesta(r).trim();
     if (!respuesta) return json({ error: "Ultron no contestó. Intenta otra vez." }, 502, cors);
-    { const g = guardaEjemplo(env, { pregunta, respuesta, modelo, fondo: aFondo }).catch(() => {}); if (ctx) ctx.waitUntil(g); else await g; }
+    if (guardar) { const g = guardaEjemplo(env, { pregunta, respuesta, modelo, fondo: aFondo }).catch(() => {}); if (ctx) ctx.waitUntil(g); else await g; }
     return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar, modelo_usado: (r && r.model) || null }, 200, cors);
   } catch (e) {
     return json({ error: "La IA de Cloudflare falló: " + String(e && e.message || e).slice(0, 160) }, 502, cors);
@@ -177,7 +177,7 @@ async function mandarAFondo(req, env, cors, ctx) {
   const b = await leeJSON(req), pregunta = texto(b?.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
   const interna = new Request(req.url, { method: "POST", body: JSON.stringify({ pregunta, contexto: b.contexto }) });
-  const t0 = Date.now(), salida = await preguntar(interna, env, cors, true, ctx);
+  const t0 = Date.now(), salida = await preguntar(interna, env, cors, true, ctx, b.prueba !== true);
   if (!salida.ok) return salida;
   const { respuesta, modelo_usado } = await salida.json(), ahora = new Date().toISOString();
   // prueba: contesta sin guardar ni avisar (para medir sin dejar rastro)

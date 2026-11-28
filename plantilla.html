@@ -743,6 +743,8 @@
   .veredicto-extras { display: flex; flex-wrap: wrap; gap: 6px; }
   /* Calificar y corregir a Ultron; lo que ha aprendido */
   .u-anotado { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--led-verde); }
+  .f-califica { display: grid; gap: 2px; margin-top: 10px; }
+  .f-califica .u-califica { margin-top: 0; }
   .u-califica { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #23252A; }
   .u-calif-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #000; background: #1A1C20; color: var(--texto3); font-size: 12.5px; font-weight: 700; cursor: pointer; }
   .u-calif-btn:hover { color: var(--texto); }
@@ -3189,11 +3191,12 @@ function seguimientoUltron(d, m) {
   return det;
 }
 
-function califica(m, pregunta) {
+// alGuardar: dónde se recuerda la calificación (el chat la guarda con sus mensajes; «A fondo», por respuesta)
+function califica(m, pregunta, alGuardar = guardaChat) {
   const caja = el("div", "u-califica");
   const D = () => window.DATOS;
   const manda = async (tipo, nota) => {
-    try { await llamaUltron(D(), "/aprende", { tipo, pregunta: pregunta.slice(0, 300), respuesta: m.texto.slice(0, 400), nota: nota || "" }); m.calif = tipo; m.nota = nota || ""; guardaChat(); pinta_(); }
+    try { await llamaUltron(D(), "/aprende", { tipo, pregunta: pregunta.slice(0, 300), respuesta: m.texto.slice(0, 400), nota: nota || "" }); m.calif = tipo; m.nota = nota || ""; alGuardar(); pinta_(); }
     catch (e) { estado.textContent = e.message; }
   };
   const estado = el("small", "u-calif-estado");
@@ -3294,6 +3297,10 @@ function proximaVuelta() {
   for (let i = 0; i < 6 * 60; i++) { t.setMinutes(t.getMinutes() + 1); if (t.getMinutes() === 15 && t.getHours() % 4 === 0) break; }
   return new Date(t.getTime() + dif);
 }
+// Las calificaciones de las respuestas a fondo, en este aparato (para no volver a pedirlas)
+const CALIF_FONDO = "ams-fondo-calif";
+const califFondo = () => { try { return JSON.parse(localStorage.getItem(CALIF_FONDO) || "{}"); } catch { return {}; } };
+const guardaCalifFondo = (id, m) => { try { const c = califFondo(); c[id] = { calif: m.calif, nota: m.nota }; localStorage.setItem(CALIF_FONDO, JSON.stringify(c)); } catch {} };
 function pintaAFondo() {
   const f = CHAT.aFondoNodo; if (!f) return; f.replaceChildren();
   const lista = CHAT.aFondo || [];
@@ -3316,6 +3323,12 @@ function pintaAFondo() {
       const cuerpo = el("div", "f-respuesta");
       const quien = el("div", "f-quien"); quien.append(el("b", null, p.autor === "Ultron" ? "Respuesta de Ultron" : "Respuesta de Claude"));
       cuerpo.append(quien, respuestaLegible(p.respuesta));
+      // Calificarla le enseña a Ultron (modo aprendiz): la mejora de los domingos usa las que no te sirvieron o corregiste
+      if (window.DATOS?.chat && p.respuesta) {
+        const ya = califFondo()[p.id] || {}, m = { texto: p.respuesta, calif: ya.calif || null, nota: ya.nota || "" };
+        const caj = el("div", "f-califica"); caj.append(el("small", "u-ayuda", "¿Te sirvió? Calificarla le enseña a Ultron."), califica(m, p.pregunta, () => guardaCalifFondo(p.id, m)));
+        cuerpo.append(caj);
+      }
       if (window.DATOS?.chat) cuerpo.append(seguimientoUltron(window.DATOS, { texto: p.respuesta }));
       const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta)); cuerpo.append(acc);
       tarjeta.append(cuerpo);
