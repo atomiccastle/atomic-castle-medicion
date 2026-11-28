@@ -1,45 +1,54 @@
 {
  "_nota": "Lo escribe ultron_dia.js en GitHub una vez al día, con los números ya medidos (sin Claude). La IA de Cloudflare solo redacta el resumen. Los borradores de respuesta están en la sección Comentarios y NUNCA se publican solos.",
  "autor": "ultron",
- "fecha": "2026-11-28T07:26:31.864Z",
- "con_datos_de": "2026-11-28T06:59:18.647Z",
- "resumen": "Tu alcance en Instagram se multiplicó por 39 y tus videos de Máquina expendedora están despegando en Facebook e Instagram. Pavo está despegando en TikTok y tus vistas en YouTube cruzaron las 250 mil. Tienes 43 preguntas sin contestar en los comentarios.",
+ "fecha": "2026-11-28T22:38:17.632Z",
+ "con_datos_de": "2026-11-28T22:37:45.171Z",
+ "resumen": "Tu video «Máquina expendedora» está despegando en Facebook e Instagram, con 65,817 vistas por hora en Facebook y 25,234 en Instagram. «Pavo» también despega en YouTube y TikTok, y «Bocina» en Facebook. Ya pasaste los 1,000 suscriptores de YouTube con 1,100, pero tienes 38 preguntas sin contestar en los comentarios.",
  "resumen_ia": true,
  "bien": [
   {
-   "titulo": "Instagram se multiplicó por 39 de un día al otro",
-   "detalle": "Ayer (11-26) 795 mil cuentas alcanzadas contra 21 mil el día anterior (11-25).",
-   "seguro": "alto"
-  },
-  {
    "titulo": "«Máquina expendedora» está despegando en Facebook y Instagram",
-   "detalle": "En la última hora: 37,691 vistas por hora en Facebook (1,199× lo normal de tus videos ahí); 21,117 vistas por hora en Instagram (789× lo normal de tus videos ahí).",
+   "detalle": "En la última hora: 65,817 vistas por hora en Facebook (1,729× lo normal de tus videos ahí); 25,234 vistas por hora en Instagram (851× lo normal de tus videos ahí).",
    "seguro": "alto"
   },
   {
-   "titulo": "«Pavo» está despegando en TikTok",
-   "detalle": "En la última hora: 2,130 vistas por hora en TikTok (366× lo normal de tus videos ahí).",
+   "titulo": "«Pavo» está despegando en YouTube y TikTok",
+   "detalle": "En la última hora: 5,216 vistas por hora en YouTube (36.5× lo normal de tus videos ahí); 2,422 vistas por hora en TikTok (304× lo normal de tus videos ahí).",
    "seguro": "alto"
   },
   {
-   "titulo": "Llegaste a 250 mil vistas en YouTube",
-   "detalle": "Lo cruzó la medición del 27 nov, 4:14 p.m.",
+   "titulo": "«Bocina» está despegando en Facebook",
+   "detalle": "En la última hora: 2,028 vistas por hora en Facebook (53.3× lo normal de tus videos ahí).",
+   "seguro": "alto"
+  },
+  {
+   "titulo": "Ya pasaste los 1,000 suscriptores de YouTube",
+   "detalle": "Tienes 1,100. Para monetizar Shorts falta también llegar a 10 millones de vistas de Shorts en 90 días.",
    "seguro": "alto"
   }
  ],
  "mal": [
   {
-   "titulo": "Tienes 43 preguntas sin contestar en los comentarios",
+   "titulo": "Tienes 38 preguntas sin contestar en los comentarios",
    "detalle": "Las que tienen borrador de respuesta están en la sección Comentarios, listas para revisar y copiar.",
    "seguro": "alto"
   }
  ],
  "hoy": [
-  "Contesta primero la pregunta de YouTube en «Máquina expendedora»: «Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?». Tiene borrador listo en Comentarios.",
-  "Ojo: Con Razón subió «Cómo se hace un cajero automático» (2.3 millones de vistas) y es tu tema #1 (El cajero automático). Si lo haces, busca una pieza que no enseñó.",
-  "Siguiente video: #4 La revolvedora de cemento. Por qué: 241 mil, 67× (canal de 513 suscriptores, clip de 50 s).",
-  "«Máquina expendedora» está despegando: contesta sus comentarios mientras sube, que es cuando más gente los lee.",
-  "Te faltan 7 suscriptores para los 1,000 de YouTube (a este ritmo llegas el 28 de noviembre)."
+  "Contesta primero la pregunta de Instagram en «Bocina»: «Has soplado el pico?». Tiene borrador listo en Comentarios.",
+  "Ojo: Con Razón subió «Cómo se hace un cajero automático» (2.4 millones de vistas) y es tu tema #1 (El cajero automático). Si lo haces, busca una pieza que no enseñó.",
+  "Siguiente video: #15 La serie de luces de Navidad. En el nicho, 41 % de probabilidad de pegar (entre 19 y 63 %, de 2 videos; por probar). Por qué: En inglés, 73 mil, 55 mil y 39 mil (One Hidden Part, 339 suscriptores).",
+  "«Máquina expendedora» está despegando: contesta sus comentarios mientras sube, que es cuando más gente los lee."
  ],
+ "casillas_anteriores": {
+  "dia": "2026-11-28",
+  "ids": [
+   "676fcdd9f0f897f1d7a0a42d5b1ae9294786c6d5872a80b85d62b7a7c665ccbc",
+   "61a385c3fe882fc9705365b66f2a87aa2143e8b15831e727e2cd5ab54f17d806",
+   "9726c17d40ba52b24789d007a45d54e69688d53bb80211e274ead50309e97552",
+   "2778c2d54b16d00241ecdd80f8b4901c5da7707617231eeb0e09cd734a17bec5",
+   "db03e73bf141e9d0344c15d2f872e06a9e3bc50e6ff2c40d93c6df7c3081615e"
+  ]
+ },
  "borradores": []
 }
