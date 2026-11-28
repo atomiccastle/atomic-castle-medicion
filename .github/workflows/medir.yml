@@ -20,6 +20,11 @@ jobs:
   medir:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      # Que git use «main» al crear repositorios (calla el consejo de «master» que imprime en cada corrida)
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     steps:
       # Piezas de GitHub fijadas por su huella (y no por su nombre), para que nadie pueda cambiarlas por otras.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1 (corre en Node 24)
