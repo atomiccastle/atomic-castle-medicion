@@ -1,13 +1,13 @@
 {
- "leido": "2026-11-28T11:38:30.532Z",
+ "leido": "2026-11-28T14:38:18.350Z",
  "desde": "2025-11-28",
  "hasta": "2026-11-28",
  "nota": "YouTube Analytics lleva de 1 a 3 días de atraso.",
  "fuentes_28_dias": [
   {
    "fuente": "Feed de Shorts",
-   "vistas": 96136,
-   "pct": 55.7
+   "vistas": 96120,
+   "pct": 55.6
   },
   {
    "fuente": "Suscriptores e inicio",
