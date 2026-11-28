@@ -1,5 +1,5 @@
 {
- "leido": "2026-11-28T11:38:05.778Z",
+ "leido": "2026-11-28T13:38:12.660Z",
  "videos": [
   {
    "red": "facebook",
@@ -18,6 +18,36 @@
    "id": "1162240833024646",
    "enlace": null,
    "comentarios": [
+    {
+     "id": "1298759789774502_1137230145852808",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1137230145852808",
+     "texto": "No todas tienen este validador, simplemente si es una moneda legal sirve. Yo puse una de 2 euros en una máquina de refrescos, y me dió cambio exacto, sabiendo que en mi ciudad usamos dólares.",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T13:01:09+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "1298759789774502_1008566211727419",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1008566211727419",
+     "texto": "Buitres!! Pagar....🙄",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T12:57:39+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "1298759789774502_1480755307536527",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1480755307536527",
+     "texto": "Le meto moneda de cartón",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T12:41:44+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
     {
      "id": "1298759789774502_2195272634359793",
      "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=2195272634359793",
@@ -476,36 +506,6 @@
      "fecha": "2026-11-27T16:36:31+0000",
      "respuestas": 0,
      "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1188318240813420",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1188318240813420",
-     "texto": "Viví engañado toda la vida",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T16:35:26+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1848906532822777",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1848906532822777",
-     "texto": "Yo en las de a peso, usaba una moneda de 10¢ y una de 20¢, las ponía una encima de la otra y daba el crédito en pesos mexicanos",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T16:32:12+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_29594603180195303",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=29594603180195303",
-     "texto": "Hilo de metal?",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T16:31:34+0000",
-     "respuestas": 0,
-     "pregunta": true,
      "contestado": false
     }
    ]
@@ -2345,7 +2345,7 @@
     {
      "id": "18159991108521840",
      "texto": "Se calienta la ficha y así se elimina el magnetismo",
-     "me_gusta": 38,
+     "me_gusta": 47,
      "fecha": "2026-11-27T18:43:02+0000",
      "pregunta": false,
      "respuestas": 2,
@@ -2541,7 +2541,7 @@
     {
      "id": "17973286352960200",
      "texto": "Falto la fase de filtrado, el transformador va antes de la rectificacion, y luego de la rectificacion la frecuencia se duplica, la cual se aplana con el filtrado",
-     "me_gusta": 0,
+     "me_gusta": 1,
      "fecha": "2026-11-23T19:58:03+0000",
      "pregunta": false,
      "respuestas": 0,
@@ -2685,7 +2685,7 @@
     {
      "id": "18109534385340615",
      "texto": "El transformador de bobinas no funciona con corriente continua ya rectificada",
-     "me_gusta": 287,
+     "me_gusta": 288,
      "fecha": "2026-11-22T14:33:37+0000",
      "pregunta": false,
      "respuestas": 1,
@@ -2789,6 +2789,16 @@
    "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI",
    "comentarios": [
     {
+     "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
+     "texto": "Todo esto para que no sirva!",
+     "me_gusta": 12,
+     "fecha": "2026-11-27T05:34:50Z",
+     "respuestas": 1,
+     "pregunta": false,
+     "contestado": true
+    },
+    {
      "id": "UgxWixt3va31-C8RdOh4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgxWixt3va31-C8RdOh4AaABAg",
      "texto": "Ni sabía que existía eso, toda la vida lo he hecho a lo Jhon Wick guiandome por el ojo.😂",
@@ -2799,20 +2809,10 @@
      "contestado": false
     },
     {
-     "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
-     "texto": "Todo esto para que no sirva!",
-     "me_gusta": 8,
-     "fecha": "2026-11-27T05:34:50Z",
-     "respuestas": 1,
-     "pregunta": false,
-     "contestado": true
-    },
-    {
      "id": "UgzdV_x2htXQgsBqN4t4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgzdV_x2htXQgsBqN4t4AaABAg",
      "texto": "Parece que la nueva forma que encontraron para farmear vistas en Youtube shorts es con este sistema, que me parece mucho más útil (aunque si está en manos de la mayoría hay una alta probabilidad de caer en la desinformación por parte de gente ajena a la materia) que el sistema anterior de videos pendejos, y una IA redactando cosas jajajaj",
-     "me_gusta": 1,
+     "me_gusta": 3,
      "fecha": "2026-11-27T22:20:37Z",
      "respuestas": 1,
      "pregunta": false,
@@ -2876,21 +2876,21 @@
      "contestado": false
     },
     {
-     "id": "UgyaFNeRm2aB_2fN8q94AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgyaFNeRm2aB_2fN8q94AaABAg",
-     "texto": "Claro...por mas lindos que son los motores de combustión, claramente llegaran a su fin en breve, a favor de los eléctricos, no hay manera aluna de competirles. 30% de eficiencia, contra 80% de minima...",
-     "me_gusta": 0,
-     "fecha": "2026-11-28T05:51:48Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgzhNahVyQ1OgnSlDlR4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgzhNahVyQ1OgnSlDlR4AaABAg",
      "texto": "Pura contaminación",
      "me_gusta": 1,
      "fecha": "2026-11-27T09:33:28Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgyaFNeRm2aB_2fN8q94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgyaFNeRm2aB_2fN8q94AaABAg",
+     "texto": "Claro...por mas lindos que son los motores de combustión, claramente llegaran a su fin en breve, a favor de los eléctricos, no hay manera aluna de competirles. 30% de eficiencia, contra 80% de minima...",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T05:51:48Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -2943,22 +2943,22 @@
      "contestado": false
     },
     {
+     "id": "Ugz8xD1O7Bw94vtkWVx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=Ugz8xD1O7Bw94vtkWVx4AaABAg",
+     "texto": "Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?",
+     "me_gusta": 7,
+     "fecha": "2026-11-27T07:30:35Z",
+     "respuestas": 4,
+     "pregunta": true,
+     "contestado": true
+    },
+    {
      "id": "UgzjSBFgdtZn-I0Lr1t4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzjSBFgdtZn-I0Lr1t4AaABAg",
      "texto": "Y si le pongo un alambre ?",
      "me_gusta": 35,
      "fecha": "2026-11-26T21:02:49Z",
      "respuestas": 6,
-     "pregunta": true,
-     "contestado": true
-    },
-    {
-     "id": "Ugz8xD1O7Bw94vtkWVx4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=Ugz8xD1O7Bw94vtkWVx4AaABAg",
-     "texto": "Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?",
-     "me_gusta": 6,
-     "fecha": "2026-11-27T07:30:35Z",
-     "respuestas": 4,
      "pregunta": true,
      "contestado": true
     },
@@ -2970,16 +2970,6 @@
      "fecha": "2026-11-27T12:52:08Z",
      "respuestas": 0,
      "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "UgxIouWlP9M4ZAIdgTF4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxIouWlP9M4ZAIdgTF4AaABAg",
-     "texto": "Y si ato un ilo a una moneda rechasable, hace todo el mono hasta la devolución, luego ato la punta que esta del lado del ingreso del dinero a la moneda buena, la dejo pasar, y al final la jalo desde el lado de la devolución? Asi pasa por todo el recorrido sin retroceder",
-     "me_gusta": 3,
-     "fecha": "2026-11-27T18:29:34Z",
-     "respuestas": 0,
-     "pregunta": true,
      "contestado": false
     },
     {
@@ -3011,6 +3001,16 @@
      "respuestas": 1,
      "pregunta": true,
      "contestado": true
+    },
+    {
+     "id": "UgxIouWlP9M4ZAIdgTF4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxIouWlP9M4ZAIdgTF4AaABAg",
+     "texto": "Y si ato un ilo a una moneda rechasable, hace todo el mono hasta la devolución, luego ato la punta que esta del lado del ingreso del dinero a la moneda buena, la dejo pasar, y al final la jalo desde el lado de la devolución? Asi pasa por todo el recorrido sin retroceder",
+     "me_gusta": 3,
+     "fecha": "2026-11-27T18:29:34Z",
+     "respuestas": 0,
+     "pregunta": true,
+     "contestado": false
     },
     {
      "id": "Ugyclx36eWRfozVQtqF4AaABAg",
@@ -3267,7 +3267,7 @@
      "id": "UgwErkB2d0C_DwA4Gx94AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwErkB2d0C_DwA4Gx94AaABAg",
      "texto": "En pocas palabras una estafa.",
-     "me_gusta": 10,
+     "me_gusta": 11,
      "fecha": "2026-11-26T05:33:41Z",
      "respuestas": 2,
      "pregunta": false,

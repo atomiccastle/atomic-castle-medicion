@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-28T11:38:25.718Z",
+ "actualizado": "2026-11-28T13:38:14.306Z",
  "borradores": {
   "instagram:18441754489199966": {
    "texto": "¡Exacto! Funciona igual que una flauta o un silbato; el aire al pasar por ese conducto genera la resonancia necesaria para los bajos. 🔊",
@@ -93,11 +93,6 @@
   },
   "facebook:1298759789774502_1806580703949753": {
    "texto": "Sería mucho más complejo, porque el mecanismo tendría que detectar el grosor o la textura del papel en lugar de solo la tensión del hilo. Depende mucho del diseño de la máquina. ⚙️",
-   "saltado": false,
-   "creado": "2026-11-27T23:14:48.461Z"
-  },
-  "facebook:1298759789774502_29594603180195303": {
-   "texto": "No, es un hilo de nailon o algún material sintético muy resistente, pero el sensor detecta la tensión o la resistencia al corte. ⚙️",
    "saltado": false,
    "creado": "2026-11-27T23:14:48.461Z"
   },
@@ -910,6 +905,36 @@
    "texto": "¡Jajaja, un clásico de la vieja escuela! Los ingenieros tuvieron que ponerse creativos para detectar esos trucos. 😂",
    "saltado": false,
    "creado": "2026-11-28T11:38:25.718Z"
+  },
+  "instagram:17973286352960200": {
+   "texto": "¡Exacto! Tienes toda la razón, es una parte clave para que la corriente sea estable. 🔌",
+   "saltado": false,
+   "creado": "2026-11-28T13:38:14.278Z"
+  },
+  "facebook:1298759789774502_1137230145852808": {
+   "texto": "Eso es porque la máquina solo detecta el tamaño y el peso, no el valor nominal. Si la moneda encaja en los sensores físicos, la máquina la acepta como válida. 🪙",
+   "saltado": false,
+   "creado": "2026-11-28T13:38:14.278Z"
+  },
+  "facebook:1298759789774502_1008566211727419": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T13:38:14.278Z"
+  },
+  "facebook:1298759789774502_1480755307536527": {
+   "texto": "¡No creo que pase! El sensor está diseñado para detectar la conductividad o el peso metálico, así que el cartón no engañaría al mecanismo. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T13:38:14.278Z"
+  },
+  "facebook:1298759789774502_1145531531653702": {
+   "texto": "¡Jajaja, me imagino la escena! Qué buena referencia. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T13:38:14.278Z"
+  },
+  "facebook:1298759789774502_1460019962986629": {
+   "texto": "¡Cuidado con eso! No nos hacemos responsables de las máquinas que intentes \"manipular\" después de ver el video. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T13:38:14.278Z"
   }
  }
 }
