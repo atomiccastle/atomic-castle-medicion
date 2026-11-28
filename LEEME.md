@@ -35,7 +35,7 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
   - **Logros:** cuando una red cruza un número redondo de seguidores o de vistas entre dos mediciones, `tablero.js` lo anota (`logros`, últimos 30 días) y la página lo festeja con confeti una sola vez por aparato (si fue hace menos de 48 horas); también salen en «Logros recientes» de Metas. Con `#celebrar` al final de la dirección se ve la celebración de ejemplo.
   - **Metas:** el siguiente número redondo de seguidores y de vistas en cada red y en total, lo que falta y la fecha en que llegarías al ritmo de las últimas 72 horas de mediciones (sale cuando hay 6 horas o más).
 - **«24 h»** es la línea de las mediciones de cada 30 minutos. **«7 días» y «Todo»** son barras con lo que subió cada día desde el 18-nov-2026 (días de la hora del Pacífico, como los cuentan las redes), cada red con su fuente: Facebook, vistas de toda la página por día (Meta, `page_media_view`); Instagram, cuentas alcanzadas por día (Meta no da vistas por día de Instagram); YouTube, YouTube Analytics (`datos/por_dia_antes.csv`) y, donde aún no llega, lo que subió entre dos mediciones de la nube; TikTok, solo lo de la nube (su entrada oficial no da días), desde el 28-nov-2026.
-- `node rellenar_youtube.js` (solo en la compu, porque el permiso de YouTube Analytics se vence cada 7 días) vuelve a traer los días de YouTube; Analytics lleva de 1 a 3 días de atraso.
+- `node rellenar_youtube.js` (solo en la compu; desde el 28-nov-2026 la app de Google está en producción y el permiso ya no vence) vuelve a traer los días de YouTube; Analytics lleva de 1 a 3 días de atraso.
 - `node tablero.js --abierto` arma además `publicar/abierto.html` sin cifrar, para revisarlo en la compu. `publicar/` nunca se sube a este repositorio.
 - **Cambiar la contraseña:** cambiar `TABLERO_CLAVE` en `films/.env` y en los secretos (`gh secret set TABLERO_CLAVE --repo atomiccastle/atomic-castle-medicion`, con el valor por la entrada).
 - **Seguridad (revisada el 27-nov-2026 con el skill security-reviewer):**
@@ -87,4 +87,4 @@ Nunca se escriben en ningún archivo de este repositorio.
 
 ## Lo que no mide (queda para una próxima actualización)
 
-Lo que todavía pide navegador: el tiempo promedio y el % que vio completo en TikTok, el público por edad y país de Facebook e Instagram, y los comentarios de Instagram. Los números privados de YouTube se leen en la compu, porque ese permiso se vence cada 7 días.
+Lo que todavía pide navegador: el tiempo promedio y el % que vio completo en TikTok, el público por edad y país de Facebook e Instagram, y los comentarios de Instagram. Los números privados de YouTube se leen en la compu (el permiso ya no vence: la app de Google pasó a producción el 28-nov-2026, con su aviso de privacidad en `estaticos/privacidad.html`).
