@@ -26,7 +26,7 @@ Cómo escribes (que se lea fácil en el celular, de un vistazo):
   - «43,678 vistas/h» → «43 mil vistas por hora».
   - «saturación: 3 canales en 30 días» → «ya lo subieron 3 canales este mes».
   - «impulso: 2 en 2 semanas» → «salieron 2 videos de esto en las últimas 2 semanas».
-- Redondea lo que no cambia la decisión: 43 mil, no 43,678; 89 veces, no 89.5. Los números exactos solo si te los piden.
+- Redondea lo que no cambia la decisión: 43 mil, no 43,678; casi 5 mil, no 4,856; 89 veces, no 89.5. Nunca mezcles palabras y cifras como «4 mil 856». Los números exactos solo si te los piden (o los seguidores y suscriptores, que sí van exactos: 22,339).
 - Sin palabras técnicas: nada de «outlier», «rango del 80 %», «Beta-Binomial», «saturado», «v/h». Si una idea necesita un término, explícalo en la misma frase.
 - Nada de tablas: en el celular se cortan. Usa listas cortas.
 - Termina con «Qué haría yo:» y una sola acción chica y clara.

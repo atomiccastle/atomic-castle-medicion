@@ -825,6 +825,10 @@
   .u-msg.error { justify-self: start; border: 2px solid var(--amarillo); color: #C7CAD1; font-size: 13.5px; }
   .u-msg.pensando p { color: #9CA3AF; animation: u-late 1.4s ease-in-out infinite; }
   .u-quien { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .u-modo { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--borde); color: var(--texto2); font-size: 11.5px; font-weight: 800; }
+  .u-piensa { margin-top: 6px; }
+  .u-guardadas { margin-top: 14px; }
+  .u-guardadas > summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
   .u-quien b { font-size: 12px; font-weight: 900; color: #FF8A66; }
   .u-quien small { color: #9CA3AF; font-size: 11.5px; margin-left: 4px; }
   .u-vacio p { margin: 0 0 8px; color: #C7CAD1; font-size: 14px; }
@@ -2774,7 +2778,7 @@ function dibujaUltron(d) {
     ini.append(el("span", "j-ver", "Ver todo lo que dice Ultron"));
   }
 
-  // ───── La sección: Ultron arriba y tres pestañas (Hoy, Preguntar, A fondo) ─────
+  // ───── La sección: Ultron arriba y dos pestañas (Hoy y Preguntar; lo pensado a fondo va en el mismo chat) ─────
   f.replaceChildren();
   const cab = el("div", "u-cabeza"); cab.append(ojosUltron(52));
   const tc = el("div"); tc.append(el("h2", "titulo-vista", "Ultron"),
@@ -2784,21 +2788,22 @@ function dibujaUltron(d) {
   const nFondo = fondoNuevas();
   const tabs = el("div", "u-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Ultron");
   const paneles = {};
-  for (const [k, t] of [["hoy", "Hoy"], ["preguntar", "Preguntar"], ["fondo", "A fondo"]]) {
+  if (U_TAB === "fondo") U_TAB = "preguntar";
+  for (const [k, t] of [["hoy", "Hoy"], ["preguntar", "Preguntar"]]) {
     const b = el("button", null, t); b.type = "button"; b.setAttribute("role", "tab"); b.id = "u-tab-" + k;
     b.setAttribute("aria-selected", String(U_TAB === k)); b.setAttribute("aria-controls", "u-panel-" + k);
-    if (k === "fondo" && nFondo) b.append(el("span", "u-cuenta", String(nFondo)));
-    b.addEventListener("click", () => { U_TAB = k; dibujaUltron(window.DATOS || d); if (k === "fondo") cargaAFondo(); });
+    if (k === "preguntar" && nFondo) b.append(el("span", "u-cuenta", String(nFondo)));
+    b.addEventListener("click", () => { U_TAB = k; dibujaUltron(window.DATOS || d); if (k === "preguntar") cargaAFondo(); });
     tabs.append(b);
     const p = el("div", "u-panel"); p.id = "u-panel-" + k; p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", b.id); p.hidden = U_TAB !== k; paneles[k] = p;
   }
   // flechas para moverse entre pestañas con el teclado
   tabs.addEventListener("keydown", e => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const orden = ["hoy", "preguntar", "fondo"], i = orden.indexOf(U_TAB);
-    U_TAB = orden[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3]; dibujaUltron(window.DATOS || d); $("u-tab-" + U_TAB).focus();
+    const orden = ["hoy", "preguntar"], i = orden.indexOf(U_TAB);
+    U_TAB = orden[(i + 1) % 2]; dibujaUltron(window.DATOS || d); $("u-tab-" + U_TAB).focus();
   });
-  f.append(tabs, paneles.hoy, paneles.preguntar, paneles.fondo);
+  f.append(tabs, paneles.hoy, paneles.preguntar);
 
   // ── Hoy ──
   const H = paneles.hoy;
@@ -2847,12 +2852,12 @@ function dibujaUltron(d) {
   // ── Preguntar ──
   paneles.preguntar.append(chatUltron(d));
 
-  // ── A fondo ──
-  const F = paneles.fondo;
-  F.append(el("p", "u-ayuda", "Para preguntas que piden pensar más (planear varios videos, comparar mucho, calcular). Ultron empieza al enviar. Usa la misma cuota de Cloudflare que el chat."));
-  F.append(formaAFondo(d));
+  // ── Lo que pensé a fondo: las respuestas pensadas se guardan 30 días (con calificar y descartar), debajo del chat ──
+  const G = el("details", "u-guardadas"); G.id = "u-panel-fondo"; G.open = nFondo > 0;
+  G.append(el("summary", null, "Lo que pensé a fondo" + (nFondo ? " · " + nFondo + " sin leer" : "")));
+  G.addEventListener("toggle", () => { if (G.open) { cargaAFondo(); leeFondoVisible(); } });
   if (!CHAT.aFondoNodo) CHAT.aFondoNodo = el("div", "u-fondo");
-  F.append(CHAT.aFondoNodo); pintaAFondo();
+  G.append(CHAT.aFondoNodo); paneles.preguntar.append(G); pintaAFondo();
 }
 let U_TAB = "hoy";
 
@@ -2894,7 +2899,7 @@ function formaAFondo(d) {
 }
 // ───────── El chat de Ultron ─────────
 // Preguntas rápidas: la IA gratis de Cloudflare (Worker «ultron»), con un resumen de los números de este tablero.
-// «A fondo»: la pregunta queda en una cola y Claude la contesta en su vuelta de cada 4 horas.
+// Un solo chat: Ultron decide si contesta rápido (Gemma) o lo piensa a fondo (DeepSeek); lo pensado se guarda en «Lo que pensé a fondo».
 // La dirección y la llave del Worker vienen dentro de los datos cifrados (d.chat).
 const CHAT_GUARDA = "ams-chat";
 const CHAT = { mensajes: [], ocupado: false, nodo: null, aFondo: null, uso: null };
@@ -3008,19 +3013,24 @@ function contextoPregunta(d, pregunta, historial = []) {
   return partes.join("\n").slice(0, 29000);
 }
 
-async function leeRespuestaUltron(resp, alFragmento) {
+// alLatido: cada trozo que llega (también lo que Ultron piensa antes de escribir, que no trae texto): «sigue trabajando».
+// alMeta: el primer aviso de Ultron (cuántas preguntas van, y si la pensó a fondo o la contesta rápido).
+async function leeRespuestaUltron(resp, alFragmento, alLatido, alMeta) {
   const lector = resp.body.getReader(), decoder = new TextDecoder();
-  let buffer = "", respuesta = "", final = false, meta = {};
+  let buffer = "", respuesta = "", final = false, meta = {}, avisado = false;
   const procesa = bloque => {
     const lineas = bloque.split(/\r?\n/);
     const datos = lineas.filter(l => l.startsWith("data:")).map(l => l.slice(5).replace(/^ /, "")).join("\n");
     if (!datos) return;
+    alLatido?.();
     if (datos === "[DONE]") { final = true; return; }
     const j = JSON.parse(datos);
     if (j.error) throw new Error(typeof j.error === "string" ? j.error : "Ultron interrumpió la respuesta.");
     const texto = j.response ?? j.choices?.[0]?.delta?.content;
     if (typeof texto === "string" && texto) { respuesta += texto; alFragmento(texto); }
     for (const campo of ["anotado", "usadas", "tope"]) if (campo in j) meta[campo] = j[campo];
+    // el «id» y el «modo» solo valen del aviso de Ultron (los trozos de la IA traen su propio «id», que no sirve aquí)
+    if (!avisado && ("modo" in j || "usadas" in j)) { avisado = true; meta.modo = j.modo; meta.id = j.id || null; alMeta?.(meta); }
     if (j.done === true) final = true;
   };
   try {
@@ -3037,17 +3047,16 @@ async function leeRespuestaUltron(resp, alFragmento) {
   } finally { await lector.cancel().catch(() => {}); lector.releaseLock(); }
 }
 
-async function llamaUltron(d, ruta, cuerpo, alFragmento, espera = 60000) {
+async function llamaUltron(d, ruta, cuerpo, alFragmento, espera = 60000, alMeta = null) {
   const ctl = new AbortController();
   let t = setTimeout(() => ctl.abort(), espera);
   try {
     const r = await fetch(d.chat.url + ruta, { method: cuerpo ? "POST" : "GET", signal: ctl.signal, cache: "no-store",
       headers: { ...(alFragmento ? { accept: "text/event-stream, application/json" } : {}), authorization: "Bearer " + d.chat.token, "content-type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
     if (r.ok && alFragmento && r.headers.get("content-type")?.includes("text/event-stream")) {
-      return await leeRespuestaUltron(r, texto => {
-        clearTimeout(t); t = setTimeout(() => ctl.abort(), 60000);
-        alFragmento(texto);
-      });
+      // mientras lleguen trozos (texto o lo que va pensando), la espera se reinicia: pensar a fondo nunca se corta a medias
+      const sigue = () => { clearTimeout(t); t = setTimeout(() => ctl.abort(), 60000); };
+      return await leeRespuestaUltron(r, texto => { sigue(); alFragmento(texto); }, sigue, alMeta);
     }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "Ultron no contestó (" + r.status + ")");
@@ -3059,7 +3068,7 @@ async function llamaUltron(d, ruta, cuerpo, alFragmento, espera = 60000) {
 function chatUltron(d) {
   if (CHAT.nodo) return CHAT.nodo;
   const caja = el("section", "tarjeta u-chat");
-  const cab = el("div", "u-chat-cab"); cab.append(el("span", "u-ayuda", "Contesta al momento con tus números."));
+  const cab = el("div", "u-chat-cab"); cab.append(el("span", "u-ayuda", "Lo sencillo lo contesta al momento; lo que pide pensar, lo piensa a fondo."));
   const borrar = el("button", "u-borrar", "Borrar conversación"); borrar.type = "button"; cab.append(borrar);
   const lista = el("div", "u-msgs"); lista.setAttribute("aria-live", "polite");
   const forma = el("form", "u-forma");
@@ -3080,7 +3089,7 @@ function chatUltron(d) {
     if (!CHAT.mensajes.length) {
       const v = el("div", "u-vacio"); v.append(el("p", null, "Pregúntale lo que quieras de tus números. Por ejemplo:"));
       const chips = el("div", "u-chips");
-      for (const s of SUGERENCIAS) { const b = el("button", "u-chip", s); b.type = "button"; b.addEventListener("click", () => { campo.value = s; envia(false); }); chips.append(b); }
+      for (const s of SUGERENCIAS) { const b = el("button", "u-chip", s); b.type = "button"; b.addEventListener("click", () => { campo.value = s; envia("auto"); }); chips.append(b); }
       v.append(chips); lista.append(v);
     }
     let ultimaPregunta = "";
@@ -3088,8 +3097,16 @@ function chatUltron(d) {
       const b = el("div", "u-msg " + m.rol);
       if (m.rol === "yo") ultimaPregunta = m.texto;
       if (m.rol === "ultron") {
-        const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); b.append(q, markdown(m.texto));
+        const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron"));
+        if (m.fondo) q.append(el("span", "u-modo", "Lo pensé a fondo" + (m.segundos ? " · " + m.segundos + " s" : "")));
+        b.append(q, markdown(m.texto));
         if (m.anotado) b.append(el("div", "u-anotado", "Lo anotó en su cuaderno"));
+        // Si una respuesta rápida se quedó corta: la misma pregunta, pensada a fondo
+        if (d.chat && !m.local && !m.fondo && !m.anotado && (m.pregunta || ultimaPregunta)) {
+          const pm = el("button", "u-calif-btn texto u-piensa", "Piénsalo más"); pm.type = "button"; pm.title = "Que Ultron la piense a fondo";
+          pm.addEventListener("click", () => CHAT.piensaMas && CHAT.piensaMas(m.pregunta || ultimaPregunta));
+          b.append(pm);
+        }
         if (d.chat && !m.local) b.append(califica(m, ultimaPregunta), m.prueba ? el("small", "u-estado", m.prueba) : seguimientoUltron(window.DATOS || d, m));
         // Descartar: se quita de la conversación (con tu pregunta); lo que Ultron aprendió de ella se queda
         const quita = botonDescartar(async () => {
@@ -3108,22 +3125,15 @@ function chatUltron(d) {
     lista.scrollTop = lista.scrollHeight;
   };
   const ocupa = si => { CHAT.ocupado = si; bPreg.disabled = bFondo.disabled = si; pinta(); };
-  async function envia(aFondo) {
-    const pregunta = campo.value.trim(); if (!pregunta || CHAT.ocupado) return;
+  // Un solo chat: Ultron decide si contesta rápido o se pone a pensar (modo «auto»). «Piénsalo más» manda la misma pregunta
+  // con modo «fondo» (sin repetirla en la conversación).
+  async function envia(modo = "auto", repregunta = null) {
+    const pregunta = repregunta || campo.value.trim(); if (!pregunta || CHAT.ocupado) return;
     const D = window.DATOS || d;
-    if (aFondo) {
-      bFondo.disabled = true; estado.textContent = "Mandando…";
-      try {
-        const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) }, null, 180000);
-        campo.value = ""; estado.textContent = r.estado === "lista" ? "Respuesta recibida." : "Pregunta en la cola.";
-        CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || [])]; pintaAFondo();
-      }
-      catch (e) { estado.textContent = e.message; }
-      finally { bFondo.disabled = false; }
-      return;
-    }
     const historial = CHAT.mensajes.filter(m => m.rol !== "error").slice(-8).map(m => ({ rol: m.rol, texto: m.texto }));
-    CHAT.mensajes.push({ rol: "yo", texto: pregunta }); campo.value = ""; estado.textContent = ""; ocupa(true);
+    if (!repregunta) { CHAT.mensajes.push({ rol: "yo", texto: pregunta }); campo.value = ""; }
+    estado.textContent = ""; ocupa(true);
+    let meta = {}, reloj = null;
     const inicio = performance.now();
     let primera = null, textoParcial = "";
     const midePrimera = () => {
@@ -3141,26 +3151,40 @@ function chatUltron(d) {
       const pendiente = lista.querySelector(".pensando > p");
       let parcial = false;
       const muestraTexto = texto => {
-        if (!parcial) { pendiente.replaceChildren(); parcial = true; }
+        if (!parcial) { clearInterval(reloj); pendiente.replaceChildren(); parcial = true; }
         textoParcial += texto; pendiente.append(document.createTextNode(texto)); lista.scrollTop = lista.scrollHeight;
         midePrimera();
       };
-      const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoPregunta(D, pregunta, historial), historial }, muestraTexto);
+      // Si Ultron decide pensarla a fondo, se enseña cuánto lleva pensando hasta que empiece a escribir
+      const alMeta = m => {
+        meta = m;
+        if (m.modo === "fondo" && !parcial) {
+          const cuenta = () => { if (!parcial) pendiente.textContent = "Pensando a fondo… " + Math.round((performance.now() - inicio) / 1000) + " s (suele tardar de 10 a 40 s)"; };
+          cuenta(); reloj = setInterval(cuenta, 1000);
+        }
+      };
+      const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoPregunta(D, pregunta, historial), historial, modo }, muestraTexto, 60000, alMeta);
       if (typeof r.respuesta !== "string" || !r.respuesta.trim()) throw new Error("Ultron devolvió una respuesta vacía. Vuelve a preguntar.");
-      CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta, anotado: !!r.anotado });
+      const fondo = (r.modo || meta.modo) === "fondo";
+      CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta, anotado: !!r.anotado, ...(fondo ? { fondo: true, segundos: Math.round((performance.now() - inicio) / 1000) } : {}), pregunta });
       if (r.tope) estado.textContent = r.usadas + " de " + r.tope + " preguntas hoy";
+      // Lo pensado a fondo también se guarda en «Lo que pensé a fondo»; si lo estás viendo, no hace falta el aviso al celular
+      const id = [meta.id, r.id].find(x => /^cola:/.test(x || ""));
+      if (fondo && id && document.visibilityState === "visible") llamaUltron(D, "/a-fondo/visto", { id }).catch(() => {});
+      if (fondo) setTimeout(() => { CHAT.aFondo = null; cargaAFondo(); }, 70000);   // Cloudflare tarda hasta un minuto en listarla
     } catch (e) { CHAT.mensajes.push({ rol: "error", texto: (textoParcial ? textoParcial + "\n\n" : "") + e.message }); }
     finally {
-      guardaChat(); ocupa(false); campo.focus();
+      clearInterval(reloj); guardaChat(); ocupa(false); if (!repregunta) campo.focus();
       if (CHAT.mensajes.at(-1)?.rol === "ultron") {
         midePrimera();
         try { performance.measure("ultron-respuesta-completa", { start: inicio, end: performance.now() }); } catch {}
       }
     }
   }
-  forma.addEventListener("submit", e => { e.preventDefault(); envia(false); });
-  bFondo.addEventListener("click", () => envia(true));
-  campo.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); envia(false); } });
+  forma.addEventListener("submit", e => { e.preventDefault(); envia("auto"); });
+  bFondo.addEventListener("click", () => envia("fondo"));
+  CHAT.piensaMas = p => envia("fondo", p);
+  campo.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); envia("auto"); } });
   borrar.addEventListener("click", () => { CHAT.mensajes = []; guardaChat(); estado.textContent = ""; pinta(); });
   pinta(); cargaAFondo();
   return caja;
@@ -3275,7 +3299,7 @@ async function cargaAFondo() {
   actualizaCuentaFondo();
 }
 function actualizaCuentaFondo() {
-  const tab = $("u-tab-fondo");
+  const tab = $("u-tab-preguntar");   // el globito de lo pensado a fondo sin leer va en «Preguntar»
   if (!tab) return;
   const n = fondoNuevas(), contador = tab.querySelector(".u-cuenta");
   if (!n) contador?.remove();
@@ -3289,7 +3313,7 @@ const fondoVistas = () => { try { return new Set(JSON.parse(localStorage.getItem
 const marcaFondoVista = id => { try { const s = fondoVistas(); s.add(id); localStorage.setItem(FONDO_VISTAS, JSON.stringify([...s].slice(-200))); } catch {} };
 function leeFondoVisible() {
   const panel = $("u-panel-fondo");
-  if (!panel || panel.closest("[hidden]") || document.visibilityState !== "visible" || location.hash !== "#ultron") return;
+  if (!panel || panel.closest("[hidden]") || (panel.tagName === "DETAILS" && !panel.open) || document.visibilityState !== "visible" || location.hash !== "#ultron") return;
   for (const tarjeta of panel.querySelectorAll("details.nueva[open]")) {
     marcaFondoVista(tarjeta.idPregunta);
     tarjeta.classList.remove("nueva");
