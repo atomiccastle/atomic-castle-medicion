@@ -50,6 +50,19 @@ const hoy = () => new Date().toISOString().slice(0, 10);
 
 async function leeJSON(req) { try { return await req.json(); } catch { return null; } }
 
+// La IA con respaldo: si Gemma tarda más de 25 s o falla (Cloudflare a veces se pone lenta), se le pide al modelo de respaldo
+// (Llama 4 Scout, también gratis y también ve imágenes). Así el tablero nunca se queda esperando más de un minuto.
+const RESPALDO = "@cf/meta/llama-4-scout-17b-16e-instruct";
+async function iaRun(env, opciones) {
+  const conTope = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), ms))]);
+  try { return await conTope(env.AI.run(env.MODELO, opciones), 25000); }
+  catch {
+    const { chat_template_kwargs, ...resto } = opciones;
+    try { return await conTope(env.AI.run(env.RESPALDO || RESPALDO, resto), 25000); }
+    catch { throw new Error("La IA de Cloudflare está lenta en este momento. Intenta otra vez en un minuto."); }
+  }
+}
+
 function sacaRespuesta(r) {
   if (!r) return "";
   if (typeof r.response === "string") return r.response;
@@ -109,7 +122,7 @@ async function preguntar(req, env, cors) {
   ];
   try {
     // Sin «pensar» antes de contestar: con los números a la mano basta, y así contesta en segundos
-    const r = await env.AI.run(env.MODELO, { messages, max_tokens: 900, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } });
+    const r = await iaRun(env, { messages, max_tokens: 900, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } });
     const respuesta = sacaRespuesta(r).trim();
     if (!respuesta) return json({ error: "Ultron no contestó. Intenta otra vez." }, 502, cors);
     return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar }, 200, cors);
@@ -192,7 +205,7 @@ async function hacerBorradores(req, env, cors) {
     const id = texto(it.id, 200), comentario = texto(it.texto, 700);
     if (!id || !comentario) return { id, texto: null };
     try {
-      const r = await env.AI.run(env.MODELO, { max_tokens: 220, temperature: 0.6, chat_template_kwargs: { enable_thinking: false }, messages: [
+      const r = await iaRun(env, { max_tokens: 220, temperature: 0.6, chat_template_kwargs: { enable_thinking: false }, messages: [
         { role: "system", content: BORRADOR },
         { role: "user", content: "Red: " + texto(it.red, 20) + "\nVideo: «" + texto(it.titulo, 200) + "»\n" + (it.pregunta ? "(Es una pregunta)\n" : "") + "Comentario:\n<<<\n" + comentario + "\n>>>" },
       ] });
@@ -412,7 +425,7 @@ async function calificaTitulo(req, env, cors) {
   const usuario = "Título: " + titulo + "\n\nVirales del nicho:\n" + (virales.map(x => "- " + x).join("\n") || "(no hay)") + "\n\nÚltimos títulos del canal:\n" + (ultimos.map(x => "- " + x).join("\n") || "(no hay)");
   let ia = null;
   try {
-    const r = await env.AI.run(env.MODELO, { max_tokens: 700, temperature: 0.3, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] });
+    const r = await iaRun(env, { max_tokens: 700, temperature: 0.3, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] });
     const t = sacaRespuesta(r), m = t.match(/\{[\s\S]*\}/);
     ia = m ? JSON.parse(m[0]) : null;
   } catch { ia = null; }
@@ -501,7 +514,7 @@ async function juzgaMiniatura(env, img, titulo, nota) {
     "Qué significa cada una: chiquito = se entiende de qué trata vista a 160 píxeles de ancho (formas grandes, buen contraste, sin detalles finos). una_idea = enseña una sola cosa, no varias. " +
     "texto_corto = el texto grande tiene 4 palabras o menos y no repite el título del video (no cuentes los subtítulos chicos). centro = la pieza o el objeto clave está al centro, lejos de las orillas (en Shorts las orillas se tapan). " +
     "estilo = sigue el estilo que mejor le funciona al canal: el aparato partido o abierto por dentro, una flecha que apunta a la pieza clave y el texto en dos líneas con la segunda en naranja o amarillo." + (nota ? " " + nota : "");
-  const r = await env.AI.run(env.MODELO, { max_tokens: 600, temperature: 0.2, chat_template_kwargs: { enable_thinking: false },
+  const r = await iaRun(env, { max_tokens: 600, temperature: 0.2, chat_template_kwargs: { enable_thinking: false },
     messages: [{ role: "system", content: sistema }, { role: "user", content: [{ type: "text", text: "Título del video: " + (titulo || "(no lo dieron)") }, { type: "image_url", image_url: { url: img } }] }] });
   const t = sacaRespuesta(r), m = t.match(/\{[\s\S]*\}/), ia = m ? JSON.parse(m[0]) : null;
   if (!ia) throw new Error("La IA no contestó bien. Intenta otra vez.");
