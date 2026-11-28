@@ -61,6 +61,13 @@ jobs:
           META_IG_ID: ${{ secrets.META_IG_ID }}
           ULTRON_URL: ${{ secrets.ULTRON_URL }}
           ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Ultron junta las preguntas del público que piden lo mismo con otras palabras (cada 6 horas, si hay preguntas nuevas)
+      - name: Preguntas que se repiten
+        continue-on-error: true
+        run: node preguntas_repetidas.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       # Los números privados de YouTube (YouTube Studio): cada 3 horas. Si falla, no detiene nada.
       - name: YouTube por dentro
         continue-on-error: true

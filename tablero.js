@@ -257,6 +257,9 @@ try {
 // El motor de estadística (estadistica.js): probabilidades por tema en el nicho y cómo le va al canal a la misma edad
 let estadistica = null;
 try { const e = JSON.parse(fs.readFileSync(path.join(DATOS, 'estadistica.json'), 'utf8')); estadistica = { calculado: e.calculado, metodo: e.metodo, nicho: e.nicho, canal: e.canal, temas: e.temas.map(({ palabras, ...t }) => t) }; } catch { /* todavía no hay estadística */ }
+// Preguntas que se repiten (preguntas_repetidas.js): solo los grupos con sus id; el texto original sale de los comentarios
+let preguntasRepetidas = null;
+try { const p = JSON.parse(fs.readFileSync(path.join(DATOS, 'preguntas_repetidas.json'), 'utf8')); preguntasRepetidas = { hecho: p.hecho, revisadas: p.revisadas, grupos: p.grupos }; } catch { /* todavía no se agrupan */ }
 
 // ───────── ideas: el banco de temas y el radar más nuevo (los pasa sincronizar_ideas.js desde la compu) ─────────
 let ideas = null;
@@ -411,7 +414,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, estadistica, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, estadistica, preguntas_repetidas: preguntasRepetidas, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.

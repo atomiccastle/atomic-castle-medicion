@@ -934,6 +934,38 @@
   .editor-campo { display: grid; gap: 6px; margin: 12px 0; font-weight: 600; }
   .editor-campo input, .editor-campo textarea, .editor-campo select { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; font-size: 16px; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; }
   .editor-fuente { margin: 10px 0; padding: 8px; border-left: 2px solid var(--borde); }
+  /* Preguntas que se repiten: el número de personas manda, luego la duda */
+  .repetidas-lista { display: grid; gap: 8px; }
+  .repetidas .idea-fila > summary .rep-cuenta { grid-area: n; align-self: center; font-size: 28px; font-weight: 900; line-height: 1; min-width: 1.4em; text-align: center; color: var(--acento, var(--texto)); }
+  .repetidas .idea-fila > summary .rep-que { grid-area: tx; font-weight: 800; }
+  .repetidas .idea-fila > summary small { grid-area: marcas; color: var(--texto3); font-weight: 600; }
+  .repetidas .idea-fila > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .repetidas .idea-fila > :last-child { margin-bottom: 14px; }
+  /* Historial de cambios de un video */
+  .cambios-graf { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .cg-titulo { font-weight: 800; font-size: 13.5px; color: var(--texto2); }
+  .cambios-grafica { width: 100%; height: auto; display: block; overflow: visible; }
+  .cg-reja { stroke: var(--borde); stroke-width: 1; }
+  .cg-eje { fill: var(--texto3); font-size: 11.5px; font-weight: 600; }
+  .cambios-grafica { max-width: 680px; }
+  .cg-linea { stroke: var(--texto); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .7; }
+  .cg-punto { fill: var(--texto); }
+  .cg-letra { fill: var(--fondo); font-size: 11px; font-weight: 900; }
+  .cg-leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; font-weight: 700; color: var(--texto2); }
+  .cg-leyenda .punto { margin-right: 6px; }
+  .cg-clave { color: var(--texto3); font-weight: 600; }
+  .cambios-lista { display: grid; gap: 8px; }
+  .cambio { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .cambio-arriba { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cambio-arriba small { color: var(--texto3); font-weight: 600; flex: 1; }
+  .cambio-letra { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--texto); color: var(--fondo); font-weight: 900; font-size: 12px; }
+  .cambio-nota { margin: 0; color: var(--texto2); }
+  .cambio-red { display: grid; gap: 2px; padding-left: 10px; border-left: 4px solid var(--color); font-size: 13.5px; }
+  .cambio-lado { font-weight: 600; }
+  .cambio-nuevo > summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+  .cambio-forma { display: grid; gap: 4px; max-width: 460px; }
+  .cambio-redes { border: 0; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 600; }
+  .cambio-redes legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
 </style>
 </head>
 <body>
@@ -1925,7 +1957,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
+  f.append(volver, cab, redes, historialCambios(d, v), mismaEdad(d, v), ytPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
@@ -1955,6 +1987,176 @@ function mismaEdad(d, v) {
     s.append(caja);
   }
   if (!alguna) s.append(el("p", "nota", "Todavía sin dato: la nube mide desde el 27 de noviembre, así que esto se llena con los videos que salgan desde ahora (desde su primera hora)."));
+  return s;
+}
+
+// ───────── Historial de cambios por video ─────────
+// Anotas cuándo cambiaste el título o la miniatura (se guarda en Ultron, así lo ves en todos tus aparatos). La gráfica de
+// vistas por hora lo marca, y cada cambio se compara: cuántas vistas por hora traía antes y cuántas después, cada una contra
+// lo normal de tus otros videos a esa MISMA edad (los videos bajan solos con los días; así no se confunde eso con el cambio).
+const CAMBIOS = { lista: null, cargando: null, error: null };
+const TIPO_CAMBIO = { titulo: "Título", miniatura: "Miniatura", otro: "Otro cambio" };
+const LETRA_CAMBIO = { titulo: "T", miniatura: "M", otro: "•" };
+function cargaCambios(d) {
+  if (CAMBIOS.lista) return Promise.resolve(CAMBIOS.lista);
+  if (!CAMBIOS.cargando) CAMBIOS.cargando = llamaUltron(d, "/cambios-video")
+    .then(r => { CAMBIOS.error = null; return (CAMBIOS.lista = r.cambios || []); })
+    .catch(e => { CAMBIOS.error = e.message; throw e; })
+    .finally(() => { CAMBIOS.cargando = null; });
+  return CAMBIOS.cargando;
+}
+// Vistas acumuladas en el momento t, leyendo la serie del video (medio hora a medio hora los últimos 7 días, un punto por día antes)
+function vistasEn(serie, t) {
+  let a = null, b = null;
+  for (const p of serie) { if (p[0] <= t) a = p; else { b = p; break; } }
+  if (a && a[0] === t) return a[1];
+  if (a && b && b[0] - a[0] <= 30 * 36e5) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+  if (a && !b && t - a[0] <= 45 * 6e4) return a[1];
+  return null;
+}
+// Vistas por hora entre t0 y t1 (null si la serie no cubre esos momentos)
+function ritmoEntre(serie, t0, t1) {
+  const a = vistasEn(serie, t0), b = vistasEn(serie, t1);
+  return a == null || b == null || t1 <= t0 ? null : Math.max(0, b - a) / ((t1 - t0) / 36e5);
+}
+// Antes y después de un cambio en una red: ventanas de hasta 24 horas, y lo normal de tus otros videos a esa misma edad
+function efectoCambio(d, v, r, t) {
+  const x = v.redes[r]; if (!x || !x.serie || !x.publicado) return null;
+  const pub = Date.parse(x.publicado), ahora = Date.parse(d.leido), s0 = x.serie[0][0], s1 = x.serie[x.serie.length - 1][0];
+  // Hasta 24 horas de cada lado, sin salirse de lo medido (ni antes de que saliera el video)
+  const hAntes = Math.min(24, (t - Math.max(pub, s0)) / 36e5), hDespues = Math.min(24, (Math.min(ahora, s1) - t) / 36e5);
+  const lado = (h, desde) => {
+    if (h < (desde ? 3 : 2)) return { falta: true, h };
+    const t0 = desde ? t : t - h * 36e5, t1 = desde ? t + h * 36e5 : t;
+    const mio = ritmoEntre(x.serie, t0, t1);
+    const otros = d.videos.filter(o => o !== v && o.redes[r] && o.redes[r].serie && o.redes[r].publicado).map(o => {
+      const p = Date.parse(o.redes[r].publicado); return ritmoEntre(o.redes[r].serie, p + (t0 - pub), p + (t1 - pub));
+    }).filter(n => n != null);
+    const normal = otros.length >= 3 ? medianaDe(otros) : null;
+    return { h, mio, normal, n: otros.length, veces: mio != null && normal ? mio / normal : null };
+  };
+  return { antes: lado(hAntes, false), despues: lado(hDespues, true) };
+}
+// La gráfica: vistas por hora de cada red, con una línea punteada en cada cambio
+function graficaCambios(d, v, cambios) {
+  const redesV = REDES.filter(r => v.redes[r] && (v.redes[r].serie || []).length > 1);
+  if (!redesV.length) return null;
+  const ahora = Date.parse(d.leido), primero = Math.min(...redesV.map(r => v.redes[r].serie[0][0]));
+  const desde = Math.max(primero, Math.min(ahora - 7 * 864e5, ...cambios.map(c => Date.parse(c.cuando) - 2 * 864e5)));
+  const largo = ahora - desde, paso = largo <= 8 * 864e5 ? 36e5 : 6 * 36e5, ventana = Math.max(paso, 3 * 36e5);
+  const lineas = redesV.map(r => {
+    const pts = []; for (let t = desde + ventana; t <= ahora; t += paso) { const y = ritmoEntre(v.redes[r].serie, t - ventana, t); if (y != null) pts.push([t - ventana / 2, y]); }
+    return { r, pts };
+  }).filter(l => l.pts.length > 1);
+  // Del ancho de la pantalla, para que las letras se vean a su tamaño en el celular y en la compu
+  const W = Math.round(Math.min(680, Math.max(300, innerWidth - 70))), H = 200, iz = 40, de = 10, ar = 24, ab = 26;
+  const s = sv("svg", { viewBox: `0 0 ${W} ${H}`, class: "cambios-grafica", role: "img" });
+  if (!lineas.length) return null;
+  const maxY = Math.max(1, ...lineas.flatMap(l => l.pts.map(p => p[1])));
+  const X = t => iz + (t - desde) / largo * (W - iz - de), Y = y => H - ab - y / maxY * (H - ar - ab);
+  s.setAttribute("aria-label", "Vistas por hora de " + v.nombre + " con " + cambios.length + (cambios.length === 1 ? " cambio marcado" : " cambios marcados"));
+  for (const f of [0, 0.5, 1]) {
+    s.append(sv("line", { x1: iz, x2: W - de, y1: Y(maxY * f), y2: Y(maxY * f), class: "cg-reja" }));
+    const t = sv("text", { x: iz - 6, y: Y(maxY * f) + 4, class: "cg-eje", "text-anchor": "end" }); t.textContent = compacto(Math.round(maxY * f)); s.append(t);
+  }
+  // Una marca en cada medianoche de San Diego (o cada varios días si el tramo es largo)
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: ZONA, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(desde));
+  const media0 = desde - (Number(p.find(x => x.type === "hour").value) * 60 + Number(p.find(x => x.type === "minute").value)) * 6e4 + 864e5;
+  const dias = Math.ceil(largo / 864e5), cada = dias <= 8 ? 1 : Math.ceil(dias / 7);
+  for (let t = media0; t <= ahora; t += cada * 864e5) {
+    s.append(sv("line", { x1: X(t), x2: X(t), y1: H - ab, y2: H - ab + 4, class: "cg-reja" }));
+    const tx = sv("text", { x: X(t), y: H - 8, class: "cg-eje", "text-anchor": "middle" });
+    tx.textContent = new Date(t + 6e4).toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric", month: "short" }); s.append(tx);
+  }
+  for (const l of lineas) s.append(sv("path", { d: l.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" "), fill: "none", stroke: `var(--${l.r})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  for (const c of cambios) {
+    const t = Date.parse(c.cuando); if (t < desde || t > ahora) continue;
+    const g = sv("g", { class: "cg-marca" }), x = X(t);
+    g.append(sv("line", { x1: x, x2: x, y1: ar - 4, y2: H - ab, class: "cg-linea" }), sv("circle", { cx: x, cy: ar - 10, r: 9, class: "cg-punto" }));
+    const tx = sv("text", { x, y: ar - 6, class: "cg-letra", "text-anchor": "middle" }); tx.textContent = LETRA_CAMBIO[c.tipo] || "•"; g.append(tx);
+    const ti = sv("title"); ti.textContent = TIPO_CAMBIO[c.tipo] + " · " + hora(c.cuando) + (c.nota ? " · " + c.nota : ""); g.append(ti);
+    s.append(g);
+  }
+  const caja = el("div", "cambios-graf"), ley = el("div", "cg-leyenda");
+  for (const l of lineas) { const p = el("span", "punto"); p.style.setProperty("--color", `var(--${l.r})`); p.style.display = "inline-block"; const it = el("span"); it.append(p, document.createTextNode(NOMBRE[l.r])); ley.append(it); }
+  ley.append(el("span", "cg-clave", "T: título · M: miniatura · •: otro"));
+  caja.append(el("div", "cg-titulo", "Vistas por hora"), s, ley);
+  return caja;
+}
+function textoLado(l, despues) {
+  if (!l) return "sin dato";
+  if (l.falta) return despues ? "espera " + Math.ceil((despues ? 3 : 2) - l.h) + " h más para medirlo" : "salió hace muy poco para comparar";
+  if (l.mio == null) return "sin medición en ese tramo";
+  const por = compacto(Math.round(l.mio)) + " por hora" + (l.h < 23.5 ? " (" + Math.round(l.h) + " h)" : "");
+  return por + (l.veces != null ? " · ×" + l.veces.toLocaleString("es-MX", { maximumFractionDigits: l.veces < 10 ? 1 : 0 }) + " lo normal a esa edad" : " · sin 3 videos para comparar a esa edad");
+}
+function historialCambios(d, v) {
+  const s = el("section", "u-bloque cambios"), clave = slug(v.nombre);
+  s.append(el("h3", null, "Cambios de título o miniatura"));
+  s.append(el("p", "u-ayuda", "Anota cuándo cambiaste algo. La gráfica lo marca y abajo ves cómo venía y cómo siguió, cada parte contra lo normal de tus otros videos a esa misma edad (los videos bajan solos con los días)."));
+  const cuerpo = el("div", "cambios-cuerpo"); s.append(cuerpo);
+  if (!d.chat) { cuerpo.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return s; }
+  const pinta = () => {
+    cuerpo.replaceChildren();
+    const D = window.DATOS || d, mios = (CAMBIOS.lista || []).filter(c => c.video === clave);
+    if (CAMBIOS.lista == null) cuerpo.append(el("p", "nota", CAMBIOS.error ? "No se pudo leer el historial: " + CAMBIOS.error : "Leyendo el historial…"));
+    const g = graficaCambios(D, v, mios); if (g) cuerpo.append(g);
+    // Los cambios anotados, del más nuevo al más viejo, con su antes y después en cada red
+    const lista = el("div", "cambios-lista");
+    for (const c of mios.slice().reverse()) {
+      const k = el("div", "cambio"), arriba = el("div", "cambio-arriba");
+      arriba.append(el("span", "cambio-letra", LETRA_CAMBIO[c.tipo] || "•"), el("b", null, TIPO_CAMBIO[c.tipo] || c.tipo), el("small", null, hora(c.cuando) + " · " + c.redes.map(r => NOMBRE[r]).join(", ")));
+      const bQ = el("button", "boton-mini", "Quitar"); bQ.type = "button"; let arm = null;
+      bQ.addEventListener("click", async () => {
+        if (!arm) { bQ.textContent = "¿Quitar? Toca otra vez"; arm = setTimeout(() => { arm = null; bQ.textContent = "Quitar"; }, 4000); return; }
+        clearTimeout(arm); bQ.disabled = true;
+        try { await llamaUltron(window.DATOS || d, "/cambios-video", { borrar: c.id }); CAMBIOS.lista = CAMBIOS.lista.filter(x => x.id !== c.id); pinta(); }
+        catch (e) { bQ.disabled = false; bQ.textContent = "Quitar"; arm = null; aviso.textContent = e.message; }
+      });
+      arriba.append(bQ); k.append(arriba);
+      if (c.nota) k.append(el("p", "cambio-nota", c.nota));
+      for (const r of c.redes) {
+        const ef = efectoCambio(D, v, r, Date.parse(c.cuando)); if (!ef) continue;
+        const fila = el("div", "cambio-red"); fila.style.setProperty("--color", `var(--${r})`);
+        fila.append(el("span", "tapa-g", NOMBRE[r]), el("span", "cambio-lado", "Antes: " + textoLado(ef.antes, false)), el("span", "cambio-lado", "Después: " + textoLado(ef.despues, true)));
+        k.append(fila);
+      }
+      lista.append(k);
+    }
+    if (CAMBIOS.lista && !mios.length) lista.append(el("p", "nota", "Todavía no anotas cambios en este video."));
+    cuerpo.append(lista);
+    // Anotar uno nuevo
+    const forma = el("form", "cambio-forma"), tipo = el("select"), cuando = el("input"), nota = el("input"), redesF = el("fieldset", "cambio-redes");
+    for (const [k2, t] of Object.entries(TIPO_CAMBIO)) { const o = el("option", null, t); o.value = k2; tipo.append(o); }
+    const local = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    cuando.type = "datetime-local"; cuando.value = local(Date.now()); cuando.max = local(Date.now() + 5 * 6e4);
+    nota.maxLength = 300; nota.placeholder = "Por ejemplo, el título nuevo";
+    redesF.append(el("legend", null, "En qué red"));
+    const disponibles = REDES.filter(r => v.redes[r]);
+    for (const r of disponibles) { const lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.value = r; cb.checked = r === (disponibles.includes("youtube") ? "youtube" : disponibles[0]); lab.append(cb, document.createTextNode(" " + NOMBRE[r])); redesF.append(lab); }
+    const campo = (t, inp) => { const l = el("label", "editor-campo", t); l.append(inp); return l; };
+    const bA = el("button", "boton-accion", "Anotar cambio"); bA.type = "submit";
+    const aviso = el("p", "nota"); aviso.setAttribute("role", "status");
+    forma.append(campo("Qué cambiaste", tipo), redesF, campo("Cuándo", cuando), campo("Nota (opcional)", nota), bA, aviso);
+    forma.addEventListener("submit", async e => {
+      e.preventDefault();
+      const redes = [...redesF.querySelectorAll("input:checked")].map(x => x.value), t = new Date(cuando.value).getTime();
+      if (!redes.length) { aviso.textContent = "Elige al menos una red."; return; }
+      if (!Number.isFinite(t)) { aviso.textContent = "Escribe la fecha y la hora del cambio."; return; }
+      if (t > Date.now() + 5 * 6e4) { aviso.textContent = "La fecha no puede ser en el futuro."; return; }
+      bA.disabled = true; bA.textContent = "Anotando…"; aviso.textContent = "";
+      try {
+        const r = await llamaUltron(window.DATOS || d, "/cambios-video", { video: clave, tipo: tipo.value, redes, cuando: new Date(t).toISOString(), nota: nota.value.trim() });
+        if (!r.ok) throw new Error("Ultron no confirmó el cambio.");
+        CAMBIOS.lista = [...(CAMBIOS.lista || []), { id: r.id, video: r.video, tipo: r.tipo, redes: r.redes, cuando: r.cuando, nota: r.nota }].sort((a, b) => a.cuando.localeCompare(b.cuando));
+        pinta();
+      } catch (e2) { aviso.textContent = e2.message; bA.disabled = false; bA.textContent = "Anotar cambio"; }
+    });
+    const abre = el("details", "cambio-nuevo"); abre.append(el("summary", null, "Anotar un cambio"), forma);
+    cuerpo.append(abre);
+  };
+  pinta();
+  if (CAMBIOS.lista == null) cargaCambios(d).catch(() => {}).finally(() => { if (s.isConnected) pinta(); });
   return s;
 }
 
@@ -3554,18 +3756,35 @@ function citaPublico(f) {
   return fila;
 }
 const ideasEnviadas = new Set();
+// Preguntas que se repiten: los grupos los hace Ultron cada 6 horas (preguntas_repetidas.js) juntando las que piden lo mismo
+// con otras palabras. Aquí cada pregunta se ve tal cual la escribió la persona. Si todavía no hay grupos de Ultron, se usa el
+// agrupado por palabras en común (más pobre: solo junta las que se escriben parecido).
+function gruposRepetidos(d) {
+  const lista = d.comentarios?.lista || [], porClave = new Map(lista.map(c => [c.red + ":" + c.id, c]));
+  const pr = d.preguntas_repetidas;
+  if (pr && Array.isArray(pr.grupos)) {
+    const grupos = pr.grupos.map(g => ({ pregunta: g.pregunta, fuentes: g.ids.map(id => porClave.get(id)).filter(Boolean) })).filter(g => g.fuentes.length >= 2);
+    return { de: "ultron", hecho: pr.hecho, revisadas: pr.revisadas, grupos };
+  }
+  return { de: "palabras", grupos: gruposPreguntas(lista).filter(g => g.fuentes.length >= 2).map(g => ({ pregunta: g.fuentes[0].texto, fuentes: g.fuentes })) };
+}
+let VER_TODAS_REPETIDAS = false;
 function ideasDelPublico(d) {
-  const seccion = el("details", "u-bloque");
-  seccion.append(el("summary", null, "De comentario a video"));
-  seccion.addEventListener("toggle", () => {
-    if (!seccion.open || seccion.children.length > 1) return;
-    const grupos = gruposPreguntas(d.comentarios?.lista || []);
-    if (!grupos.length) seccion.append(el("p", "nota", "Aún no hay preguntas en esta medición."));
-    for (const g of grupos) {
-      const det = el("details", "idea-fila"), primero = g.fuentes[0];
-      det.append(el("summary", null, primero.texto + " · " + g.fuentes.length + (g.fuentes.length === 1 ? " pregunta" : " preguntas")));
+  const seccion = el("section", "u-bloque repetidas");
+  const { de, hecho, revisadas, grupos } = gruposRepetidos(d);
+  const cab = el("h3"); cab.append(document.createTextNode("Preguntas que se repiten"), el("span", "u-avance", String(grupos.length))); seccion.append(cab);
+  seccion.append(el("p", "u-ayuda", de === "ultron"
+    ? "Ultron junta las preguntas que piden lo mismo con otras palabras. Revisó las " + revisadas + " preguntas más nuevas el " + hora(hecho) + ". Abre una para leer lo que escribió cada persona y llévala al banco como tema del próximo video."
+    : "Todavía sin el agrupado de Ultron (sale cada 6 horas): por ahora se juntan las que se escriben parecido."));
+  if (!grupos.length) { seccion.append(el("p", "nota", "Todavía no hay preguntas que se repitan.")); return seccion; }
+  const lista = el("div", "repetidas-lista");
+  for (const g of (VER_TODAS_REPETIDAS ? grupos : grupos.slice(0, 6))) {
+    {
+      const det = el("details", "idea-fila"), primero = g.fuentes[0], sum = el("summary");
+      sum.append(el("b", "num rep-cuenta", String(g.fuentes.length)), el("span", "rep-que", g.pregunta), el("small", null, g.fuentes.length + " personas lo preguntaron"));
+      det.append(sum);
       const fuentes = [], titulo = el("input"), etiqueta = el("label", "editor-campo", "Tema para el banco");
-      titulo.maxLength = 120; titulo.value = primero.texto.slice(0, 120); etiqueta.append(titulo);
+      titulo.maxLength = 120; titulo.value = String(g.pregunta || primero.texto).slice(0, 120); etiqueta.append(titulo);
       det.append(etiqueta);
       for (const f of g.fuentes) {
         const caja = el("div", "editor-fuente"), check = el("input"), lab = el("label", null, "Incluir pregunta");
@@ -3595,9 +3814,15 @@ function ideasDelPublico(d) {
         } catch (e) { aviso.textContent = e.message; }
         finally { enviando = titulo.disabled = false; fuentes.forEach(x => { x.check.disabled = false; }); actualiza(); }
       });
-      actualiza(); det.append(b, aviso); seccion.append(det);
+      actualiza(); det.append(b, aviso); lista.append(det);
     }
-  });
+  }
+  seccion.append(lista);
+  if (grupos.length > 6) {
+    const mas = el("button", "boton-mini", VER_TODAS_REPETIDAS ? "Ver menos" : "Ver las " + grupos.length); mas.type = "button";
+    mas.addEventListener("click", () => { VER_TODAS_REPETIDAS = !VER_TODAS_REPETIDAS; seccion.replaceWith(ideasDelPublico(window.DATOS || d)); });
+    seccion.append(mas);
+  }
   return seccion;
 }
 
