@@ -376,6 +376,33 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
   for (const l of logros.filter(l => ahoraMs - Date.parse(l.cuando) < 3 * 36e5).slice(0, 3))
     eventos.push({ clave: 'logro-' + l.id, titulo: '¡Meta cumplida!',
       cuerpo: RED[l.red] + ' llegó a ' + n(l.hito) + (l.tipo === 'seguidores' ? ' seguidores.' : ' vistas.'), url: './#metas' });
+  // Un rival subió un video de un tema de tu banco (en las últimas 24 horas)
+  try {
+    const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8')), temas = rivales ? rivales.temas : {};
+    for (const x of (rv.recientes || []).filter(x => x.tema != null && ahoraMs - Date.parse(x.publicado) < 24 * 36e5).slice(0, 3))
+      eventos.push({ clave: 'rival-' + x.id, titulo: 'Un rival sacó un tema de tu banco',
+        cuerpo: x.canal + ' subió «' + x.titulo.replace(/\s*#\S+/g, '').trim().slice(0, 70) + '» (tema ' + x.tema + (temas[x.tema] ? ': ' + temas[x.tema] : '') + ').', url: './#rivales' });
+  } catch { /* sin rivales.json todavía */ }
+  // Una red no se pudo medir en las dos últimas mediciones (una vez al día por cada falla)
+  try {
+    const filas = fs.readFileSync(path.join(DATOS, 'historial.csv'), 'utf8').trim().split('\n').slice(-2).map(l => Number(l.split(',').pop()) || 0);
+    const err = ultima.errores || [];
+    if (filas.length === 2 && filas.every(x => x > 0) && err.length)
+      eventos.push({ clave: 'falla-' + hoyP + '-' + sl(err[0].slice(0, 40)), titulo: 'Una red no se pudo medir',
+        cuerpo: err.join(' · ').slice(0, 170), url: './#inicio' });
+  } catch {}
+  // Los lunes entre 8 y 10 de la mañana (San Diego): cómo te fue la semana, cada red por separado
+  {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ahoraMs)).map(x => [x.type, x.value]));
+    const corto = x => x >= 1e6 ? (Math.floor(x / 1e5) / 10) + 'M' : x >= 1e3 ? Math.floor(x / 1e3) + 'K' : String(Math.round(x));
+    if ((p.weekday === 'Mon' && +p.hour >= 8 && +p.hour < 10) || process.argv.includes('--probar-lunes')) {
+      const partes = REDES.map(r => { const s = semana.redes[r]; if (!s || s.esta == null) return null;
+        const cambio = s.antes ? Math.round((s.esta - s.antes) / s.antes * 100) : null;
+        return RED[r] + (s.tipo && s.tipo !== 'vistas' ? ' (alcance)' : '') + ' ' + corto(s.esta) + (cambio == null ? '' : ' (' + (cambio >= 0 ? '+' : '−') + Math.abs(cambio) + '%)'); }).filter(Boolean);
+      if (partes.length) eventos.push({ clave: 'semana-' + hoyP, titulo: 'Tu semana en las cuatro redes',
+        cuerpo: (partes.join(' · ') + (semana.mejor ? '. El que más subió: ' + semana.mejor.nombre + '.' : '.')).slice(0, 180), url: './#inicio' });
+    }
+  }
   fs.writeFileSync(path.join(AQUI, 'eventos-avisos.json'), JSON.stringify({ armado: new Date().toISOString(), eventos }, null, 1));
 }
 

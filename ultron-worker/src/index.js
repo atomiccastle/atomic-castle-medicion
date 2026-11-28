@@ -396,6 +396,14 @@ export default {
   async scheduled(evento, env, ctx) { ctx.waitUntil(disparaMedicion(env)); },
 };
 
+// Un aviso al celular que no se repite (la misma clave, 7 días). Sin aparatos suscritos no marca nada.
+async function avisaUnaVez(env, clave, datos) {
+  if (!env.VAPID_PRIVADA || !(await env.COLA.list({ prefix: "sub:", limit: 1 })).keys.length) return;
+  if (await env.COLA.get("aviso:" + clave)) return;
+  await env.COLA.put("aviso:" + clave, "1", { expirationTtl: 7 * 86400 });
+  await avisaATodos(env, { ...datos, clave });
+}
+
 // ───────── Lanzar la medición en GitHub ─────────
 // GITHUB_DISPARO es una llave que solo sirve para lanzar y ver las corridas de atomic-castle-medicion.
 // Si ya hubo una corrida en los últimos 12 minutos (por ejemplo, si el horario de GitHub vuelve a funcionar), no lanza otra.
@@ -407,8 +415,16 @@ async function disparaMedicion(env) {
     const r = await fetch(api + "/workflows/medir.yml/runs?per_page=1", { headers: h });
     const ult = r.ok ? (await r.json()).workflow_runs?.[0] : null;
     if (ult && Date.now() - Date.parse(ult.created_at) < 12 * 6e4) return;
+    // Si la última corrida es de hace más de 75 minutos, algo se atoró: aviso al celular (uno cada 6 horas como máximo)
+    if (ult && Date.now() - Date.parse(ult.created_at) > 75 * 6e4)
+      await avisaUnaVez(env, "atraso-" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6),
+        { titulo: "El tablero no se está poniendo al día", cuerpo: "La última medición fue hace " + Math.round((Date.now() - Date.parse(ult.created_at)) / 6e4) + " minutos. Revisa GitHub Actions.", url: "./#inicio" });
     const d = await fetch(api + "/workflows/medir.yml/dispatches", { method: "POST", headers: { ...h, "content-type": "application/json" }, body: JSON.stringify({ ref: "main" }) });
     await env.COLA.put("disparo:ultimo", JSON.stringify({ cuando: new Date().toISOString(), estado: d.status }), { expirationTtl: 7 * 86400 });
+    // GitHub no aceptó la orden (la llave venció o se borró): aviso una vez al día
+    if (d.status !== 204)
+      await avisaUnaVez(env, "disparo-" + new Date().toISOString().slice(0, 10),
+        { titulo: "No se pudo lanzar la medición", cuerpo: "GitHub contestó " + d.status + (d.status === 401 ? ": la llave GITHUB_DISPARO venció o se borró." : ".") + " El tablero no se va a poner al día hasta arreglarlo.", url: "./#inicio" });
   } catch (e) {
     await env.COLA.put("disparo:ultimo", JSON.stringify({ cuando: new Date().toISOString(), error: String(e.message || e) }), { expirationTtl: 7 * 86400 });
   }
