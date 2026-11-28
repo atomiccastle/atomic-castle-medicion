@@ -104,8 +104,22 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
     const nuevas = salidaCanales.filter(c => info[c.id]).map(c => [hoy, c.id, limpio(c.nombre), c.idioma, c.subs ?? '', info[c.id].vistas, info[c.id].videos, c.mediana != null ? Math.round(c.mediana) : ''].join(','));
     if (nuevas.length) fs.writeFileSync(FH, 'dia_pacifico,canal_id,nombre,idioma,suscriptores,vistas_canal,videos_canal,mediana_shorts\n' + [...viejas, ...nuevas].join('\n') + '\n');
   }
+  // El historial de cada Short en Ultron (Worker de Cloudflare): con él, el plugin compara un video contra los de su canal
+  // a la misma edad (YouTube solo da las vistas de hoy). Si falla, no detiene nada.
+  let enHistoria = '';
+  const U = llave('ULTRON_URL'), T = llave('ULTRON_SITIO_TOKEN');
+  if (U && T) {
+    const porCanal = {}; for (const f of catalogo) (porCanal[salidaCanales[f.c].id] ||= []).push(f.id);
+    const cuerpo = { canales: salidaCanales.map(c => ({ id: c.id, v: (porCanal[c.id] || []).map(id => vids[id]).filter(Boolean)
+      .map(v => [v.id, Date.parse(v.snippet.publishedAt), Number(v.statistics.viewCount || 0)]) })) };
+    try {
+      const r = await fetch(U.replace(/\/+$/, '') + '/historia-canales', { method: 'POST', signal: AbortSignal.timeout(20000),
+        headers: { authorization: 'Bearer ' + T, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      enHistoria = r.ok ? ', historial en Ultron: ' + ((await r.json()).canales) + ' canales' : ', historial en Ultron: falló (' + r.status + ')';
+    } catch (e) { enHistoria = ', historial en Ultron: falló (' + e.message + ')'; }
+  }
   const conTema = recientes.filter(r => r.tema != null);
-  console.log('rivales: ' + salidaCanales.length + ' canales, ' + recientes.length + ' videos de las últimas ' + HORAS_RECIENTES + ' h, ' + virales.length + ' virales del mes (' + OUTLIER_VIRAL + '× o más), ' + unidades + ' unidades'
+  console.log('rivales: ' + salidaCanales.length + ' canales, ' + recientes.length + ' videos de las últimas ' + HORAS_RECIENTES + ' h, ' + virales.length + ' virales del mes (' + OUTLIER_VIRAL + '× o más), ' + unidades + ' unidades' + enHistoria
     + (conTema.length ? '\n  OJO, temas del banco: ' + conTema.map(r => '#' + r.tema + ' «' + r.titulo.slice(0, 50) + '» (' + r.canal + ')').join(' · ') : '')
     + (errores.length ? '\n  errores: ' + errores.join(' · ') : ''));
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });

@@ -47,6 +47,9 @@ jobs:
         run: node rivales.js
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # Para mandar el historial de cada Short a Ultron (el plugin compara a la misma edad con él)
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       # Comentarios de Facebook, Instagram y YouTube, y los borradores de respuesta de Ultron: cada 2 horas. Si falla, no detiene nada.
       - name: Comentarios
         continue-on-error: true

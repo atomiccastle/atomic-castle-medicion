@@ -632,6 +632,60 @@ async function miniaturaPublicada(req, env, cors) {
   } catch (e) { return json({ error: "No se pudo calificar: " + String(e && e.message || e).slice(0, 140) }, 502, cors); }
 }
 
+// ───────── Historial de los Shorts de cada canal: para comparar videos de otros canales a la misma edad ─────────
+// YouTube solo da las vistas de hoy. Para saber cuántas llevaba un video a las 6 horas o a los 3 días hay que haberlo medido
+// entonces. Lo guardan rivales.js (los canales del nicho, cada 2 horas) y el plugin (cada canal que abres, a lo más 1 vez por hora).
+// «hc:<canal>» = { u: última medición (ms), v: { <video>: { p: publicado (ms), s: [[ms, vistas], …] } } }.
+// Se anotan medidas hasta los 8.5 días de cada video y se guarda el video hasta sus 35 días (para compararlo a los 7 días).
+const HC_MEDIR_H = 204, HC_GUARDAR_D = 35, HC_EDADES = [168, 72, 48, 24, 12, 6, 3, 1], HC_MIN = 3;
+async function guardaHistoria(env, canalId, videos, t) {   // videos: [[id, publicado ms, vistas]]
+  if (!/^UC[\w-]{22}$/.test(canalId)) return { v: {} };
+  const k = "hc:" + canalId, h = (await env.COLA.get(k, "json")) || { u: 0, v: {} };
+  if (t - (h.u || 0) < 50 * 6e4) return h;                  // medido hace menos de 50 minutos: no se escribe otra vez
+  for (const [id, p, vistas] of videos) {
+    if (!/^[\w-]{11}$/.test(id) || !Number.isFinite(p) || !Number.isFinite(vistas) || t < p || t - p > HC_MEDIR_H * 36e5) continue;
+    const x = h.v[id] || (h.v[id] = { p, s: [] });
+    if (!x.s.length || t > x.s[x.s.length - 1][0]) x.s.push([t, vistas]);
+  }
+  for (const id of Object.keys(h.v)) if (t - h.v[id].p > HC_GUARDAR_D * 864e5) delete h.v[id];
+  h.u = t;
+  await env.COLA.put(k, JSON.stringify(h), { expirationTtl: 60 * 86400 });
+  return h;
+}
+// Las vistas de un video a esa edad, de su historial: entre dos medidas cercanas, o una medida casi a esa hora. Si no, null.
+function enEdadHc(x, edadH) {
+  if (!x || !x.s) return null;
+  const t = x.p + edadH * 36e5, hueco = Math.max(3, edadH * 0.15) * 36e5, junto = Math.max(20 * 6e4, edadH * 0.05 * 36e5);
+  let a = null, b = null;
+  for (const q of x.s) { if (q[0] <= t) a = q; else { b = q; break; } }
+  if (a && b && b[0] - a[0] <= hueco) return Math.round(a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]));
+  const c = [a, b].filter(Boolean).find(q => Math.abs(q[0] - t) <= junto); return c ? c[1] : null;
+}
+// La calificación de un video de otro canal, con la misma regla que el tablero: a la misma edad contra 3 o más videos de su canal
+// con el dato de esa edad; si no hay, «pendiente». Nunca vistas acumuladas de periodos distintos.
+function evaluaHc(h, id, edadH, vistas) {
+  const otros = Object.entries(h.v || {}).filter(([k]) => k !== id).map(([, x]) => x);
+  const mediana = a => { const x = a.slice().sort((p, q) => p - q), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
+  // Hasta los 8.5 días se compara a su edad exacta (sus vistas de ahora). Después, a los 7 días, si se le midió entonces.
+  const edades = edadH <= HC_MEDIR_H ? [edadH] : [168];
+  let mejorN = 0;
+  for (const e of edades) {
+    const mio = edadH <= HC_MEDIR_H ? vistas : enEdadHc(h.v[id], e);
+    if (mio == null) return { estado: "pendiente", motivo: "Tiene más de 8 días y no se midió cuando tenía 7: YouTube solo da sus vistas de hoy." };
+    const comp = otros.map(x => enEdadHc(x, e)).filter(z => z != null), m = mediana(comp);
+    mejorN = comp.length;
+    if (comp.length >= HC_MIN && m) return { estado: "evaluado", edad_eval_h: Math.round(e * 10) / 10, veces: Math.round(mio / m * 10) / 10, normal: Math.round(m), normal_de: comp.length };
+  }
+  return { estado: "pendiente", motivo: "Hay " + mejorN + " de " + HC_MIN + " videos de este canal medidos a la misma edad. Se va llenando cada vez que se mide el canal." };
+}
+async function historiaCanales(req, env, cors) {   // POST de rivales.js: { t, canales: [{ id, v: [[id, publicado ms, vistas]] }] }
+  const b = await leeJSON(req);
+  if (!b || !Array.isArray(b.canales)) return json({ error: "Solicitud inválida." }, 400, cors);
+  const t = Date.now(); let n = 0;
+  for (const c of b.canales.slice(0, 60)) if (c && Array.isArray(c.v)) { await guardaHistoria(env, String(c.id), c.v.slice(0, 60), t); n++; }
+  return json({ ok: true, canales: n }, 200, cors);
+}
+
 // ───────── Plugin de Chrome: los datos de un video de YouTube (como el panel de vidIQ). 400 al día. ─────────
 // Lo llama el plugin «Atomic Castle» desde su servicio de fondo (no desde la página de YouTube), con la llave del sitio.
 async function pluginVideo(req, env, cors) {
@@ -650,29 +704,26 @@ async function pluginVideo(req, env, cors) {
     if (!v) return json({ error: "YouTube no encontró ese video." }, 404, cors);
     const st = v.statistics, horas = Math.max(1, (Date.now() - Date.parse(v.snippet.publishedAt)) / 36e5), vistas = +st.viewCount || 0;
     const canalId = v.snippet.channelId, c = ((await llama("channels", { part: "statistics", id: canalId })).items || [])[0] || { statistics: {} };
-    // Lo normal del canal: la mediana de sus últimos 30 Shorts (o videos, si no tiene Shorts) de más de 3 días
-    let normal = null, nVideos = 0;
+    // Lo normal del canal a la misma edad: sus últimos 30 Shorts (o videos, si no tiene Shorts) se anotan en su historial,
+    // y el video se compara contra los que se midieron a su misma edad (evaluaHc).
+    const ahora = Date.now(), pub = Date.parse(v.snippet.publishedAt);
+    let h = { v: {} };
     try {
       let pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UUSH" + canalId.slice(2) }).catch(() => null);
       if (!pl || !(pl.items || []).length) pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UU" + canalId.slice(2) });
       const ids = (pl.items || []).map(x => x.contentDetails.videoId).filter(x => x !== id);
-      if (ids.length) {
-        const vs = (await llama("videos", { part: "statistics,snippet", id: ids.join(",") })).items || [];
-        const maduros = vs.filter(x => Date.now() - Date.parse(x.snippet.publishedAt) > 3 * 864e5).map(x => +x.statistics.viewCount || 0);
-        nVideos = maduros.length; normal = mediana(maduros);
-      }
-    } catch { /* sin lista de videos: no hay «lo normal» */ }
-    // Un video de menos de 24 horas queda «pendiente»: YouTube no da cuántas vistas llevaban los otros videos del canal
-    // a la misma edad, y compararlo con sus vistas de días daría una calificación falsa.
-    const pendiente = horas < 24;
+      const vs = ids.length ? (await llama("videos", { part: "statistics,snippet", id: ids.join(",") })).items || [] : [];
+      h = await guardaHistoria(env, canalId, [[id, pub, vistas], ...vs.map(x => [x.id, Date.parse(x.snippet.publishedAt), +x.statistics.viewCount || 0])], ahora);
+    } catch { /* sin lista de videos: queda pendiente */ }
+    const ev = evaluaHc(h, id, (ahora - pub) / 36e5, vistas);
     const gusta = st.likeCount != null ? +st.likeCount : null, coment = st.commentCount != null ? +st.commentCount : null;
     const res = { id, titulo: v.snippet.title, canal: v.snippet.channelTitle, canal_id: canalId, publicado: v.snippet.publishedAt, horas: Math.round(horas),
       dur: seg(v.contentDetails.duration), vistas, por_hora: Math.round(vistas / horas), me_gusta: gusta, comentarios: coment,
       interaccion_pct: vistas && (gusta != null || coment != null) ? Math.round(((gusta || 0) + (coment || 0)) / vistas * 1000) / 10 : null,
       etiquetas: (v.snippet.tags || []).slice(0, 30), categoria: v.snippet.categoryId || null, idioma: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || null,
       suscriptores: c.statistics.hiddenSubscriberCount ? null : (+c.statistics.subscriberCount || null), videos_canal: +c.statistics.videoCount || null,
-      normal: normal != null ? Math.round(normal) : null, normal_de: nVideos, veces: normal && !pendiente ? Math.round(vistas / normal * 10) / 10 : null,
-      estado: pendiente ? "pendiente" : normal ? "evaluado" : "sin_comparables", leido: new Date().toISOString() };
+      normal: ev.normal ?? null, normal_de: ev.normal_de ?? 0, veces: ev.veces ?? null, edad_eval_h: ev.edad_eval_h ?? null,
+      estado: ev.estado, motivo: ev.motivo || null, leido: new Date().toISOString() };
     await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 1800 });
     return json(res, 200, cors);
   } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }
@@ -685,7 +736,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto"].includes(ruta)) {
+    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
@@ -704,6 +755,7 @@ export default {
       if (ruta === "/califica-miniatura" && req.method === "POST") return calificaMiniatura(req, env, cors);
       if (ruta === "/miniatura-publicada" && req.method === "POST") return miniaturaPublicada(req, env, cors);
       if (ruta === "/plugin/video" && req.method === "POST") return pluginVideo(req, env, cors);
+      if (ruta === "/historia-canales" && req.method === "POST") return historiaCanales(req, env, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
