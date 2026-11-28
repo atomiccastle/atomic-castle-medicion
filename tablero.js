@@ -227,6 +227,17 @@ try {
     recientes: rv.recientes.filter((x, i) => i < 40 || x.tema != null), virales: rv.virales.slice(0, 30) };
   // Para «¿Ya está hecho?»: los últimos 30 Shorts de cada canal (nombre del canal aparte, para que pese menos)
   if (rv.catalogo) catalogo = { leido: rv.leido, canales: rv.canales.map(c => ({ n: c.nombre, i: c.idioma, s: c.subs, m: c.mediana })), videos: rv.catalogo };
+  // Cómo crece cada rival: de la historia diaria (rivales.js guarda una fila por canal y por día desde el 27-nov-2026)
+  try {
+    const filas = fs.readFileSync(path.join(DATOS, 'historia_rivales.csv'), 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split(','))
+      .map(([d, id, n, i, s, v, vids, m]) => ({ d, id, n, i, s: s === '' ? null : +s, v: +v || null, vids: +vids || null, m: m === '' ? null : +m }));
+    const porCanal = {}; for (const f of filas) (porCanal[f.id] = porCanal[f.id] || []).push(f);
+    const atras = (l, dias) => { const lim = diaP(Date.parse(l[l.length - 1].d + 'T12:00:00Z') - dias * 864e5); const x = l.filter(f => f.d <= lim); return x.length ? x[x.length - 1] : null; };
+    rivales.crecimiento = { desde: filas.length ? filas.map(f => f.d).sort()[0] : null, canales: Object.values(porCanal).map(l => {
+      l.sort((a, b) => a.d.localeCompare(b.d)); const u = l[l.length - 1], a7 = atras(l, 7), a30 = atras(l, 30), dif = (a, k) => a && u[k] != null && a[k] != null ? u[k] - a[k] : null;
+      return { n: u.n, i: u.i, subs: u.s, m: u.m, dias: l.length, s7: dif(a7, 's'), s30: dif(a30, 's'), v7: dif(a7, 'v'), vids7: dif(a7, 'vids') };
+    }).sort((a, b) => (b.s7 ?? -1) - (a.s7 ?? -1) || (b.subs || 0) - (a.subs || 0)) };
+  } catch { /* todavía no hay historia */ }
 } catch { /* todavía no hay rivales.json: la sección lo dice */ }
 
 // ───────── YouTube por dentro (youtube_privado.js, cada 3 horas) y el radar en todo YouTube (radar_global.js, cada 4) ─────────
@@ -370,7 +381,7 @@ const caja = { v: 1, it: ITERACIONES, sal: sal.toString('base64'), iv: iv.toStri
 const conReglas = html => {
   const huella = s => "'sha256-" + crypto.createHash('sha256').update(s, 'utf8').digest('base64') + "'";
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self'; font-src 'self'; connect-src 'self'${chat ? ' ' + chat.url : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
+  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self'${chat ? ' ' + chat.url : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
   return html.replace('<!--REGLAS-->', `<meta http-equiv="Content-Security-Policy" content="${reglas}">`);
 };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));

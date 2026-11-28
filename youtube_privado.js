@@ -62,6 +62,21 @@ const fuentesDe = filas => { const t = filas.reduce((a, x) => a + x.views, 0);
     } catch { v.curva = null; }
     videos.push(v);
   }
+  // Los días de YouTube (vistas por día de los videos de ahora) para las barras de «7 días» y «Todo» del tablero.
+  // Antes lo hacía rellenar_youtube.js solo en la compu; desde el 28-nov-2026 el permiso no vence y va aquí, en la nube.
+  try {
+    const ultima = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos', 'ultima.json'), 'utf8'));
+    const ids = ((ultima.youtube || {}).videos || []).map(v => v.id);
+    if (ids.length) {
+      const porDia = {};
+      for (const id of ids) for (const f of await informe('views', { ...o, dimensiones: 'day', filtros: 'video==' + id, orden: 'day' })) porDia[f.day] = (porDia[f.day] || 0) + (f.views || 0);
+      const dias = Object.keys(porDia).sort().filter((d, i, l) => l.slice(0, i + 1).some(x => porDia[x] > 0));
+      const FD = path.join(AQUI, 'datos', 'por_dia_antes.csv');
+      const otras = fs.existsSync(FD) ? fs.readFileSync(FD, 'utf8').trim().split(/\r?\n/).slice(1).filter(l => l && !l.split(',')[1].startsWith('youtube')) : [];
+      if (dias.length) fs.writeFileSync(FD, 'dia_pacifico,red,vistas,fuente\n' + [...otras, ...dias.map(d => [d, 'youtube', porDia[d], 'YouTube Analytics (vistas de los ' + ids.length + ' videos de ahora)'].join(','))].join('\n') + '\n');
+      console.log('youtube privado: días de YouTube del ' + dias[0] + ' al ' + dias[dias.length - 1]);
+    }
+  } catch (e) { console.log('youtube privado: no se pudieron traer los días (' + e.message + ')'); }
   let fuentes = null; try { fuentes = fuentesDe(await informe('views', { desde: dia(Date.now() - 28 * 864e5), hasta: o.hasta, dimensiones: 'insightTrafficSourceType', orden: '-views' })); } catch {}
   const out = { leido: new Date().toISOString(), desde: o.desde, hasta: o.hasta, nota: 'YouTube Analytics lleva de 1 a 3 días de atraso.', fuentes_28_dias: fuentes, videos };
   fs.writeFileSync(SALIDA, JSON.stringify(out, null, 1));

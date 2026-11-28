@@ -49,7 +49,7 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
   const info = {};
   for (let i = 0; i < canales.length; i += 50) {
     try { for (const c of (await pide('channels?part=snippet,statistics&id=' + canales.slice(i, i + 50).map(c => c.id).join(','))).items || [])
-      info[c.id] = { nombre: c.snippet.title, subs: c.statistics.hiddenSubscriberCount ? null : Number(c.statistics.subscriberCount) }; }
+      info[c.id] = { nombre: c.snippet.title, subs: c.statistics.hiddenSubscriberCount ? null : Number(c.statistics.subscriberCount), vistas: Number(c.statistics.viewCount || 0), videos: Number(c.statistics.videoCount || 0) }; }
     catch (e) { errores.push('canales: ' + e.message); }
   }
   // 2. La lista de Shorts de cada canal (los últimos 30)
@@ -96,6 +96,14 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
   const salida = { leido: new Date().toISOString(), unidades, canales: salidaCanales, recientes, virales: virales.slice(0, 40), catalogo, errores };
   fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
   fs.writeFileSync(SALIDA, JSON.stringify(salida, null, 1));
+  // La historia de cada rival: una fila por canal y por día (hora del Pacífico), que nunca se borra. Si ya hay fila de hoy, se cambia por la más nueva.
+  {
+    const FH = path.join(path.dirname(SALIDA), 'historia_rivales.csv'), hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+    const viejas = fs.existsSync(FH) ? fs.readFileSync(FH, 'utf8').trim().split(/\r?\n/).slice(1).filter(l => l && !l.startsWith(hoy + ',')) : [];
+    const limpio = s => String(s ?? '').replace(/[,\n\r]/g, ' ');
+    const nuevas = salidaCanales.filter(c => info[c.id]).map(c => [hoy, c.id, limpio(c.nombre), c.idioma, c.subs ?? '', info[c.id].vistas, info[c.id].videos, c.mediana != null ? Math.round(c.mediana) : ''].join(','));
+    if (nuevas.length) fs.writeFileSync(FH, 'dia_pacifico,canal_id,nombre,idioma,suscriptores,vistas_canal,videos_canal,mediana_shorts\n' + [...viejas, ...nuevas].join('\n') + '\n');
+  }
   const conTema = recientes.filter(r => r.tema != null);
   console.log('rivales: ' + salidaCanales.length + ' canales, ' + recientes.length + ' videos de las últimas ' + HORAS_RECIENTES + ' h, ' + virales.length + ' virales del mes (' + OUTLIER_VIRAL + '× o más), ' + unidades + ' unidades'
     + (conTema.length ? '\n  OJO, temas del banco: ' + conTema.map(r => '#' + r.tema + ' «' + r.titulo.slice(0, 50) + '» (' + r.canal + ')').join(' · ') : '')

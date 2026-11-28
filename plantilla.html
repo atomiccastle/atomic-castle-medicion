@@ -897,6 +897,29 @@
   .tt-texto { margin: 0; white-space: pre-wrap; word-break: break-word; font: 500 14px/1.5 var(--lectura); color: var(--texto); background: #141518; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; max-height: 220px; overflow: auto; }
   .tt-botones { display: flex; flex-wrap: wrap; gap: 8px; }
   .tt-listo { background: none; }
+  /* Cuánto se busca */
+  .palabra { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); }
+  .palabra.gana { box-shadow: inset 0 0 0 1px var(--amarillo); }
+  .palabra-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .palabra-cab b { font-size: 17px; } .palabra-num { font-family: var(--letra); font-weight: 700; color: var(--amarillo); }
+  /* Calificar una miniatura */
+  .mini-titulo { font: 600 15px/1.4 var(--lectura); color: var(--texto); background: #141518; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; }
+  .mini-vista { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; max-width: 640px; }
+  .mini-vista .yt-datos { grid-column: 1 / -1; }
+  .mini-grande { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--borde); }
+  .mini-chica-caja { display: grid; gap: 6px; justify-items: center; } .mini-chica-caja small { color: var(--texto3); font-size: 11.5px; text-align: center; max-width: 160px; }
+  .mini-chica { width: 160px; height: auto; border-radius: 6px; border: 1px solid var(--borde); }
+  .mini-mejoras { margin: 0; padding-left: 20px; display: grid; gap: 6px; font: 500 14.5px/1.5 var(--lectura); color: var(--texto2); }
+  @media (max-width: 520px) { .mini-vista { grid-template-columns: 1fr; } }
+  /* Miniaturas publicadas: la de YouTube trae la vertical al centro con relleno a los lados; se recorta al centro (9:16) */
+  .mini-pub { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .mini-pub-img, .mini-celda-img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center; border-radius: 10px; border: 1px solid var(--borde); background: #141518; }
+  .mini-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .mini-celda { display: grid; gap: 4px; text-decoration: none; color: var(--texto); font-size: 12.5px; }
+  .mini-celda b { font-size: 12.5px; line-height: 1.25; } .mini-pun { font-family: var(--letra); font-weight: 700; font-size: 13px; color: var(--texto2); }
+  .mini-pun.alto { color: var(--led-verde); } .mini-pun.medio { color: var(--amarillo); } .mini-pun.bajo { color: var(--led-rojo); }
+  @media (max-width: 520px) { .mini-pub { grid-template-columns: 110px minmax(0, 1fr); } }
+  .yt-tfila.canales { grid-template-columns: 1.7fr 1fr .8fr .8fr; }
 </style>
 </head>
 <body>
@@ -992,6 +1015,8 @@
   <div class="vista" data-vista="buscar" id="vista-buscar" hidden></div>
   <div class="vista" data-vista="youtube" id="vista-youtube" hidden></div>
   <div class="vista" data-vista="titulo" id="vista-titulo" hidden></div>
+  <div class="vista" data-vista="palabras" id="vista-palabras" hidden></div>
+  <div class="vista" data-vista="miniatura" id="vista-miniatura" hidden></div>
 
   <!-- El pie: la franja de tinta del canal, con el logo -->
   <footer class="pie">
@@ -1469,6 +1494,8 @@ function dibuja(d) {
   dibujaBuscar(d);
   dibujaYouTube(d);
   dibujaTitulo(d);
+  dibujaPalabras(d);
+  dibujaMiniatura(d);
   if (VISTA === "horas") dibujaHoras(d);
   if (VISTA === "comparar") dibujaComparar(d);
   ruta();
@@ -1724,7 +1751,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo"];
+const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1856,7 +1883,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
+  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
@@ -1919,7 +1946,7 @@ function dibujaRivales(d) {
     f.append(b);
   }
   const cab = el("div", "riv-cab"), tabs = el("span", "rango"); tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Qué ver");
-  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"], ["global", "Todo YouTube"]]) {
+  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"], ["global", "Todo YouTube"], ["canales", "Canales"]]) {
     const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(PESTANA_RIV === k));
     b.addEventListener("click", () => { PESTANA_RIV = k; dibujaRivales(DATOS); }); tabs.append(b);
   }
@@ -1935,6 +1962,7 @@ function dibujaRivales(d) {
   }
   f.append(cab);
   if (PESTANA_RIV === "global") { f.append(listaGlobal(d)); return; }
+  if (PESTANA_RIV === "canales") { f.append(listaCanales(d)); return; }
   const items = PESTANA_RIV === "ahora"
     ? rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25)
     : rv.virales.slice(0, 20);
@@ -2119,6 +2147,177 @@ function dibujaTitulo(d) {
   forma.addEventListener("submit", e => { e.preventDefault(); const t = ta.value.trim(); if (t.length < 8) { res.replaceChildren(el("p", "error-busca", "Escribe el título completo.")); return; } califica(t); });
 }
 
+
+// ───────── Cuánto se busca una palabra (por Ultron: sugerencias de YouTube + vistas de los Shorts de 90 días) ─────────
+let PALABRAS_ULT = "";
+function dibujaPalabras(d) {
+  const f = $("vista-palabras"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Cuánto se busca"));
+  f.append(el("p", "bajada", "Compara hasta 3 formas de nombrar un aparato (sepáralas con coma). Para cada una: si YouTube la sugiere al escribir y cuántas vistas sacan sus Shorts de los últimos 90 días. Hasta 15 palabras al día."));
+  if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
+  const forma = el("form", "busca"), inp = el("input"); inp.type = "search"; inp.placeholder = "Por ejemplo: escalera eléctrica, escalera mecánica"; inp.value = PALABRAS_ULT; inp.setAttribute("aria-label", "Palabras a comparar"); inp.autocomplete = "off";
+  const bt = el("button", null, "Comparar"); bt.type = "submit"; forma.append(inp, bt);
+  const res = el("div", "lista"); res.setAttribute("aria-live", "polite");
+  f.append(forma, res, el("p", "nota", "Es un estimado: YouTube no da búsquedas al mes. Una palabra muy general (como «ATM») mezcla otros temas y sale más alta de lo que es. En tu canal la búsqueda trae poco (2.5 % de las vistas de YouTube): sirve sobre todo para escoger cómo nombrar el aparato."));
+  forma.addEventListener("submit", async e => {
+    e.preventDefault();
+    const frases = inp.value.split(",").map(x => x.trim()).filter(x => x.length >= 3).slice(0, 3);
+    if (!frases.length) { res.replaceChildren(el("p", "error-busca", "Escribe al menos una palabra de 3 letras.")); return; }
+    PALABRAS_ULT = inp.value; bt.disabled = true; bt.textContent = "Revisando…"; res.replaceChildren(el("p", "nota", "Revisando en YouTube…"));
+    try {
+      const r = await llamaUltron(d, "/cuanto-se-busca", { frases });
+      res.replaceChildren();
+      const mejor = r.resultados.slice().sort((a, b) => b.puntaje - a.puntaje)[0];
+      for (const x of r.resultados) {
+        const c = el("section", "palabra" + (r.resultados.length > 1 && x === mejor ? " gana" : ""));
+        const cab = el("div", "palabra-cab"); cab.append(el("b", null, x.frase), el("span", "palabra-num num", x.puntaje + " de 100"));
+        c.append(cab, medidorH(Math.round(x.puntaje / 100 * 12), x.puntaje + " de 100"));
+        const dl = el("dl", "yt-datos");
+        const fila = (t, v) => { dl.append(el("dt", null, t), el("dd", null, v)); };
+        fila("YouTube la sugiere", x.sugerencias == null ? "sin dato" : x.aparece ? "Sí" : "No");
+        fila("Vistas típicas de sus Shorts (90 días)", x.vistas_mediana == null ? "sin dato" : compacto(x.vistas_mediana));
+        fila("Shorts con más de 100 mil", x.shorts_100k == null ? "sin dato" : String(x.shorts_100k) + (x.shorts_100k >= 25 ? " o más" : ""));
+        c.append(dl);
+        if (x.sugerencias && x.sugerencias.length) { const s = el("div", "veredicto-extras"); for (const t of x.sugerencias.slice(0, 6)) s.append(el("span", "chip-h", t)); c.append(el("small", "u-ayuda", "Lo que sugiere YouTube al escribirla:"), s); }
+        if (x.videos && x.videos.length) { const top = x.videos[0]; const a = el("a", null, "«" + sinHashtags(top.titulo) + "»"); a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(top.id); a.target = "_blank"; a.rel = "noopener noreferrer";
+          const p = el("p", "nota"); p.append(document.createTextNode("El más visto: "), a, document.createTextNode(" de " + top.canal + ", " + compacto(top.vistas) + " vistas.")); c.append(p); }
+        if (x.error) c.append(el("p", "error-busca", x.error));
+        res.append(c);
+      }
+    } catch (e2) { res.replaceChildren(el("p", "error-busca", e2.message)); }
+    bt.disabled = false; bt.textContent = "Comparar";
+  });
+}
+
+// ───────── Calificar una miniatura (la IA de Ultron la mira; aquí se miden brillo y contraste y se ve en chiquito) ─────────
+function dibujaMiniatura(d) {
+  const f = $("vista-miniatura"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Calificar una miniatura"));
+  f.append(el("p", "bajada", "Escoge la imagen y te digo si se entiende en chiquito, si tiene una sola idea, si el texto es corto, si la pieza está al centro y si sigue el estilo del canal. Hasta 30 al día. En el feed de Shorts casi no se ve: pesa en la página del canal, en la búsqueda y como portada de Instagram."));
+  if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
+  const forma = el("form", "titulo-forma"), file = el("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.setAttribute("aria-label", "Imagen de la miniatura");
+  const tit = el("input"); tit.type = "text"; tit.className = "mini-titulo"; tit.maxLength = 160; tit.placeholder = "Título del video (para que no repita el texto)"; tit.setAttribute("aria-label", "Título del video");
+  const ult = d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado))[0]; if (ult) tit.value = sinHashtags(ult.redes.youtube.titulo);
+  const bt = el("button", "boton-accion", "Calificar"); bt.type = "submit"; bt.disabled = true;
+  forma.append(file, tit, bt);
+  const vista = el("div", "mini-vista"), res = el("div", "titulo-res"); res.setAttribute("aria-live", "polite");
+  f.append(forma, vista, res, listaMiniaturas(d));
+  let datos = null;
+  file.addEventListener("change", () => {
+    const a = file.files && file.files[0]; vista.replaceChildren(); res.replaceChildren(); datos = null; bt.disabled = true; if (!a) return;
+    if (a.size > 15e6) { res.append(el("p", "error-busca", "La imagen pesa más de 15 MB.")); return; }
+    const im = new Image(), lector = new FileReader();   // se lee como data: (las reglas de seguridad no dejan blob:)
+    im.onload = () => {
+      const k = Math.min(1, 720 / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      const cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, cv.width, cv.height);
+      datos = cv.toDataURL("image/jpeg", 0.82);
+      // Brillo y contraste (luminancia promedio y su dispersión, de 0 a 100)
+      const px = cx.getImageData(0, 0, cv.width, cv.height).data; let s = 0, s2 = 0, n = 0;
+      for (let i = 0; i < px.length; i += 16) { const l = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; s += l; s2 += l * l; n++; }
+      const media = s / n, desv = Math.sqrt(Math.max(0, s2 / n - media * media)), brillo = Math.round(media / 2.55), contraste = Math.round(Math.min(100, desv / 0.8));
+      const grande = el("img"); grande.src = datos; grande.alt = "La miniatura"; grande.className = "mini-grande";
+      const chico = el("img"); chico.src = datos; chico.alt = "La miniatura en chiquito"; chico.className = "mini-chica";
+      const col = el("div", "mini-chica-caja"); col.append(chico, el("small", null, "Así se ve en chiquito (160 px)"));
+      const med = el("dl", "yt-datos"); med.append(el("dt", null, "Brillo"), el("dd", null, brillo + " de 100" + (brillo < 25 ? " · muy oscura" : brillo > 85 ? " · muy clara" : "")),
+        el("dt", null, "Contraste"), el("dd", null, contraste + " de 100" + (contraste < 35 ? " · poco contraste: en chiquito se pierde" : "")));
+      vista.append(grande, col, med); bt.disabled = false;
+    };
+    im.onerror = () => { res.append(el("p", "error-busca", "No se pudo abrir la imagen.")); };
+    lector.onload = () => { im.src = lector.result; }; lector.onerror = im.onerror; lector.readAsDataURL(a);
+  });
+  forma.addEventListener("submit", async e => {
+    e.preventDefault(); if (!datos) return;
+    bt.disabled = true; bt.textContent = "Mirándola…"; res.replaceChildren(el("p", "nota", "Ultron está mirando la miniatura…"));
+    try {
+      const r = await llamaUltron(d, "/califica-miniatura", { imagen: datos, titulo: tit.value.trim() });
+      res.replaceChildren();
+      const cab = el("div", "titulo-puntos"); cab.append(el("b", "num", r.puntos + " de " + r.de), medidorH(Math.round(r.puntos / r.de * 12), r.puntos + " de " + r.de)); res.append(cab);
+      if (r.texto) res.append(el("p", "nota", "Texto que lee: «" + r.texto + "»"));
+      const ul = el("ul", "titulo-preguntas");
+      for (const p of r.preguntas) { const li = el("li", p.si ? "si" : "no"); li.append(el("span", "marca", p.si ? "Sí" : "No"), el("b", null, p.p), p.por_que ? el("small", null, p.por_que) : el("span")); ul.append(li); }
+      res.append(ul);
+      if (r.mejoras && r.mejoras.length) { res.append(el("h3", null, "Qué le cambiaría")); const l = el("ul", "mini-mejoras"); for (const m of r.mejoras) l.append(el("li", null, m)); res.append(l); }
+      res.append(el("p", "nota", "La IA puede equivocarse. Lo que de verdad dice si funciona es comparar después cuántos la tocan."));
+    } catch (e2) { res.replaceChildren(el("p", "error-busca", e2.message)); }
+    bt.disabled = false; bt.textContent = "Calificar";
+  });
+}
+
+
+// ───────── La miniatura de un video publicado: Ultron la califica sola (una vez; queda guardada 60 días) ─────────
+const MINI_CACHE = {};
+function imgMiniatura(id, cls) { const i = el("img", cls); i.src = "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/maxresdefault.jpg"; i.alt = "Miniatura en YouTube"; i.loading = "lazy"; i.referrerPolicy = "no-referrer"; return i; }
+async function pideMiniatura(d, v, otra) {
+  const id = v.redes.youtube.id;
+  if (!otra && MINI_CACHE[id]) return MINI_CACHE[id];
+  return MINI_CACHE[id] = llamaUltron(d, "/miniatura-publicada", { id, titulo: sinHashtags(v.redes.youtube.titulo), otra: !!otra }).catch(e => { delete MINI_CACHE[id]; throw e; });
+}
+function pintaCalificacion(caja, r) {
+  caja.replaceChildren();
+  const cab = el("div", "titulo-puntos"); cab.append(el("b", "num", r.puntos + " de " + r.de), medidorH(Math.round(r.puntos / r.de * 12), r.puntos + " de " + r.de)); caja.append(cab);
+  if (r.texto) caja.append(el("p", "nota", "Texto que lee: «" + r.texto + "»"));
+  const ul = el("ul", "titulo-preguntas");
+  for (const p of r.preguntas) { const li = el("li", p.si ? "si" : "no"); li.append(el("span", "marca", p.si ? "Sí" : "No"), el("b", null, p.p), p.por_que ? el("small", null, p.por_que) : el("span")); ul.append(li); }
+  caja.append(ul);
+  if (r.mejoras && r.mejoras.length) { caja.append(el("h4", "yt-sub", "Qué le cambiaría")); const l = el("ul", "mini-mejoras"); for (const m of r.mejoras) l.append(el("li", null, m)); caja.append(l); }
+}
+function miniPublicada(d, v) {
+  if (!v.redes.youtube || !d.chat) return el("span");
+  const s = el("section", "u-bloque"); s.append(el("h3", null, "Su miniatura"));
+  const fila = el("div", "mini-pub"), caja = el("div", "titulo-res");
+  fila.append(imgMiniatura(v.redes.youtube.id, "mini-pub-img"), caja); s.append(fila);
+  caja.append(el("p", "nota", "Ultron la está calificando…"));
+  const otra = el("button", "boton-accion", "Volver a calificar"); otra.type = "button"; otra.hidden = true; otra.style.justifySelf = "start";
+  const carga = forzar => pideMiniatura(d, v, forzar).then(r => { pintaCalificacion(caja, r); caja.append(el("p", "nota", "Calificada " + hora(r.cuando || new Date().toISOString()) + ". Si cambiaste la miniatura, vuélvela a calificar.")); otra.hidden = false; })
+    .catch(e => { caja.replaceChildren(el("p", "error-busca", e.message)); otra.hidden = false; });
+  otra.addEventListener("click", () => { otra.hidden = true; caja.replaceChildren(el("p", "nota", "Ultron la está calificando otra vez…")); carga(true); });
+  s.append(otra); carga(false);
+  return s;
+}
+// En la herramienta: todas tus miniaturas publicadas, una junto a otra con su puntaje
+function listaMiniaturas(d) {
+  const s = el("section", "u-bloque"); s.append(el("h3", null, "Tus miniaturas publicadas"));
+  const con = d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado));
+  if (!con.length) { s.append(el("p", "nota", "Todavía no hay videos en YouTube.")); return s; }
+  s.append(el("p", "u-ayuda", "Ultron califica sola la miniatura de cada video de YouTube y la guarda: la primera vez tarda unos segundos por video. Toca una para ver el detalle."));
+  const rejilla = el("div", "mini-rejilla"); s.append(rejilla);
+  (async () => {
+    for (const v of con) {
+      const a = el("a", "mini-celda"); a.href = "#video/" + slug(v.nombre);
+      const pun = el("span", "mini-pun num", "…"); a.append(imgMiniatura(v.redes.youtube.id, "mini-celda-img"), el("b", null, v.nombre), pun); rejilla.append(a);
+    }
+    for (const [i, v] of con.entries()) {
+      const pun = rejilla.children[i].querySelector(".mini-pun");
+      try { const r = await pideMiniatura(d, v); pun.textContent = r.puntos + " de " + r.de; pun.classList.add(r.puntos >= 4 ? "alto" : r.puntos <= 2 ? "bajo" : "medio"); }
+      catch (e) { pun.textContent = "sin dato"; pun.title = e.message; }
+    }
+  })();
+  return s;
+}
+
+
+// ───────── Rivales: «Canales», cómo crece cada uno (la historia se guarda desde el 27-nov-2026, un día a la vez) ─────────
+function listaCanales(d) {
+  const c = d.rivales && d.rivales.crecimiento, caja = el("div", "u-bloque");
+  if (!c || !c.canales.length) { caja.append(el("p", "nota", "La historia de los rivales se empieza a guardar con la siguiente medición.")); return caja; }
+  const dias = Math.max(...c.canales.map(x => x.dias));
+  caja.append(el("p", "nota", "Cada canal de tu lista, con sus suscriptores y cuánto subió. La historia se guarda un día a la vez desde el " + dia(c.desde + "T12:00:00Z") + (dias < 8 ? ": en una semana ya se ve quién crece." : ".")));
+  const t = el("div", "yt-tabla"), cab = el("div", "yt-tfila canales cab");
+  for (const x of ["Canal", "Suscriptores", "7 días", "30 días"]) cab.append(el("span", null, x));
+  t.append(cab);
+  const mas = n => n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + compacto(Math.abs(n));
+  for (const x of c.canales) {
+    const f = el("div", "yt-tfila canales"), nom = el("b", null, x.n);
+    if (x.i === "en") nom.append(el("span", "pill en", "inglés"));
+    const cel = n => el("span", "num" + (n > 0 ? " arriba" : n < 0 ? " abajo" : ""), mas(n));
+    f.append(nom, el("span", "num", x.subs == null ? "ocultos" : compacto(x.subs)), cel(x.s7), cel(x.s30));
+    if (x.v7 != null) f.title = "Vistas del canal en 7 días: " + mas(x.v7) + (x.vids7 ? " · videos nuevos: " + x.vids7 : "");
+    t.append(f);
+  }
+  caja.append(t, el("p", "nota", "YouTube redondea los suscriptores de los canales grandes (por ejemplo 391 mil), así que en ellos el cambio se ve a saltos."));
+  return caja;
+}
+
 // ───────── «Más»: el cajón de herramientas ─────────
 function dibujaMas(d) {
   const f = $("vista-mas"); f.replaceChildren();
@@ -2133,6 +2332,8 @@ function dibujaMas(d) {
     ["#ideas", "Ideas y radar", d.ideas ? d.ideas.temas.length + " temas en el banco y el radar más nuevo" : "El banco de temas y el radar", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
     ["#buscar", "¿Ya está hecho?", "Busca un aparato en tus rivales y en todo YouTube", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
     ["#titulo", "Calificar un título", "Las 6 preguntas del canal, antes de publicar", ["M4 6h16", "M4 12h10", "M4 18h7", "M16 16l2 2 4-4"]],
+    ["#miniatura", "Calificar una miniatura", "Si se entiende en chiquito y sigue tu estilo", ["M3 5h18v14H3z", "M3 15l5-5 4 4 3-3 6 6", "M15.5 8.5h.01"]],
+    ["#palabras", "Cuánto se busca", "Compara cómo nombrar un aparato", ["M4 19h16", "M7 15V9", "M12 15V5", "M17 15v-3"]],
     ["#youtube", "YouTube por dentro", d.yt_privado ? "Cuánto se quedan a ver y de dónde llegan" : "Los números de YouTube Studio", ["M3 6h18v12H3z", "M10 9.5v5l4.5-2.5z"]],
     ["#comparar", "Comparar videos", "Dos o tres videos en la misma gráfica, por edad", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"]],
     ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],

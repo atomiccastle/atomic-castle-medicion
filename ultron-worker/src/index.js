@@ -448,6 +448,108 @@ async function tiktokTexto(req, env, cors, deClaude) {
   return json({ error: "No existe" }, 404, cors);
 }
 
+// ───────── Cuánto se busca una palabra (hasta 3 a la vez; 15 palabras al día) ─────────
+// Dos señales gratis: lo que YouTube sugiere al escribir (cómo lo nombra la gente) y cuántas vistas sacan los Shorts de ese tema
+// en los últimos 90 días (la demanda real en Shorts). Google Trends no deja leer desde aquí, así que no se usa.
+async function cuantoSeBusca(req, env, cors) {
+  if (!env.YOUTUBE_API_KEY) return json({ error: "Falta la llave de YouTube en Cloudflare." }, 500, cors);
+  const b = await leeJSON(req) || {}, idioma = b.idioma === "en" ? "en" : "es";
+  const frases = [...new Set((Array.isArray(b.frases) ? b.frases : []).map(x => texto(x, 60).toLowerCase()).filter(x => x.length >= 3))].slice(0, 3);
+  if (!frases.length) return json({ error: "Escribe al menos una palabra o frase." }, 400, cors);
+  if ((await cuenta(env, "busca-palabra", 15, frases.length)) < frases.length) return json({ error: "Ya se revisaron 15 palabras hoy. Mañana se reinicia." }, 429, cors);
+  const llama = async (recurso, p) => { const r = await fetch("https://www.googleapis.com/youtube/v3/" + recurso + "?" + new URLSearchParams({ ...p, key: env.YOUTUBE_API_KEY }));
+    const j = await r.json(); if (!r.ok) throw new Error(((j.error || {}).message || "YouTube contestó " + r.status).slice(0, 160)); return j; };
+  const norma = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const mediana = a => { const x = a.slice().sort((p, q) => p - q), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : 0; };
+  const out = [];
+  for (const f of frases) {
+    const r = { frase: f, sugerencias: [], aparece: false, vistas_mediana: null, vistas_top: null, shorts_100k: null, videos: [] };
+    try {   // lo que sugiere YouTube al escribir
+      const s = await fetch("https://suggestqueries.google.com/complete/search?" + new URLSearchParams({ client: "firefox", ds: "yt", hl: idioma, gl: idioma === "es" ? "MX" : "US", q: f }), { headers: { "user-agent": "Mozilla/5.0" } });
+      const j = await s.json(); r.sugerencias = (j[1] || []).slice(0, 10);
+      r.aparece = r.sugerencias.some(x => norma(x) === norma(f) || norma(x).startsWith(norma(f) + " "));
+    } catch { r.sugerencias = null; }
+    try {   // la demanda en Shorts: los más vistos de 90 días
+      const s = await llama("search", { part: "id", type: "video", q: f, videoDuration: "short", order: "viewCount", maxResults: "25", relevanceLanguage: idioma, publishedAfter: new Date(Date.now() - 90 * 864e5).toISOString() });
+      const ids = (s.items || []).map(x => x.id && x.id.videoId).filter(Boolean);
+      if (ids.length) {
+        const v = await llama("videos", { part: "snippet,statistics", id: ids.join(",") });
+        const lista = (v.items || []).map(x => ({ id: x.id, titulo: x.snippet.title, canal: x.snippet.channelTitle, vistas: +x.statistics.viewCount || 0 })).sort((p, q) => q.vistas - p.vistas);
+        const top = lista.slice(0, 10).map(x => x.vistas);
+        r.vistas_mediana = Math.round(mediana(top)); r.vistas_top = top[0] || 0; r.shorts_100k = lista.filter(x => x.vistas >= 100000).length; r.videos = lista.slice(0, 3);
+      } else { r.vistas_mediana = 0; r.vistas_top = 0; r.shorts_100k = 0; }
+    } catch (e) { r.error = e.message; }
+    // El puntaje (0 a 100, estimado): la demanda en Shorts manda; que YouTube la sugiera suma un poco
+    const dem = r.vistas_mediana ? Math.max(0, Math.min(85, (Math.log10(r.vistas_mediana) - 3) * 22)) : 0;   // 10 mil ≈ 22, 100 mil ≈ 44, 1 millón ≈ 66, 10 millones ≈ 85
+    r.puntaje = Math.round(Math.min(100, dem + (r.aparece ? 10 : 0) + Math.min(5, (r.sugerencias || []).length / 2)));
+    out.push(r);
+  }
+  return json({ idioma, resultados: out }, 200, cors);
+}
+
+// ───────── Calificar una miniatura (las 4 preguntas de la receta 6 + el estilo que le gusta al canal; 30 al día) ─────────
+async function juzgaMiniatura(env, img, titulo, nota) {
+  const sistema = "Eres el editor de miniaturas del canal Atomic Castle (Shorts que explican por dentro aparatos de todos los días). Mira la imagen y contesta SOLO un objeto JSON, sin texto antes ni después:\n" +
+    '{"texto": "el texto que se lee en la miniatura, tal cual, o vacío",' +
+    '"chiquito": {"si": true/false, "por_que": "frase corta"},' +
+    '"una_idea": {"si": true/false, "por_que": "frase corta"},' +
+    '"texto_corto": {"si": true/false, "por_que": "frase corta"},' +
+    '"centro": {"si": true/false, "por_que": "frase corta"},' +
+    '"estilo": {"si": true/false, "por_que": "frase corta"},' +
+    '"mejoras": ["2 o 3 cambios concretos y cortos"]}\n' +
+    "Qué significa cada una: chiquito = se entiende de qué trata vista a 160 píxeles de ancho (formas grandes, buen contraste, sin detalles finos). una_idea = enseña una sola cosa, no varias. " +
+    "texto_corto = el texto grande tiene 4 palabras o menos y no repite el título del video (no cuentes los subtítulos chicos). centro = la pieza o el objeto clave está al centro, lejos de las orillas (en Shorts las orillas se tapan). " +
+    "estilo = sigue el estilo que mejor le funciona al canal: el aparato partido o abierto por dentro, una flecha que apunta a la pieza clave y el texto en dos líneas con la segunda en naranja o amarillo." + (nota ? " " + nota : "");
+  const r = await env.AI.run(env.MODELO, { max_tokens: 600, temperature: 0.2, chat_template_kwargs: { enable_thinking: false },
+    messages: [{ role: "system", content: sistema }, { role: "user", content: [{ type: "text", text: "Título del video: " + (titulo || "(no lo dieron)") }, { type: "image_url", image_url: { url: img } }] }] });
+  const t = sacaRespuesta(r), m = t.match(/\{[\s\S]*\}/), ia = m ? JSON.parse(m[0]) : null;
+  if (!ia) throw new Error("La IA no contestó bien. Intenta otra vez.");
+  const si = x => !!(x && x.si === true), pq = x => texto(x && x.por_que, 160);
+  const preguntas = [
+    { p: "Se entiende en chiquito (a 160 px)", si: si(ia.chiquito), por_que: pq(ia.chiquito) },
+    { p: "Una sola idea", si: si(ia.una_idea), por_que: pq(ia.una_idea) },
+    { p: "Texto de 4 palabras o menos, sin repetir el título", si: si(ia.texto_corto), por_que: pq(ia.texto_corto) },
+    { p: "La pieza clave al centro, lejos de las orillas", si: si(ia.centro), por_que: pq(ia.centro) },
+    { p: "El estilo del canal (por dentro, flecha, dos líneas)", si: si(ia.estilo), por_que: pq(ia.estilo) },
+  ];
+  // Las palabras las cuenta el programa, no la IA (se equivoca contando)
+  const leido = texto(ia.texto, 120), n = leido ? leido.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length : 0;
+  if (leido) { const norma = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); const repite = !!titulo && norma(titulo).includes(norma(leido));
+    preguntas[2] = { p: preguntas[2].p, si: n <= 4 && !repite, por_que: n + (n === 1 ? " palabra" : " palabras") + (repite ? ", y repite el título" : n > 4 ? ": mejor 4 o menos" : "") }; }
+  return { puntos: preguntas.filter(x => x.si).length, de: preguntas.length, preguntas, texto: texto(ia.texto, 120),
+    mejoras: (Array.isArray(ia.mejoras) ? ia.mejoras : []).slice(0, 3).map(x => texto(x, 160)).filter(Boolean) };
+}
+async function calificaMiniatura(req, env, cors) {
+  const b = await leeJSON(req) || {}, img = typeof b.imagen === "string" ? b.imagen : "", titulo = texto(b.titulo, 160);
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 1_400_000) return json({ error: "La imagen no llegó bien (JPG o PNG, de menos de 1 MB)." }, 400, cors);
+  if (!(await cuenta(env, "miniaturas", 30))) return json({ error: "Ya se calificaron 30 miniaturas hoy. Mañana se reinicia." }, 429, cors);
+  try { return json(await juzgaMiniatura(env, img, titulo), 200, cors); }
+  catch (e) { return json({ error: "No se pudo calificar: " + String(e && e.message || e).slice(0, 140) }, 502, cors); }
+}
+// La miniatura de un video YA PUBLICADO en YouTube: Cloudflare la baja de YouTube, Ultron la califica UNA vez y se guarda 60 días.
+// «otra: true» la vuelve a calificar (por si cambiaste la miniatura).
+async function miniaturaPublicada(req, env, cors) {
+  const b = await leeJSON(req) || {}, id = texto(b.id, 20), titulo = texto(b.titulo, 160);
+  if (!/^[\w-]{11}$/.test(id)) return json({ error: "Ese video no es válido." }, 400, cors);
+  const k = "mini:" + id;
+  if (!b.otra) { const g = await env.COLA.get(k); if (g) return json({ ...JSON.parse(g), guardada: true }, 200, cors); }
+  if (!(await cuenta(env, "miniaturas", 30))) return json({ error: "Ya se calificaron 30 miniaturas hoy. Mañana se reinicia." }, 429, cors);
+  let img = null;
+  for (const f of ["maxresdefault", "sddefault", "hqdefault"]) {
+    const r = await fetch("https://i.ytimg.com/vi/" + id + "/" + f + ".jpg");
+    if (!r.ok) continue;
+    const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length < 3000) continue;   // YouTube da una imagen gris chiquita cuando no existe
+    let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    img = "data:image/jpeg;base64," + btoa(s); break;
+  }
+  if (!img) return json({ error: "YouTube no dio la miniatura de este video." }, 404, cors);
+  try {
+    const res = { ...(await juzgaMiniatura(env, img, titulo, "La imagen viene de YouTube: la miniatura vertical va al centro y a los lados hay un relleno borroso que pone YouTube; califica solo la parte central.")), cuando: new Date().toISOString() };
+    await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 60 * 86400 });
+    return json(res, 200, cors);
+  } catch (e) { return json({ error: "No se pudo calificar: " + String(e && e.message || e).slice(0, 140) }, 502, cors); }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -455,7 +557,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/tiktok-texto"].includes(ruta)) {
+    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/tiktok-texto"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
@@ -469,6 +571,9 @@ export default {
       if (ruta.startsWith("/avisos/")) return avisos(req, env, cors, ruta);
       if (ruta === "/buscar-youtube" && req.method === "POST") return buscarYouTube(req, env, cors);
       if (ruta === "/califica-titulo" && req.method === "POST") return calificaTitulo(req, env, cors);
+      if (ruta === "/cuanto-se-busca" && req.method === "POST") return cuantoSeBusca(req, env, cors);
+      if (ruta === "/califica-miniatura" && req.method === "POST") return calificaMiniatura(req, env, cors);
+      if (ruta === "/miniatura-publicada" && req.method === "POST") return miniaturaPublicada(req, env, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
