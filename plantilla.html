@@ -191,6 +191,22 @@
   .pill.fuerte { background: var(--amarillo); color: var(--tinta); }
   .pill.media { background: var(--lavanda); color: #fff; }
   .pill.en { background: var(--pizarra); color: #fff; }
+  .pill.nuevo { background: var(--acento); color: #111; }
+  /* ¿Qué tan seguido acierta? */
+  .ac-sub { margin: 10px 0 0; font-weight: 800; color: var(--texto2); font-size: 13.5px; }
+  .ac-fila { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
+  .ac-que { font-weight: 700; color: var(--texto2); font-size: 13.5px; }
+  .ac-marcador { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+  .ac-marcador b { font-size: 26px; font-weight: 900; line-height: 1; }
+  .ac-marcador span { font-weight: 600; }
+  .ac-caso { display: grid; gap: 2px; padding: 8px 12px; border-left: 3px solid var(--borde); }
+  .ac-caso small { color: var(--texto3); font-weight: 600; }
+  .ac-temas { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .ac-dijo { margin: 0; font-weight: 700; }
+  .ac-dijo .u-seguro { margin-left: 8px; }
+  .nuevo-canal { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
+  .nuevo-canal b { display: flex; align-items: center; gap: 6px; }
+  .nuevo-canal small { color: var(--texto3); font-weight: 600; }
   .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--color); flex: none; box-shadow: 0 0 0 2px var(--tinta); }
   .tarjeta { padding: 14px 16px; display: grid; gap: 8px; }
   .lista { display: grid; gap: 12px; }
@@ -1064,6 +1080,7 @@
   <div class="vista" data-vista="youtube" id="vista-youtube" hidden></div>
   <div class="vista" data-vista="titulo" id="vista-titulo" hidden></div>
   <div class="vista" data-vista="palabras" id="vista-palabras" hidden></div>
+  <div class="vista" data-vista="aciertos" id="vista-aciertos" hidden></div>
   <div class="vista" data-vista="miniatura" id="vista-miniatura" hidden></div>
 
   <!-- El pie: la franja de tinta del canal, con el logo -->
@@ -1550,6 +1567,7 @@ function dibuja(d) {
   dibujaYouTube(d);
   dibujaTitulo(d);
   dibujaPalabras(d);
+  dibujaAciertos(d);
   dibujaMiniatura(d);
   if (VISTA === "horas") dibujaHoras(d);
   if (VISTA === "comparar") dibujaComparar(d);
@@ -1812,7 +1830,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["grabacion", "pruebas", "mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura"];
+const SUBMAS = ["grabacion", "pruebas", "mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura", "aciertos"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -2190,7 +2208,7 @@ function dibujaRivales(d) {
     f.append(b);
   }
   const cab = el("div", "riv-cab"), tabs = el("span", "rango"); tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Qué ver");
-  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"], ["global", "Todo YouTube"], ["canales", "Canales"]]) {
+  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"], ["global", "Todo YouTube"], ["instagram", "Instagram"], ["canales", "Canales"]]) {
     const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(PESTANA_RIV === k));
     b.addEventListener("click", () => { PESTANA_RIV = k; dibujaRivales(DATOS); }); tabs.append(b);
   }
@@ -2206,7 +2224,8 @@ function dibujaRivales(d) {
   }
   f.append(cab);
   if (PESTANA_RIV === "global") { f.append(listaGlobal(d)); return; }
-  if (PESTANA_RIV === "canales") { f.append(listaCanales(d)); return; }
+  if (PESTANA_RIV === "instagram") { f.append(listaInstagram(d)); return; }
+  if (PESTANA_RIV === "canales") { f.append(canalesNuevos(d), listaCanales(d)); return; }
   const items = PESTANA_RIV === "ahora"
     ? rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25)
     : rv.virales.slice(0, 20);
@@ -2214,6 +2233,46 @@ function dibujaRivales(d) {
   const l = el("div", "riv-lista"); for (const x of items) l.append(tarjetaRival(x, rv));
   if (!items.length) l.append(el("p", "nota", "Nada por ahora.")); f.append(l);
   if (rv.errores && rv.errores.length) f.append(el("p", "nota", "No se pudieron leer: " + rv.errores.join(", ")));
+}
+// Instagram del nicho: los reels de otras cuentas del nicho (nicho_instagram.js, cada 6 horas), con cuántas veces lo normal de su cuenta
+function listaInstagram(d) {
+  const ig = d.nicho_instagram, caja = el("div", "u-bloque");
+  if (!ig) { caja.append(el("p", "nota", "Las cuentas del nicho en Instagram se miden cada 6 horas: salen con la siguiente medición.")); return caja; }
+  caja.append(el("p", "nota", "Los reels de los últimos 30 días de " + ig.cuentas.length + " cuentas del nicho en Instagram, medidos " + hora(ig.leido) + ". El número grande es cuántas veces le ganó a lo normal de su cuenta (la mediana de sus reels de 3 días o más). Solo se pueden leer las cuentas de empresa o de creador."));
+  const l = el("div", "riv-lista");
+  for (const x of ig.reels.slice(0, 25)) {
+    const c = el("div", "riv"), veces = el("div", "veces" + ((x.veces || 0) >= 10 ? " alto" : ""));
+    veces.append(document.createTextNode(x.veces != null ? (x.veces >= 100 ? Math.round(x.veces) : x.veces) + "×" : "—"), el("small", null, "lo normal"), medidorH(nivelDeVeces(x.veces)));
+    const cuenta = ig.cuentas.find(k => k.u === x.cuenta);
+    const t = x.enlace ? el("a", "tit", x.texto || "(sin texto)") : el("span", "tit", x.texto || "(sin texto)");
+    if (x.enlace) { t.href = x.enlace; t.target = "_blank"; t.rel = "noopener noreferrer"; }
+    const canal = el("div", "canal", "@" + x.cuenta + (cuenta && cuenta.seguidores ? " · " + compacto(cuenta.seguidores) + " seguidores" : ""));
+    const datos = el("div", "datos"), dd = (n, txt) => { const s = el("span"); s.append(n, document.createTextNode(txt)); datos.append(s); };
+    dd(cifra("b", "num", x.vistas), " vistas");
+    if (x.me_gusta != null) dd(cifra("b", "num", x.me_gusta), " me gusta");
+    datos.append(el("span", null, x.horas < 48 ? "hace " + Math.round(x.horas) + " h" : "hace " + Math.round(x.horas / 24) + " días"));
+    c.append(veces, t, canal, datos); l.append(c);
+  }
+  if (!ig.reels.length) l.append(el("p", "nota", "Nada por ahora."));
+  caja.append(l);
+  const cu = el("p", "nota", "Cuentas: " + ig.cuentas.map(k => "@" + k.u + (k.normal ? " (normal " + compacto(k.normal) + ")" : "")).join(" · ") + ". Para agregar una, ponla en rivales/cuentas-instagram.txt.");
+  caja.append(cu);
+  if (ig.errores && ig.errores.length) caja.append(el("p", "nota", "No se pudieron leer: " + ig.errores.join(" · ")));
+  caja.append(el("p", "nota", "TikTok no tiene una entrada oficial para leer cuentas ajenas: sus virales siguen saliendo de las búsquedas en tu navegador."));
+  return caja;
+}
+// Los canales que encontró solo el radar (descubre_canales.js) y por qué entraron
+function canalesNuevos(d) {
+  const l = (d.rivales && d.rivales.descubiertos) || [], s = el("section", "u-bloque");
+  const h = el("h3"); h.append(document.createTextNode("Canales que encontró solo"), el("span", "u-avance", String(l.length))); s.append(h);
+  s.append(el("p", "u-ayuda", "Cuando el radar en todo YouTube ve un canal que no vigilas con un Short que le ganó mucho a lo normal de su canal (8 veces con 2 mil suscriptores o más; en español, 5 veces con mil o más), lo agrega a la lista y desde ahí se mide como los demás. Hasta 25 por idioma."));
+  if (!l.length) { s.append(el("p", "nota", "Todavía ninguno: entran conforme el radar los encuentre (cada 4 horas).")); return s; }
+  for (const x of l.slice().reverse()) {
+    const fila = el("div", "nuevo-canal"), a = el("a", null, x.nombre); a.href = "https://www.youtube.com/channel/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
+    const b = el("b"); b.append(a); if (x.idioma === "en") b.append(el("span", "pill en", "inglés"));
+    fila.append(b, el("small", null, "Desde el " + dia(x.desde + "T12:00:00Z") + ": " + x.por_que)); s.append(fila);
+  }
+  return s;
 }
 function tarjetaRival(x, rv) {
   const c = el("div", "riv");
@@ -2223,6 +2282,7 @@ function tarjetaRival(x, rv) {
   veces.append(medidorH(nivelDeVeces(x.outlier)));
   const a = el("a", "tit", sinHashtags(x.titulo)); a.title = x.titulo; a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
   const canal = el("div", "canal"); canal.append(document.createTextNode(x.canal)); if (x.idioma === "en") canal.append(el("span", "pill en", "inglés"));
+  if (x.nuevo) { const p = el("span", "pill nuevo", "nuevo"); p.title = "Canal que encontró solo el radar en todo YouTube"; canal.append(p); }
   const datos = el("div", "datos");
   const dd = (n, txt) => { const s = el("span"); s.append(n, document.createTextNode(txt)); datos.append(s); };
   dd(cifra("b", "num", x.vistas), " vistas");
@@ -2400,12 +2460,80 @@ function dibujaTitulo(d) {
 }
 
 
+// ───────── ¿Qué tan seguido acierta? Lo que predice la página, contra lo que de verdad pasó ─────────
+// Las cuentas las hacen tablero.js (tus videos y tus títulos) y aciertos.js (los rivales y los temas). Con menos de 10 casos,
+// «por probar»: un acierto de 3 no dice nada todavía.
+function dibujaAciertos(d) {
+  const f = $("vista-aciertos"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "¿Qué tan seguido acierta?"));
+  f.append(el("p", "bajada", "Lo que la página y Ultron predicen, comparado con lo que de verdad pasó después. Se llena solo con cada medición. Con menos de 10 casos dice «por probar»: todavía no alcanza para confiar."));
+  const ac = d.aciertos;
+  if (!ac) { f.append(el("p", "nota", "Sale con la siguiente medición.")); return; }
+  const seguro = n => n >= 30 ? "seguro" : n >= 10 ? "casi seguro" : "por probar";
+  const marcador = (ok, n, txt) => {
+    const c = el("div", "ac-marcador");
+    if (!n) { c.append(el("b", "num", "—"), el("span", null, txt.vacio)); return c; }
+    c.append(el("b", "num", Math.round(ok / n * 100) + " %"), el("span", null, txt.lleno.replace("{ok}", ok).replace("{n}", n)), el("span", "u-seguro" + (n >= 30 ? " alto" : ""), seguro(n)));
+    return c;
+  };
+  const etq = e => e < 48 ? e + " h" : (e / 24) + " días";
+  const alas = e => (e < 48 ? "las " : "los ") + etq(e);
+
+  // 1. Las primeras horas
+  const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "¿Las primeras horas avisan?"));
+  s1.append(el("p", "u-ayuda", "Si un video va arriba de lo normal a las pocas horas (contra tus otros videos a esa misma edad), ¿termina arriba días después? Acierta cuando el «arriba» o «abajo» de las primeras horas se mantiene."));
+  const filaPar = (p, deQue) => { const r = el("div", "ac-fila"); r.append(el("span", "ac-que", "A " + alas(p.de) + " → a " + alas(p.a)), marcador(p.aciertos, p.n, { lleno: "acertó {ok} de {n} " + deQue, vacio: "todavía sin casos" })); return r; };
+  s1.append(el("p", "ac-sub", "Tus videos (cada red por separado)"));
+  if (ac.primeras.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La nube mide tus videos desde su primera hora desde el 27 de noviembre, y hacen falta 3 videos medidos a cada edad: se llena con tus próximos videos."));
+  else for (const p of ac.primeras) s1.append(filaPar(p, "veces"));
+  if (ac.rivales) {
+    s1.append(el("p", "ac-sub", "La misma regla en los Shorts de tus rivales (" + ac.rivales.canales + " canales, cada uno contra lo normal de su canal)"));
+    if (ac.rivales.pares.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La historia de los rivales se guarda desde el 27 de noviembre: en 2 o 3 días ya salen los primeros."));
+    else for (const p of ac.rivales.pares) {
+      s1.append(filaPar(p, "Shorts"));
+      if (p.doble) s1.append(el("p", "nota", "De los que a " + alas(p.de) + " iban al doble de lo normal, " + p.doble_arriba + " de " + p.doble + " terminaron arriba a " + alas(p.a) + "."));
+    }
+  }
+  f.append(s1);
+
+  // 2. Los títulos
+  const t = ac.titulos, s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Los títulos que calificaste"));
+  s2.append(el("p", "u-ayuda", "Cada título que calificas en «Calificar un título» se guarda. Cuando publicas ese video y ya tiene su calificación a la misma edad, se revisa: acertó si con 5 o 6 puntos el video terminó arriba de lo normal, o con 4 o menos terminó abajo."));
+  s2.append(marcador(t.aciertos, t.n, { lleno: "acertó {ok} de {n} títulos", vacio: t.calificados ? "llevas " + t.calificados + " títulos calificados; ninguno publicado con su calificación todavía" : "todavía no calificas títulos antes de publicarlos" }));
+  for (const c of t.casos.slice().reverse().slice(0, 8)) {
+    const r = el("div", "ac-caso"); r.append(el("b", null, "«" + sinHashtags(c.titulo) + "»"),
+      el("small", null, c.puntos + " de " + c.de + " puntos · " + (c.veces == null ? "todavía sin calificación a la misma edad" : "×" + c.veces + " lo normal a las " + c.edad + " · " + (c.ok ? "acertó" : "falló"))));
+    s2.append(r);
+  }
+  f.append(s2);
+
+  // 3. Los temas
+  const tm = ac.temas, s3 = el("section", "u-bloque"); s3.append(el("h3", null, "La probabilidad de los temas"));
+  s3.append(el("p", "u-ayuda", "Cada semana se guarda lo que dice la estadística de cada tema («38 % de pegar») y a los 14 días se revisa con los Shorts del nicho que salieron después. Con pocos Shorts por tema no se mira el porcentaje (2 Shorts solo pueden dar 0, 50 o 100 %), sino si «tantos de tantos» era algo esperable."));
+  const veredicto = x => x.paso == null || x.dijo == null ? "" : x.paso > x.dijo + 10 ? "Se está quedando corta: en el nicho pegan más Shorts de los que esperaba." : x.paso < x.dijo - 10 ? "Se está pasando: pegan menos Shorts de los que esperaba." : "En conjunto le atina.";
+  const bloqueTemas = (x, titulo) => {
+    const b = el("div", "ac-temas"); b.append(el("p", "ac-sub", titulo));
+    // Primero lo que más dice: en conjunto, lo que dijo contra lo que pegó (cuenta cada Short)
+    if (x.shorts) { const p = el("p", "ac-dijo", "En conjunto dijo " + x.dijo + " % y pegó el " + x.paso + " % (" + x.shorts + " Shorts). " + veredicto(x)); p.append(el("span", "u-seguro" + (x.shorts >= 30 ? " alto" : ""), seguro(x.shorts))); b.append(p); }
+    // Tema por tema solo cuentan los que tuvieron 3 Shorts o más: con 1 o 2, casi cualquier resultado cae en «lo esperado»
+    b.append(marcador(x.temas_con_3_dentro, x.temas_con_3, { lleno: "{ok} de {n} temas con 3 Shorts o más salieron como se esperaba", vacio: "Ningún tema tuvo 3 Shorts o más: tema por tema todavía no se puede juzgar" }));
+    for (const t2 of (x.temas || []).slice(0, 6)) {
+      const r = el("div", "ac-caso"); r.append(el("b", null, t2.tema), el("small", null, "Dijo " + t2.p + " %: esperaba de " + t2.esperado.de + " a " + t2.esperado.a + " de " + t2.shorts + " · pegaron " + t2.pegaron + (t2.lado === "mas" ? " (más de lo esperado)" : t2.lado === "menos" ? " (menos de lo esperado)" : ""))); b.append(r);
+    }
+    return b;
+  };
+  if (tm && tm.revisiones && tm.revisiones.length) for (const r of tm.revisiones.slice().reverse()) s3.append(bloqueTemas({ ...r.resumen, temas: r.temas }, "Lo que dijo el " + dia(r.fecha_prediccion + "T12:00:00Z") + ", revisado a los 14 días"));
+  else s3.append(el("p", "nota", "La primera revisión de verdad es el " + (tm && tm.proxima ? dia(tm.proxima + "T12:00:00Z") : "próximo mes") + ". Mientras, la prueba hacia atrás:"));
+  if (tm && tm.hacia_atras) for (const x of tm.hacia_atras) s3.append(bloqueTemas(x, "Prueba hacia atrás: lo que habría dicho el " + dia(x.desde + "T12:00:00Z") + " con los " + x.nicho_antes + " Shorts que ya existían"));
+  f.append(s3);
+}
+
 // ───────── Cuánto se busca una palabra (por Ultron: sugerencias de YouTube + vistas de los Shorts de 90 días) ─────────
 let PALABRAS_ULT = "";
 function dibujaPalabras(d) {
   const f = $("vista-palabras"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Cuánto se busca"));
-  f.append(el("p", "bajada", "Compara hasta 3 formas de nombrar un aparato (sepáralas con coma). Para cada una: si YouTube la sugiere al escribir y cuántas vistas sacan sus Shorts de los últimos 90 días. Hasta 15 palabras al día."));
+  f.append(el("p", "bajada", "Compara hasta 3 formas de nombrar un aparato (sepáralas con coma). Cada una lleva dos puntajes del 0 al 100, y el total es la mitad de cada uno. «Qué tanto se busca» sale de desde cuántas letras YouTube ya te la sugiere: lo que mucha gente busca sale casi desde la primera palabra. «Demanda en Shorts» sale de cuántas vistas sacan sus Shorts de los últimos 90 días. Hasta 15 palabras al día."));
   if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
   const forma = el("form", "busca"), inp = el("input"); inp.type = "search"; inp.placeholder = "Por ejemplo: escalera eléctrica, escalera mecánica"; inp.value = PALABRAS_ULT; inp.setAttribute("aria-label", "Palabras a comparar"); inp.autocomplete = "off";
   const bt = el("button", null, "Comparar"); bt.type = "submit"; forma.append(inp, bt);
@@ -2426,7 +2554,9 @@ function dibujaPalabras(d) {
         c.append(cab, medidorH(Math.round(x.puntaje / 100 * 12), x.puntaje + " de 100"));
         const dl = el("dl", "yt-datos");
         const fila = (t, v) => { dl.append(el("dt", null, t), el("dd", null, v)); };
-        fila("YouTube la sugiere", x.sugerencias == null ? "sin dato" : x.aparece ? "Sí" : "No");
+        if (x.se_busca != null) fila("Qué tanto se busca", x.se_busca + " de 100");
+        if (x.demanda != null) fila("Demanda en Shorts", x.demanda + " de 100");
+        fila("YouTube la sugiere", x.sugerencias == null ? "sin dato" : !x.aparece ? "No" : x.letras ? "Sí, desde las primeras " + x.letras + " letras" : "Sí");
         fila("Vistas típicas de sus Shorts (90 días)", x.vistas_mediana == null ? "sin dato" : compacto(x.vistas_mediana));
         fila("Shorts con más de 100 mil", x.shorts_100k == null ? "sin dato" : String(x.shorts_100k) + (x.shorts_100k >= 25 ? " o más" : ""));
         c.append(dl);
@@ -2585,7 +2715,8 @@ function dibujaMas(d) {
     ["#buscar", "¿Ya está hecho?", "Busca un aparato en tus rivales y en todo YouTube", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
     ["#titulo", "Calificar un título", "Las 6 preguntas del canal, antes de publicar", ["M4 6h16", "M4 12h10", "M4 18h7", "M16 16l2 2 4-4"]],
     ["#miniatura", "Calificar una miniatura", "Si se entiende en chiquito y sigue tu estilo", ["M3 5h18v14H3z", "M3 15l5-5 4 4 3-3 6 6", "M15.5 8.5h.01"]],
-    ["#palabras", "Cuánto se busca", "Compara cómo nombrar un aparato", ["M4 19h16", "M7 15V9", "M12 15V5", "M17 15v-3"]],
+    ["#aciertos", "¿Qué tan seguido acierta?", "Lo que predice, contra lo que pasó", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z", "M12 11.5v1"]],
+    ["#palabras", "Cuánto se busca", "Compara cómo nombrar un aparato",["M4 19h16", "M7 15V9", "M12 15V5", "M17 15v-3"]],
     ["#youtube", "YouTube por dentro", d.yt_privado ? "Cuánto se quedan a ver y de dónde llegan" : "Los números de YouTube Studio", ["M3 6h18v12H3z", "M10 9.5v5l4.5-2.5z"]],
     ["#comparar", "Comparar videos", "Dos o tres videos en la misma gráfica, por edad", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"]],
     ["#pruebas", "Qué repetir en cada red", "Las acciones que probaste y sus vistas a las 24 horas", ["M3 5v14h18", "M7 15v-4", "M12 15V8", "M17 15V5"]],

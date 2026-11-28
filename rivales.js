@@ -28,9 +28,14 @@ if (!process.argv.includes('--forzar') && fs.existsSync(SALIDA)) {
   if (min < CADA_MIN) { console.log('rivales: medidos hace ' + Math.round(min) + ' min; toca dentro de ' + Math.round(CADA_MIN - min) + ' min'); process.exit(0); }
 }
 
-const leeLista = (f, idioma) => fs.readFileSync(path.join(AQUI, 'rivales', f), 'utf8').split(/\r?\n/)
-  .map(l => l.match(/^\s*(UC[\w-]{22})\s*(?:#\s*([^(]*))?/)).filter(Boolean).map(m => ({ id: m[1], nombre: (m[2] || '').trim(), idioma }));
-const canales = [...leeLista('canales.txt', 'es'), ...leeLista('canales-ingles.txt', 'en')];
+const leeLista = (f, idioma, nuevo = false) => {
+  const ruta = path.join(AQUI, 'rivales', f); if (!fs.existsSync(ruta)) return [];
+  return fs.readFileSync(ruta, 'utf8').split(/\r?\n/)
+    .map(l => l.match(/^\s*(UC[\w-]{22})\s*(?:#\s*([^(]*))?/)).filter(Boolean).map(m => ({ id: m[1], nombre: (m[2] || '').trim(), idioma, ...(nuevo ? { nuevo: true } : {}) }));
+};
+// Los de tu lista y los que encontró solo el radar (descubre_canales.js); si uno está en las dos, cuenta el de tu lista
+const canales = [...leeLista('canales.txt', 'es'), ...leeLista('canales-ingles.txt', 'en'), ...leeLista('canales-descubiertos.txt', 'es', true), ...leeLista('canales-descubiertos-ingles.txt', 'en', true)]
+  .filter((c, i, a) => a.findIndex(x => x.id === c.id) === i);
 const banco = JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')).temas;
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
@@ -78,10 +83,10 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
     const maduros = lista.filter(v => ahora - Date.parse(v.publicado) > 3 * 864e5);
     const med = mediana((maduros.length >= 5 ? maduros : lista).map(v => v.vistas));
     const nombre = ((info[c.id] || {}).nombre || c.nombre || c.id).trim();
-    salidaCanales.push({ id: c.id, nombre, idioma: c.idioma, subs: (info[c.id] || {}).subs ?? null, mediana: med, shorts: lista.length });
+    salidaCanales.push({ id: c.id, nombre, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), subs: (info[c.id] || {}).subs ?? null, mediana: med, shorts: lista.length });
     for (const v of lista) {
       const horas = (ahora - Date.parse(v.publicado)) / 36e5;
-      const fila = { canal: nombre, canal_id: c.id, idioma: c.idioma, id: v.id, titulo: v.titulo, publicado: v.publicado, horas: Math.round(horas * 10) / 10,
+      const fila = { canal: nombre, canal_id: c.id, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), id: v.id, titulo: v.titulo, publicado: v.publicado, horas: Math.round(horas * 10) / 10,
         vistas: v.vistas, por_hora: horas > 0.5 ? Math.round(v.vistas / horas) : null, outlier: med ? Math.round(v.vistas / med * 10) / 10 : null,
         dur: v.dur, tema: (temaDe(v.titulo) || {}).n ?? null };
       // El catálogo (los últimos 30 Shorts de cada canal) es lo que busca «¿Ya está hecho?» en el tablero

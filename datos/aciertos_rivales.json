@@ -1,0 +1,38 @@
+{
+ "leido": "2026-11-28T19:16:55.920Z",
+ "canales": 34,
+ "pares": [
+  {
+   "de": 3,
+   "a": 24,
+   "n": 0,
+   "aciertos": 0,
+   "doble": 0,
+   "doble_arriba": 0
+  },
+  {
+   "de": 6,
+   "a": 24,
+   "n": 0,
+   "aciertos": 0,
+   "doble": 0,
+   "doble_arriba": 0
+  },
+  {
+   "de": 6,
+   "a": 72,
+   "n": 0,
+   "aciertos": 0,
+   "doble": 0,
+   "doble_arriba": 0
+  },
+  {
+   "de": 24,
+   "a": 72,
+   "n": 0,
+   "aciertos": 0,
+   "doble": 0,
+   "doble_arriba": 0
+  }
+ ]
+}

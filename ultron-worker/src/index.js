@@ -569,9 +569,23 @@ async function calificaTitulo(req, env, cors) {
     { p: "Tiene 12 palabras o menos (sin hashtags)", si: palabras.length <= 12, por_que: palabras.length + " palabras" },
     { p: "Se parece en forma a un viral del nicho", si: si(ia.parecido), por_que: texto(ia.parecido && ia.parecido.a, 160) },
   ];
-  return json({ titulo, puntos: preguntas.filter(x => x.si).length, de: 6, preguntas, repite_forma: ia.repite_forma === true,
+  // Cada calificación se guarda (400 días) para medir después si acertó: aciertos.js la junta con el video publicado
+  const puntos = preguntas.filter(x => x.si).length, ahora = Date.now();
+  try { await env.COLA.put("titulocal:" + ahora + ":" + crypto.randomUUID().slice(0, 8), JSON.stringify({ titulo, puntos, de: 6, cuando: new Date(ahora).toISOString() }), { expirationTtl: 400 * 86400 }); } catch {}
+  return json({ titulo, puntos, de: 6, preguntas, repite_forma: ia.repite_forma === true,
     forma_ganadora: /^¿?\s*c[oó]mo sabe/i.test(sinTags),
     alternativas: (Array.isArray(ia.alternativas) ? ia.alternativas : []).slice(0, 3).map(x => texto(x, 140)).filter(Boolean) }, 200, cors);
+}
+
+// Los títulos que calificaste, para aciertos.js (solo lectura)
+async function titulosCalificados(env, cors) {
+  const lista = []; let cursor;
+  do {
+    const p = await env.COLA.list({ prefix: "titulocal:", limit: 1000, cursor });
+    for (const k of p.keys) { const x = await env.COLA.get(k.name, "json"); if (x) lista.push(x); }
+    cursor = p.list_complete ? null : p.cursor;
+  } while (cursor);
+  return json({ titulos: lista.sort((a, b) => a.cuando.localeCompare(b.cuando)) }, 200, cors);
 }
 
 // ───────── TikTok: el texto del video que se mandó a la bandeja (TikTok no deja mandar el texto con el borrador) ─────────
@@ -605,11 +619,21 @@ async function cuantoSeBusca(req, env, cors) {
   const mediana = a => { const x = a.slice().sort((p, q) => p - q), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : 0; };
   const out = [];
   for (const f of frases) {
-    const r = { frase: f, sugerencias: [], aparece: false, vistas_mediana: null, vistas_top: null, shorts_100k: null, videos: [] };
+    const r = { frase: f, sugerencias: [], aparece: false, letras: null, se_busca: null, vistas_mediana: null, vistas_top: null, shorts_100k: null, videos: [] };
+    const sugiere = async q => { const s = await fetch("https://suggestqueries.google.com/complete/search?" + new URLSearchParams({ client: "firefox", ds: "yt", hl: idioma, gl: idioma === "es" ? "MX" : "US", q }), { headers: { "user-agent": "Mozilla/5.0" } });
+      const j = await s.json(); return (j[1] || []).slice(0, 10); };
+    const enLista = l => l.some(x => norma(x) === norma(f) || norma(x).startsWith(norma(f) + " "));
     try {   // lo que sugiere YouTube al escribir
-      const s = await fetch("https://suggestqueries.google.com/complete/search?" + new URLSearchParams({ client: "firefox", ds: "yt", hl: idioma, gl: idioma === "es" ? "MX" : "US", q: f }), { headers: { "user-agent": "Mozilla/5.0" } });
-      const j = await s.json(); r.sugerencias = (j[1] || []).slice(0, 10);
-      r.aparece = r.sugerencias.some(x => norma(x) === norma(f) || norma(x).startsWith(norma(f) + " "));
+      r.sugerencias = await sugiere(f);
+      r.aparece = enLista(r.sugerencias);
+      // Cuánto se busca (estimado): desde cuántas letras YouTube ya sugiere la frase completa. Lo que mucha gente busca sale
+      // casi desde la primera palabra; lo que pocos buscan solo sale al escribirlo entero. Búsqueda binaria: unas 5 consultas.
+      if (r.aparece) {
+        let a = Math.min(3, f.length), b = f.length;
+        while (a < b) { const m = Math.floor((a + b) / 2); if (enLista(await sugiere(f.slice(0, m)))) b = m; else a = m + 1; }
+        r.letras = b;
+        r.se_busca = Math.round(100 - 70 * (f.length > 3 ? (b - 3) / (f.length - 3) : 0));   // con 3 letras ≈ 100; solo entera ≈ 30
+      } else r.se_busca = 0;
     } catch { r.sugerencias = null; }
     try {   // la demanda en Shorts: los más vistos de 90 días
       const s = await llama("search", { part: "id", type: "video", q: f, videoDuration: "short", order: "viewCount", maxResults: "25", relevanceLanguage: idioma, publishedAfter: new Date(Date.now() - 90 * 864e5).toISOString() });
@@ -621,9 +645,11 @@ async function cuantoSeBusca(req, env, cors) {
         r.vistas_mediana = Math.round(mediana(top)); r.vistas_top = top[0] || 0; r.shorts_100k = lista.filter(x => x.vistas >= 100000).length; r.videos = lista.slice(0, 3);
       } else { r.vistas_mediana = 0; r.vistas_top = 0; r.shorts_100k = 0; }
     } catch (e) { r.error = e.message; }
-    // El puntaje (0 a 100, estimado): la demanda en Shorts manda; que YouTube la sugiera suma un poco
-    const dem = r.vistas_mediana ? Math.max(0, Math.min(85, (Math.log10(r.vistas_mediana) - 3) * 22)) : 0;   // 10 mil ≈ 22, 100 mil ≈ 44, 1 millón ≈ 66, 10 millones ≈ 85
-    r.puntaje = Math.round(Math.min(100, dem + (r.aparece ? 10 : 0) + Math.min(5, (r.sugerencias || []).length / 2)));
+    // Dos puntajes de 0 a 100 (estimados) y el total, mitad y mitad:
+    //  - se_busca: qué tanto lo escribe la gente en el buscador (arriba)
+    //  - demanda: cuántas vistas sacan los Shorts de ese tema (10 mil ≈ 26, 100 mil ≈ 52, 1 millón ≈ 78, 10 millones = 100)
+    r.demanda = r.vistas_mediana ? Math.round(Math.max(0, Math.min(100, (Math.log10(r.vistas_mediana) - 3) * 26))) : 0;
+    r.puntaje = r.se_busca == null ? r.demanda : Math.round((r.se_busca + r.demanda) / 2);
     out.push(r);
   }
   return json({ idioma, resultados: out }, 200, cors);
@@ -739,6 +765,16 @@ function evaluaHc(h, id, edadH, vistas) {
   return { estado: "pendiente", falta: "comparables", hay: mejorN, min: HC_MIN, motivo: "Hay " + mejorN + " de " + HC_MIN + " videos de este canal medidos a la misma edad. Se va llenando cada vez que se mide el canal." };
 }
 async function historiaCanales(req, env, cors) {   // POST de rivales.js: { t, canales: [{ id, v: [[id, publicado ms, vistas]] }] }
+  // GET: todo el historial (lo usa aciertos.js para probar la regla de «a la misma edad» en los videos de los rivales)
+  if (req.method === "GET") {
+    const canales = []; let cursor;
+    do {
+      const p = await env.COLA.list({ prefix: "hc:", limit: 1000, cursor });
+      for (const k of p.keys) { const h = await env.COLA.get(k.name, "json"); if (h) canales.push({ id: k.name.slice(3), v: h.v || {} }); }
+      cursor = p.list_complete ? null : p.cursor;
+    } while (cursor);
+    return json({ canales }, 200, cors);
+  }
   const b = await leeJSON(req);
   if (!b || !Array.isArray(b.canales)) return json({ error: "Solicitud inválida." }, 400, cors);
   const t = Date.now(); let n = 0;
@@ -1041,9 +1077,10 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/cambios-video", "/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
+    if (["/titulos-calificados", "/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/cambios-video" && ["GET", "POST"].includes(req.method)) return cambiosVideo(req, env, cors);
+      if (ruta === "/titulos-calificados" && req.method === "GET") return titulosCalificados(env, cors);
       if (ruta === "/resultados-canal" && req.method === "GET") return resultadosCanal(req, env, cors);
       if (ruta === "/ideas-publico" && req.method === "POST") return guardaIdeaPublico(req, env, cors);
       if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
@@ -1063,7 +1100,7 @@ export default {
       if (ruta === "/califica-miniatura" && req.method === "POST") return calificaMiniatura(req, env, cors);
       if (ruta === "/miniatura-publicada" && req.method === "POST") return miniaturaPublicada(req, env, cors);
       if (ruta === "/plugin/video" && req.method === "POST") return pluginVideo(req, env, cors);
-      if (ruta === "/historia-canales" && req.method === "POST") return historiaCanales(req, env, cors);
+      if (ruta === "/historia-canales" && ["GET", "POST"].includes(req.method)) return historiaCanales(req, env, cors);
       if (ruta === "/redactar" && req.method === "POST") return redactar(req, env, cors);
       if (ruta === "/banco") return bancoTemas(req, env, cors);
       if (ruta === "/ejemplos") return ejemplos(req, env, cors);

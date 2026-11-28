@@ -1,0 +1,9 @@
+# Cuentas de Instagram del nicho (de empresa o de creador; las personales no se pueden leer). Las mide nicho_instagram.js cada 6 horas.
+# Una por línea: el usuario y, después de #, una nota. Las que diga «encontrada sola» las agregó el programa (mismo nombre que su canal de YouTube).
+construyelowey         # Construyelo Wey (el mismo de YouTube); 152 mil seguidores
+8bitengineering        # encontrada sola: «8BitEngineering» en YouTube · 250798 seguidores
+desarmadoyoutube       # encontrada sola: «Desarmado» en YouTube · 56698 seguidores
+fisicaimposible        # encontrada sola: «Física Imposible » en YouTube · 10636 seguidores
+ingenieriadetrasdelmaterial # encontrada sola: «Ingenieria detras del Material» en YouTube · 162686 seguidores
+soyprototipocero       # encontrada sola: «Soy Prototipo Cero» en YouTube · 18536 seguidores
+conrazon_es            # encontrada sola: «Con Razón » en YouTube · 28320 seguidores

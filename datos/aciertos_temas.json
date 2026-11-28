@@ -1,0 +1,326 @@
+{
+ "revisiones": [],
+ "proxima": "2026-12-12",
+ "hacia_atras": [
+  {
+   "dias": 14,
+   "desde": "2026-11-14",
+   "nicho_antes": 203,
+   "temas_con_shorts": 14,
+   "temas_dentro": 13,
+   "temas_con_3": 2,
+   "temas_con_3_dentro": 2,
+   "pego_mas": 1,
+   "pego_menos": 0,
+   "shorts": 25,
+   "dijo": 21,
+   "paso": 40,
+   "temas": [
+    {
+     "tema": "La escalera eléctrica",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 4,
+     "pegaron": 2,
+     "tasa": 50,
+     "esperado": {
+      "de": 0,
+      "a": 2
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "El iPhone",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 4,
+     "pegaron": 1,
+     "tasa": 25,
+     "esperado": {
+      "de": 0,
+      "a": 2
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La serie de luces de Navidad",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 2,
+     "pegaron": 2,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": false,
+     "lado": "mas",
+     "antes": 0
+    },
+    {
+     "tema": "El cajero automático",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 2,
+     "pegaron": 1,
+     "tasa": 50,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La lavadora",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 2,
+     "pegaron": 1,
+     "tasa": 50,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La caja fuerte",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 2,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La tostadora",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 2,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La olla exprés",
+     "p": 33,
+     "p10": 12,
+     "p90": 56,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 1
+    },
+    {
+     "tema": "El gato hidráulico",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La pistola de impacto",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La alarma de la ropa",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "El semáforo",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La sierra para quitar el yeso",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "El hervidor de agua",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    }
+   ]
+  },
+  {
+   "dias": 28,
+   "desde": "2026-10-31",
+   "nicho_antes": 73,
+   "temas_con_shorts": 4,
+   "temas_dentro": 4,
+   "temas_con_3": 0,
+   "temas_con_3_dentro": 0,
+   "pego_mas": 0,
+   "pego_menos": 0,
+   "shorts": 4,
+   "dijo": 25,
+   "paso": 50,
+   "temas": [
+    {
+     "tema": "El ancla de un barco",
+     "p": 25,
+     "p10": 6,
+     "p90": 49,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La bomba de hidrógeno",
+     "p": 25,
+     "p10": 6,
+     "p90": 49,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "El torniquete del metro",
+     "p": 25,
+     "p10": 6,
+     "p90": 49,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "La caja de autocobro",
+     "p": 25,
+     "p10": 6,
+     "p90": 49,
+     "shorts": 1,
+     "pegaron": 0,
+     "tasa": 0,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    }
+   ]
+  }
+ ]
+}

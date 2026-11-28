@@ -241,6 +241,18 @@ try {
     }).sort((a, b) => (b.s7 ?? -1) - (a.s7 ?? -1) || (b.subs || 0) - (a.subs || 0)) };
   } catch { /* todavía no hay historia */ }
 } catch { /* todavía no hay rivales.json: la sección lo dice */ }
+// Los canales que encontró solo el radar (descubre_canales.js), con por qué entraron
+if (rivales) {
+  rivales.descubiertos = [];
+  for (const [f, idioma] of [['canales-descubiertos.txt', 'es'], ['canales-descubiertos-ingles.txt', 'en']]) {
+    try { for (const l of fs.readFileSync(path.join(AQUI, 'rivales', f), 'utf8').split(/\r?\n/)) {
+      const m = l.match(/^\s*(UC[\w-]{22})\s*#\s*([^(]*)\((\d{4}-\d{2}-\d{2}) · ([^)]*)\)/); if (m) rivales.descubiertos.push({ id: m[1], nombre: m[2].trim(), idioma, desde: m[3], por_que: m[4].trim() });
+    } } catch { /* todavía no hay */ }
+  }
+}
+// Instagram del nicho (nicho_instagram.js): los reels de otras cuentas y cuáles le ganaron a lo normal de su cuenta
+let nichoInstagram = null;
+try { const j = JSON.parse(fs.readFileSync(path.join(DATOS, 'nicho_instagram.json'), 'utf8')); nichoInstagram = { leido: j.leido, cuentas: j.cuentas, reels: j.reels.slice(0, 40), errores: j.errores || [] }; } catch {}
 
 // ───────── YouTube por dentro (youtube_privado.js, cada 3 horas) y el radar en todo YouTube (radar_global.js, cada 4) ─────────
 let ytPrivado = null, radarGlobal = null;
@@ -360,6 +372,55 @@ for (const v of videos) {
   const yo = o => ({ edadH: o.edad_h, vistas: totalDe(o), enEdad: e => enEdadTotal(o, e) });
   v.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v).map(yo) });
 }
+// ───────── ¿Qué tan seguido acierta? (la sección «Aciertos») ─────────
+// 1. Las primeras horas: si a las 3 o 6 horas un video iba arriba de lo normal (a esa edad), ¿terminó arriba a los 3 días?
+//    Y si a las 24 horas o a los 3 días iba arriba, ¿terminó arriba a los 7 días? Cada red por separado, solo con 3 o más
+//    videos para comparar en las dos edades. Nunca vistas acumuladas.
+// 2. Los títulos: los que calificaste antes de publicarlos (aciertos.js los baja de Ultron) contra cómo le fue a ese video en
+//    YouTube a la misma edad. «Acertó» si 5 o 6 puntos terminó arriba de lo normal, o 4 o menos terminó abajo.
+// 3. Los temas: las fotos de probabilidades que revisa aciertos.js a los 14 días, y su prueba hacia atrás.
+const aciertos = (() => {
+  const PARES = [[3, 72], [6, 72], [24, 168], [72, 168]];
+  const vecesA = (r, v, e) => { const mio = (v.redes[r].edades || {})[e]; if (mio == null) return null;
+    const otros = videos.filter(o => o !== v && o.redes[r] && (o.redes[r].edades || {})[e] != null).map(o => o.redes[r].edades[e]);
+    const m = mediana(otros); return otros.length >= MIN_COMPARABLES && m ? mio / m : null; };
+  const primeras = PARES.map(([e, F]) => {
+    const casos = [];
+    for (const r of REDES) for (const v of videos) {
+      if (!v.redes[r]) continue;
+      const a = vecesA(r, v, e), b = vecesA(r, v, F); if (a == null || b == null) continue;
+      casos.push({ video: v.nombre, red: r, antes: r1(a), despues: r1(b), ok: (a >= 1) === (b >= 1) });
+    }
+    return { de: e, a: F, n: casos.length, aciertos: casos.filter(c => c.ok).length, casos: casos.slice(0, 30) };
+  });
+  // Títulos
+  let titulos = { n: 0, aciertos: 0, casos: [], calificados: 0 };
+  try {
+    const tc = JSON.parse(fs.readFileSync(path.join(DATOS, 'titulos_calificados.json'), 'utf8')).titulos || [];
+    const nt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/#\S+/g, ' ').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+    const palabras = s => new Set(nt(s).split(' ').filter(w => w.length > 2));
+    const parecido = (a, b) => { const A = palabras(a), B = palabras(b); const c = [...A].filter(w => B.has(w)).length; return A.size + B.size - c ? c / (A.size + B.size - c) : 0; };
+    const casos = [];
+    for (const v of videos) {
+      const x = v.redes.youtube; if (!x || !x.titulo || !x.publicado) continue;
+      const pub = Date.parse(x.publicado);
+      // La última calificación de ese título hecha antes de publicarlo (o en sus primeras 12 horas)
+      const suya = tc.filter(t => Date.parse(t.cuando) <= pub + 12 * 36e5 && (nt(t.titulo) === nt(x.titulo) || parecido(t.titulo, x.titulo) >= 0.75)).pop();
+      if (!suya) continue;
+      const ev = x.evaluacion && x.evaluacion.estado === 'evaluado' ? x.evaluacion : null;
+      casos.push({ video: v.nombre, titulo: suya.titulo, puntos: suya.puntos, de: suya.de, veces: ev ? ev.veces : null, edad: ev ? ev.etiqueta : null,
+        ok: ev ? ((suya.puntos >= 5) === (ev.veces >= 1)) : null });
+    }
+    const con = casos.filter(c => c.ok != null);
+    titulos = { n: con.length, aciertos: con.filter(c => c.ok).length, casos, calificados: tc.length };
+  } catch { /* todavía no hay títulos calificados */ }
+  let temas = null;
+  try { temas = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_temas.json'), 'utf8')); temas.revisiones = (temas.revisiones || []).slice(-6); } catch {}
+  let enRivales = null;
+  try { enRivales = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_rivales.json'), 'utf8')); } catch {}
+  return { primeras, titulos, temas, rivales: enRivales };
+})();
+
 // node tablero.js --evaluacion → solo enseña la calificación de cada video (no arma nada ni pide contraseña).
 // La usan la revisión diaria y «Ultron a fondo» para calificar con la misma regla que el tablero.
 if (process.argv.includes('--evaluacion')) {
@@ -414,7 +475,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, estadistica, preguntas_repetidas: preguntasRepetidas, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, estadistica, preguntas_repetidas: preguntasRepetidas, aciertos, nicho_instagram: nichoInstagram, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.
@@ -474,6 +535,17 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
       eventos.push({ clave: 'rival-' + x.id, titulo: 'Un rival sacó un tema de tu banco',
         cuerpo: x.canal + ' subió «' + x.titulo.replace(/\s*#\S+/g, '').trim().slice(0, 70) + '» (tema ' + x.tema + (temas[x.tema] ? ': ' + temas[x.tema] : '') + ').', url: './#rivales' });
   } catch { /* sin rivales.json todavía */ }
+  // Un viral en el nicho: un Short de un canal que vigilas (o que encontró el radar) con 20 veces o más lo normal de su canal
+  // en sus primeras 48 horas, o un reel de una cuenta del nicho en Instagram con 20 veces o más en sus primeras 72 horas
+  try {
+    const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8'));
+    for (const x of (rv.recientes || []).filter(x => (x.outlier || 0) >= 20 && ahoraMs - Date.parse(x.publicado) < 48 * 36e5).sort((a, b) => b.outlier - a.outlier).slice(0, 2))
+      eventos.push({ clave: 'viral-' + x.id, titulo: 'Un viral en el nicho', cuerpo: x.canal + ' sacó ' + n(x.outlier) + ' veces lo normal de su canal con «' + x.titulo.replace(/\s*#\S+/g, '').trim().slice(0, 70) + '».', url: './#rivales' });
+  } catch {}
+  try {
+    for (const x of (nichoInstagram ? nichoInstagram.reels : []).filter(x => (x.veces || 0) >= 20 && x.horas < 72).slice(0, 2))
+      eventos.push({ clave: 'viral-ig-' + x.id, titulo: 'Un viral del nicho en Instagram', cuerpo: '@' + x.cuenta + ' sacó ' + n(x.veces) + ' veces lo normal de su cuenta' + (x.texto ? ' con «' + x.texto.slice(0, 70) + '»' : '') + '.', url: './#rivales' });
+  } catch {}
   // Una red no se pudo medir en las dos últimas mediciones (una vez al día por cada falla)
   try {
     const filas = fs.readFileSync(path.join(DATOS, 'historial.csv'), 'utf8').trim().split('\n').slice(-2).map(l => Number(l.split(',').pop()) || 0);

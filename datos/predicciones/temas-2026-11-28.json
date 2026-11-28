@@ -1,0 +1,366 @@
+{
+ "fecha": "2026-11-28",
+ "calculado": "2026-11-28T18:07:58.365Z",
+ "nicho": {
+  "videos": 650,
+  "pegaron": 115,
+  "p": 18,
+  "canales": 29
+ },
+ "temas": [
+  {
+   "tema": "La olla exprés",
+   "palabras": [
+    "olla expres",
+    "olla de presion",
+    "pressure cooker"
+   ],
+   "p": 38,
+   "p10": 18,
+   "p90": 61,
+   "videos": 2,
+   "pegaron": 2
+  },
+  {
+   "tema": "La serie de luces de Navidad",
+   "palabras": [
+    "luces de navidad",
+    "serie de luces",
+    "christmas lights",
+    "serie de luces de navidad"
+   ],
+   "p": 38,
+   "p10": 18,
+   "p90": 61,
+   "videos": 2,
+   "pegaron": 2
+  },
+  {
+   "tema": "La escalera eléctrica",
+   "palabras": [
+    "escalera electrica",
+    "escalera mecanica",
+    "escalator"
+   ],
+   "p": 31,
+   "p10": 13,
+   "p90": 50,
+   "videos": 4,
+   "pegaron": 2
+  },
+  {
+   "tema": "El gato hidráulico",
+   "palabras": [
+    "gato hidraulico",
+    "hydraulic jack"
+   ],
+   "p": 30,
+   "p10": 10,
+   "p90": 52,
+   "videos": 1,
+   "pegaron": 1
+  },
+  {
+   "tema": "El ancla de un barco",
+   "palabras": [
+    "ancla",
+    "anchor",
+    "ancla de un barco"
+   ],
+   "p": 30,
+   "p10": 10,
+   "p90": 52,
+   "videos": 1,
+   "pegaron": 1
+  },
+  {
+   "tema": "La bomba de hidrógeno",
+   "palabras": [
+    "bomba de hidrogeno"
+   ],
+   "p": 30,
+   "p10": 10,
+   "p90": 52,
+   "videos": 1,
+   "pegaron": 1
+  },
+  {
+   "tema": "La pistola de impacto",
+   "palabras": [
+    "pistola de impacto"
+   ],
+   "p": 30,
+   "p10": 10,
+   "p90": 52,
+   "videos": 1,
+   "pegaron": 1
+  },
+  {
+   "tema": "El cajero automático",
+   "palabras": [
+    "cajero",
+    "cajero automatico"
+   ],
+   "p": 26,
+   "p10": 8,
+   "p90": 46,
+   "videos": 2,
+   "pegaron": 1
+  },
+  {
+   "tema": "La lavadora",
+   "palabras": [
+    "lavadora",
+    "washing machine"
+   ],
+   "p": 26,
+   "p10": 8,
+   "p90": 46,
+   "videos": 2,
+   "pegaron": 1
+  },
+  {
+   "tema": "El iPhone",
+   "palabras": [
+    "iphone"
+   ],
+   "p": 21,
+   "p10": 6,
+   "p90": 38,
+   "videos": 4,
+   "pegaron": 1
+  },
+  {
+   "tema": "La revolvedora de cemento",
+   "palabras": [
+    "revolvedora",
+    "mezcladora de cemento",
+    "camion de cemento",
+    "cement mixer",
+    "concrete mixer",
+    "revolvedora de cemento"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El flexómetro",
+   "palabras": [
+    "flexometro",
+    "cinta metrica",
+    "tape measure"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "La palanca de un carro automático",
+   "palabras": [
+    "transmision automatica",
+    "palanca de cambios",
+    "automatic transmission",
+    "palanca de un carro automatico"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El candado de combinación",
+   "palabras": [
+    "candado de combinacion",
+    "combination lock"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El futbolito de monedas",
+   "palabras": [
+    "futbolito",
+    "foosball",
+    "futbolito de monedas"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "La barrera del tren",
+   "palabras": [
+    "barrera del tren",
+    "paso a nivel",
+    "railroad crossing"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El sacapuntas",
+   "palabras": [
+    "sacapuntas",
+    "pencil sharpener"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El encendedor",
+   "palabras": [
+    "encendedor"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El Air Force One",
+   "palabras": [
+    "air force one"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "El camión de la basura",
+   "palabras": [
+    "camion de la basura"
+   ],
+   "p": 18,
+   "p10": 3,
+   "p90": 39,
+   "videos": 0,
+   "pegaron": 0
+  },
+  {
+   "tema": "La alarma de la ropa",
+   "palabras": [
+    "alarma de la ropa",
+    "etiqueta antirrobo",
+    "antirrobo",
+    "security tag",
+    "clothing alarm"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "El torniquete del metro",
+   "palabras": [
+    "torniquete",
+    "turnstile",
+    "torniquete del metro"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "La caja de autocobro",
+   "palabras": [
+    "autocobro",
+    "self checkout",
+    "self-checkout",
+    "caja de autocobro"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "El semáforo",
+   "palabras": [
+    "semaforo",
+    "traffic light"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "La sierra para quitar el yeso",
+   "palabras": [
+    "sierra de yeso",
+    "quitar el yeso",
+    "cast saw",
+    "sierra para quitar el yeso"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "El hervidor de agua",
+   "palabras": [
+    "hervidor",
+    "tetera electrica",
+    "electric kettle",
+    "hervidor de agua"
+   ],
+   "p": 15,
+   "p10": 2,
+   "p90": 33,
+   "videos": 1,
+   "pegaron": 0
+  },
+  {
+   "tema": "La caja fuerte",
+   "palabras": [
+    "caja fuerte",
+    "safe lock"
+   ],
+   "p": 13,
+   "p10": 2,
+   "p90": 29,
+   "videos": 2,
+   "pegaron": 0
+  },
+  {
+   "tema": "La tostadora",
+   "palabras": [
+    "tostadora",
+    "toaster"
+   ],
+   "p": 13,
+   "p10": 2,
+   "p90": 29,
+   "videos": 2,
+   "pegaron": 0
+  }
+ ]
+}

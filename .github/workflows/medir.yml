@@ -82,6 +82,18 @@ jobs:
         run: node radar_global.js
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      # Canales nuevos, solos: los que el radar vio con un Short muy por encima de lo normal de su canal (sin gastar la llave)
+      - name: Canales nuevos del radar
+        continue-on-error: true
+        run: node descubre_canales.js
+      # Instagram del nicho: los reels de otras cuentas (cada 6 horas) y, cada 7 días, la cuenta de Instagram de cada rival
+      - name: Instagram del nicho
+        continue-on-error: true
+        run: node nicho_instagram.js
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       # ── Sin Claude (desde el 28-nov-2026). Si algo falla, no detiene nada. ──
       # El banco de temas: pasa a rivales/banco.json lo que se tocó en el sitio (Escoger, Descartar, Agregar al banco).
       - name: Banco de temas (botones del sitio)
@@ -101,6 +113,13 @@ jobs:
       - name: Estadística
         continue-on-error: true
         run: node estadistica.js
+      # ¿Qué tan seguido acierta?: los títulos calificados, la regla probada en los rivales y la foto semanal de los temas
+      - name: Aciertos
+        continue-on-error: true
+        run: node aciertos.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       # Modo aprendiz: guarda para siempre las preguntas del chat con su calificación (ultron/aprendiz/) y los domingos prueba reglas nuevas.
       - name: Ultron aprendiz
         continue-on-error: true
@@ -120,7 +139,7 @@ jobs:
         run: |
           git config user.name "medicion-atomic"
           git config user.email "medicion-atomic@users.noreply.github.com"
-          git add datos ultron/dia.json ultron/aprendiz ideas rivales/banco.json
+          git add datos ultron/dia.json ultron/aprendiz ideas rivales
           git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase --autostash
           git push
