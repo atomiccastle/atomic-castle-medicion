@@ -293,9 +293,28 @@ try {
       return { ...c, red: v.red, video: nombreDe(v.red, v.id) || v.titulo || String(v.id), enlace: c.enlace || v.enlace || null, borrador: b && !c.contestado ? b.texto : null }; })) };
 } catch { /* todavía no hay comentarios.json */ }
 
-// ───────── Ultron del día (lo escribe Claude en la revisión diaria: ultron/dia.json) ─────────
+// Las recomendaciones mantienen su identidad aunque cambien las cifras que las acompañan.
+// Solo la huella de la tarea completada se guarda en el navegador.
+function idTareaHoy(texto) {
+  let accion = texto;
+  const tema = texto.match(/^Siguiente video: #(\d+)\b/);
+  const rival = texto.match(/^Ojo: (.+») \(.*?\) y es tu tema #(\d+)\b/);
+  const meta = texto.match(/^Te faltan .+? suscriptores para los ([\d.,\s]+) de YouTube/);
+  if (tema) accion = 'tema:' + tema[1];
+  else if (rival) accion = 'rival:' + rival[1] + ':' + rival[2];
+  else if (meta) accion = 'meta-youtube:' + meta[1];
+  return crypto.createHash('sha256').update(accion).digest('hex');
+}
 let ultron = null;
-try { ultron = JSON.parse(fs.readFileSync(path.join(AQUI, 'ultron', 'dia.json'), 'utf8')); delete ultron._nota; } catch { /* todavía no hay Ultron */ }
+try {
+  ultron = JSON.parse(fs.readFileSync(path.join(AQUI, 'ultron', 'dia.json'), 'utf8'));
+  delete ultron._nota;
+  ultron.hoy_ids = (ultron.hoy || []).map(idTareaHoy);
+  // La versión anterior guardaba posiciones por fecha. Conserva el orden de su última lista.
+  if (ultron.casillas_anteriores === undefined) {
+    ultron.casillas_anteriores = { dia: String(ultron.fecha).slice(0, 10), ids: ultron.hoy_ids };
+  }
+} catch { /* todavía no hay Ultron */ }
 
 // ───────── mejor hora: a qué hora del día (hora de San Diego) suben más las vistas de cada red ─────────
 // De las mediciones de la nube: lo que subió entre dos mediciones seguidas (a lo más 2 horas de distancia), por hora, en la hora de en medio.
@@ -481,7 +500,8 @@ const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.
 if (process.argv.includes('--datos-json')) {
   const { chat: _c, serie: _s, ...sinLlave } = datos;
-  process.stdout.write(JSON.stringify(sinLlave)); process.exit(0);
+  process.stdout.write(JSON.stringify(sinLlave));
+  return; // Node termina cuando la tubería ya recibió el JSON completo.
 }
 
 // ───────── cifrar y escribir ─────────

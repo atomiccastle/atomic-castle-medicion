@@ -594,7 +594,6 @@
   .u-tareas label { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); cursor: pointer;
     font: 600 15px/1.5 var(--lectura); color: var(--texto); }
   .u-tareas input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--led-verde); cursor: pointer; }
-  .u-tareas li.hecha label { color: var(--texto3); text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .3); background: #1E1F22; }
   /* Va bien / Va mal: el título se ve; el detalle se abre al tocar */
   .u-marca { width: 18px; height: 18px; }
   .u-marca.bien { color: var(--led-verde); }
@@ -2810,6 +2809,61 @@ function botonResponder(enlace, red) {
   return a;
 }
 const enlaceComentario = (d, red, id) => { const c = d.comentarios && d.comentarios.lista.find(x => x.red === red && String(x.id) === String(id)); return c ? c.enlace : null; };
+const PREFIJO_TAREA_HOY = "ams-tarea-hecha-";
+const tareasHechasSesion = new Set();
+function completaTareaHoy(id) {
+  tareasHechasSesion.add(id);
+  try { localStorage.setItem(PREFIJO_TAREA_HOY + id, "1"); } catch {}
+}
+function tareaHoyHecha(id) {
+  if (tareasHechasSesion.has(id)) return true;
+  try { return localStorage.getItem(PREFIJO_TAREA_HOY + id) === "1"; } catch { return false; }
+}
+function importaCasillasHoy(antes) {
+  if (!antes || !Array.isArray(antes.ids)) return;
+  const llave = "ams-hoy-" + antes.dia;
+  try {
+    const indices = JSON.parse(localStorage.getItem(llave));
+    if (!Array.isArray(indices)) return;
+    for (const i of indices) {
+      if (Number.isInteger(i) && antes.ids[i]) {
+        localStorage.setItem(PREFIJO_TAREA_HOY + antes.ids[i], "1");
+      }
+    }
+    localStorage.removeItem(llave);
+  } catch {}
+}
+function pendientesHoy(j) {
+  return j.hoy.map((texto, i) => ({
+    texto, id: j.hoy_ids?.[i] || String(j.fecha) + "-" + i
+  })).filter(t => !tareaHoyHecha(t.id));
+}
+function pintaTareasHoy(j, foco) {
+  const avance = $("u-tareas-avance"), adelanto = $("u-hoy-inicio");
+  if (!avance || !adelanto) return;
+  const pendientes = pendientesHoy(j), total = pendientes.length;
+  avance.textContent = total === 1 ? "1 pendiente" : total + " pendientes";
+  adelanto.hidden = !total;
+  adelanto.replaceChildren();
+  if (total) adelanto.append(el("b", null, "Para hoy: "), document.createTextNode(pendientes[0].texto));
+  const lista = el("ul", "u-tareas");
+  for (const [i, tarea] of pendientes.entries()) {
+    const fila = el("li"), etiqueta = el("label"), casilla = el("input");
+    casilla.type = "checkbox";
+    casilla.addEventListener("change", () => {
+      if (!casilla.checked) return;
+      completaTareaHoy(tarea.id);
+      pintaTareasHoy(j, i);
+    });
+    etiqueta.append(casilla, el("span", null, tarea.texto)); fila.append(etiqueta); lista.append(fila);
+  }
+  const contenido = $("u-lista-hoy");
+  contenido.replaceChildren(total ? lista : el("p", "nota", "Todo al día. No quedan tareas pendientes."));
+  if (foco !== undefined) (lista.querySelectorAll("input")[Math.min(foco, total - 1)] || avance).focus();
+}
+addEventListener("storage", e => {
+  if (e.key?.startsWith(PREFIJO_TAREA_HOY) && window.DATOS?.ultron?.hoy) pintaTareasHoy(window.DATOS.ultron);
+});
 function dibujaUltron(d) {
   const j = d.ultron, ini = $("ultron-inicio"), f = $("vista-ultron");
   // La tarjeta de Inicio
@@ -2817,7 +2871,7 @@ function dibujaUltron(d) {
   if (j) {
     const cab = el("div", "j-cab"); cab.append(ojosUltron(30), el("b", null, "Ultron"), el("small", null, "análisis del " + hora(j.fecha)));
     ini.append(cab, el("p", null, j.resumen || ""));
-    if ((j.hoy || []).length) { const p = el("div", "j-hoy"); p.append(el("b", null, "Para hoy: "), document.createTextNode(j.hoy[0])); ini.append(p); }
+    const adelanto = el("div", "j-hoy"); adelanto.id = "u-hoy-inicio"; adelanto.hidden = true; ini.append(adelanto);
     ini.append(el("span", "j-ver", "Ver todo lo que dice Ultron"));
   }
 
@@ -2853,25 +2907,16 @@ function dibujaUltron(d) {
   if (!j) H.append(el("p", "nota", "El análisis sale cada día a las 10:00."));
   else {
     const res = el("div", "u-resumen"); res.append(el("p", null, j.resumen || "")); H.append(res);
-    if ((j.hoy || []).length) {
-      const llave = "ams-hoy-" + String(j.fecha).slice(0, 10);
-      let hechos = []; try { hechos = JSON.parse(localStorage.getItem(llave) || "[]"); } catch {}
-      const s = el("section", "u-bloque"), titulo = el("h3");
-      const cuenta = () => hechos.length + " de " + j.hoy.length;
-      const avance = el("span", "u-avance", cuenta());
-      titulo.append(document.createTextNode("Qué hacer hoy"), avance); s.append(titulo);
-      const ul = el("ul", "u-tareas");
-      j.hoy.forEach((t, i) => {
-        const li = el("li"), lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = hechos.includes(i);
-        cb.addEventListener("change", () => {
-          hechos = cb.checked ? [...new Set([...hechos, i])] : hechos.filter(x => x !== i);
-          try { localStorage.setItem(llave, JSON.stringify(hechos)); } catch {}
-          li.classList.toggle("hecha", cb.checked); avance.textContent = cuenta();
-        });
-        li.classList.toggle("hecha", cb.checked);
-        lab.append(cb, el("span", null, t)); li.append(lab); ul.append(li);
-      });
-      s.append(ul); H.append(s);
+    if (Array.isArray(j.hoy)) {
+      const s = el("section", "u-bloque"), titulo = el("h3"), avance = el("span", "u-avance");
+      avance.id = "u-tareas-avance"; avance.tabIndex = -1; avance.setAttribute("aria-live", "polite");
+      titulo.append(document.createTextNode("Qué hacer hoy"), avance);
+      const contenido = el("div"); contenido.id = "u-lista-hoy";
+      s.append(titulo, contenido); H.append(s);
+      importaCasillasHoy(j.casillas_anteriores || (!j.hoy_ids && {
+        dia: String(j.fecha).slice(0, 10), ids: j.hoy.map((_, i) => String(j.fecha) + "-" + i)
+      }));
+      pintaTareasHoy(j);
     }
     const lista = (titulo, items, clase, ico) => {
       if (!(items || []).length) return;
@@ -2954,6 +2999,11 @@ function contextoUltron(d, redes = REDES) {
   const L = [], n = v => v == null ? "sin dato" : Math.round(v).toLocaleString("es-MX");
   const porHora = h => h && h.horas > 0 ? n(h.cambio / h.horas) + "/h" : "sin dato";
   L.push("Medición: " + hora(d.leido) + " (hora de San Diego). Ahora: " + hora(new Date().toISOString()) + ".");
+  if (Array.isArray(d.ultron?.hoy)) {
+    const tareas = pendientesHoy(d.ultron);
+    L.push("Qué hacer hoy · pendientes en este navegador (" + tareas.length + "):",
+      ...tareas.map(t => "- " + t.texto));
+  }
   L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
   for (const r of redes) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
     L.push("- " + NOMBRE[r] + ": " + n(x.vistas) + " vistas · " + n(x.seguidores) + (r === "youtube" ? " suscriptores" : " seguidores") + " · vistas " + porHora(x.hora) + " · seguidores " + porHora(x.seg_hora)); }
@@ -3041,7 +3091,8 @@ function contextoPregunta(d, pregunta, historial = []) {
   const listaVideos = nombrados.length ? nombrados : videos ? d.videos.filter(v => seleccion.some(r => v.redes[r])) : [];
   const datos = { ...d, videos: listaVideos, metas: metas && d.metas, diario: diario && d.diario,
     despegues: videos ? (d.despegues || []).filter(x => seleccion.includes(x.red)) : [],
-    rivales: rivales && d.rivales, ideas: ideas && d.ideas, ultron: null,
+    rivales: rivales && d.rivales, ideas: ideas && d.ideas,
+    ultron: /\b(tareas?|pendientes?|casillas?|que hacer hoy|que hago hoy)\b/.test(q) ? d.ultron : null,
     comentarios: comentarios && { lista: (d.comentarios?.lista || []).filter(c => seleccion.includes(c.red)) } };
   const partes = [contextoUltron(datos, seleccion)];
   for (const v of nombrados) for (const r of seleccion) {

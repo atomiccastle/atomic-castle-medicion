@@ -110,3 +110,51 @@ test('la ficha genera una propuesta y conserva la edición hasta aceptarla', asy
   assert.equal(consultas,1);
   assert.equal(panel.children.find(x=>x.tag==='label').children[0].value,'Nueva pregunta');
 });
+
+test('marcar una tarea la quita de Hoy e Inicio, incluso al reordenar o recargar', () => {
+  class Nodo {
+    constructor(tag, _, texto) { this.tag = tag; this.textContent = texto; this.children = []; }
+    append(...hijos) { this.children.push(...hijos); }
+    replaceChildren(...hijos) { this.children = hijos; }
+    addEventListener(tipo, fn) { this[tipo] = fn; }
+    focus() { this.conFoco = true; }
+    querySelectorAll(tag) {
+      return this.children.flatMap(h => h instanceof Nodo ? [...(h.tag === tag ? [h] : []), ...h.querySelectorAll(tag)] : []);
+    }
+  }
+  const memoria = new Map([['ams-hoy-2026-11-28', '[2]']]);
+  const j = { fecha:'2026-11-29', hoy:['A','B','C'], hoy_ids:['a','b','c'] };
+  const inicia = () => {
+    const nodos = Object.fromEntries(['u-tareas-avance','u-hoy-inicio','u-lista-hoy'].map(id => [id,new Nodo('div')]));
+    const contexto = vm.createContext({
+      el:(...a) => new Nodo(...a), $:id => nodos[id], document:{ createTextNode:s => s },
+      localStorage:{ getItem:k => memoria.get(k) ?? null, setItem:(k,v) => memoria.set(k,v), removeItem:k => memoria.delete(k) }
+    });
+    vm.runInContext(script.slice(script.indexOf('const PREFIJO_TAREA_HOY'), script.indexOf('addEventListener("storage", e =>',script.indexOf('const PREFIJO_TAREA_HOY'))), contexto);
+    contexto.importaCasillasHoy({ dia:'2026-11-28', ids:['nuevo','a','b'] });
+    contexto.pintaTareasHoy(j);
+    return { lista:nodos['u-lista-hoy'], avance:nodos['u-tareas-avance'], inicio:nodos['u-hoy-inicio'] };
+  };
+  const t = inicia(), casillas = () => t.lista.querySelectorAll('input');
+  assert.equal(casillas().length,2); assert.equal(t.inicio.children.at(-1),'A');
+  const cb = casillas()[0]; cb.checked = true; cb.change();
+  assert.equal(casillas().length,1); assert.equal(t.inicio.children.at(-1),'C');
+  assert.equal(t.avance.textContent,'1 pendiente'); assert.ok(casillas()[0].conFoco);
+  j.hoy = ['C','A','B']; j.hoy_ids = ['c','a','b'];
+  const recarga = inicia();
+  assert.equal(recarga.inicio.children.at(-1),'C');
+  const ultimo = recarga.lista.querySelectorAll('input')[0]; ultimo.checked = true; ultimo.change();
+  assert.equal(recarga.inicio.hidden,true); assert.equal(recarga.avance.textContent,'0 pendientes');
+  assert.equal(recarga.lista.querySelectorAll('input').length,0);
+});
+
+test('el generador recibe el JSON completo por tubería y conserva las marcas de la edición anterior', () => {
+  const salida = execFileSync(process.execPath,[path.join(raiz,'ultron_dia.js'),'--probar'], {
+    cwd:raiz, maxBuffer:8*1024*1024, env:{ ...process.env, ULTRON_URL:' ', ULTRON_SITIO_TOKEN:' ' }
+  });
+  const dia = JSON.parse(salida);
+  assert.ok(Array.isArray(dia.hoy));
+  const anterior = JSON.parse(fs.readFileSync(path.join(raiz,'ultron/dia.json'),'utf8'));
+  if (anterior.casillas_anteriores !== undefined) assert.deepEqual(dia.casillas_anteriores, anterior.casillas_anteriores);
+  else assert.equal(dia.casillas_anteriores.ids.length, anterior.hoy.length);
+});

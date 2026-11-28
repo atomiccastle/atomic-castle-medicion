@@ -129,7 +129,7 @@ const fijo = (B[0] ? B[0].titulo + '.' : 'Hoy no hay nada que destaque con datos
     } catch (e) { console.log('ultron del día: resumen fijo (' + e.message + ')'); }
   }
   const salida = { _nota: 'Lo escribe ultron_dia.js en GitHub una vez al día, con los números ya medidos (sin Claude). La IA de Cloudflare solo redacta el resumen. Los borradores de respuesta están en la sección Comentarios y NUNCA se publican solos.',
-    autor: 'ultron', fecha: new Date().toISOString(), con_datos_de: d.leido, resumen, resumen_ia: deIA, bien: B, mal: M, hoy: H, borradores: [] };
+    autor: 'ultron', fecha: new Date().toISOString(), con_datos_de: d.leido, resumen, resumen_ia: deIA, bien: B, mal: M, hoy: H, casillas_anteriores: d.ultron?.casillas_anteriores || null, borradores: [] };
   if (PROBAR) { console.log(JSON.stringify(salida, null, 1)); return; }
   fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
   fs.writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
