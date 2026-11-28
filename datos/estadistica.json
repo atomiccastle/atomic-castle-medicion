@@ -1,10 +1,10 @@
 {
- "calculado": "2026-11-28T11:38:30.863Z",
+ "calculado": "2026-11-28T12:07:54.470Z",
  "con_rivales_de": "2026-11-28T10:38:11.588Z",
  "metodo": "Beta-Binomial: «pegó» = 3× o más lo normal de su canal; solo Shorts de 3 días o más; el nicho pesa como 6 videos; rango del 80 %.",
  "nicho": {
-  "videos": 601,
-  "pegaron": 116,
+  "videos": 650,
+  "pegaron": 121,
   "p": 19,
   "canales": 29
  },
@@ -21,9 +21,9 @@
    ],
    "videos": 2,
    "pegaron": 2,
-   "p": 40,
-   "p10": 19,
-   "p90": 62,
+   "p": 39,
+   "p10": 18,
+   "p90": 61,
    "recientes_14d": 1,
    "canales_30d": 2,
    "seguro": "por probar",
@@ -57,9 +57,9 @@
    ],
    "videos": 2,
    "pegaron": 2,
-   "p": 40,
-   "p10": 19,
-   "p90": 62,
+   "p": 39,
+   "p10": 18,
+   "p90": 61,
    "recientes_14d": 2,
    "canales_30d": 1,
    "seguro": "por probar",
@@ -81,6 +81,48 @@
    ]
   },
   {
+   "n": 10,
+   "origen": "banco",
+   "estado": "propuesto",
+   "tema": "La escalera eléctrica",
+   "palabras": [
+    "escalera electrica",
+    "escalera mecanica",
+    "escalator"
+   ],
+   "videos": 4,
+   "pegaron": 2,
+   "p": 31,
+   "p10": 14,
+   "p90": 50,
+   "recientes_14d": 4,
+   "canales_30d": 3,
+   "seguro": "por probar",
+   "ejemplos": [
+    {
+     "canal": "Anatomía de las cosas",
+     "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
+     "veces": 20.6,
+     "vistas": 153954,
+     "id": "lv4_U42Y694"
+    },
+    {
+     "canal": "TerpyCurioso2023",
+     "titulo": "¿Por qué la escalera mecánica tiene dientes al final?",
+     "veces": 3.7,
+     "vistas": 35825,
+     "id": "zdb0kL8uP1A"
+    },
+    {
+     "canal": "One Hidden Part",
+     "titulo": "Why You Can't Tie Your Shoelace on a Moving Escalator",
+     "veces": 2.7,
+     "vistas": 26750,
+     "id": "ytZzacZqct0"
+    }
+   ]
+  },
+  {
    "n": 5,
    "origen": "banco",
    "estado": "propuesto",
@@ -91,9 +133,9 @@
    ],
    "videos": 1,
    "pegaron": 1,
-   "p": 31,
-   "p10": 11,
-   "p90": 54,
+   "p": 30,
+   "p10": 10,
+   "p90": 53,
    "recientes_14d": 1,
    "canales_30d": 1,
    "seguro": "por probar",
@@ -119,9 +161,9 @@
    ],
    "videos": 1,
    "pegaron": 1,
-   "p": 31,
-   "p10": 11,
-   "p90": 54,
+   "p": 30,
+   "p10": 10,
+   "p90": 53,
    "recientes_14d": 0,
    "canales_30d": 1,
    "seguro": "por probar",
@@ -144,10 +186,10 @@
    ],
    "videos": 1,
    "pegaron": 1,
-   "p": 31,
-   "p10": 11,
-   "p90": 54,
-   "recientes_14d": 1,
+   "p": 30,
+   "p10": 10,
+   "p90": 53,
+   "recientes_14d": 0,
    "canales_30d": 1,
    "seguro": "por probar",
    "ejemplos": [
@@ -169,9 +211,9 @@
    ],
    "videos": 1,
    "pegaron": 1,
-   "p": 31,
-   "p10": 11,
-   "p90": 54,
+   "p": 30,
+   "p10": 10,
+   "p90": 53,
    "recientes_14d": 1,
    "canales_30d": 1,
    "seguro": "por probar",
@@ -198,7 +240,7 @@
    "pegaron": 1,
    "p": 27,
    "p10": 9,
-   "p90": 48,
+   "p90": 47,
    "recientes_14d": 3,
    "canales_30d": 3,
    "seguro": "por probar",
@@ -239,7 +281,7 @@
    "pegaron": 1,
    "p": 27,
    "p10": 9,
-   "p90": 48,
+   "p90": 47,
    "recientes_14d": 2,
    "canales_30d": 2,
    "seguro": "por probar",
@@ -261,48 +303,6 @@
    ]
   },
   {
-   "n": 10,
-   "origen": "banco",
-   "estado": "propuesto",
-   "tema": "La escalera eléctrica",
-   "palabras": [
-    "escalera electrica",
-    "escalera mecanica",
-    "escalator"
-   ],
-   "videos": 3,
-   "pegaron": 1,
-   "p": 24,
-   "p10": 8,
-   "p90": 43,
-   "recientes_14d": 4,
-   "canales_30d": 3,
-   "seguro": "por probar",
-   "ejemplos": [
-    {
-     "canal": "Anatomía de las cosas",
-     "titulo": "¿Cómo funciona una escalera mecánica? ⚙️",
-     "veces": 20.6,
-     "vistas": 153954,
-     "id": "lv4_U42Y694"
-    },
-    {
-     "canal": "TerpyCurioso2023",
-     "titulo": "¿Por qué la escalera mecánica tiene dientes al final?",
-     "veces": 3.7,
-     "vistas": 35825,
-     "id": "zdb0kL8uP1A"
-    },
-    {
-     "canal": "One Hidden Part",
-     "titulo": "Why You Can't Tie Your Shoelace on a Moving Escalator",
-     "veces": 2.7,
-     "vistas": 26750,
-     "id": "ytZzacZqct0"
-    }
-   ]
-  },
-  {
    "n": null,
    "origen": "radar",
    "tema": "El iPhone",
@@ -311,9 +311,9 @@
    ],
    "videos": 4,
    "pegaron": 1,
-   "p": 22,
+   "p": 21,
    "p10": 7,
-   "p90": 39,
+   "p90": 38,
    "recientes_14d": 4,
    "canales_30d": 2,
    "seguro": "por probar",
@@ -342,36 +342,6 @@
    ]
   },
   {
-   "n": 2,
-   "origen": "banco",
-   "estado": "propuesto",
-   "tema": "La alarma de la ropa",
-   "palabras": [
-    "alarma de la ropa",
-    "etiqueta antirrobo",
-    "antirrobo",
-    "security tag",
-    "clothing alarm"
-   ],
-   "videos": 0,
-   "pegaron": 0,
-   "p": 19,
-   "p10": 3,
-   "p90": 41,
-   "recientes_14d": 1,
-   "canales_30d": 1,
-   "seguro": "por probar",
-   "ejemplos": [
-    {
-     "canal": "NORION",
-     "titulo": "Why You Can't Pull a Security Tag Off a Shirt",
-     "veces": 1.4,
-     "vistas": 29138,
-     "id": "IqLwlHTTsMc"
-    }
-   ]
-  },
-  {
    "n": 4,
    "origen": "banco",
    "estado": "propuesto",
@@ -388,7 +358,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -408,7 +378,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -429,7 +399,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -448,7 +418,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -468,7 +438,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -488,7 +458,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -507,7 +477,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -524,7 +494,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -541,7 +511,7 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
@@ -558,11 +528,41 @@
    "pegaron": 0,
    "p": 19,
    "p10": 3,
-   "p90": 41,
+   "p90": 40,
    "recientes_14d": 0,
    "canales_30d": 0,
    "seguro": "por probar",
    "ejemplos": []
+  },
+  {
+   "n": 2,
+   "origen": "banco",
+   "estado": "propuesto",
+   "tema": "La alarma de la ropa",
+   "palabras": [
+    "alarma de la ropa",
+    "etiqueta antirrobo",
+    "antirrobo",
+    "security tag",
+    "clothing alarm"
+   ],
+   "videos": 1,
+   "pegaron": 0,
+   "p": 16,
+   "p10": 2,
+   "p90": 35,
+   "recientes_14d": 1,
+   "canales_30d": 1,
+   "seguro": "por probar",
+   "ejemplos": [
+    {
+     "canal": "NORION",
+     "titulo": "Why You Can't Pull a Security Tag Off a Shirt",
+     "veces": 1.4,
+     "vistas": 29138,
+     "id": "IqLwlHTTsMc"
+    }
+   ]
   },
   {
    "n": 12,
@@ -576,8 +576,8 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 17,
-   "p10": 3,
+   "p": 16,
+   "p10": 2,
    "p90": 35,
    "recientes_14d": 0,
    "canales_30d": 1,
@@ -605,8 +605,8 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 17,
-   "p10": 3,
+   "p": 16,
+   "p10": 2,
    "p90": 35,
    "recientes_14d": 0,
    "canales_30d": 1,
@@ -632,8 +632,8 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 17,
-   "p10": 3,
+   "p": 16,
+   "p10": 2,
    "p90": 35,
    "recientes_14d": 1,
    "canales_30d": 1,
@@ -645,40 +645,6 @@
      "veces": 0.2,
      "vistas": 1493,
      "id": "Ke_p3OeuNZA"
-    }
-   ]
-  },
-  {
-   "n": 18,
-   "origen": "banco",
-   "estado": "propuesto",
-   "tema": "La caja fuerte",
-   "palabras": [
-    "caja fuerte",
-    "safe lock"
-   ],
-   "videos": 1,
-   "pegaron": 0,
-   "p": 17,
-   "p10": 3,
-   "p90": 35,
-   "recientes_14d": 2,
-   "canales_30d": 2,
-   "seguro": "por probar",
-   "ejemplos": [
-    {
-     "canal": "Stupy Doo",
-     "titulo": "Si este vidrio se rompe, tu caja fuerte ya no abre ni con la combinación",
-     "veces": 1,
-     "vistas": 564324,
-     "id": "cef3VDXNQ5w"
-    },
-    {
-     "canal": "TerpyCurioso2023",
-     "titulo": "¿Por qué es tan difícil abrir una caja fuerte?",
-     "veces": 1,
-     "vistas": 9357,
-     "id": "OPbo79wnW2Y"
     }
    ]
   },
@@ -695,8 +661,8 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 17,
-   "p10": 3,
+   "p": 16,
+   "p10": 2,
    "p90": 35,
    "recientes_14d": 1,
    "canales_30d": 1,
@@ -724,8 +690,8 @@
    ],
    "videos": 1,
    "pegaron": 0,
-   "p": 17,
-   "p10": 3,
+   "p": 16,
+   "p10": 2,
    "p90": 35,
    "recientes_14d": 1,
    "canales_30d": 1,
@@ -741,6 +707,40 @@
    ]
   },
   {
+   "n": 18,
+   "origen": "banco",
+   "estado": "propuesto",
+   "tema": "La caja fuerte",
+   "palabras": [
+    "caja fuerte",
+    "safe lock"
+   ],
+   "videos": 2,
+   "pegaron": 0,
+   "p": 14,
+   "p10": 2,
+   "p90": 30,
+   "recientes_14d": 2,
+   "canales_30d": 2,
+   "seguro": "por probar",
+   "ejemplos": [
+    {
+     "canal": "Stupy Doo",
+     "titulo": "Si este vidrio se rompe, tu caja fuerte ya no abre ni con la combinación",
+     "veces": 1,
+     "vistas": 564324,
+     "id": "cef3VDXNQ5w"
+    },
+    {
+     "canal": "TerpyCurioso2023",
+     "titulo": "¿Por qué es tan difícil abrir una caja fuerte?",
+     "veces": 1,
+     "vistas": 9357,
+     "id": "OPbo79wnW2Y"
+    }
+   ]
+  },
+  {
    "n": 23,
    "origen": "banco",
    "estado": "propuesto",
@@ -751,9 +751,9 @@
    ],
    "videos": 2,
    "pegaron": 0,
-   "p": 15,
+   "p": 14,
    "p10": 2,
-   "p90": 31,
+   "p90": 30,
    "recientes_14d": 3,
    "canales_30d": 3,
    "seguro": "por probar",
