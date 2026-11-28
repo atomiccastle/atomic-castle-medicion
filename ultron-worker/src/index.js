@@ -185,8 +185,20 @@ async function mandarAFondo(req, env, cors, ctx) {
   const id = "cola:" + ahora + ":" + crypto.randomUUID().slice(0, 8);
   const item = { id, pregunta, creada: ahora, estado: "lista", respuesta, respondida: ahora, autor: "Ultron" };
   await env.COLA.put(id, JSON.stringify(item), { expirationTtl: DIAS_COLA * 86400, metadata: { estado: "lista" } });
-  ctx.waitUntil(avisaATodos(env, { titulo: "Ultron terminó el análisis", cuerpo: pregunta.slice(0, 90), url: "./#ultron", clave: id }).catch(() => {}));
+  // El aviso al celular espera 15 s: si en ese tiempo la página confirma que ya enseñó la respuesta a la vista (/a-fondo/visto),
+  // no se manda (antes llegaba el aviso antes que la respuesta, aunque estuvieras mirando la página). Si no la viste, sí llega.
+  ctx.waitUntil((async () => {
+    await new Promise(r => setTimeout(r, 15000));
+    if (await env.COLA.get("visto:" + id)) return;
+    await avisaATodos(env, { titulo: "Ultron terminó el análisis", cuerpo: pregunta.slice(0, 90), url: "./#ultron", clave: id });
+  })().catch(() => {}));
   return json(item, 200, cors);
+}
+async function fondoVisto(req, env, cors) {
+  const b = await leeJSON(req) || {}, id = texto(b.id, 120);
+  if (!/^cola:[\w:.\-]+$/.test(id)) return json({ error: "Respuesta no válida." }, 400, cors);
+  await env.COLA.put("visto:" + id, "1", { expirationTtl: 86400 });
+  return json({ ok: true }, 200, cors);
 }
 
 async function pruebasCanal(req, env, cors) {
@@ -1085,7 +1097,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
+    if (["/a-fondo/visto", "/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/cambios-video" && ["GET", "POST"].includes(req.method)) return cambiosVideo(req, env, cors);
       if (ruta === "/titulos-calificados" && req.method === "GET") return titulosCalificados(env, cors);
@@ -1095,6 +1107,7 @@ export default {
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors, false, ctx);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors, ctx);
       if (ruta === "/a-fondo" && req.method === "GET") return verAFondo(env, cors);
+      if (ruta === "/a-fondo/visto" && req.method === "POST") return fondoVisto(req, env, cors);
       if (ruta === "/borradores" && req.method === "POST") return hacerBorradores(req, env, cors);
       if (ruta === "/publicar" && req.method === "POST") return publicar(req, env, cors);
       if (ruta === "/descartar" && req.method === "POST") return descartar(req, env, cors);

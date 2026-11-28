@@ -2865,7 +2865,11 @@ function formaAFondo(d) {
     // Pensar a fondo tarda de 15 a 60 segundos (a veces más): se enseña cuánto lleva, y se espera hasta 3 minutos
     const inicio = Date.now(), cuenta = () => { estado.textContent = "Analizando… " + Math.round((Date.now() - inicio) / 1000) + " s (suele tardar de 15 a 60 s)"; };
     cuenta(); const reloj = setInterval(cuenta, 1000);
-    const D = window.DATOS || d, muestra = r => { campo.value = ""; estado.textContent = "Respuesta lista: está abajo."; CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || []).filter(x => x.id !== r.id)]; pintaAFondo(); CHAT.aFondoNodo?.querySelector("details[open]")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const D = window.DATOS || d, muestra = r => {
+      campo.value = ""; estado.textContent = "Respuesta lista: está abajo."; CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || []).filter(x => x.id !== r.id)]; pintaAFondo(); CHAT.aFondoNodo?.querySelector("details[open]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Si la estás viendo, se le avisa a Ultron para que no mande el aviso al celular (llegaba antes que la respuesta)
+      if (document.visibilityState === "visible" && /^cola:/.test(r.id || "")) llamaUltron(D, "/a-fondo/visto", { id: r.id }).catch(() => {});
+    };
     try {
       const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) }, null, 180000);
       clearInterval(reloj); muestra(r);
