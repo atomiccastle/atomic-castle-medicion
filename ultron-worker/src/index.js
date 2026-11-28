@@ -550,6 +550,48 @@ async function miniaturaPublicada(req, env, cors) {
   } catch (e) { return json({ error: "No se pudo calificar: " + String(e && e.message || e).slice(0, 140) }, 502, cors); }
 }
 
+// ───────── Plugin de Chrome: los datos de un video de YouTube (como el panel de vidIQ). 400 al día. ─────────
+// Lo llama el plugin «Atomic Castle» desde su servicio de fondo (no desde la página de YouTube), con la llave del sitio.
+async function pluginVideo(req, env, cors) {
+  if (!env.YOUTUBE_API_KEY) return json({ error: "Falta la llave de YouTube en Cloudflare." }, 500, cors);
+  const b = await leeJSON(req) || {}, id = texto(b.id, 20);
+  if (!/^[\w-]{11}$/.test(id)) return json({ error: "Ese video no es válido." }, 400, cors);
+  const k = "plug:" + id, g = await env.COLA.get(k);
+  if (g) return json(JSON.parse(g), 200, cors);   // guardado 30 minutos para no gastar la llave si recargas
+  if (!(await cuenta(env, "plugin", 400))) return json({ error: "Ya se revisaron 400 videos hoy. Mañana se reinicia." }, 429, cors);
+  const llama = async (recurso, p) => { const r = await fetch("https://www.googleapis.com/youtube/v3/" + recurso + "?" + new URLSearchParams({ ...p, key: env.YOUTUBE_API_KEY }));
+    const j = await r.json(); if (!r.ok) throw new Error(((j.error || {}).message || "YouTube contestó " + r.status).slice(0, 160)); return j; };
+  const seg = d => { const m = String(d).match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+  const mediana = a => { const x = a.slice().sort((p, q) => p - q), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
+  try {
+    const v = ((await llama("videos", { part: "snippet,statistics,contentDetails", id })).items || [])[0];
+    if (!v) return json({ error: "YouTube no encontró ese video." }, 404, cors);
+    const st = v.statistics, horas = Math.max(1, (Date.now() - Date.parse(v.snippet.publishedAt)) / 36e5), vistas = +st.viewCount || 0;
+    const canalId = v.snippet.channelId, c = ((await llama("channels", { part: "statistics", id: canalId })).items || [])[0] || { statistics: {} };
+    // Lo normal del canal: la mediana de sus últimos 30 Shorts (o videos, si no tiene Shorts) de más de 3 días
+    let normal = null, nVideos = 0;
+    try {
+      let pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UUSH" + canalId.slice(2) }).catch(() => null);
+      if (!pl || !(pl.items || []).length) pl = await llama("playlistItems", { part: "contentDetails", maxResults: "30", playlistId: "UU" + canalId.slice(2) });
+      const ids = (pl.items || []).map(x => x.contentDetails.videoId).filter(x => x !== id);
+      if (ids.length) {
+        const vs = (await llama("videos", { part: "statistics,snippet", id: ids.join(",") })).items || [];
+        const maduros = vs.filter(x => Date.now() - Date.parse(x.snippet.publishedAt) > 3 * 864e5).map(x => +x.statistics.viewCount || 0);
+        nVideos = maduros.length; normal = mediana(maduros);
+      }
+    } catch { /* sin lista de videos: no hay «lo normal» */ }
+    const gusta = st.likeCount != null ? +st.likeCount : null, coment = st.commentCount != null ? +st.commentCount : null;
+    const res = { id, titulo: v.snippet.title, canal: v.snippet.channelTitle, canal_id: canalId, publicado: v.snippet.publishedAt, horas: Math.round(horas),
+      dur: seg(v.contentDetails.duration), vistas, por_hora: Math.round(vistas / horas), me_gusta: gusta, comentarios: coment,
+      interaccion_pct: vistas && (gusta != null || coment != null) ? Math.round(((gusta || 0) + (coment || 0)) / vistas * 1000) / 10 : null,
+      etiquetas: (v.snippet.tags || []).slice(0, 30), categoria: v.snippet.categoryId || null, idioma: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || null,
+      suscriptores: c.statistics.hiddenSubscriberCount ? null : (+c.statistics.subscriberCount || null), videos_canal: +c.statistics.videoCount || null,
+      normal: normal != null ? Math.round(normal) : null, normal_de: nVideos, veces: normal ? Math.round(vistas / normal * 10) / 10 : null, leido: new Date().toISOString() };
+    await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 1800 });
+    return json(res, 200, cors);
+  } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -557,7 +599,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/tiktok-texto"].includes(ruta)) {
+    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
@@ -574,6 +616,7 @@ export default {
       if (ruta === "/cuanto-se-busca" && req.method === "POST") return cuantoSeBusca(req, env, cors);
       if (ruta === "/califica-miniatura" && req.method === "POST") return calificaMiniatura(req, env, cors);
       if (ruta === "/miniatura-publicada" && req.method === "POST") return miniaturaPublicada(req, env, cors);
+      if (ruta === "/plugin/video" && req.method === "POST") return pluginVideo(req, env, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
