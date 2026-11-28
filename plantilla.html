@@ -1794,6 +1794,7 @@ function ruta() {
   if (vista === "comparar" && VISTA !== "comparar") dibujaComparar(DATOS);
   if (cambio && VISTA !== null) scrollTo({ top: 0 });
   VISTA = vista;
+  if (vista === "ultron") leeFondoVisible();
 }
 addEventListener("hashchange", ruta);
 
@@ -2142,21 +2143,25 @@ async function buscaEnYouTube(d, q, caja, boton) {
 // ───────── Calificar un título (las 6 preguntas del canal; Ultron juzga 4 y 2 son reglas fijas) ─────────
 let ULTIMO_TITULO = "";
 function dibujaTitulo(d) {
-  const f = $("vista-titulo"); f.replaceChildren();
+  const f = $("vista-titulo");
+  if (d.chat && f.querySelector("form")) return;
+  f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Calificar un título"));
   f.append(el("p", "bajada", "Escribe el título como lo vas a publicar. Se califica con las 6 preguntas del canal, contra los virales del nicho y tus últimos títulos. Hasta 30 al día."));
   if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
   const forma = el("form", "titulo-forma"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 160; ta.placeholder = "Por ejemplo: ¿Cómo sabe la máquina que tu moneda es de verdad?"; ta.value = ULTIMO_TITULO; ta.setAttribute("aria-label", "Título a calificar");
+  ta.addEventListener("input", () => { ULTIMO_TITULO = ta.value; });
   const bt = el("button", "boton-accion", "Calificar"); bt.type = "submit";
   forma.append(ta, bt);
   const res = el("div", "titulo-res"); res.setAttribute("aria-live", "polite");
   f.append(forma, res);
-  const virales = () => [...((d.rivales && d.rivales.virales) || []).map(x => x.titulo), ...((d.radar_global && d.radar_global.videos) || []).filter(x => x.idioma === "es").map(x => x.titulo)].map(sinHashtags).slice(0, 20);
-  const ultimos = () => d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 2).map(v => sinHashtags(v.redes.youtube.titulo));
+  const virales = d => [...((d.rivales && d.rivales.virales) || []).map(x => x.titulo), ...((d.radar_global && d.radar_global.videos) || []).filter(x => x.idioma === "es").map(x => x.titulo)].map(sinHashtags).slice(0, 20);
+  const ultimos = d => d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 2).map(v => sinHashtags(v.redes.youtube.titulo));
   async function califica(titulo) {
     ULTIMO_TITULO = titulo; bt.disabled = true; bt.textContent = "Calificando…"; res.replaceChildren(el("p", "nota", "Ultron está revisando el título…"));
     try {
-      const r = await llamaUltron(d, "/califica-titulo", { titulo, virales: virales(), ultimos: ultimos() });
+      const actual = window.DATOS || d;
+      const r = await llamaUltron(actual, "/califica-titulo", { titulo, virales: virales(actual), ultimos: ultimos(actual) });
       res.replaceChildren();
       const cab = el("div", "titulo-puntos"); cab.append(el("b", "num", r.puntos + " de " + r.de), medidorH(Math.round(r.puntos / r.de * 12), r.puntos + " de " + r.de + " puntos"));
       res.append(cab);
@@ -2892,15 +2897,32 @@ async function cargaAFondo() {
   catch { /* sin conexión: se queda la lista anterior */ }
   finally { cargandoFondo = false; }
   pintaAFondo();
-  // el globito de «A fondo» con las respuestas nuevas
-  const tab = $("u-tab-fondo"); if (tab) { const n = fondoNuevas(), viejo = tab.querySelector(".u-cuenta"); if (viejo) viejo.remove(); if (n) tab.append(el("span", "u-cuenta", String(n))); }
+  actualizaCuentaFondo();
+}
+function actualizaCuentaFondo() {
+  const tab = $("u-tab-fondo");
+  if (!tab) return;
+  const n = fondoNuevas(), contador = tab.querySelector(".u-cuenta");
+  if (!n) contador?.remove();
+  else if (contador) contador.textContent = String(n);
+  else tab.append(el("span", "u-cuenta", String(n)));
 }
 // Las preguntas a fondo: una tarjeta por pregunta, con su estado; la respuesta en letra cómoda.
 // La más nueva contestada viene abierta; las demás se abren al tocar. «Nueva» = contestada y todavía no la abres.
 const FONDO_VISTAS = "ams-fondo-vistas";
 const fondoVistas = () => { try { return new Set(JSON.parse(localStorage.getItem(FONDO_VISTAS) || "[]")); } catch { return new Set(); } };
 const marcaFondoVista = id => { try { const s = fondoVistas(); s.add(id); localStorage.setItem(FONDO_VISTAS, JSON.stringify([...s].slice(-200))); } catch {} };
-const NUEVAS_SESION = new Set();   // las que eran nuevas al abrir la página: conservan su etiqueta hasta recargar
+function leeFondoVisible() {
+  const panel = $("u-panel-fondo");
+  if (!panel || panel.closest("[hidden]") || document.visibilityState !== "visible" || location.hash !== "#ultron") return;
+  for (const tarjeta of panel.querySelectorAll("details.nueva[open]")) {
+    marcaFondoVista(tarjeta.idPregunta);
+    tarjeta.classList.remove("nueva");
+    tarjeta.querySelector(".f-nueva")?.remove();
+  }
+  actualizaCuentaFondo();
+}
+document.addEventListener("visibilitychange", leeFondoVisible);
 const fondoNuevas = () => { const v = fondoVistas(); return (CHAT.aFondo || []).filter(p => p.estado === "lista" && !v.has(p.id)).length; };
 // La tarea de Claude corre cada 4 horas a los :15 (0:15, 4:15, 8:15, 12:15, 16:15 y 20:15, hora de la compu: San Diego)
 function proximaVuelta() {
@@ -2918,7 +2940,7 @@ function pintaAFondo() {
   f.append(cab);
   const primeraLista = lista.find(p => p.estado === "lista");
   for (const p of lista) {
-    const lista_ = p.estado === "lista", nueva = lista_ && (!vistas.has(p.id) || NUEVAS_SESION.has(p.id));
+    const lista_ = p.estado === "lista", nueva = lista_ && !vistas.has(p.id);
     const tarjeta = el(lista_ ? "details" : "div", "f-item" + (lista_ ? " lista" : " cola") + (nueva ? " nueva" : ""));
     const arriba = el(lista_ ? "summary" : "div", "f-arriba");
     const estado = el("span", "f-estado"); estado.append(el("i"), document.createTextNode(lista_ ? "Contestada" : "En la cola"));
@@ -2934,13 +2956,15 @@ function pintaAFondo() {
       if (window.DATOS?.chat) cuerpo.append(seguimientoUltron(window.DATOS, { texto: p.respuesta }));
       const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta)); cuerpo.append(acc);
       tarjeta.append(cuerpo);
-      if (p === primeraLista) { tarjeta.open = true; if (nueva) { NUEVAS_SESION.add(p.id); marcaFondoVista(p.id); } }
-      tarjeta.addEventListener("toggle", () => { if (tarjeta.open) { marcaFondoVista(p.id); tarjeta.classList.remove("nueva"); const n = tarjeta.querySelector(".f-nueva"); if (n) n.remove(); } });
+      tarjeta.idPregunta = p.id;
+      tarjeta.open = p === primeraLista;
+      tarjeta.addEventListener("toggle", leeFondoVisible);
     } else {
       tarjeta.append(el("p", "f-espera", "Claude la contesta en su próxima vuelta, a las " + soloHora(proximaVuelta()) + " (con la compu prendida y la app de Claude abierta)."));
     }
     f.append(tarjeta);
   }
+  leeFondoVisible();
 }
 addEventListener("hashchange", () => { if (location.hash === "#ultron") cargaAFondo(); });
 
@@ -3314,11 +3338,18 @@ let FILTRO_COM = "preguntas";
 // Ultron escribe un borrador por comentario sin contestar (cada 2 horas, las preguntas primero). Lo revisas, lo cambias
 // si hace falta y con «Aprobar y publicar» (dos toques) el Worker lo publica en esa red. Los contestados desaparecen.
 const edicionesCom = new Map();
+const operacionesCom = new Map();
 const COM_ESTADO = { publicadas: new Set(), descartados: new Set(), cargado: false, cargando: false };
+async function consultaEstadoCom(d) {
+  const r = await llamaUltron(d, "/estado-comentarios");
+  if (!Array.isArray(r?.publicadas) || !Array.isArray(r.descartados)) throw new Error("Estado de comentarios no disponible.");
+  for (const clave of r.publicadas) COM_ESTADO.publicadas.add(clave);
+  for (const clave of r.descartados) COM_ESTADO.descartados.add(clave);
+}
 async function cargaEstadoCom(d) {
   if (!d.chat || COM_ESTADO.cargando) return;
   COM_ESTADO.cargando = true;
-  try { const r = await llamaUltron(d, "/estado-comentarios"); for (const x of r.publicadas || []) COM_ESTADO.publicadas.add(x); for (const x of r.descartados || []) COM_ESTADO.descartados.add(x); COM_ESTADO.cargado = true; }
+  try { await consultaEstadoCom(d); COM_ESTADO.cargado = true; }
   catch { /* sin conexión: se ven todos */ }
   finally { COM_ESTADO.cargando = false; }
 }
@@ -3358,27 +3389,78 @@ function tarjetaPorContestar(d, c) {
   acc.append(bPub); const abrir = botonResponder(c.enlace, c.red); if (abrir) { abrir.classList.remove("principal"); abrir.textContent = "Ver en " + NOMBRE[c.red]; acc.append(abrir); } acc.append(bDes);
   k.append(meta, com, caja, acc, estado);
 
+  k.id = "pendiente-" + clave;
   let armado = null;
-  bPub.addEventListener("click", async () => {
-    const texto = caja.value.trim();
-    if (!texto) { estado.textContent = "Escribe la respuesta primero."; caja.focus(); return; }
-    // Dos toques: el primero pide confirmar (para no publicar por error)
-    if (!armado) { bPub.textContent = "¿Publicar? Toca otra vez"; bPub.classList.add("confirmar"); armado = setTimeout(() => { armado = null; bPub.textContent = "Aprobar y publicar"; bPub.classList.remove("confirmar"); }, 5000); return; }
-    clearTimeout(armado); armado = null; bPub.classList.remove("confirmar");
-    bPub.disabled = bDes.disabled = caja.disabled = true; bPub.textContent = "Publicando…"; estado.textContent = "";
-    try {
-      await llamaUltron(window.DATOS || d, "/publicar", { red: c.red, comentario_id: c.id, texto });
-      COM_ESTADO.publicadas.add(clave); edicionesCom.delete(clave);
-      k.classList.add("hecho"); acc.replaceChildren(el("span", "pill fuerte", "Publicada en " + NOMBRE[c.red])); if (abrir) acc.append(abrir);
-    } catch (e) {
-      estado.textContent = e.message; bPub.disabled = bDes.disabled = caja.disabled = false; bPub.textContent = "Aprobar y publicar";
+  function pintaAcciones() {
+    const op = operacionesCom.get(clave);
+    const ocupado = !!op?.ocupado;
+    const revisar = !!op?.revisar;
+    bPub.disabled = caja.disabled = ocupado;
+    bDes.disabled = ocupado || revisar;
+    estado.textContent = op?.mensaje || "";
+    if (COM_ESTADO.publicadas.has(clave)) {
+      caja.disabled = true;
+      k.classList.add("hecho");
+      acc.replaceChildren(el("span", "pill fuerte", "Publicada en " + NOMBRE[c.red]));
+      if (abrir) acc.append(abrir);
+    } else if (COM_ESTADO.descartados.has(clave)) {
+      k.remove();
+    } else {
+      bPub.textContent = revisar ? "Comprobar estado" : "Aprobar y publicar";
     }
+  }
+  k.addEventListener("estado-comentario", pintaAcciones);
+  pintaAcciones();
+
+  async function ejecuta(accion) {
+    const anterior = operacionesCom.get(clave);
+    if (anterior?.ocupado || (anterior?.revisar && accion !== "comprobar")) return;
+    clearTimeout(armado); armado = null; bPub.classList.remove("confirmar");
+    const D = window.DATOS || d;
+    const op = { ocupado: true, mensaje: accion === "publicar" ? "Publicando…" : accion === "descartar" ? "Descartando…" : "Comprobando…" };
+    operacionesCom.set(clave, op);
+    pintaAcciones();
+    try {
+      let detalle = "", confirmado = false;
+      if (accion !== "comprobar") {
+        const cuerpo = { red: c.red, comentario_id: c.id };
+        if (accion === "publicar") cuerpo.texto = caja.value.trim();
+        try {
+          const r = await llamaUltron(D, "/" + accion, cuerpo);
+          confirmado = r?.ok === true && !r.error;
+          if (confirmado) {
+            const resueltos = accion === "publicar" ? COM_ESTADO.publicadas : COM_ESTADO.descartados;
+            resueltos.add(clave);
+          } else if (r?.error) detalle = String(r.error);
+        } catch (e) { detalle = e.message; }
+      }
+      // El estado del comentario confirma también operaciones cuya respuesta se perdió.
+      if (!confirmado) await consultaEstadoCom(D);
+      if (!COM_ESTADO.publicadas.has(clave) && !COM_ESTADO.descartados.has(clave)) {
+        op.revisar = accion !== "comprobar";
+        op.mensaje = detalle || (op.revisar ? "Acción sin confirmar. Comprueba el estado antes de reintentar." : "Todavía figura como pendiente. Comprueba la respuesta en la red antes de volver a publicarla.");
+        return;
+      }
+      edicionesCom.delete(clave);
+      operacionesCom.delete(clave);
+    } catch (e) {
+      op.revisar = true;
+      op.mensaje = "No se pudo verificar el comentario. " + e.message;
+    } finally {
+      op.ocupado = false;
+      const actual = $(k.id);
+      if (actual) actual.dispatchEvent(new Event("estado-comentario"));
+    }
+  }
+  bPub.addEventListener("click", () => {
+    if (operacionesCom.get(clave)?.revisar) return ejecuta("comprobar");
+    if (!caja.value.trim()) { estado.textContent = "Escribe la respuesta primero."; caja.focus(); return; }
+    if (armado) return ejecuta("publicar");
+    bPub.textContent = "¿Publicar? Toca otra vez";
+    bPub.classList.add("confirmar");
+    armado = setTimeout(() => { armado = null; bPub.classList.remove("confirmar"); pintaAcciones(); }, 5000);
   });
-  bDes.addEventListener("click", async () => {
-    bDes.disabled = true;
-    try { await llamaUltron(window.DATOS || d, "/descartar", { red: c.red, comentario_id: c.id }); COM_ESTADO.descartados.add(clave); edicionesCom.delete(clave); k.remove(); }
-    catch (e) { estado.textContent = e.message; bDes.disabled = false; }
-  });
+  bDes.addEventListener("click", () => ejecuta("descartar"));
   return k;
 }
 
