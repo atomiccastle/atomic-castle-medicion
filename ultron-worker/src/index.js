@@ -30,7 +30,8 @@ const json = (obj, status, cors) => new Response(JSON.stringify(obj), { status: 
 function corsDe(req, env) {
   const origen = req.headers.get("origin") || "";
   const permitidos = (env.ORIGENES || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!permitidos.includes(origen)) return {};
+  // También el plugin de Chrome «Atomic Castle para YouTube» (su origen es chrome-extension://<32 letras>); igual necesita la llave del sitio
+  if (!permitidos.includes(origen) && !/^chrome-extension:\/\/[a-p]{32}$/.test(origen)) return {};
   return { "access-control-allow-origin": origen, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "86400", vary: "origin" };
 }
 
