@@ -1,5 +1,5 @@
 {
- "leido": "2026-11-28T21:30:15.113Z",
+ "leido": "2026-11-28T23:37:53.199Z",
  "videos": [
   {
    "red": "facebook",
@@ -18,6 +18,26 @@
    "id": "1162240833024646",
    "enlace": null,
    "comentarios": [
+    {
+     "id": "1298759789774502_1948382303206780",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1948382303206780",
+     "texto": "Yo le ponía un ilo de pescar ala moneda de apeso dela de 1997 jugaba varias beses com una moneda de peso delas amarillas grandes 🤭😂",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T23:37:32+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "1298759789774502_1713715627096551",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1713715627096551",
+     "texto": "Por eso ahora estafan a otro usuario.  Me toco que todo normal, pero el cambio no cayo, metí la mano en gancho asia arriva, y estava un imán junto con otras monedas qué ya se avían pegado.",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T23:02:10+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
     {
      "id": "1298759789774502_2128443918036072",
      "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=2128443918036072",
@@ -494,26 +514,6 @@
      "texto": "Yo usaba en los 90' monedas de a pesos ,por coras ,en lavanderías y teléfonos ,solo duró un tiempo.",
      "me_gusta": 0,
      "fecha": "2026-11-28T05:49:09+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1488126446615585",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1488126446615585",
-     "texto": "Y si la amarro con un hilo metálico? La máquina no lo podrá cortar😏😏",
-     "me_gusta": 0,
-     "fecha": "2026-11-28T05:34:12+0000",
-     "respuestas": 0,
-     "pregunta": true,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_3572304112975982",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=3572304112975982",
-     "texto": "Corta hilos hay cuerdas de acero muy delgadas que son para pescar no te la sabias verdad. Saludos",
-     "me_gusta": 0,
-     "fecha": "2026-11-28T03:51:38+0000",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -1923,6 +1923,15 @@
    "enlace": "https://www.instagram.com/reel/DgN6A4ah4ec/",
    "comentarios": [
     {
+     "id": "18107207948646097",
+     "texto": "Funcionará en mx ?!?",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T23:23:19+0000",
+     "pregunta": true,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
      "id": "18143708167530764",
      "texto": "Si generas una frecuencia fuerte desde afuera y tocas el boton de selección, la lata cae igual",
      "me_gusta": 0,
@@ -2189,7 +2198,7 @@
      "me_gusta": 0,
      "fecha": "2026-11-28T08:13:27+0000",
      "pregunta": true,
-     "respuestas": 2,
+     "respuestas": 3,
      "contestado": true
     },
     {
@@ -2359,15 +2368,6 @@
      "texto": "Por eso mismo voy a las maquinas con una pata de cabra haber si bien vergas",
      "me_gusta": 0,
      "fecha": "2026-11-27T22:57:16+0000",
-     "pregunta": false,
-     "respuestas": 0,
-     "contestado": false
-    },
-    {
-     "id": "17931794769430686",
-     "texto": "",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T22:55:13+0000",
      "pregunta": false,
      "respuestas": 0,
      "contestado": false
@@ -2688,7 +2688,7 @@
     {
      "id": "18106263398027076",
      "texto": "Intenta, poner el transformador antes del rectificador, en tu circuito trabajas el voltaje de 100v y después lo reduces, la mayoría de los componentes se queman con eso o se dañan permanente mente. Por eso es mejor colocar el transformador antes, para así trabajar con un menor voltaje y no se queme todo.",
-     "me_gusta": 21,
+     "me_gusta": 24,
      "fecha": "2026-11-22T15:34:27+0000",
      "pregunta": false,
      "respuestas": 2,
@@ -2715,7 +2715,7 @@
     {
      "id": "18109534385340615",
      "texto": "El transformador de bobinas no funciona con corriente continua ya rectificada",
-     "me_gusta": 292,
+     "me_gusta": 301,
      "fecha": "2026-11-22T14:33:37+0000",
      "pregunta": false,
      "respuestas": 1,
@@ -2796,7 +2796,7 @@
     {
      "id": "17953770915344096",
      "texto": "Ya no viene más el \"anillo de ferrita \" anti ruido, el fusible tampoco tiene mucho sentido porque vienen sellados solo rompiendolo se puede abrir",
-     "me_gusta": 91,
+     "me_gusta": 95,
      "fecha": "2026-11-22T04:40:26+0000",
      "pregunta": false,
      "respuestas": 0,
@@ -2822,7 +2822,7 @@
      "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
      "texto": "Todo esto para que no sirva!",
-     "me_gusta": 49,
+     "me_gusta": 61,
      "fecha": "2026-11-27T05:34:50Z",
      "respuestas": 1,
      "pregunta": false,
@@ -2832,7 +2832,7 @@
      "id": "UgyskFYcNFlz0SGFufB4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgyskFYcNFlz0SGFufB4AaABAg",
      "texto": "Remedio: no coman pavo",
-     "me_gusta": 13,
+     "me_gusta": 18,
      "fecha": "2026-11-28T14:46:52Z",
      "respuestas": 0,
      "pregunta": false,
@@ -2842,8 +2842,18 @@
      "id": "UgyypquxaZHoSovXX8Z4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgyypquxaZHoSovXX8Z4AaABAg",
      "texto": "Reconozco que en mi vida había visto ese \"botón rojo de resorte avisador de que el pavo ya está cocinado\". 🤷🏻‍♂️",
-     "me_gusta": 5,
+     "me_gusta": 10,
      "fecha": "2026-11-28T18:14:50Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgwiB_W7MIvmwirysO14AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgwiB_W7MIvmwirysO14AaABAg",
+     "texto": "le faltó un trabesaño",
+     "me_gusta": 2,
+     "fecha": "2026-11-28T20:23:24Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -2859,16 +2869,6 @@
      "contestado": false
     },
     {
-     "id": "UgwiB_W7MIvmwirysO14AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgwiB_W7MIvmwirysO14AaABAg",
-     "texto": "le faltó un trabesaño",
-     "me_gusta": 0,
-     "fecha": "2026-11-28T20:23:24Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgxvwjpoJuGQrIb6ayh4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgxvwjpoJuGQrIb6ayh4AaABAg",
      "texto": "Artistas culinarios",
@@ -2879,22 +2879,22 @@
      "contestado": false
     },
     {
+     "id": "UgzdV_x2htXQgsBqN4t4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgzdV_x2htXQgsBqN4t4AaABAg",
+     "texto": "Parece que la nueva forma que encontraron para farmear vistas en Youtube shorts es con este sistema, que me parece mucho más útil (aunque si está en manos de la mayoría hay una alta probabilidad de caer en la desinformación por parte de gente ajena a la materia) que el sistema anterior de videos pendejos, y una IA redactando cosas jajajaj",
+     "me_gusta": 9,
+     "fecha": "2026-11-27T22:20:37Z",
+     "respuestas": 2,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
      "id": "UgzLWiZpXw4E2QgSOv94AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgzLWiZpXw4E2QgSOv94AaABAg",
      "texto": "Pero es plastico y resorte \nEso creo que contaminaria la carne eso digo Yo",
      "me_gusta": 5,
      "fecha": "2026-11-28T14:01:59Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "UgzdV_x2htXQgsBqN4t4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgzdV_x2htXQgsBqN4t4AaABAg",
-     "texto": "Parece que la nueva forma que encontraron para farmear vistas en Youtube shorts es con este sistema, que me parece mucho más útil (aunque si está en manos de la mayoría hay una alta probabilidad de caer en la desinformación por parte de gente ajena a la materia) que el sistema anterior de videos pendejos, y una IA redactando cosas jajajaj",
-     "me_gusta": 7,
-     "fecha": "2026-11-27T22:20:37Z",
-     "respuestas": 2,
+     "respuestas": 1,
      "pregunta": false,
      "contestado": false
     },
@@ -2902,11 +2902,21 @@
      "id": "Ugxexn6MPBVDHxrvPDJ4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugxexn6MPBVDHxrvPDJ4AaABAg",
      "texto": "En mi pais nadie come pavo, ni existe esa mrd en las carnes, ni ponemos la carne en el horno, lo hacemos nada mas a la parrila, nunca al horno 😭😭😭",
-     "me_gusta": 2,
+     "me_gusta": 3,
      "fecha": "2026-11-27T20:44:06Z",
      "respuestas": 4,
      "pregunta": false,
      "contestado": true
+    },
+    {
+     "id": "UgxB7Lw0PHDs-xNd6El4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgxB7Lw0PHDs-xNd6El4AaABAg",
+     "texto": "Y si llueve?",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T21:44:54Z",
+     "respuestas": 1,
+     "pregunta": true,
+     "contestado": false
     },
     {
      "id": "Ugxl8W4Cgajd9AtxuBV4AaABAg",
@@ -2986,7 +2996,7 @@
      "id": "UgyhIap76bFkVOJI1Gh4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyhIap76bFkVOJI1Gh4AaABAg",
      "texto": "No se preocupen estudiaré mucho para encontrar la forma de engañar a esa máquina",
-     "me_gusta": 37,
+     "me_gusta": 41,
      "fecha": "2026-11-27T08:07:46Z",
      "respuestas": 3,
      "pregunta": false,
@@ -3038,7 +3048,7 @@
      "texto": "Y si le pongo un alambre ?",
      "me_gusta": 37,
      "fecha": "2026-11-26T21:02:49Z",
-     "respuestas": 6,
+     "respuestas": 7,
      "pregunta": true,
      "contestado": true
     },
@@ -3121,6 +3131,16 @@
      "respuestas": 1,
      "pregunta": true,
      "contestado": true
+    },
+    {
+     "id": "UgxgFGOmYW5x50aqyKx4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxgFGOmYW5x50aqyKx4AaABAg",
+     "texto": "Suficientes datos para aplicar ingeniería inversa",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T22:22:32Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
     },
     {
      "id": "UgwuNTNDot_RoNpnVL94AaABAg",
@@ -3260,16 +3280,6 @@
      "contestado": false
     },
     {
-     "id": "UgzRV5jrPVoc8bu9TTt4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgzRV5jrPVoc8bu9TTt4AaABAg",
-     "texto": "Una segunda parte explicando cómo funciona un taladro sin escobillas ¿Realmente es mejor o sólo es publicidad? Ya que desde hace como veinte años parece que la industria sataniza el término escobillas.",
-     "me_gusta": 1,
-     "fecha": "2026-11-27T00:53:45Z",
-     "respuestas": 1,
-     "pregunta": true,
-     "contestado": true
-    },
-    {
      "id": "UgweD2-kAq243xk_Qzx4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgweD2-kAq243xk_Qzx4AaABAg",
      "texto": "Cuando sucede muchas chispas no es normal, por lo general no tiene que probocar la herramienta eléctrica chispas a más del arranque, si eso sucede todo un siempre hay daño en una parte de tu herramienta!!, puede ser su inducido, el colector, carbones trizados, ó eje en parte sus bobinas  quemadas!!",
@@ -3278,6 +3288,16 @@
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
+    },
+    {
+     "id": "UgzRV5jrPVoc8bu9TTt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=rou755b0GXU&lc=UgzRV5jrPVoc8bu9TTt4AaABAg",
+     "texto": "Una segunda parte explicando cómo funciona un taladro sin escobillas ¿Realmente es mejor o sólo es publicidad? Ya que desde hace como veinte años parece que la industria sataniza el término escobillas.",
+     "me_gusta": 1,
+     "fecha": "2026-11-27T00:53:45Z",
+     "respuestas": 2,
+     "pregunta": true,
+     "contestado": true
     },
     {
      "id": "Ugy9a0XCQqphzzxowQt4AaABAg",
@@ -3377,7 +3397,7 @@
      "id": "UgyIUk50qp2y2cTw2kJ4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgyIUk50qp2y2cTw2kJ4AaABAg",
      "texto": "No me sorprende que a Don cangrejo le gustará mucho esa máquina",
-     "me_gusta": 8,
+     "me_gusta": 9,
      "fecha": "2026-11-25T16:52:02Z",
      "respuestas": 0,
      "pregunta": false,
@@ -3387,7 +3407,7 @@
      "id": "UgwErkB2d0C_DwA4Gx94AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwErkB2d0C_DwA4Gx94AaABAg",
      "texto": "En pocas palabras una estafa.",
-     "me_gusta": 11,
+     "me_gusta": 12,
      "fecha": "2026-11-26T05:33:41Z",
      "respuestas": 2,
      "pregunta": false,
@@ -3397,7 +3417,7 @@
      "id": "UgxHoudcCd6zREKPVbh4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxHoudcCd6zREKPVbh4AaABAg",
      "texto": "Conclusion: Una estafa",
-     "me_gusta": 3,
+     "me_gusta": 4,
      "fecha": "2026-11-26T09:04:37Z",
      "respuestas": 0,
      "pregunta": false,
@@ -3407,11 +3427,21 @@
      "id": "UgxdJi7b0bg6QGA6xJZ4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxdJi7b0bg6QGA6xJZ4AaABAg",
      "texto": "Si las máquinas en los casinos están truqueadas , ¿como no esperar que lo estén estás maquinitas?.",
-     "me_gusta": 6,
+     "me_gusta": 7,
      "fecha": "2026-11-26T03:19:17Z",
      "respuestas": 2,
      "pregunta": true,
      "contestado": true
+    },
+    {
+     "id": "UgxtCmHvTCmO0EbaoqZ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxtCmHvTCmO0EbaoqZ4AaABAg",
+     "texto": "Moraleja : no perder dinero en estas màquinas de estafa .",
+     "me_gusta": 0,
+     "fecha": "2026-11-27T17:53:10Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
     },
     {
      "id": "UgzkU4R60XeU6qu6HqZ4AaABAg",
@@ -3429,16 +3459,6 @@
      "texto": "Genial la hora de la verdad!",
      "me_gusta": 3,
      "fecha": "2026-11-25T06:01:02Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "UgxtCmHvTCmO0EbaoqZ4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxtCmHvTCmO0EbaoqZ4AaABAg",
-     "texto": "Moraleja : no perder dinero en estas màquinas de estafa .",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T17:53:10Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -3484,16 +3504,6 @@
      "contestado": false
     },
     {
-     "id": "UgwteonCy4QMIgdE2lR4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwteonCy4QMIgdE2lR4AaABAg",
-     "texto": "Alguien q trabaje cerca d la máquina puede calcular y ganar.",
-     "me_gusta": 0,
-     "fecha": "2026-11-25T21:50:22Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgzNqWD6gfqkyHC4JfV4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzNqWD6gfqkyHC4JfV4AaABAg",
      "texto": "En Argentina esas máquinas funcionan con aire comprimido. La preción del aire es lo que dicta la fuerza con la que se cierra la pinza.",
@@ -3502,6 +3512,16 @@
      "respuestas": 2,
      "pregunta": false,
      "contestado": true
+    },
+    {
+     "id": "UgwteonCy4QMIgdE2lR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwteonCy4QMIgdE2lR4AaABAg",
+     "texto": "Alguien q trabaje cerca d la máquina puede calcular y ganar.",
+     "me_gusta": 0,
+     "fecha": "2026-11-25T21:50:22Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
     },
     {
      "id": "UgzvOYXWU6UZ9tZi44F4AaABAg",
@@ -3791,7 +3811,7 @@
      "id": "UgzvVetUmAWUz4uLcZN4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgzvVetUmAWUz4uLcZN4AaABAg",
      "texto": "El transformador va antes del rectificador  y depende si el arreglo es flyback el MOSFET queda en la entrada. Pero muy buen video.",
-     "me_gusta": 12,
+     "me_gusta": 13,
      "fecha": "2026-11-20T21:55:56Z",
      "respuestas": 4,
      "pregunta": false,
@@ -3838,6 +3858,16 @@
      "contestado": false
     },
     {
+     "id": "Ugy4fSKiw_yROZprWEJ4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=Ugy4fSKiw_yROZprWEJ4AaABAg",
+     "texto": "Y los travesaños?",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T21:39:57Z",
+     "respuestas": 0,
+     "pregunta": true,
+     "contestado": false
+    },
+    {
      "id": "UgxJIB44xcJOtq9-DQx4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgxJIB44xcJOtq9-DQx4AaABAg",
      "texto": "el rectificador va en el secundario y no en el primario",
@@ -3853,7 +3883,7 @@
      "texto": "¿Entonces no es cargador sino transformador?",
      "me_gusta": 0,
      "fecha": "2026-11-24T22:37:01Z",
-     "respuestas": 0,
+     "respuestas": 1,
      "pregunta": true,
      "contestado": false
     },

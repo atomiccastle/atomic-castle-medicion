@@ -1,5 +1,5 @@
 {
- "leido": "2026-11-28T23:08:02.280Z",
+ "leido": "2026-11-28T23:38:12.539Z",
  "canales": 41,
  "pares": [
   {
@@ -13,8 +13,8 @@
   {
    "de": 6,
    "a": 24,
-   "n": 0,
-   "aciertos": 0,
+   "n": 1,
+   "aciertos": 1,
    "doble": 0,
    "doble_arriba": 0
   },
