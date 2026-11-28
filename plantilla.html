@@ -1636,7 +1636,10 @@ function dibujaGraficas(d) {
       const cubos = porHora(d, r), con = cubos.filter(c => c.con);
       const suma = con.reduce((a, c) => a + c.v, 0), pico = con.reduce((a, c) => c.v > (a ? a.v : -1) ? c : a, null);
       const res = el("span", "resumen-g num");
-      if (con.length) { res.append(cifra("b", null, suma, true), document.createTextNode(" en 24 h")); }
+      if (con.length) {
+        const periodo = con.length === 24 ? " en 24 h" : " en " + con.length + " de 24 h con datos";
+        res.append(cifra("b", null, suma, true), document.createTextNode(periodo));
+      }
       tit.append(res); caja.append(tit);
       const st = statsG(cubos.map(c => ({ v: c.con ? c.v : null, desde: c.desde })), "por hora", c => "a las " + new Date(c.desde).toLocaleTimeString("es-MX", { timeZone: ZONA, hour: "numeric", hour12: true }));
       if (st) caja.append(st);
@@ -2462,7 +2465,7 @@ function dibujaUltron(d) {
 
   // ── A fondo ──
   const F = paneles.fondo;
-  F.append(el("p", "u-ayuda", "Para preguntas que piden pensar más (planear varios videos, comparar mucho, calcular). Las contesta Claude en su vuelta de cada 4 horas, con la compu prendida."));
+  F.append(el("p", "u-ayuda", "Para preguntas que piden pensar más (planear varios videos, comparar mucho, calcular). Ultron empieza al enviar. Usa la misma cuota de Cloudflare que el chat."));
   F.append(formaAFondo(d));
   if (!CHAT.aFondoNodo) CHAT.aFondoNodo = el("div", "u-fondo");
   F.append(CHAT.aFondoNodo); pintaAFondo();
@@ -2478,11 +2481,11 @@ function formaAFondo(d) {
   fila.append(estado, b); forma.append(campo, fila);
   forma.addEventListener("submit", async e => {
     e.preventDefault(); const pregunta = campo.value.trim(); if (!pregunta) { estado.textContent = "Escribe la pregunta primero."; campo.focus(); return; }
-    b.disabled = true; estado.textContent = "Mandando…";
+    b.disabled = true; estado.textContent = "Analizando…";
     try {
       const D = window.DATOS || d, r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) });
-      campo.value = ""; estado.textContent = "Mandada. Claude la contesta en su próxima vuelta.";
-      CHAT.aFondo = [{ id: r.id, pregunta, creada: r.creada, estado: "esperando", respuesta: null }, ...(CHAT.aFondo || [])]; pintaAFondo();
+      campo.value = ""; estado.textContent = r.estado === "lista" ? "Respuesta recibida." : "Pregunta en la cola.";
+      CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || [])]; pintaAFondo();
     } catch (err) { estado.textContent = err.message; }
     finally { b.disabled = false; }
   });
@@ -2498,25 +2501,25 @@ try { CHAT.mensajes = JSON.parse(localStorage.getItem(CHAT_GUARDA) || "[]").slic
 const guardaChat = () => { try { localStorage.setItem(CHAT_GUARDA, JSON.stringify(CHAT.mensajes.slice(-30))); } catch {} };
 
 // Lo que Ultron sabe de esta medición, en texto corto (cada número con su red)
-function contextoUltron(d) {
+function contextoUltron(d, redes = REDES) {
   const L = [], n = v => v == null ? "sin dato" : Math.round(v).toLocaleString("es-MX");
   const porHora = h => h && h.horas > 0 ? n(h.cambio / h.horas) + "/h" : "sin dato";
   L.push("Medición: " + hora(d.leido) + " (hora de San Diego). Ahora: " + hora(new Date().toISOString()) + ".");
   L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
-  for (const r of REDES) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
+  for (const r of redes) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
     L.push("- " + NOMBRE[r] + ": " + n(x.vistas) + " vistas · " + n(x.seguidores) + (r === "youtube" ? " suscriptores" : " seguidores") + " · vistas " + porHora(x.hora) + " · seguidores " + porHora(x.seg_hora)); }
-  L.push("\nVIDEOS (del más nuevo al más viejo):");
+  if (d.videos.length) L.push("\nVIDEOS (del más nuevo al más viejo):");
   for (const v of [...d.videos].sort((a, b) => (b.publicado || "").localeCompare(a.publicado || "")).slice(0, 15)) {
-    const partes = REDES.filter(r => v.redes[r]).map(r => { const x = v.redes[r];
+    const partes = redes.filter(r => v.redes[r]).map(r => { const x = v.redes[r];
       return NOMBRE[r] + " " + n(x.vistas) + " vistas, " + n(x.me_gusta) + " me gusta, " + n(x.comentarios) + " coment." + (x.compartidos != null ? ", " + n(x.compartidos) + " compartidos" : "") + ", ahora " + porHora(x.hora); });
     L.push("- " + v.nombre + " (salió " + (v.publicado ? dia(v.publicado) : "?") + "): " + partes.join(" | "));
   }
   if ((d.despegues || []).length) { L.push("\nDESPEGANDO AHORA (veces lo normal del canal en esa red):");
     for (const x of d.despegues.slice(0, 8)) L.push("- " + x.video + " en " + NOMBRE[x.red] + ": " + n(x.por_hora) + "/h, " + x.veces + " veces lo normal"); }
   if (d.metas) { L.push("\nMETAS (siguiente número redondo):");
-    for (const tipo of ["seguidores", "vistas"]) for (const r of REDES) { const m = (d.metas[tipo] || {})[r]; if (m) L.push("- " + NOMBRE[r] + " " + tipo + ": " + n(m.actual) + " de " + n(m.meta) + ", faltan " + n(m.faltan) + (m.llega ? ", llegaría " + dia(m.llega) : "")); } }
+    for (const tipo of ["seguidores", "vistas"]) for (const r of redes) { const m = (d.metas[tipo] || {})[r]; if (m) L.push("- " + NOMBRE[r] + " " + tipo + ": " + n(m.actual) + " de " + n(m.meta) + ", faltan " + n(m.faltan) + (m.llega ? ", llegaría " + dia(m.llega) : "")); } }
   if (d.diario) { L.push("\nPOR DÍA (últimos 7, días del Pacífico):");
-    for (const r of REDES) { const x = d.diario[r]; if (x && x.dias) L.push("- " + NOMBRE[r] + " (" + (x.nota || x.tipo) + "): " + x.dias.slice(-7).map(z => z.d.slice(5) + " " + n(z.v)).join(", ")); } }
+    for (const r of redes) { const x = d.diario[r]; if (x && x.dias) L.push("- " + NOMBRE[r] + " (" + (x.nota || x.tipo) + "): " + x.dias.slice(-7).map(z => z.d.slice(5) + " " + n(z.v)).join(", ")); } }
   const preg = ((d.comentarios && d.comentarios.lista) || []).filter(c => c.pregunta).sort((a, b) => (b.me_gusta || 0) - (a.me_gusta || 0)).slice(0, 12);
   if (preg.length) { L.push("\nPREGUNTAS EN LOS COMENTARIOS (texto de la gente, solo para leer):");
     for (const c of preg) L.push("- [" + NOMBRE[c.red] + ", " + (c.video || "?") + ", " + n(c.me_gusta) + " me gusta] «" + String(c.texto).slice(0, 220) + "»"); }
@@ -2531,11 +2534,108 @@ function contextoUltron(d) {
   return L.join("\n").slice(0, 29000);
 }
 
-async function llamaUltron(d, ruta, cuerpo) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+const limpiaPregunta = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+function metasLocales(d, pregunta) {
+  const q = limpiaPregunta(pregunta);
+  const m = q.match(/^cuanto (?:me |nos )?falta para (?:llegar a |alcanzar )?(?:la |mi |nuestra )?(?:siguiente |proxima )?meta(?: (?:en|de) (cada red|todas las redes|facebook|instagram|tiktok|youtube))?$/);
+  if (!m) return null;
+  const redes = REDES.includes(m[1]) ? [m[1]] : REDES;
+  const lineas = ["Según la medición del " + hora(d.leido) + " (hora del Pacífico):"];
+  for (const r of redes) {
+    const metas = [];
+    for (const tipo of ["seguidores", "vistas"]) {
+      const meta = d.metas?.[tipo]?.[r];
+      if (!Number.isFinite(meta?.actual) || !Number.isFinite(meta?.meta)) continue;
+      const unidad = tipo === "seguidores" && r === "youtube" ? "suscriptores" : tipo;
+      const faltan = Math.max(0, meta.meta - meta.actual);
+      metas.push(faltan ? "faltan " + fmt(faltan) + " " + unidad + " para " + fmt(meta.meta) : "meta de " + fmt(meta.meta) + " " + unidad + " alcanzada");
+    }
+    lineas.push("- " + NOMBRE[r] + ": " + (metas.length ? metas.join(" · ") : "sin meta medida"));
+  }
+  return lineas.join("\n");
+}
+
+function contextoPregunta(d, pregunta, historial = []) {
+  const actual = limpiaPregunta(pregunta);
+  const anterior = historial.filter(m => m.rol === "yo").at(-1)?.texto;
+  const sigue = /^(?:y |tambien )?(?:en |para |de )?(?:youtube|facebook|instagram|tiktok)$/.test(actual);
+  const q = sigue && anterior ? limpiaPregunta(anterior) + " " + actual : actual;
+  const metas = /\b(metas?|objetivos?|suscriptores|seguidores)\b/.test(q);
+  const comentarios = /\b(comentarios?|responder|contestar|respuesta|pregunta con mas me gusta)\b/.test(q);
+  const rivales = /\b(rivales?|competencia|nicho)\b/.test(q);
+  const ideas = /\b(ideas?|temas?|banco|planear)\b/.test(q);
+  const diario = /\b(dias?|semanas?|ayer|tendencia|crecimiento)\b/.test(q);
+  const redes = REDES.filter(r => actual.split(" ").includes(r));
+  const seleccion = redes.length ? redes : REDES;
+  const nombrados = d.videos.filter(v => {
+    const nombres = [v.nombre, ...seleccion.map(r => v.redes[r]?.titulo)];
+    return nombres.some(nombre => {
+      const titulo = limpiaPregunta(nombre);
+      return titulo.length >= 3 && (" " + q + " ").includes(" " + titulo + " ");
+    });
+  });
+  const videos = nombrados.length || /\b(videos?|shorts?|despegando|despegues?|va mejor)\b/.test(q);
+  if (!(metas || comentarios || rivales || ideas || diario || videos || redes.length)) return contextoUltron(d);
+  const listaVideos = nombrados.length ? nombrados : videos ? d.videos.filter(v => seleccion.some(r => v.redes[r])) : [];
+  const datos = { ...d, videos: listaVideos, metas: metas && d.metas, diario: diario && d.diario,
+    despegues: videos ? (d.despegues || []).filter(x => seleccion.includes(x.red)) : [],
+    rivales: rivales && d.rivales, ideas: ideas && d.ideas, ultron: null,
+    comentarios: comentarios && { lista: (d.comentarios?.lista || []).filter(c => seleccion.includes(c.red)) } };
+  const partes = [contextoUltron(datos, seleccion)];
+  for (const v of nombrados) for (const r of seleccion) {
+    const edades = v.redes[r]?.edades;
+    if (!edades) continue;
+    for (const [h, valor] of Object.entries(edades)) {
+      if (!Number.isFinite(valor)) continue;
+      const otros = d.videos.filter(o => o !== v).map(o => o.redes[r]?.edades?.[h]).filter(Number.isFinite);
+      if (otros.length) partes.push(v.nombre + " · " + NOMBRE[r] + " a las " + h + " h: " + fmt(valor) + " vistas; mediana de " + otros.length + (otros.length === 1 ? " video a esa edad: " : " videos a esa edad: ") + fmt(medianaDe(otros)));
+    }
+  }
+  return partes.join("\n").slice(0, 29000);
+}
+
+async function leeRespuestaUltron(resp, alFragmento) {
+  const lector = resp.body.getReader(), decoder = new TextDecoder();
+  let buffer = "", respuesta = "", final = false, meta = {};
+  const procesa = bloque => {
+    const lineas = bloque.split(/\r?\n/);
+    const datos = lineas.filter(l => l.startsWith("data:")).map(l => l.slice(5).replace(/^ /, "")).join("\n");
+    if (!datos) return;
+    if (datos === "[DONE]") { final = true; return; }
+    const j = JSON.parse(datos);
+    if (j.error) throw new Error(typeof j.error === "string" ? j.error : "Ultron interrumpió la respuesta.");
+    const texto = j.response ?? j.choices?.[0]?.delta?.content;
+    if (typeof texto === "string" && texto) { respuesta += texto; alFragmento(texto); }
+    for (const campo of ["anotado", "usadas", "tope"]) if (campo in j) meta[campo] = j[campo];
+    if (j.done === true) final = true;
+  };
+  try {
+    while (!final) {
+      const { value, done } = await lector.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const bloques = buffer.split(/\r?\n\r?\n/);
+      buffer = bloques.pop();
+      for (const bloque of bloques) procesa(bloque);
+      if (done) { if (buffer) procesa(buffer); break; }
+    }
+    if (!final || !respuesta.trim()) throw new Error("La respuesta quedó incompleta. Vuelve a preguntar.");
+    return { ...meta, respuesta };
+  } finally { await lector.cancel().catch(() => {}); lector.releaseLock(); }
+}
+
+async function llamaUltron(d, ruta, cuerpo, alFragmento) {
+  const ctl = new AbortController();
+  let t = setTimeout(() => ctl.abort(), 60000);
   try {
     const r = await fetch(d.chat.url + ruta, { method: cuerpo ? "POST" : "GET", signal: ctl.signal, cache: "no-store",
-      headers: { authorization: "Bearer " + d.chat.token, "content-type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+      headers: { ...(alFragmento ? { accept: "text/event-stream, application/json" } : {}), authorization: "Bearer " + d.chat.token, "content-type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    if (r.ok && alFragmento && r.headers.get("content-type")?.includes("text/event-stream")) {
+      return await leeRespuestaUltron(r, texto => {
+        clearTimeout(t); t = setTimeout(() => ctl.abort(), 60000);
+        alFragmento(texto);
+      });
+    }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "Ultron no contestó (" + r.status + ")");
     return j;
@@ -2544,7 +2644,6 @@ async function llamaUltron(d, ruta, cuerpo) {
 }
 
 function chatUltron(d) {
-  if (!d.chat) { const n = el("div", "tarjeta u-chat"); n.append(el("p", "nota", "El chat de Ultron se enciende cuando GitHub tenga su llave.")); return n; }
   if (CHAT.nodo) return CHAT.nodo;
   const caja = el("section", "tarjeta u-chat");
   const cab = el("div", "u-chat-cab"); cab.append(el("span", "u-ayuda", "Contesta al momento con tus números."));
@@ -2554,11 +2653,12 @@ function chatUltron(d) {
   const campo = el("textarea"); campo.rows = 2; campo.maxLength = 1500; campo.placeholder = "Escribe tu pregunta…"; campo.setAttribute("aria-label", "Pregunta para Ultron");
   const botones = el("div", "u-botones");
   const bPreg = el("button", "boton-accion principal", "Preguntar"); bPreg.type = "submit";
-  const bFondo = el("button", "boton-accion", "A fondo"); bFondo.type = "button"; bFondo.title = "Claude la contesta en su vuelta de cada 4 horas";
+  const bFondo = el("button", "boton-accion", "A fondo"); bFondo.type = "button"; bFondo.title = "Analizar ahora con Ultron";
   const estado = el("small", "u-estado");
   botones.append(estado, bPreg); forma.append(campo, botones);
   const nota = el("p", "nota u-nota", "Aprende con el uso: califica sus respuestas con el pulgar, corrígelo cuando se equivoque o empieza con «Recuerda que…» para enseñarle algo. Usa la IA gratis de Cloudflare: revisa los números importantes.");
-  caja.append(cab, lista, forma, nota, loQueSabe(d));
+  caja.append(cab, lista, forma);
+  if (d.chat) caja.append(nota, loQueSabe(d));
   CHAT.nodo = caja;
 
   const SUGERENCIAS = ["¿Qué video va mejor ahora y por qué?", "¿Cuánto me falta para la siguiente meta en cada red?", "Escribe una respuesta para la pregunta con más me gusta", "¿Qué subieron los rivales que me sirva?"];
@@ -2577,14 +2677,14 @@ function chatUltron(d) {
       if (m.rol === "ultron") {
         const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); b.append(q, markdown(m.texto));
         if (m.anotado) b.append(el("div", "u-anotado", "Lo anotó en su cuaderno"));
-        b.append(califica(m, ultimaPregunta));
+        if (d.chat && !m.local) b.append(califica(m, ultimaPregunta), m.prueba ? el("small", "u-estado", m.prueba) : seguimientoUltron(window.DATOS || d, m));
       }
       else if (m.rol === "error") b.append(el("p", null, m.texto));
       else b.append(el("p", null, m.texto));
       lista.append(b);
     }
     if (CHAT.ocupado) { const p = el("div", "u-msg ultron pensando"); const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); p.append(q, el("p", null, "Analizando…")); lista.append(p); }
-    borrar.hidden = !CHAT.mensajes.length;
+    borrar.hidden = !CHAT.mensajes.length; borrar.disabled = CHAT.ocupado;
     lista.scrollTop = lista.scrollHeight;
   };
   const ocupa = si => { CHAT.ocupado = si; bPreg.disabled = bFondo.disabled = si; pinta(); };
@@ -2595,8 +2695,8 @@ function chatUltron(d) {
       bFondo.disabled = true; estado.textContent = "Mandando…";
       try {
         const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) });
-        campo.value = ""; estado.textContent = "Lista en la cola: Claude la contesta en su próxima vuelta.";
-        CHAT.aFondo = [{ id: r.id, pregunta, creada: r.creada, estado: "esperando", respuesta: null }, ...(CHAT.aFondo || [])]; pintaAFondo();
+        campo.value = ""; estado.textContent = r.estado === "lista" ? "Respuesta recibida." : "Pregunta en la cola.";
+        CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || [])]; pintaAFondo();
       }
       catch (e) { estado.textContent = e.message; }
       finally { bFondo.disabled = false; }
@@ -2604,12 +2704,39 @@ function chatUltron(d) {
     }
     const historial = CHAT.mensajes.filter(m => m.rol !== "error").slice(-8).map(m => ({ rol: m.rol, texto: m.texto }));
     CHAT.mensajes.push({ rol: "yo", texto: pregunta }); campo.value = ""; estado.textContent = ""; ocupa(true);
+    const inicio = performance.now();
+    let primera = null, textoParcial = "";
+    const midePrimera = () => {
+      if (primera != null) return;
+      primera = performance.now();
+      try { performance.measure("ultron-primera-respuesta", { start: inicio, end: primera }); } catch {}
+    };
     try {
-      const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoUltron(D), historial });
+      const local = metasLocales(D, pregunta);
+      if (local != null) {
+        CHAT.mensajes.push({ rol: "ultron", texto: local, local: true });
+        return;
+      }
+      if (!D.chat) throw new Error("Puedes consultar tus metas con esta medición. Las otras preguntas necesitan conexión con Ultron.");
+      const pendiente = lista.querySelector(".pensando > p");
+      let parcial = false;
+      const muestraTexto = texto => {
+        if (!parcial) { pendiente.replaceChildren(); parcial = true; }
+        textoParcial += texto; pendiente.append(document.createTextNode(texto)); lista.scrollTop = lista.scrollHeight;
+        midePrimera();
+      };
+      const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoPregunta(D, pregunta, historial), historial }, muestraTexto);
+      if (typeof r.respuesta !== "string" || !r.respuesta.trim()) throw new Error("Ultron devolvió una respuesta vacía. Vuelve a preguntar.");
       CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta, anotado: !!r.anotado });
       if (r.tope) estado.textContent = r.usadas + " de " + r.tope + " preguntas hoy";
-    } catch (e) { CHAT.mensajes.push({ rol: "error", texto: e.message }); }
-    guardaChat(); ocupa(false); campo.focus();
+    } catch (e) { CHAT.mensajes.push({ rol: "error", texto: (textoParcial ? textoParcial + "\n\n" : "") + e.message }); }
+    finally {
+      guardaChat(); ocupa(false); campo.focus();
+      if (CHAT.mensajes.at(-1)?.rol === "ultron") {
+        midePrimera();
+        try { performance.measure("ultron-respuesta-completa", { start: inicio, end: performance.now() }); } catch {}
+      }
+    }
   }
   forma.addEventListener("submit", e => { e.preventDefault(); envia(false); });
   bFondo.addEventListener("click", () => envia(true));
@@ -2620,6 +2747,39 @@ function chatUltron(d) {
 }
 
 // Calificar una respuesta: pulgar arriba (le sirvió), pulgar abajo (no) o «Corregir» (le escribes qué estuvo mal). Se guarda en su memoria.
+function seguimientoUltron(d, m) {
+  const det = el("details", "u-sabe"), sum = el("summary", null, "Probé esta recomendación");
+  det.append(sum);
+  const sel = el("select"); sel.setAttribute("aria-label", "Video y red");
+  const opciones = [];
+  for (const v of d.videos) for (const red of REDES) {
+    const x = v.redes[red], edad = Date.now() - Date.parse(x?.publicado);
+    if (!x?.id || !(edad >= 0 && edad < 86400000)) continue;
+    const opcion = el("option", null, NOMBRE[red] + " · " + v.nombre);
+    opcion.value = String(opciones.length); sel.append(opcion);
+    opciones.push({ red, video:String(x.id), nombre:v.nombre, publicado:x.publicado });
+  }
+  if (!opciones.length) { det.append(el("p", "nota", "Puedes registrar la prueba cuando tu video aparezca en el tablero, durante sus primeras 24 horas.")); return det; }
+  const accion = el("textarea"); accion.maxLength = 350; accion.rows = 2;
+  accion.setAttribute("aria-label", "Qué probaste"); accion.placeholder = "¿Qué aplicaste? Por ejemplo, abrí con una pregunta.";
+  const guardar = el("button", "boton-accion", "Medir a las 24 horas"); guardar.type = "button";
+  const estado = el("small", "u-estado"); estado.setAttribute("role", "status");
+  det.append(sel, accion, guardar, estado);
+  let registro;
+  guardar.addEventListener("click", async () => {
+    if (!accion.value.trim()) { accion.focus(); return; }
+    guardar.disabled = true;
+    try {
+      registro ||= crypto.randomUUID();
+      const opcion = opciones[Number(sel.value)];
+      await llamaUltron(d, "/pruebas-canal", { ...opcion, sugerencia: m.texto.slice(0, 700), accion: accion.value.trim(), registro });
+      estado.textContent = "Guardado. Ultron comparará las vistas a las 24 h con las de videos anteriores de esa red.";
+      m.prueba = estado.textContent; guardaChat(); sel.disabled = accion.disabled = true;
+    } catch (e) { guardar.disabled = false; estado.textContent = e.message; }
+  });
+  return det;
+}
+
 function califica(m, pregunta) {
   const caja = el("div", "u-califica");
   const D = () => window.DATOS;
@@ -2728,8 +2888,9 @@ function pintaAFondo() {
     tarjeta.append(arriba);
     if (lista_) {
       const cuerpo = el("div", "f-respuesta");
-      const quien = el("div", "f-quien"); quien.append(el("b", null, "Respuesta de Claude"));
+      const quien = el("div", "f-quien"); quien.append(el("b", null, p.autor === "Ultron" ? "Respuesta de Ultron" : "Respuesta de Claude"));
       cuerpo.append(quien, respuestaLegible(p.respuesta));
+      if (window.DATOS?.chat) cuerpo.append(seguimientoUltron(window.DATOS, { texto: p.respuesta }));
       const acc = el("div", "acciones"); acc.append(botonCopiar(p.respuesta)); cuerpo.append(acc);
       tarjeta.append(cuerpo);
       if (p === primeraLista) { tarjeta.open = true; if (nueva) { NUEVAS_SESION.add(p.id); marcaFondoVista(p.id); } }
@@ -3068,6 +3229,7 @@ let FILTRO_COM = "preguntas";
 // ───────── Por contestar: los borradores de Ultron ─────────
 // Ultron escribe un borrador por comentario sin contestar (cada 2 horas, las preguntas primero). Lo revisas, lo cambias
 // si hace falta y con «Aprobar y publicar» (dos toques) el Worker lo publica en esa red. Los contestados desaparecen.
+const edicionesCom = new Map();
 const COM_ESTADO = { publicadas: new Set(), descartados: new Set(), cargado: false, cargando: false };
 async function cargaEstadoCom(d) {
   if (!d.chat || COM_ESTADO.cargando) return;
@@ -3087,7 +3249,7 @@ function porContestar(d) {
   s.append(cab);
   if (!d.chat) { s.append(el("p", "nota", "Los borradores se encienden cuando GitHub tenga la llave de Ultron.")); return s; }
   s.append(el("p", "nota", "Ultron escribe los borradores cada 2 horas, las preguntas primero. Revísalos: puede equivocarse en datos técnicos. Puedes cambiar el texto antes de aprobar. «Aprobar y publicar» lo publica en esa red con tu cuenta."));
-  if (!COM_ESTADO.cargado) cargaEstadoCom(d).then(() => { if (location.hash === "#comentarios") dibujaComentarios(window.DATOS); });
+  if (!COM_ESTADO.cargado && !COM_ESTADO.cargando) cargaEstadoCom(d).then(() => { if (COM_ESTADO.cargado && location.hash === "#comentarios") dibujaComentarios(window.DATOS); });
   const caja = el("div", "lista");
   for (const c of lista.slice(0, 30)) caja.append(tarjetaPorContestar(d, c));
   if (!lista.length) caja.append(el("p", "nota", "Todo contestado. Los nuevos comentarios llegan cada 2 horas."));
@@ -3101,7 +3263,8 @@ function tarjetaPorContestar(d, c) {
   meta.append(p, document.createTextNode(NOMBRE[c.red] + (c.video ? " · " + c.video : "") + " · " + c.me_gusta + " me gusta · " + dia(c.fecha)));
   if (c.pregunta) meta.append(el("span", "pill media", "pregunta"));
   const com = el("p", "comentado", "«" + c.texto + "»");
-  const caja = el("textarea", "pc-texto"); caja.rows = 3; caja.maxLength = 1000; caja.value = c.borrador || "";
+  const caja = el("textarea", "pc-texto"); caja.rows = 3; caja.maxLength = 1000; caja.value = edicionesCom.get(clave) ?? c.borrador ?? "";
+  caja.addEventListener("input", () => edicionesCom.set(clave, caja.value));
   caja.placeholder = c.borrador ? "" : "Ultron no le escribió respuesta (spam o sin pregunta). Escribe una si quieres.";
   caja.setAttribute("aria-label", "Respuesta para el comentario");
   const estado = el("small", "pc-estado");
@@ -3121,7 +3284,7 @@ function tarjetaPorContestar(d, c) {
     bPub.disabled = bDes.disabled = caja.disabled = true; bPub.textContent = "Publicando…"; estado.textContent = "";
     try {
       await llamaUltron(window.DATOS || d, "/publicar", { red: c.red, comentario_id: c.id, texto });
-      COM_ESTADO.publicadas.add(clave);
+      COM_ESTADO.publicadas.add(clave); edicionesCom.delete(clave);
       k.classList.add("hecho"); acc.replaceChildren(el("span", "pill fuerte", "Publicada en " + NOMBRE[c.red])); if (abrir) acc.append(abrir);
     } catch (e) {
       estado.textContent = e.message; bPub.disabled = bDes.disabled = caja.disabled = false; bPub.textContent = "Aprobar y publicar";
@@ -3129,7 +3292,7 @@ function tarjetaPorContestar(d, c) {
   });
   bDes.addEventListener("click", async () => {
     bDes.disabled = true;
-    try { await llamaUltron(window.DATOS || d, "/descartar", { red: c.red, comentario_id: c.id }); COM_ESTADO.descartados.add(clave); k.remove(); }
+    try { await llamaUltron(window.DATOS || d, "/descartar", { red: c.red, comentario_id: c.id }); COM_ESTADO.descartados.add(clave); edicionesCom.delete(clave); k.remove(); }
     catch (e) { estado.textContent = e.message; bDes.disabled = false; }
   });
   return k;
