@@ -392,4 +392,24 @@ export default {
     }
     return json({ error: "No existe" }, 404, cors);
   },
+  // El reloj de Cloudflare (minutos 7 y 37): le pide a GitHub que mida, porque el horario de GitHub no corre en este repositorio.
+  async scheduled(evento, env, ctx) { ctx.waitUntil(disparaMedicion(env)); },
 };
+
+// ───────── Lanzar la medición en GitHub ─────────
+// GITHUB_DISPARO es una llave que solo sirve para lanzar y ver las corridas de atomic-castle-medicion.
+// Si ya hubo una corrida en los últimos 12 minutos (por ejemplo, si el horario de GitHub vuelve a funcionar), no lanza otra.
+async function disparaMedicion(env) {
+  if (!env.GITHUB_DISPARO) return;
+  const api = "https://api.github.com/repos/atomiccastle/atomic-castle-medicion/actions";
+  const h = { authorization: "Bearer " + env.GITHUB_DISPARO, accept: "application/vnd.github+json", "user-agent": "ultron-worker", "x-github-api-version": "2022-11-28" };
+  try {
+    const r = await fetch(api + "/workflows/medir.yml/runs?per_page=1", { headers: h });
+    const ult = r.ok ? (await r.json()).workflow_runs?.[0] : null;
+    if (ult && Date.now() - Date.parse(ult.created_at) < 12 * 6e4) return;
+    const d = await fetch(api + "/workflows/medir.yml/dispatches", { method: "POST", headers: { ...h, "content-type": "application/json" }, body: JSON.stringify({ ref: "main" }) });
+    await env.COLA.put("disparo:ultimo", JSON.stringify({ cuando: new Date().toISOString(), estado: d.status }), { expirationTtl: 7 * 86400 });
+  } catch (e) {
+    await env.COLA.put("disparo:ultimo", JSON.stringify({ cuando: new Date().toISOString(), error: String(e.message || e) }), { expirationTtl: 7 * 86400 });
+  }
+}

@@ -60,7 +60,7 @@ Cada 30 minutos, GitHub corre `medir.js`, guarda en `datos/` las vistas y los se
 | `ultron-worker/` | El chat de Ultron en Cloudflare (Worker, IA gratis y la cola a fondo) |
 | `ultron_cola.js` | Lee y contesta la cola a fondo (lo usa la tarea de Claude, solo en la compu) |
 | `rellenar_youtube.js` | Trae los días de YouTube Analytics (solo en la compu) |
-| `.github/workflows/medir.yml` | El horario: cada 30 minutos, a los minutos 7 y 37 (hora universal) |
+| `.github/workflows/medir.yml` | La medición. La lanza el reloj del Worker de Ultron a los minutos 7 y 37 (hora universal); el horario propio de GitHub no corría |
 | `datos/ultima.json` | La última medición completa, video por video |
 | `datos/historial.csv` | Una fila por hora: vistas y seguidores de cada red |
 | `datos/por_video.csv` | Una fila por hora, por red y por video |
@@ -78,6 +78,8 @@ Las del Worker de Ultron (`SITIO_TOKEN`, `CLAUDE_TOKEN`) están además en Cloud
 Nunca se escriben en ningún archivo de este repositorio.
 
 ## Si algo falla
+
+- **Quién lanza la medición (desde el 28-nov-2026):** el horario de GitHub (`schedule`) nunca corrió en este repositorio, ni apagándolo y prendiéndolo. Ahora la lanza el **reloj de Cloudflare** del Worker `ultron` (`[triggers] crons` en `ultron-worker/wrangler.toml`, función `disparaMedicion`), con la llave `GITHUB_DISPARO`: una llave de GitHub «ultron-lanzar-medicion» que solo puede lanzar y ver las corridas de este repositorio, guardada en Cloudflare y en `films/.env`. **Vence el 27-nov-2027**: antes de esa fecha hay que crear otra igual (GitHub → Settings → Developer settings → Fine-grained tokens) y guardarla con `npx wrangler secret put GITHUB_DISPARO` dentro de `ultron-worker/`. Si ya hubo una corrida en los últimos 12 minutos, el reloj no lanza otra. La última vez que lanzó queda en el KV como `disparo:ultimo` (`npx wrangler kv key get disparo:ultimo --binding COLA --remote`).
 
 - **Ver las corridas:** pestaña **Actions**. Una palomita verde es que corrió; una equis roja, que no se pudo medir ninguna red (GitHub manda un correo).
 - **Correrlo a mano:** Actions → «Medir las cuatro redes» → «Run workflow».
