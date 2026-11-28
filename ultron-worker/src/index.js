@@ -128,7 +128,8 @@ async function preguntar(req, env, cors, aFondo = false) {
   if (recordar) await guardaNota(env, "recuerda", "El usuario pidió recordar: " + recordar);
   const memoria = (await Promise.all([memoriaParaPregunta(env), evidenciaCanal(env)])).join("");
   const messages = [
-    { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta." : "") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
+    { role: "system", content: SISTEMA + "\n\n" + HABILIDAD + (aFondo ? "\nAnaliza la pregunta a fondo. Explica la evidencia, las limitaciones y una acción concreta."
+      : "\nEsto es el chat rápido: contesta corto, de 2 a 5 frases (unas 80 palabras como máximo), con los números clave. Solo si te piden detalle, una lista o un borrador, alárgate lo necesario.") + memoria + (recordar ? "\n\nEl usuario te acaba de pedir que recuerdes algo: confirma en una frase que lo anotaste y, si aplica, cómo lo vas a usar." : "") + "\n\nDATOS DEL TABLERO (de esta medición):\n" + (contexto || "(el tablero no mandó datos)") },
     ...historial,
     { role: "user", content: pregunta },
   ];
@@ -136,8 +137,8 @@ async function preguntar(req, env, cors, aFondo = false) {
     // Sin «pensar» antes de contestar: con los números a la mano basta, y así contesta en segundos
     const stream = !aFondo && (req.headers.get("accept") || "").includes("text/event-stream");
     const modelo = aFondo ? PIENSA(env) : (env.MODELO_CHAT || env.MODELO);
-    const r = await iaRun(env, { messages, max_tokens: aFondo ? 3000 : 700, temperature: 0.4, tope_ms: aFondo ? 90000 : 25000, respaldo: env.MODELO,
-      ...opcionesDe(modelo), ...(stream ? { stream: true } : {}) }, modelo);
+    const r = await iaRun(env, { messages, max_tokens: aFondo ? 3000 : 500, temperature: 0.4, tope_ms: aFondo ? 90000 : 25000, respaldo: env.MODELO,
+      ...opcionesDe(modelo, aFondo ? "medium" : "low"), ...(stream ? { stream: true } : {}) }, modelo);
     if (stream && r && typeof r.getReader === "function") {
       const lector = r.getReader(), encoder = new TextEncoder();
       const cuerpo = new ReadableStream({
