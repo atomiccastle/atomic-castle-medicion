@@ -2375,7 +2375,7 @@ function dibujaMas(d) {
   const menu = el("div", "mas-lista");
   const ico = (paths) => { const s = sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }); for (const p of paths) s.append(sv("path", { d: p })); return s; };
   const lista = (d.comentarios && d.comentarios.lista) || [];
-  const porAprobar = lista.filter(c => c.borrador && !c.contestado && !COM_ESTADO.publicadas.has(c.red + ":" + c.id) && !COM_ESTADO.descartados.has(c.red + ":" + c.id)).length;
+  const porAprobar = porAprobarCom(d);
   const op = [
     ["#ultron", "Ultron", "Pregúntale lo que quieras y lee su análisis del día", null, "ultron"],
     ["#comentarios", "Comentarios", porAprobar ? "Respuestas listas para que las apruebes" : "Lo que dice tu público", ["M4 5h16v11H8l-4 4z"], null, porAprobar],
@@ -2503,9 +2503,8 @@ function dibujaUltron(d) {
     lista("Va bien", j.bien, "bien", "palomita");
     lista("Va mal", j.mal, "mal", "aviso");
     // Las respuestas a comentarios ya viven en Comentarios: aquí solo un atajo
-    const lc = (d.comentarios && d.comentarios.lista) || [];
-    const porAprobar = lc.filter(c => c.borrador && !c.contestado && !COM_ESTADO.publicadas.has(c.red + ":" + c.id) && !COM_ESTADO.descartados.has(c.red + ":" + c.id)).length;
-    if (porAprobar) { const a = el("a", "u-atajo"); a.href = "#comentarios"; a.append(el("b", null, String(porAprobar)), document.createTextNode(" respuestas a comentarios listas para que las apruebes"), icono("flecha")); H.append(a); }
+    const porAprobar = porAprobarCom(d);
+    if (porAprobar) { const a = el("a", "u-atajo"); a.id = "u-atajo-com"; a.href = "#comentarios"; a.append(el("b", null, String(porAprobar)), document.createTextNode(" respuestas a comentarios listas para que las apruebes"), icono("flecha")); H.append(a); }
   }
 
   // ── Preguntar ──
@@ -3355,7 +3354,19 @@ let FILTRO_COM = "preguntas";
 // si hace falta y con «Aprobar y publicar» (dos toques) el Worker lo publica en esa red. Los contestados desaparecen.
 const edicionesCom = new Map();
 const operacionesCom = new Map();
-const COM_ESTADO = { publicadas: new Set(), descartados: new Set(), cargado: false, cargando: false };
+const COM_ESTADO = { publicadas: new Set(), descartados: new Set(), cargado: false, cargando: false, intento: 0 };
+// Lo que contestaste o descartaste desde este aparato se recuerda 3 días: así no vuelve a salir si la página se recarga
+// antes de que Ultron lo liste (Cloudflare tarda hasta un minuto) o antes de que la lectura de cada 2 horas lo marque.
+const COM_RESUELTOS = "ams-com-resueltos";
+function leeResueltosCom() {
+  let m = {}; try { m = JSON.parse(localStorage.getItem(COM_RESUELTOS) || "{}") || {}; } catch {}
+  for (const [clave, x] of Object.entries(m)) if (!x || Date.now() - x.t > 3 * 864e5) delete m[clave];
+  return m;
+}
+function guardaResueltoCom(clave, tipo) {
+  try { const m = leeResueltosCom(); m[clave] = { tipo, t: Date.now() }; localStorage.setItem(COM_RESUELTOS, JSON.stringify(m)); } catch {}
+}
+for (const [clave, x] of Object.entries(leeResueltosCom())) (x.tipo === "descartar" ? COM_ESTADO.descartados : COM_ESTADO.publicadas).add(clave);
 async function consultaEstadoCom(d) {
   const r = await llamaUltron(d, "/estado-comentarios");
   if (!Array.isArray(r?.publicadas) || !Array.isArray(r.descartados)) throw new Error("Estado de comentarios no disponible.");
@@ -3364,14 +3375,39 @@ async function consultaEstadoCom(d) {
 }
 async function cargaEstadoCom(d) {
   if (!d.chat || COM_ESTADO.cargando) return;
-  COM_ESTADO.cargando = true;
+  COM_ESTADO.cargando = true; COM_ESTADO.intento = Date.now();
   try { await consultaEstadoCom(d); COM_ESTADO.cargado = true; }
-  catch { /* sin conexión: se ven todos */ }
+  catch { /* sin conexión: se ven todos, con un aviso */ }
   finally { COM_ESTADO.cargando = false; }
+}
+// Cuando llega de Ultron cuáles ya contestaste, se vuelve a armar todo lo que depende de eso, estés en la vista que estés
+// (antes solo se rearmaba si en ese momento estabas en Comentarios, y al llegar después salían otra vez las ya publicadas).
+function alLlegarEstadoCom() {
+  const D = window.DATOS; if (!D) return;
+  dibujaComentarios(D); dibujaMas(D); pintaAtajoCom(D);
 }
 const pendientesCom = d => ((d.comentarios && d.comentarios.lista) || [])
   .filter(c => !c.contestado && !COM_ESTADO.publicadas.has(c.red + ":" + c.id) && !COM_ESTADO.descartados.has(c.red + ":" + c.id))
   .sort((a, b) => (!!b.borrador - !!a.borrador) || (b.pregunta - a.pregunta) || (b.me_gusta - a.me_gusta) || (b.fecha || "").localeCompare(a.fecha || ""));
+function porAprobarCom(d) { return pendientesCom(d).filter(c => c.borrador).length; }
+// El atajo «N respuestas listas» de Ultron (pestaña Hoy) se pone al día en su lugar, sin rearmar el chat
+function pintaAtajoCom(d) {
+  const a = $("u-atajo-com"); if (!a) return;
+  const n = porAprobarCom(d);
+  if (n) a.querySelector("b").textContent = String(n); else a.remove();
+}
+// Al quitar una tarjeta: el número del encabezado, el «Todo contestado» y los contadores de Herramientas y de Ultron
+function cuentaPorContestar() {
+  const D = window.DATOS; if (!D) return;
+  const s = document.querySelector("#vista-comentarios .por-contestar");
+  if (s) {
+    const n = porAprobarCom(D), pill = s.querySelector("h2 .pill");
+    if (pill) { pill.textContent = n + " con borrador"; pill.classList.toggle("fuerte", n > 0); }
+    const caja = s.querySelector(".lista");
+    if (caja && !caja.querySelector(".tarjeta.pc")) caja.replaceChildren(el("p", "nota", "Todo contestado. Los nuevos comentarios llegan cada 2 horas."));
+  }
+  dibujaMas(D); pintaAtajoCom(D);
+}
 
 function porContestar(d) {
   const s = el("section", "por-contestar");
@@ -3380,7 +3416,13 @@ function porContestar(d) {
   s.append(cab);
   if (!d.chat) { s.append(el("p", "nota", "Los borradores se encienden cuando GitHub tenga la llave de Ultron.")); return s; }
   s.append(el("p", "nota", "Ultron escribe los borradores cada 2 horas, las preguntas primero. Revísalos: puede equivocarse en datos técnicos. Puedes cambiar el texto antes de aprobar. «Aprobar y publicar» lo publica en esa red con tu cuenta."));
-  if (!COM_ESTADO.cargado && !COM_ESTADO.cargando) cargaEstadoCom(d).then(() => { if (COM_ESTADO.cargado && location.hash === "#comentarios") dibujaComentarios(window.DATOS); });
+  // Mientras no se sepa cuáles ya contestaste no se muestran las tarjetas (si no, salen otra vez las ya publicadas).
+  // Si Ultron no contesta, se muestran con un aviso y se vuelve a preguntar al minuto, en el siguiente dibujo.
+  if (!COM_ESTADO.cargado) {
+    if (!COM_ESTADO.cargando && Date.now() - COM_ESTADO.intento > 60e3) cargaEstadoCom(d).then(alLlegarEstadoCom);
+    if (COM_ESTADO.cargando) { s.append(el("p", "nota", "Revisando con Ultron cuáles ya contestaste…")); return s; }
+    s.append(el("p", "nota", "No se pudo revisar con Ultron cuáles ya contestaste: puede que alguna de estas ya esté publicada. Si lo está, al aprobarla se quita sola."));
+  }
   const caja = el("div", "lista");
   for (const c of lista.slice(0, 30)) caja.append(tarjetaPorContestar(d, c));
   if (!lista.length) caja.append(el("p", "nota", "Todo contestado. Los nuevos comentarios llegan cada 2 horas."));
@@ -3415,12 +3457,14 @@ function tarjetaPorContestar(d, c) {
     bDes.disabled = ocupado || revisar;
     estado.textContent = op?.mensaje || "";
     if (COM_ESTADO.publicadas.has(clave)) {
+      // Se ve «Publicada» un momento y la tarjeta se quita (ya no queda pendiente)
       caja.disabled = true;
       k.classList.add("hecho");
       acc.replaceChildren(el("span", "pill fuerte", "Publicada en " + NOMBRE[c.red]));
       if (abrir) acc.append(abrir);
+      if (!k.quitando) k.quitando = setTimeout(() => { k.remove(); cuentaPorContestar(); }, 1800);
     } else if (COM_ESTADO.descartados.has(clave)) {
-      k.remove();
+      k.remove(); cuentaPorContestar();
     } else {
       bPub.textContent = revisar ? "Comprobar estado" : "Aprobar y publicar";
     }
@@ -3457,6 +3501,7 @@ function tarjetaPorContestar(d, c) {
         op.mensaje = detalle || (op.revisar ? "Acción sin confirmar. Comprueba el estado antes de reintentar." : "Todavía figura como pendiente. Comprueba la respuesta en la red antes de volver a publicarla.");
         return;
       }
+      guardaResueltoCom(clave, COM_ESTADO.publicadas.has(clave) ? "publicar" : "descartar");
       edicionesCom.delete(clave);
       operacionesCom.delete(clave);
     } catch (e) {
