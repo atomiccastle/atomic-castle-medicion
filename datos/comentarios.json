@@ -1,5 +1,5 @@
 {
- "leido": "2026-11-28T05:38:05.047Z",
+ "leido": "2026-11-28T07:28:31.030Z",
  "videos": [
   {
    "red": "facebook",
@@ -18,6 +18,36 @@
    "id": "1162240833024646",
    "enlace": null,
    "comentarios": [
+    {
+     "id": "1298759789774502_1493551039340366",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1493551039340366",
+     "texto": "Un hilo de acero",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:33:53+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "1298759789774502_2062346897802106",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=2062346897802106",
+     "texto": "Los picapiedras se quedan cortos...",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:10:34+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "1298759789774502_1465220211699016",
+     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1465220211699016",
+     "texto": "Yo usaba en los 90' monedas de a pesos ,por coras ,en lavanderías y teléfonos ,solo duró un tiempo.",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T05:49:09+0000",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
     {
      "id": "1298759789774502_1488126446615585",
      "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1488126446615585",
@@ -474,36 +504,6 @@
      "texto": "Yo les metía papel aluminio donde regresaba el cambio, luego en la tarde iba y se lo quitaba y me salía el cambio de todo el día jajajaja ya en dos años saldré de prisión, espero aún funcione para no andar batallando en adaptarme de nuevo",
      "me_gusta": 0,
      "fecha": "2026-11-27T16:13:24+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1581255810701872",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1581255810701872",
-     "texto": "Para todo hay maña,  un rata la sacaba por dónde la recibes",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T16:09:13+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1180432424931760",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1180432424931760",
-     "texto": "Pero también te roban esas máquinas son ratas",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T15:55:04+0000",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "1298759789774502_1112212078477342",
-     "enlace": "https://www.facebook.com/reel/1162240833024646/?comment_id=1112212078477342",
-     "texto": "Qqz",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T15:40:29+0000",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -1902,6 +1902,51 @@
    "enlace": "https://www.instagram.com/reel/DgN6A4ah4ec/",
    "comentarios": [
     {
+     "id": "18107837630335051",
+     "texto": "pasas la moneda con el hilo, cuando la acepte coges el refresco, y en vez de retirarla pones después la chapilla, te la devuelve junto con la original. Siganme para más consejos de hacer teorías 😂",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T07:12:41+0000",
+     "pregunta": false,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
+     "id": "17974280415193936",
+     "texto": ". .",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:58:30+0000",
+     "pregunta": false,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
+     "id": "18121364569812026",
+     "texto": ". .",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:57:55+0000",
+     "pregunta": false,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
+     "id": "17917904625516665",
+     "texto": "..",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:57:04+0000",
+     "pregunta": false,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
+     "id": "18190552576410790",
+     "texto": ".",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T06:56:32+0000",
+     "pregunta": false,
+     "respuestas": 0,
+     "contestado": false
+    },
+    {
      "id": "18503630716097906",
      "texto": "Me ha pasado que he recibido de vuelto monedas extranjeras. Pero lo gracioso es cuando pasa la moneda de 1 Euro ya que se parece muchísimo a la moneda de $100 pesos chilenos.\nEs una ganancia ya que 1EUR son poco más de $1.000 pesos Chilenos😂",
      "me_gusta": 0,
@@ -2129,7 +2174,7 @@
     {
      "id": "18159991108521840",
      "texto": "Se calienta la ficha y así se elimina el magnetismo",
-     "me_gusta": 27,
+     "me_gusta": 33,
      "fecha": "2026-11-27T18:43:02+0000",
      "pregunta": false,
      "respuestas": 2,
@@ -2305,51 +2350,6 @@
      "pregunta": false,
      "respuestas": 3,
      "contestado": false
-    },
-    {
-     "id": "17916869004283552",
-     "texto": "Es más fácil conseguir la llave y sacar todo lo que quieras",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T15:31:08+0000",
-     "pregunta": false,
-     "respuestas": 0,
-     "contestado": false
-    },
-    {
-     "id": "18117311882149387",
-     "texto": "Aunque la moneda sea real si esta brillosa no la reconoce",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T15:11:15+0000",
-     "pregunta": false,
-     "respuestas": 0,
-     "contestado": false
-    },
-    {
-     "id": "18030186299923517",
-     "texto": "CUANDO NIÑO LE PUSIMOS CHICLET A UNA EXPENDEDORA DE BOLAS DE CHICLET Y HASTA EL QUE CAMINABA COJIO.",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T14:54:38+0000",
-     "pregunta": false,
-     "respuestas": 0,
-     "contestado": false
-    },
-    {
-     "id": "18101303159667668",
-     "texto": "Y si no a la de billetes que ese no le pueden meter cuchilla, si no se quedan sin el billete",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T14:43:42+0000",
-     "pregunta": true,
-     "respuestas": 0,
-     "contestado": false
-    },
-    {
-     "id": "18135839287808554",
-     "texto": "Nada, un alambre de pesca resistente y listo, eso no hay cuchilla que lo corte si no estás ejerciendo tension",
-     "me_gusta": 0,
-     "fecha": "2026-11-27T14:42:50+0000",
-     "pregunta": false,
-     "respuestas": 0,
-     "contestado": false
     }
    ]
   },
@@ -2489,7 +2489,7 @@
     {
      "id": "18032605409859894",
      "texto": "Y que pasa con la pasiva 🤔",
-     "me_gusta": 96,
+     "me_gusta": 97,
      "fecha": "2026-11-22T15:27:53+0000",
      "pregunta": false,
      "respuestas": 1,
@@ -2598,8 +2598,8 @@
      "me_gusta": 2,
      "fecha": "2026-11-22T22:59:52+0000",
      "pregunta": true,
-     "respuestas": 0,
-     "contestado": false
+     "respuestas": 1,
+     "contestado": true
     },
     {
      "id": "18384923167233530",
@@ -2643,8 +2643,8 @@
      "me_gusta": 2,
      "fecha": "2026-11-22T17:52:19+0000",
      "pregunta": true,
-     "respuestas": 0,
-     "contestado": false
+     "respuestas": 1,
+     "contestado": true
     },
     {
      "id": "17918783574541975",
@@ -2685,7 +2685,7 @@
     {
      "id": "18109534385340615",
      "texto": "El transformador de bobinas no funciona con corriente continua ya rectificada",
-     "me_gusta": 284,
+     "me_gusta": 286,
      "fecha": "2026-11-22T14:33:37+0000",
      "pregunta": false,
      "respuestas": 1,
@@ -2766,7 +2766,7 @@
     {
      "id": "17953770915344096",
      "texto": "Ya no viene más el \"anillo de ferrita \" anti ruido, el fusible tampoco tiene mucho sentido porque vienen sellados solo rompiendolo se puede abrir",
-     "me_gusta": 89,
+     "me_gusta": 90,
      "fecha": "2026-11-22T04:40:26+0000",
      "pregunta": false,
      "respuestas": 0,
@@ -2789,16 +2789,6 @@
    "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI",
    "comentarios": [
     {
-     "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
-     "texto": "Todo esto para que no sirva!",
-     "me_gusta": 7,
-     "fecha": "2026-11-27T05:34:50Z",
-     "respuestas": 1,
-     "pregunta": false,
-     "contestado": true
-    },
-    {
      "id": "UgxWixt3va31-C8RdOh4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=UgxWixt3va31-C8RdOh4AaABAg",
      "texto": "Ni sabía que existía eso, toda la vida lo he hecho a lo Jhon Wick guiandome por el ojo.😂",
@@ -2807,6 +2797,16 @@
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
+    },
+    {
+     "id": "Ugx0ETwrW9huCQlacHd4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=x4h2Ra2wioI&lc=Ugx0ETwrW9huCQlacHd4AaABAg",
+     "texto": "Todo esto para que no sirva!",
+     "me_gusta": 8,
+     "fecha": "2026-11-27T05:34:50Z",
+     "respuestas": 1,
+     "pregunta": false,
+     "contestado": true
     },
     {
      "id": "UgzdV_x2htXQgsBqN4t4AaABAg",
@@ -2856,11 +2856,11 @@
      "contestado": false
     },
     {
-     "id": "UgzhNahVyQ1OgnSlDlR4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgzhNahVyQ1OgnSlDlR4AaABAg",
-     "texto": "Pura contaminación",
-     "me_gusta": 1,
-     "fecha": "2026-11-27T09:33:28Z",
+     "id": "UgyaFNeRm2aB_2fN8q94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgyaFNeRm2aB_2fN8q94AaABAg",
+     "texto": "Claro...por mas lindos que son los motores de combustión, claramente llegaran a su fin en breve, a favor de los eléctricos, no hay manera aluna de competirles. 30% de eficiencia, contra 80% de minima...",
+     "me_gusta": 0,
+     "fecha": "2026-11-28T05:51:48Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -2884,6 +2884,16 @@
      "respuestas": 1,
      "pregunta": true,
      "contestado": true
+    },
+    {
+     "id": "UgzhNahVyQ1OgnSlDlR4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=Zjo0OQAZ2Uk&lc=UgzhNahVyQ1OgnSlDlR4AaABAg",
+     "texto": "Pura contaminación",
+     "me_gusta": 1,
+     "fecha": "2026-11-27T09:33:28Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
     }
    ]
   },
@@ -2896,9 +2906,9 @@
      "id": "UgzLzrMTBplGXU5x2VR4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzLzrMTBplGXU5x2VR4AaABAg",
      "texto": "Hasta que llueve 🗿",
-     "me_gusta": 42,
+     "me_gusta": 43,
      "fecha": "2026-11-27T03:19:04Z",
-     "respuestas": 5,
+     "respuestas": 6,
      "pregunta": false,
      "contestado": false
     },
@@ -2913,6 +2923,26 @@
      "contestado": false
     },
     {
+     "id": "UgzULw-1l7KI2EbUxbV4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzULw-1l7KI2EbUxbV4AaABAg",
+     "texto": "Pero tanta tecnología de nada sirve si se atora el producto, aun con \"entrega garantizada\"",
+     "me_gusta": 2,
+     "fecha": "2026-11-28T03:31:32Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgyhIap76bFkVOJI1Gh4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyhIap76bFkVOJI1Gh4AaABAg",
+     "texto": "No se preocupen estudiaré mucho para encontrar la forma de engañar a esa máquina",
+     "me_gusta": 26,
+     "fecha": "2026-11-27T08:07:46Z",
+     "respuestas": 3,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
      "id": "UgzjSBFgdtZn-I0Lr1t4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzjSBFgdtZn-I0Lr1t4AaABAg",
      "texto": "Y si le pongo un alambre ?",
@@ -2923,44 +2953,14 @@
      "contestado": true
     },
     {
-     "id": "UgyhIap76bFkVOJI1Gh4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgyhIap76bFkVOJI1Gh4AaABAg",
-     "texto": "No se preocupen estudiaré mucho para encontrar la forma de engañar a esa máquina",
-     "me_gusta": 25,
-     "fecha": "2026-11-27T08:07:46Z",
-     "respuestas": 3,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "UgzULw-1l7KI2EbUxbV4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzULw-1l7KI2EbUxbV4AaABAg",
-     "texto": "Pero tanta tecnología de nada sirve si se atora el producto, aun con \"entrega garantizada\"",
-     "me_gusta": 1,
-     "fecha": "2026-11-28T03:31:32Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
-     "id": "UgxiRjLFaKxRe5c2Oj54AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxiRjLFaKxRe5c2Oj54AaABAg",
-     "texto": "Y como es con los billetes?",
-     "me_gusta": 3,
-     "fecha": "2026-11-27T20:03:03Z",
-     "respuestas": 0,
-     "pregunta": true,
-     "contestado": false
-    },
-    {
      "id": "Ugz8xD1O7Bw94vtkWVx4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=Ugz8xD1O7Bw94vtkWVx4AaABAg",
      "texto": "Lo del hilo no lo había oído nunca. ¿De verdad hay gente tan miserable?",
-     "me_gusta": 5,
+     "me_gusta": 6,
      "fecha": "2026-11-27T07:30:35Z",
-     "respuestas": 3,
+     "respuestas": 4,
      "pregunta": true,
-     "contestado": false
+     "contestado": true
     },
     {
      "id": "UgyivGEm99CI_qTqFcx4AaABAg",
@@ -2971,6 +2971,16 @@
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
+    },
+    {
+     "id": "UgxiRjLFaKxRe5c2Oj54AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgxiRjLFaKxRe5c2Oj54AaABAg",
+     "texto": "Y como es con los billetes?",
+     "me_gusta": 3,
+     "fecha": "2026-11-27T20:03:03Z",
+     "respuestas": 1,
+     "pregunta": true,
+     "contestado": true
     },
     {
      "id": "UgxIouWlP9M4ZAIdgTF4AaABAg",
@@ -3033,21 +3043,21 @@
      "contestado": false
     },
     {
-     "id": "UgzhstW-1P6fh-JHSKt4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzhstW-1P6fh-JHSKt4AaABAg",
-     "texto": "No sé cuántas horas de maquinitas habré jugado en mi niñez \"pagando\" con simples rondanas... Tan perfecto no es el sistema.",
-     "me_gusta": 2,
-     "fecha": "2026-11-27T12:04:07Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgwGRW6cooxhjUTvr414AaABAg",
      "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgwGRW6cooxhjUTvr414AaABAg",
      "texto": "😊😊",
      "me_gusta": 0,
      "fecha": "2026-11-28T04:13:44Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgzhstW-1P6fh-JHSKt4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=CJmcgZwaCoE&lc=UgzhstW-1P6fh-JHSKt4AaABAg",
+     "texto": "No sé cuántas horas de maquinitas habré jugado en mi niñez \"pagando\" con simples rondanas... Tan perfecto no es el sistema.",
+     "me_gusta": 2,
+     "fecha": "2026-11-27T12:04:07Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -3187,22 +3197,22 @@
      "contestado": true
     },
     {
-     "id": "Ugws22CHSnpKv-dXH1R4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugws22CHSnpKv-dXH1R4AaABAg",
-     "texto": "Ahora los creadores de contenido ya no son creadores. Ahora todo se lo encargan a la IA.",
-     "me_gusta": 1,
-     "fecha": "2026-11-26T00:02:55Z",
-     "respuestas": 2,
-     "pregunta": false,
-     "contestado": true
-    },
-    {
      "id": "Ugx9hyvKQwChdu961HZ4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugx9hyvKQwChdu961HZ4AaABAg",
      "texto": "Buen video 🥳",
      "me_gusta": 0,
      "fecha": "2026-11-25T07:50:31Z",
      "respuestas": 1,
+     "pregunta": false,
+     "contestado": true
+    },
+    {
+     "id": "Ugws22CHSnpKv-dXH1R4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=K2NRJYvO8_o&lc=Ugws22CHSnpKv-dXH1R4AaABAg",
+     "texto": "Ahora los creadores de contenido ya no son creadores. Ahora todo se lo encargan a la IA.",
+     "me_gusta": 1,
+     "fecha": "2026-11-26T00:02:55Z",
+     "respuestas": 2,
      "pregunta": false,
      "contestado": true
     },
@@ -3224,16 +3234,6 @@
    "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk",
    "comentarios": [
     {
-     "id": "UgwErkB2d0C_DwA4Gx94AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwErkB2d0C_DwA4Gx94AaABAg",
-     "texto": "En pocas palabras una estafa.",
-     "me_gusta": 10,
-     "fecha": "2026-11-26T05:33:41Z",
-     "respuestas": 2,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgyIUk50qp2y2cTw2kJ4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgyIUk50qp2y2cTw2kJ4AaABAg",
      "texto": "No me sorprende que a Don cangrejo le gustará mucho esa máquina",
@@ -3244,12 +3244,12 @@
      "contestado": false
     },
     {
-     "id": "UgxHoudcCd6zREKPVbh4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxHoudcCd6zREKPVbh4AaABAg",
-     "texto": "Conclusion: Una estafa",
-     "me_gusta": 3,
-     "fecha": "2026-11-26T09:04:37Z",
-     "respuestas": 0,
+     "id": "UgwErkB2d0C_DwA4Gx94AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwErkB2d0C_DwA4Gx94AaABAg",
+     "texto": "En pocas palabras una estafa.",
+     "me_gusta": 10,
+     "fecha": "2026-11-26T05:33:41Z",
+     "respuestas": 2,
      "pregunta": false,
      "contestado": false
     },
@@ -3274,11 +3274,31 @@
      "contestado": false
     },
     {
+     "id": "UgxHoudcCd6zREKPVbh4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgxHoudcCd6zREKPVbh4AaABAg",
+     "texto": "Conclusion: Una estafa",
+     "me_gusta": 3,
+     "fecha": "2026-11-26T09:04:37Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
      "id": "Ugz9AkDHhWT8dx4RQud4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=Ugz9AkDHhWT8dx4RQud4AaABAg",
      "texto": "Genial la hora de la verdad!",
      "me_gusta": 3,
      "fecha": "2026-11-25T06:01:02Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgzzYybPODi5gZiKGyB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzzYybPODi5gZiKGyB4AaABAg",
+     "texto": "Adoro el sonido del solenoide. Ojalá fuese posible saber cómo se llama para volver a escucharlo. \nAquí debe de haber algo codificado de la infancia",
+     "me_gusta": 0,
+     "fecha": "2026-11-26T11:16:29Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -3291,16 +3311,6 @@
      "fecha": "2026-11-26T10:31:30Z",
      "respuestas": 0,
      "pregunta": true,
-     "contestado": false
-    },
-    {
-     "id": "UgzzYybPODi5gZiKGyB4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzzYybPODi5gZiKGyB4AaABAg",
-     "texto": "Adoro el sonido del solenoide. Ojalá fuese posible saber cómo se llama para volver a escucharlo. \nAquí debe de haber algo codificado de la infancia",
-     "me_gusta": 0,
-     "fecha": "2026-11-26T11:16:29Z",
-     "respuestas": 0,
-     "pregunta": false,
      "contestado": false
     },
     {
@@ -3324,6 +3334,16 @@
      "contestado": false
     },
     {
+     "id": "UgwcgrmKdArbIKbRe0R4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwcgrmKdArbIKbRe0R4AaABAg",
+     "texto": "Muy buen vídeo, gracias por el dato informativo, así ya se para no gastarme el dinero, saludos desde la mitad del mundo Quito Ecuador 🌎🇪🇨",
+     "me_gusta": 0,
+     "fecha": "2026-11-25T12:31:21Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
      "id": "UgzvOYXWU6UZ9tZi44F4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgzvOYXWU6UZ9tZi44F4AaABAg",
      "texto": "Hay algún \"juego\" que no esté más o menos apañado u amañado.\n Ni la bolsa, bueno no tengo conocimiento de como funciona la bolsa pero a alguien le extrañaría que fuese una variante de la máquina de peluches?",
@@ -3342,16 +3362,6 @@
      "respuestas": 2,
      "pregunta": false,
      "contestado": true
-    },
-    {
-     "id": "UgwcgrmKdArbIKbRe0R4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=hVIsfK4LdFk&lc=UgwcgrmKdArbIKbRe0R4AaABAg",
-     "texto": "Muy buen vídeo, gracias por el dato informativo, así ya se para no gastarme el dinero, saludos desde la mitad del mundo Quito Ecuador 🌎🇪🇨",
-     "me_gusta": 0,
-     "fecha": "2026-11-25T12:31:21Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
     },
     {
      "id": "Ugy1I7HPDNS6paIuQs54AaABAg",
@@ -3431,16 +3441,6 @@
      "contestado": false
     },
     {
-     "id": "Ugya9pWVVVxrcv8nJpB4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugya9pWVVVxrcv8nJpB4AaABAg",
-     "texto": "Falta información: Cuando dice que el tubo del bass reflex debe tener una medida exacta, omite el dato de que éste debe tener una medida tal que permita que la presión de aire interna se desfase (atrase 180°) de manera de reforzar el aire impulsado por el cono del parlante, de forma contraria, tendería a anular el sonido.",
-     "me_gusta": 18,
-     "fecha": "2026-11-23T01:06:59Z",
-     "respuestas": 4,
-     "pregunta": false,
-     "contestado": true
-    },
-    {
      "id": "Ugx75ArftBy4RqMCszF4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugx75ArftBy4RqMCszF4AaABAg",
      "texto": "Todo me recuerda a ella",
@@ -3451,14 +3451,24 @@
      "contestado": true
     },
     {
+     "id": "Ugya9pWVVVxrcv8nJpB4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugya9pWVVVxrcv8nJpB4AaABAg",
+     "texto": "Falta información: Cuando dice que el tubo del bass reflex debe tener una medida exacta, omite el dato de que éste debe tener una medida tal que permita que la presión de aire interna se desfase (atrase 180°) de manera de reforzar el aire impulsado por el cono del parlante, de forma contraria, tendería a anular el sonido.",
+     "me_gusta": 18,
+     "fecha": "2026-11-23T01:06:59Z",
+     "respuestas": 4,
+     "pregunta": false,
+     "contestado": true
+    },
+    {
      "id": "Ugye3XSmh2Hg9WktvZt4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugye3XSmh2Hg9WktvZt4AaABAg",
      "texto": "Y como funcionan las bocinas que tienen radiadores pasivos como las de JBL?",
      "me_gusta": 4,
      "fecha": "2026-11-24T21:06:26Z",
-     "respuestas": 0,
+     "respuestas": 1,
      "pregunta": true,
-     "contestado": false
+     "contestado": true
     },
     {
      "id": "UgwJ2hQBHpedifoOkrl4AaABAg",
@@ -3501,11 +3511,31 @@
      "contestado": false
     },
     {
+     "id": "UgztOzgpQwyi0YCHlD14AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgztOzgpQwyi0YCHlD14AaABAg",
+     "texto": "Y que pasa con las bocinas que tienen radiadores pasivos?",
+     "me_gusta": 0,
+     "fecha": "2026-11-25T20:39:57Z",
+     "respuestas": 0,
+     "pregunta": true,
+     "contestado": false
+    },
+    {
      "id": "Ugw8JI27b9Tc_lSHr2d4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=Ugw8JI27b9Tc_lSHr2d4AaABAg",
      "texto": "Hasta que llueve",
      "me_gusta": 0,
      "fecha": "2026-11-24T02:49:36Z",
+     "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgzK917Un1nVFIwxval4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzK917Un1nVFIwxval4AaABAg",
+     "texto": "Bueno y que me dices de una bocina que ya trae tapones bass reflex",
+     "me_gusta": 0,
+     "fecha": "2026-11-26T03:50:25Z",
      "respuestas": 0,
      "pregunta": false,
      "contestado": false
@@ -3531,26 +3561,6 @@
      "contestado": false
     },
     {
-     "id": "UgztOzgpQwyi0YCHlD14AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgztOzgpQwyi0YCHlD14AaABAg",
-     "texto": "Y que pasa con las bocinas que tienen radiadores pasivos?",
-     "me_gusta": 0,
-     "fecha": "2026-11-25T20:39:57Z",
-     "respuestas": 0,
-     "pregunta": true,
-     "contestado": false
-    },
-    {
-     "id": "UgzK917Un1nVFIwxval4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgzK917Un1nVFIwxval4AaABAg",
-     "texto": "Bueno y que me dices de una bocina que ya trae tapones bass reflex",
-     "me_gusta": 0,
-     "fecha": "2026-11-26T03:50:25Z",
-     "respuestas": 0,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgxwiSpWGc-p5qYE4ZV4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgxwiSpWGc-p5qYE4ZV4AaABAg",
      "texto": "Estonved ese el woofer? Pero abajo que es el bass(graves)??",
@@ -3558,16 +3568,6 @@
      "fecha": "2026-11-22T18:29:29Z",
      "respuestas": 1,
      "pregunta": true,
-     "contestado": false
-    },
-    {
-     "id": "UgyYd0_cyI5xMh0PEPp4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgyYd0_cyI5xMh0PEPp4AaABAg",
-     "texto": "El cono no empuja el aire.",
-     "me_gusta": 0,
-     "fecha": "2026-11-24T20:44:36Z",
-     "respuestas": 2,
-     "pregunta": false,
      "contestado": false
     },
     {
@@ -3587,6 +3587,16 @@
      "me_gusta": 0,
      "fecha": "2026-11-23T22:53:24Z",
      "respuestas": 0,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgyYd0_cyI5xMh0PEPp4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=GsINV-RvPRY&lc=UgyYd0_cyI5xMh0PEPp4AaABAg",
+     "texto": "El cono no empuja el aire.",
+     "me_gusta": 0,
+     "fecha": "2026-11-24T20:44:36Z",
+     "respuestas": 2,
      "pregunta": false,
      "contestado": false
     },
@@ -3638,22 +3648,22 @@
      "contestado": false
     },
     {
-     "id": "UgzvVetUmAWUz4uLcZN4AaABAg",
-     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgzvVetUmAWUz4uLcZN4AaABAg",
-     "texto": "El transformador va antes del rectificador  y depende si el arreglo es flyback el MOSFET queda en la entrada. Pero muy buen video.",
-     "me_gusta": 12,
-     "fecha": "2026-11-20T21:55:56Z",
-     "respuestas": 4,
-     "pregunta": false,
-     "contestado": false
-    },
-    {
      "id": "UgyVHUvXDbmJjatDscR4AaABAg",
      "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgyVHUvXDbmJjatDscR4AaABAg",
      "texto": "La frecuencia de la red es 60Hz no 100Hz",
      "me_gusta": 7,
      "fecha": "2026-11-20T08:30:03Z",
      "respuestas": 1,
+     "pregunta": false,
+     "contestado": false
+    },
+    {
+     "id": "UgzvVetUmAWUz4uLcZN4AaABAg",
+     "enlace": "https://www.youtube.com/watch?v=DSs0fus_NO0&lc=UgzvVetUmAWUz4uLcZN4AaABAg",
+     "texto": "El transformador va antes del rectificador  y depende si el arreglo es flyback el MOSFET queda en la entrada. Pero muy buen video.",
+     "me_gusta": 12,
+     "fecha": "2026-11-20T21:55:56Z",
+     "respuestas": 4,
      "pregunta": false,
      "contestado": false
     },

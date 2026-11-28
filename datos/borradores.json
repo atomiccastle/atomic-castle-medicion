@@ -1,26 +1,6 @@
 {
- "actualizado": "2026-11-28T05:38:12.190Z",
+ "actualizado": "2026-11-28T07:28:38.565Z",
  "borradores": {
-  "youtube:Ugz8xD1O7Bw94vtkWVx4AaABAg": {
-   "texto": "Parece que sí, siempre hay alguien intentando encontrar el fallo en el sistema. Es parte del juego entre la ingeniería y la astucia 😅",
-   "saltado": false,
-   "creado": "2026-11-27T22:48:31.686Z"
-  },
-  "youtube:Ugye3XSmh2Hg9WktvZt4AaABAg": {
-   "texto": "Funcionan mediante una membrana suelta que se mueve por la presión del aire dentro de la caja. Esto permite que el aire que sale por el puerto de bajos se use para reforzar las frecuencias bajas sin necesidad de un driver extra. 🔊",
-   "saltado": false,
-   "creado": "2026-11-27T22:48:31.686Z"
-  },
-  "instagram:18651559066016431": {
-   "texto": "¡Exacto! Esas son las frecuencias de la red eléctrica. El cilindro ayuda a filtrar el ruido electromagnético que generan esas frecuencias para que no interfieran con otros aparatos. 🔌",
-   "saltado": false,
-   "creado": "2026-11-27T22:48:31.686Z"
-  },
-  "instagram:18084370901737469": {
-   "texto": "Es por el tamaño y la eficiencia; si tuviera ventilación, entraría polvo y humedad que causarían un cortocircuito. Por eso se diseñan para disipar el calor a través de la carcasa de plástico. 🔌",
-   "saltado": false,
-   "creado": "2026-11-27T22:49:02.309Z"
-  },
   "instagram:18441754489199966": {
    "texto": "¡Exacto! Funciona igual que una flauta o un silbato; el aire al pasar por ese conducto genera la resonancia necesaria para los bajos. 🔊",
    "saltado": false,
@@ -51,11 +31,6 @@
    "saltado": false,
    "creado": "2026-11-27T22:49:08.884Z"
   },
-  "youtube:UgxiRjLFaKxRe5c2Oj54AaABAg": {
-   "texto": "Con los billetes es más complejo; usan sensores ópticos y magnéticos para detectar la textura, la tinta especial y las medidas exactas. Si algo no coincide con el patrón digital, el sensor lo rechaza de inmediato. 🤖",
-   "saltado": false,
-   "creado": "2026-11-27T22:49:08.884Z"
-  },
   "youtube:UgxIouWlP9M4ZAIdgTF4AaABAg": {
    "texto": "Esa es una idea ingeniosa, pero el sensor de peso y la caída libre de la moneda suelen detectar esa resistencia o el movimiento irregular. Además, el mecanismo de cambio es un caos de resortes que probablemente enredaría el hilo. ⚙️",
    "saltado": false,
@@ -73,11 +48,6 @@
   },
   "instagram:18420169678092517": {
    "texto": "No te lo recomiendo, ¡la mecánica interna es demasiado delicada para un golpe así! 😂",
-   "saltado": false,
-   "creado": "2026-11-27T22:49:10.155Z"
-  },
-  "instagram:18101303159667668": {
-   "texto": "Exacto, por eso en las de billetes usan sensores ópticos o magnéticos para detectar la autenticidad sin necesidad de cortar nada. ⚙️",
    "saltado": false,
    "creado": "2026-11-27T22:49:10.155Z"
   },
@@ -600,6 +570,126 @@
    "texto": null,
    "saltado": true,
    "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "instagram:18107837630335051": {
+   "texto": "¡Jajaja, qué buena teoría! Me gusta cómo piensas, pero en este caso el mecanismo es puramente mecánico para detectar el hilo. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "instagram:17974280415193936": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "instagram:18121364569812026": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "instagram:17917904625516665": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "instagram:18190552576410790": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "facebook:1298759789774502_1493551039340366": {
+   "texto": "¡Exacto! Es un hilo de acero muy fino para que sea casi invisible pero lo suficientemente resistente para que la cuchilla lo corte con precisión. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:32.553Z"
+  },
+  "facebook:1298759789774502_2062346897802106": {
+   "texto": "¡Jajaja, totalmente! Es tecnología de la Edad de Piedra pero con esteroides. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "youtube:UgyaFNeRm2aB_2fN8q94AaABAg": {
+   "texto": "Es un debate interesante, aunque la transición tecnológica siempre tiene sus matices técnicos. ¡Gracias por compartir tu punto de vista! ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "facebook:1298759789774502_1465220211699016": {
+   "texto": "Qué buena nostalgia, esos mecanismos de las lavanderías eran todo un mundo. ¡Un saludo! 🪙",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "instagram:17952122997068314": {
+   "texto": "¡Qué buenos recuerdos! Esos mecanismos eran mucho más simples y no tenían sensores tan precisos como los de ahora. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "instagram:18349628344251732": {
+   "texto": "¡Jajaja, mejor quédate con la curiosidad! Esas máquinas son más resistentes de lo que parecen. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "youtube:UgzdV_x2htXQgsBqN4t4AaABAg": {
+   "texto": "Jajaja, te entiendo. Al menos estos cortos nos permiten ir directo al grano con la ingeniería de las cosas. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:33.571Z"
+  },
+  "facebook:1298759789774502_1196580216216978": {
+   "texto": "¡Sería un reto mecánico increíble! El problema es que el mecanismo de corte tendría que ser mucho más potente para no atascarse. 😎",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "facebook:1298759789774502_1898258368288552": {
+   "texto": "¡Jajaja, así es! En todos lados siempre hay alguien con un truco bajo la manga. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "instagram:17969374908212843": {
+   "texto": "¡Jajaja, es un clásico! Esos mecanismos son universales para detectar el truco. 😅",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "facebook:1298759789774502_2494388341052407": {
+   "texto": "¡Casi! En realidad es un hilo de nailon muy resistente, pero el corte es tan limpio que parece metal. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "facebook:1298759789774502_2047764535888667": {
+   "texto": "Es verdad, en los inicios todo era mucho más mecánico y simple. Esos mecanismos de detección son una evolución necesaria para evitar el fraude. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "facebook:1298759789774502_2201405187434813": {
+   "texto": "Ese es el truco de los que conocen bien el sistema. Si el alambre es lo suficientemente rígido o delgado, logra evadir el sensor de corte. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:34.697Z"
+  },
+  "instagram:18158926984522553": {
+   "texto": "¡Jajaja, nos dejarían sin nada en un segundo! 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:38.565Z"
+  },
+  "facebook:1298759789774502_4522151408097760": {
+   "texto": "Jajaja, ¡un método bastante radical! Aunque creo que terminarías con un desastre de cables y chispas antes de sacar la moneda. 😅",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:38.565Z"
+  },
+  "facebook:1298759789774502_1472578327607455": {
+   "texto": "¡Exacto! Es el truco definitivo para no perder dinero. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:38.565Z"
+  },
+  "facebook:1298759789774502_1186455070703947": {
+   "texto": "Seguramente sí, pero esos mecanismos suelen ser bastante mecánicos y precisos para evitar engaños. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:38.565Z"
+  },
+  "instagram:18116621048594847": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T07:28:38.565Z"
+  },
+  "facebook:1298759789774502_2129495517661311": {
+   "texto": "Es una batalla constante entre la ingenio y la tecnología. ¡Nunca se detienen! ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T07:28:38.565Z"
   }
  }
 }
