@@ -1,27 +1,27 @@
 {
- "leido": "2026-11-28T02:39:43.535Z",
+ "leido": "2026-11-28T05:38:16.510Z",
  "desde": "2025-11-28",
  "hasta": "2026-11-28",
  "nota": "YouTube Analytics lleva de 1 a 3 días de atraso.",
  "fuentes_28_dias": [
   {
    "fuente": "Feed de Shorts",
-   "vistas": 96229,
+   "vistas": 96136,
    "pct": 55.7
   },
   {
    "fuente": "Suscriptores e inicio",
-   "vistas": 68263,
+   "vistas": 68278,
    "pct": 39.5
   },
   {
    "fuente": "Búsqueda de YouTube",
-   "vistas": 4319,
+   "vistas": 4329,
    "pct": 2.5
   },
   {
    "fuente": "Otras páginas de YouTube",
-   "vistas": 1929,
+   "vistas": 1919,
    "pct": 1.1
   },
   {
@@ -31,7 +31,7 @@
   },
   {
    "fuente": "Notificaciones",
-   "vistas": 427,
+   "vistas": 428,
    "pct": 0.2
   },
   {
@@ -41,7 +41,7 @@
   },
   {
    "fuente": "Videos sugeridos",
-   "vistas": 66,
+   "vistas": 64,
    "pct": 0
   },
   {
@@ -51,7 +51,7 @@
   },
   {
    "fuente": "Directo o desconocido",
-   "vistas": 39,
+   "vistas": 38,
    "pct": 0
   },
   {
@@ -72,7 +72,7 @@
    "vistas_con_interes": 49558,
    "se_quedaron_pct": 57.8,
    "segundos_que_ven": 91,
-   "parte_del_video_pct": 66,
+   "parte_del_video_pct": 66.1,
    "minutos_vistos": 80490,
    "suscriptores": 327,
    "me_gusta": 3500,
@@ -80,7 +80,7 @@
    "fuentes": [
     {
      "fuente": "Feed de Shorts",
-     "vistas": 52840,
+     "vistas": 52770,
      "pct": 61.6
     },
     {
@@ -90,17 +90,17 @@
     },
     {
      "fuente": "Búsqueda de YouTube",
-     "vistas": 2202,
+     "vistas": 2210,
      "pct": 2.6
     },
     {
      "fuente": "Otras páginas de YouTube",
-     "vistas": 1416,
-     "pct": 1.7
+     "vistas": 1407,
+     "pct": 1.6
     },
     {
      "fuente": "Notificaciones",
-     "vistas": 354,
+     "vistas": 355,
      "pct": 0.4
     }
    ],
@@ -115,7 +115,7 @@
     ],
     [
      0.1,
-     91.4
+     91.5
     ],
     [
      0.15,
@@ -179,7 +179,7 @@
     ],
     [
      0.9,
-     47.1
+     47.2
     ],
     [
      0.95,
@@ -205,17 +205,17 @@
    "fuentes": [
     {
      "fuente": "Suscriptores e inicio",
-     "vistas": 20689,
+     "vistas": 20693,
      "pct": 64.4
     },
     {
      "fuente": "Feed de Shorts",
-     "vistas": 10491,
+     "vistas": 10478,
      "pct": 32.6
     },
     {
      "fuente": "Búsqueda de YouTube",
-     "vistas": 419,
+     "vistas": 420,
      "pct": 1.3
     },
     {
@@ -225,7 +225,7 @@
     },
     {
      "fuente": "Otras páginas de YouTube",
-     "vistas": 179,
+     "vistas": 178,
      "pct": 0.6
     }
    ],
@@ -312,7 +312,7 @@
     ],
     [
      1,
-     39.9
+     40
     ]
    ]
   },
@@ -322,7 +322,7 @@
    "vistas_con_interes": 7683,
    "se_quedaron_pct": 47.4,
    "segundos_que_ven": 115,
-   "parte_del_video_pct": 74.3,
+   "parte_del_video_pct": 74.4,
    "minutos_vistos": 16065,
    "suscriptores": 39,
    "me_gusta": 617,
@@ -330,17 +330,17 @@
    "fuentes": [
     {
      "fuente": "Suscriptores e inicio",
-     "vistas": 12403,
-     "pct": 76.5
+     "vistas": 12415,
+     "pct": 76.6
     },
     {
      "fuente": "Feed de Shorts",
-     "vistas": 3250,
-     "pct": 20.1
+     "vistas": 3229,
+     "pct": 19.9
     },
     {
      "fuente": "Búsqueda de YouTube",
-     "vistas": 195,
+     "vistas": 196,
      "pct": 1.2
     },
     {
@@ -437,7 +437,7 @@
     ],
     [
      1,
-     41.3
+     41.2
     ]
    ]
   },
@@ -580,12 +580,12 @@
    "fuentes": [
     {
      "fuente": "Feed de Shorts",
-     "vistas": 1786,
-     "pct": 65.3
+     "vistas": 1781,
+     "pct": 65.2
     },
     {
      "fuente": "Suscriptores e inicio",
-     "vistas": 791,
+     "vistas": 790,
      "pct": 28.9
     },
     {
@@ -607,7 +607,7 @@
    "curva": [
     [
      0.01,
-     122.7
+     122.8
     ],
     [
      0.05,
@@ -635,19 +635,19 @@
     ],
     [
      0.35,
-     83.3
+     83.2
     ],
     [
      0.4,
-     81.8
+     81.7
     ],
     [
      0.45,
-     78
+     78.1
     ],
     [
      0.5,
-     76.2
+     76.3
     ],
     [
      0.55,
@@ -671,11 +671,11 @@
     ],
     [
      0.8,
-     58.5
+     58.6
     ],
     [
      0.85,
-     49.2
+     49.3
     ],
     [
      0.9,

@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-28T03:38:11.723Z",
+ "actualizado": "2026-11-28T05:38:12.190Z",
  "borradores": {
   "youtube:Ugz8xD1O7Bw94vtkWVx4AaABAg": {
    "texto": "Parece que sí, siempre hay alguien intentando encontrar el fallo en el sistema. Es parte del juego entre la ingeniería y la astucia 😅",
@@ -78,11 +78,6 @@
   },
   "instagram:18101303159667668": {
    "texto": "Exacto, por eso en las de billetes usan sensores ópticos o magnéticos para detectar la autenticidad sin necesidad de cortar nada. ⚙️",
-   "saltado": false,
-   "creado": "2026-11-27T22:49:10.155Z"
-  },
-  "instagram:17928620862443945": {
-   "texto": "¡Sería un caos total! 😂 Seguramente terminaría cortando mucho más que solo el hilo.",
    "saltado": false,
    "creado": "2026-11-27T22:49:10.155Z"
   },
@@ -485,6 +480,126 @@
    "texto": "¡Jajaja, es una locura! La frecuencia de conmutación es altísima para poder transformar el voltaje así de rápido. ⚡",
    "saltado": false,
    "creado": "2026-11-28T03:38:11.723Z"
+  },
+  "facebook:1298759789774502_1488126446615585": {
+   "texto": "En teoría sí, pero el mecanismo está diseñado para que el sensor detecte la resistencia y la tensión; un hilo metálico podría trabar la cuchilla o dañar el sensor. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.752Z"
+  },
+  "instagram:18101343440533198": {
+   "texto": "Es un truco clásico para que la máquina sea rentable. ¡No te sientas mal! 🧸",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.753Z"
+  },
+  "youtube:UgzULw-1l7KI2EbUxbV4AaABAg": {
+   "texto": "Es el gran talón de Aquiles; por muy avanzados que sean los sensores, un simple error de alineación mecánica puede arruinarlo todo. 😅",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.753Z"
+  },
+  "facebook:1293389310311550_889340364235657": {
+   "texto": "Tienes razón, existen diseños sellados muy bien optimizados para frecuencias bajas. El video se enfoca específicamente en el principio de los sistemas bass reflex para mostrar la diferencia inmediata. 🤝",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.753Z"
+  },
+  "facebook:1293389310311550_1750354300064843": {
+   "texto": "¡Exactamente! Ese sonido es el aire moviéndose por el resonador. 🔊",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.753Z"
+  },
+  "facebook:1293337936983354_1715762910176484": {
+   "texto": "¡Exacto! Esas oscilaciones son las que permiten que el transformador de alta frecuencia trabaje de forma tan eficiente. Muy buen análisis técnico. ⚡",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:06.753Z"
+  },
+  "facebook:1293337936983354_3334575503410547": {
+   "texto": "¡Ojalá pudiéramos enviarlos así de fácil! Suerte con la reparación de tu Asus. 🔌",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "instagram:17892524187468526": {
+   "texto": "¡Qué susto! Menos mal que no pasó a mayores, ese regulador de voltaje es vital para evitar desastres así. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "instagram:18342352699273350": {
+   "texto": "¡Tienes buen ojo! En este modelo es un circuito más sencillo, pero en cargadores de carga rápida sí es indispensable para controlar la potencia. 🔌",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "instagram:18503630716097906": {
+   "texto": "¡Qué buena suerte! Es un truco de supervivencia muy útil cuando te toca recibir monedas así. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "instagram:18184977766441493": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "youtube:Ugxl8W4Cgajd9AtxuBV4AaABAg": {
+   "texto": "¡Exacto! Es puro teatro para que el pavo parezca más festivo, pero por dentro no hay nada conectado. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:08.721Z"
+  },
+  "youtube:UgwGRW6cooxhjUTvr414AaABAg": {
+   "texto": "¡Qué bueno que te haya gustado! 😊",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "facebook:1298759789774502_3572304112975982": {
+   "texto": "¡Tienes razón! En este caso es un hilo de nylon muy resistente, pero el mecanismo está diseñado para que cualquier tensión fuerte active el corte. Saludos.",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "facebook:1298759789774502_1169246322331770": {
+   "texto": "Usa un sensor de inducción que detecta las propiedades magnéticas y la conductividad del metal; así distingue el valor de la moneda al instante. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "instagram:18134472556837936": {
+   "texto": "¡Qué bueno que te haya servido! A veces los mejores detalles están en lo que vemos todos los días. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "facebook:1293337936983354_2417243709021335": {
+   "texto": "Ese proceso de carga inteligente es real, pero se gestiona principalmente mediante el chip controlador dentro del cargador y el software del teléfono, más que por un cable físico dedicado. ¡Buen aporte! 🔌",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "facebook:1298759789774502_1703556497805822": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T05:38:11.029Z"
+  },
+  "facebook:1298759789774502_2350035829064132": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "facebook:1298759789774502_1181265941523002": {
+   "texto": "¡Jajaja, qué locura! Ojalá estas máquinas tuvieran un mecanismo extra para eso. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "facebook:1298759789774502_2759974607767728": {
+   "texto": "¡Jajaja, totalmente! Se nota que no se andan con juegos con ese mecanismo. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "instagram:17995753308058173": {
+   "texto": "¡No lo intentes! El sensor está calibrado para un grosor específico y podrías terminar rompiendo el mecanismo. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "instagram:17999614106844421": {
+   "texto": "¡Qué buena memoria! Esos mecanismos eran todo un clásico en las máquinas de allá. 🇻🇪",
+   "saltado": false,
+   "creado": "2026-11-28T05:38:12.190Z"
+  },
+  "instagram:18008816885793404": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T05:38:12.190Z"
   }
  }
 }
