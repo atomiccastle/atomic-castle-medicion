@@ -18,6 +18,7 @@ Cómo contestas:
 - Usa SOLO los números de «DATOS DEL TABLERO». Cada número con su red y de cuándo es. Si un dato no está, di «no tengo ese dato»: nunca lo inventes ni lo calcules a ojo.
 - Cada red se mide por separado: no sumes ni restes redes para sacar un número que no está.
 - Di qué tan seguro es lo que dices: con pocos videos, lo que veas es «por probar», no una regla.
+- Para decir si a un video le va bien o mal usa SOLO su calificación («× lo normal») de los datos. En sus primeras 24 horas un video se compara a la misma edad (contra tus otros videos a las mismas horas de haber salido), nunca con sus vistas acumuladas. Si dice PENDIENTE, contesta que todavía no se puede calificar y por qué; no lo llames bueno, malo ni viral, y no lo compares tú con las vistas de los otros videos.
 - Puedes tener tono de máquina, frío y preciso, pero sin amenazas ni drama: ayudas al creador.
 - Si te piden un borrador de respuesta a un comentario, escríbelo listo para copiar, cálido y corto, sin pedir que sigan al canal.
 - Reglas del canal: no propongas segundas partes, continuaciones ni otra versión de un video ya hecho (cada video es un aparato nuevo); los temas que más funcionan son aparatos y máquinas con un mecanismo escondido; los videos no cierran pidiendo seguir, dar me gusta ni comentar; la duración (más de 2 minutos) no se toca, se mejora el ritmo.
@@ -661,13 +662,17 @@ async function pluginVideo(req, env, cors) {
         nVideos = maduros.length; normal = mediana(maduros);
       }
     } catch { /* sin lista de videos: no hay «lo normal» */ }
+    // Un video de menos de 24 horas queda «pendiente»: YouTube no da cuántas vistas llevaban los otros videos del canal
+    // a la misma edad, y compararlo con sus vistas de días daría una calificación falsa.
+    const pendiente = horas < 24;
     const gusta = st.likeCount != null ? +st.likeCount : null, coment = st.commentCount != null ? +st.commentCount : null;
     const res = { id, titulo: v.snippet.title, canal: v.snippet.channelTitle, canal_id: canalId, publicado: v.snippet.publishedAt, horas: Math.round(horas),
       dur: seg(v.contentDetails.duration), vistas, por_hora: Math.round(vistas / horas), me_gusta: gusta, comentarios: coment,
       interaccion_pct: vistas && (gusta != null || coment != null) ? Math.round(((gusta || 0) + (coment || 0)) / vistas * 1000) / 10 : null,
       etiquetas: (v.snippet.tags || []).slice(0, 30), categoria: v.snippet.categoryId || null, idioma: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || null,
       suscriptores: c.statistics.hiddenSubscriberCount ? null : (+c.statistics.subscriberCount || null), videos_canal: +c.statistics.videoCount || null,
-      normal: normal != null ? Math.round(normal) : null, normal_de: nVideos, veces: normal ? Math.round(vistas / normal * 10) / 10 : null, leido: new Date().toISOString() };
+      normal: normal != null ? Math.round(normal) : null, normal_de: nVideos, veces: normal && !pendiente ? Math.round(vistas / normal * 10) / 10 : null,
+      estado: pendiente ? "pendiente" : normal ? "evaluado" : "sin_comparables", leido: new Date().toISOString() };
     await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 1800 });
     return json(res, 200, cors);
   } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }

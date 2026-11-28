@@ -1725,10 +1725,12 @@ function pintaVideos(d) {
     const tot = el("div", "tot num");
     if (VID_ORDEN === "ahora") tot.append(h1 == null ? el("span", null, "—") : cifra("span", null, h1, true), el("small", null, "en la hora"));
     else tot.append(cifra("span", null, T), el("small", h1 > 0 ? "sube" : null, h1 != null ? masC(h1) + " en la hora" : "vistas"));
-    const otros = totales.filter((x, k) => todos[k] !== v), nm = mediana(otros), veces = nm > 0 ? T / nm : null;
+    // La calificación sale de tablero.js (v.evaluacion): en sus primeras 24 horas, a la misma edad; si no hay con qué, «pendiente»
+    const ev = v.evaluacion || (() => { const nm = mediana(totales.filter((x, k) => todos[k] !== v)); return nm > 0 ? { estado: "evaluado", base: "acumulado", veces: T / nm } : null; })();
+    const veces = ev && ev.estado === "evaluado" ? ev.veces : null;
     const med = el("div", "med-fila");
-    med.append(medidorH(nivelDeVeces(veces), veces == null ? "" : "Sus vistas son " + veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces lo normal de tus videos"),
-      el("span", "veces-txt", veces == null ? "" : "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: veces < 10 ? 1 : 0 }) + " lo normal"));
+    med.append(medidorH(nivelDeVeces(veces), veces == null ? (ev ? "Pendiente: " + ev.motivo : "") : (ev.base === "misma_edad" ? "A las " + ev.edad + " h de salir iba " : "Sus vistas son ") + veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces lo normal de tus videos" + (ev.base === "misma_edad" ? " a esa edad" : "")),
+      el("span", "veces-txt", veces == null ? (ev ? "pendiente" : "") : "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: veces < 10 ? 1 : 0 }) + (ev.base === "misma_edad" ? " a las " + ev.edad + " h" : " lo normal")));
     const r4 = el("div", "redes4");
     for (const r of REDES) {
       const x = v.redes[r], s = el("span"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
@@ -1866,9 +1868,15 @@ function dibujaFicha(d, arg) {
     const c = el("div", "ficha-red"); c.style.setProperty("--color", `var(--${r})`);
     const arriba = el("div", "arriba"), n = el("b"); const p = el("span", "punto"); p.style.marginRight = "7px"; n.append(p, document.createTextNode(NOMBRE[r]));
     arriba.append(n);
-    if (x.outlier != null) {
-      const o = el("span", "pill " + (x.outlier >= 3 ? "fuerte" : x.outlier >= 1.5 ? "media" : ""), (x.outlier >= 100 ? Math.round(x.outlier) : x.outlier) + "× lo normal");
-      o.title = "Sus vistas contra lo normal de tus otros videos en " + NOMBRE[r] + " (" + compacto(x.normal) + ")"; arriba.append(o);
+    const ev = x.evaluacion || (x.outlier != null ? { estado: "evaluado", base: "acumulado", veces: x.outlier, normal: x.normal } : null);
+    if (ev && ev.estado === "evaluado") {
+      const o = el("span", "pill " + (ev.veces >= 3 ? "fuerte" : ev.veces >= 1.5 ? "media" : ""), (ev.veces >= 100 ? Math.round(ev.veces) : ev.veces) + "× lo normal" + (ev.base === "misma_edad" ? " a las " + ev.edad + " h" : ""));
+      o.title = ev.base === "misma_edad"
+        ? "A las " + ev.edad + " h de salir llevaba " + compacto(ev.vistas_edad) + " vistas; lo normal de tus otros videos en " + NOMBRE[r] + " a esa edad es " + compacto(ev.normal) + " (de " + ev.comparables + " videos)"
+        : "Sus vistas contra lo normal de tus otros videos de 24 horas o más en " + NOMBRE[r] + " (" + compacto(ev.normal) + (ev.comparables ? ", de " + ev.comparables + " videos" : "") + ")";
+      arriba.append(o);
+    } else if (ev) {
+      const o = el("span", "pill", "Pendiente"); o.title = "Todavía no se califica. " + ev.motivo; arriba.append(o);
     }
     c.append(arriba, cifra("div", "vistas num", x.vistas), el("div", "t", x.titulo || ""));
     const dl = el("dl");
@@ -1886,7 +1894,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
+  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red. En sus primeras 24 horas un video se compara a la misma edad (contra tus otros videos a las mismas horas de haber salido); si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
@@ -2508,11 +2516,16 @@ function contextoUltron(d, redes = REDES) {
   L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
   for (const r of redes) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
     L.push("- " + NOMBRE[r] + ": " + n(x.vistas) + " vistas · " + n(x.seguidores) + (r === "youtube" ? " suscriptores" : " seguidores") + " · vistas " + porHora(x.hora) + " · seguidores " + porHora(x.seg_hora)); }
-  if (d.videos.length) L.push("\nVIDEOS (del más nuevo al más viejo):");
+  // La calificación de cada video ya viene hecha (tablero.js). Un video «PENDIENTE» todavía no se puede calificar:
+  // no se le dice bueno ni malo, ni se compara con sus vistas acumuladas.
+  const califica = ev => !ev ? "sin calificación" : ev.estado === "evaluado"
+    ? (ev.veces >= 100 ? Math.round(ev.veces) : ev.veces) + "× lo normal" + (ev.base === "misma_edad" ? " a las " + ev.edad + " h de salir (contra " + ev.comparables + " videos a esa edad)" : " (contra " + ev.comparables + " videos de 24 h o más)")
+    : "PENDIENTE: " + ev.motivo;
+  if (d.videos.length) L.push("\nVIDEOS (del más nuevo al más viejo). «× lo normal» es la calificación: en las primeras 24 horas se compara a la misma edad; PENDIENTE = todavía no se puede calificar, no lo llames bueno ni malo ni lo compares con vistas acumuladas:");
   for (const v of [...d.videos].sort((a, b) => (b.publicado || "").localeCompare(a.publicado || "")).slice(0, 15)) {
     const partes = redes.filter(r => v.redes[r]).map(r => { const x = v.redes[r];
-      return NOMBRE[r] + " " + n(x.vistas) + " vistas, " + n(x.me_gusta) + " me gusta, " + n(x.comentarios) + " coment." + (x.compartidos != null ? ", " + n(x.compartidos) + " compartidos" : "") + ", ahora " + porHora(x.hora); });
-    L.push("- " + v.nombre + " (salió " + (v.publicado ? dia(v.publicado) : "?") + "): " + partes.join(" | "));
+      return NOMBRE[r] + " " + n(x.vistas) + " vistas, " + n(x.me_gusta) + " me gusta, " + n(x.comentarios) + " coment." + (x.compartidos != null ? ", " + n(x.compartidos) + " compartidos" : "") + ", ahora " + porHora(x.hora) + ", " + califica(x.evaluacion); });
+    L.push("- " + v.nombre + " (salió " + (v.publicado ? dia(v.publicado) : "?") + (v.edad_h != null && v.edad_h < 48 ? ", hace " + Math.round(v.edad_h) + " h" : "") + "): " + partes.join(" | "));
   }
   if ((d.despegues || []).length) { L.push("\nDESPEGANDO AHORA (veces lo normal del canal en esa red):");
     for (const x of d.despegues.slice(0, 8)) L.push("- " + x.video + " en " + NOMBRE[x.red] + ": " + n(x.por_hora) + "/h, " + x.veces + " veces lo normal"); }

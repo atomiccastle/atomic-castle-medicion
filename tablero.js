@@ -152,16 +152,18 @@ const diario = {
 };
 for (const r of REDES) for (const x of diario[r].dias) if (x.v != null && x.v < 0) x.v = null;   // un video borrado podría dar negativo: mejor «sin dato»
 
-// ───────── ficha de cada video: cómo va contra los otros videos del canal en esa red ─────────
-// outlier = sus vistas entre la mediana de los OTROS videos del canal en esa red (como el «outlier» de vidIQ, pero contra ti mismo).
+// ───────── ficha de cada video: sus números en cada red ─────────
+// «Veces lo normal» (outlier) ya no se calcula aquí: sale de la evaluación de más abajo, después de «A la misma edad».
 const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-for (const v of videos) for (const r of REDES) {
-  const x = v.redes[r]; if (!x) continue;
-  const m = mediana(videos.filter(o => o !== v && o.redes[r]).map(o => o.redes[r].vistas));
-  const edadH = (ahoraMs - Date.parse(x.publicado)) / 36e5;
-  const inter = (x.me_gusta || 0) + (x.comentarios || 0) + (x.compartidos || 0) + (x.guardados || 0);
-  Object.assign(x, { outlier: m ? Math.round(x.vistas / m * 10) / 10 : null, normal: m, edad_h: Math.round(edadH * 10) / 10,
-    por_hora_prom: edadH > 0.5 ? Math.round(x.vistas / edadH) : null, interaccion_pct: x.vistas ? Math.round(inter / x.vistas * 1000) / 10 : null });
+for (const v of videos) {
+  v.edad_h = v.publicado ? Math.round((ahoraMs - Date.parse(v.publicado)) / 36e5 * 10) / 10 : null;
+  for (const r of REDES) {
+    const x = v.redes[r]; if (!x) continue;
+    const edadH = x.publicado ? (ahoraMs - Date.parse(x.publicado)) / 36e5 : null;
+    const inter = (x.me_gusta || 0) + (x.comentarios || 0) + (x.compartidos || 0) + (x.guardados || 0);
+    Object.assign(x, { outlier: null, normal: null, edad_h: edadH == null ? null : Math.round(edadH * 10) / 10,
+      por_hora_prom: edadH > 0.5 ? Math.round(x.vistas / edadH) : null, interaccion_pct: x.vistas ? Math.round(inter / x.vistas * 1000) / 10 : null });
+  }
 }
 
 // ───────── metas: el siguiente número redondo de seguidores y de vistas, y cuándo llegarías a este ritmo ─────────
@@ -309,6 +311,57 @@ for (const v of videos) for (const r of REDES) {
     else if (despues && Math.abs(despues[0] - t) <= 20 * 6e4 && !antes) edades[e] = despues[1];
   }
   x.edades = edades;
+}
+
+// ───────── La evaluación: cuántas veces lo normal va cada video (y cuándo todavía no se puede decir) ─────────
+// Un video de menos de 24 horas está «pendiente» y NO se compara con sus vistas acumuladas (los otros llevan días sumando).
+// Se compara a la misma edad (24, 12, 6, 3 o 1 hora de haber salido, la más grande que ya cumplió), contra la mediana de tus
+// otros videos a esa misma edad, y solo si hay al menos MIN_COMPARABLES videos con ese dato. Si no hay con qué compararlo,
+// se queda pendiente, sin «veces lo normal»: mejor «todavía no se sabe» que una calificación inventada.
+// Con 24 horas o más se compara como antes (sus vistas contra la mediana de las vistas de tus otros videos), pero solo contra
+// los que también tienen 24 horas o más (un video recién salido bajaría «lo normal» y haría ver mejor a los demás).
+const PENDIENTE_H = 24, MIN_COMPARABLES = 3, EDADES_PRIMER_DIA = [24, 12, 6, 3, 1];
+const r1 = z => Math.round(z * 10) / 10;
+const evalua = ({ edadH, vistas, enEdad, otros }) => {
+  // otros: [{ edadH, vistas, enEdad(e) }] de los demás videos; enEdad(e): las vistas a esa edad o null
+  if (edadH == null) return { estado: 'pendiente', motivo: 'Sin fecha de publicación.' };
+  if (edadH >= PENDIENTE_H) {
+    const comp = otros.filter(o => o.edadH != null && o.edadH >= PENDIENTE_H && o.vistas != null).map(o => o.vistas), m = mediana(comp);
+    if (comp.length >= MIN_COMPARABLES && m) return { estado: 'evaluado', base: 'acumulado', veces: r1(vistas / m), normal: m, comparables: comp.length };
+    return { estado: 'pendiente', motivo: 'Hay ' + comp.length + ' de ' + MIN_COMPARABLES + ' videos de 24 horas o más para comparar.' };
+  }
+  let mejorN = 0;
+  for (const e of EDADES_PRIMER_DIA) {
+    if (e > edadH) continue;
+    const mio = enEdad(e); if (mio == null) continue;
+    const comp = otros.map(o => o.enEdad(e)).filter(z => z != null), m = mediana(comp);
+    mejorN = Math.max(mejorN, comp.length);
+    if (comp.length >= MIN_COMPARABLES && m) return { estado: 'evaluado', base: 'misma_edad', edad: e, veces: r1(mio / m), normal: m, comparables: comp.length, vistas_edad: mio };
+  }
+  return { estado: 'pendiente', motivo: edadH < 1 ? 'Lleva menos de 1 hora.'
+    : 'Lleva ' + Math.floor(edadH) + ' h y todavía no hay ' + MIN_COMPARABLES + ' videos medidos a la misma edad para compararlo (hay ' + mejorN + ').' };
+};
+for (const r of REDES) for (const v of videos) {
+  const x = v.redes[r]; if (!x) continue;
+  const yo = o => ({ edadH: o.redes[r].edad_h, vistas: o.redes[r].vistas, enEdad: e => (o.redes[r].edades || {})[e] ?? null });
+  x.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v && o.redes[r]).map(yo) });
+  x.outlier = x.evaluacion.veces ?? null; x.normal = x.evaluacion.normal ?? null;
+}
+// Lo mismo con el video entero (las cuatro redes sumadas), para la lista de videos.
+// A una edad, la suma solo vale si todas las redes donde está el video tienen ese dato.
+const enEdadTotal = (o, e) => { let s = 0; for (const r of REDES) { const x = o.redes[r]; if (!x) continue; const z = (x.edades || {})[e]; if (z == null) return null; s += z; } return s; };
+const totalDe = o => REDES.reduce((a, r) => a + ((o.redes[r] && o.redes[r].vistas) || 0), 0);
+for (const v of videos) {
+  const yo = o => ({ edadH: o.edad_h, vistas: totalDe(o), enEdad: e => enEdadTotal(o, e) });
+  v.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v).map(yo) });
+}
+// node tablero.js --evaluacion → solo enseña la calificación de cada video (no arma nada ni pide contraseña).
+// La usan la revisión diaria y «Ultron a fondo» para calificar con la misma regla que el tablero.
+if (process.argv.includes('--evaluacion')) {
+  console.log(JSON.stringify({ leido: ultima.leido, regla: 'Menos de ' + PENDIENTE_H + ' h: a la misma edad contra ' + MIN_COMPARABLES + '+ videos; si no hay, pendiente. Desde ' + PENDIENTE_H + ' h: vistas contra la mediana de los videos de ' + PENDIENTE_H + ' h o más.',
+    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion,
+      redes: Object.fromEntries(REDES.filter(r => v.redes[r]).map(r => [r, { vistas: v.redes[r].vistas, ...v.redes[r].evaluacion }])) })) }, null, 1));
+  process.exit(0);
 }
 
 // ───────── Monetización de YouTube (Programa de socios con Shorts): 1,000 suscriptores y 10 millones de vistas de Shorts en 90 días ─────────
