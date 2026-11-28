@@ -889,6 +889,14 @@
   .titulo-alt-f { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 11px; background: var(--panel); border: 1px solid var(--borde); font: 600 14.5px/1.4 var(--lectura); }
   .titulo-alt-f .boton-accion { flex: none; }
   @media (max-width: 520px) { .yt-tfila { grid-template-columns: 1.3fr repeat(3, 1fr); font-size: 13px; gap: 6px; padding-inline: 6px; } .yt-fuente { grid-template-columns: 9em 1fr auto; } }
+  /* TikTok: video listo en la bandeja */
+  .tt-tarjeta { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); box-shadow: inset 3px 0 0 var(--amarillo); }
+  .tt-cab { display: flex; align-items: center; gap: 9px; } .tt-cab b { font-family: var(--letra); font-size: 16px; }
+  .tt-cab i { width: 9px; height: 9px; border-radius: 50%; background: var(--led-verde); box-shadow: 0 0 7px var(--led-verde); }
+  .tt-nombre { margin: 0; font-weight: 700; color: var(--amarillo); }
+  .tt-texto { margin: 0; white-space: pre-wrap; word-break: break-word; font: 500 14px/1.5 var(--lectura); color: var(--texto); background: #141518; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; max-height: 220px; overflow: auto; }
+  .tt-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tt-listo { background: none; }
 </style>
 </head>
 <body>
@@ -946,6 +954,7 @@
 
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
+  <div id="tiktok-pendiente"></div>
   <div class="consola" id="total"></div>
   <a class="ultron-inicio tema-ultron" id="ultron-inicio" href="#ultron" hidden></a>
   <div class="despegues" id="despegues"></div>
@@ -1447,6 +1456,7 @@ function dibuja(d) {
   setTimeout(() => { for (const i of prender) i.classList.add("on"); }, 80);
 
   dibujaDespegues(d);
+  dibujaTiktok(d);
   dibujaSemana(d);
   dibujaGraficas(d);
   dibujaTabla(d);
@@ -1763,6 +1773,38 @@ function dibujaSemana(d) {
   det.append(cuerpo); caja.append(det);
 }
 
+// ───────── TikTok: el video que está en tu bandeja como borrador (lo manda tiktok_borrador.js desde la compu) ─────────
+// TikTok no deja mandar el texto con el borrador: el Worker lo guarda y aquí se copia con un toque. Nada se publica solo.
+let TT_VISTO = 0;
+async function dibujaTiktok(d, forzar) {
+  const caja = $("tiktok-pendiente");
+  if (!d.chat) { caja.replaceChildren(); return; }
+  if (!forzar && Date.now() - TT_VISTO < 60e3) return;
+  TT_VISTO = Date.now();
+  let p = null; try { p = (await llamaUltron(d, "/tiktok-texto")).pendiente; } catch { return; }
+  caja.replaceChildren(); if (!p || !p.texto) return;
+  const t = el("section", "tt-tarjeta"); t.setAttribute("aria-label", "Video listo en TikTok");
+  const cab = el("div", "tt-cab"); cab.append(el("i"), el("b", null, "Listo en tu bandeja de TikTok"));
+  const nom = el("p", "tt-nombre", p.nombre);
+  const txt = el("pre", "tt-texto", p.texto); txt.tabIndex = 0;
+  const pasos = el("p", "u-ayuda", "Abre TikTok → Bandeja de entrada → toca el video → pega el texto → Publicar.");
+  const fila = el("div", "tt-botones"), copiar = el("button", "boton-accion", "Copiar texto"), listo = el("button", "boton-accion tt-listo", "Ya lo publiqué");
+  copiar.type = listo.type = "button";
+  copiar.addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(p.texto); ok = true; } catch {}
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(txt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { ok = document.execCommand("copy"); } catch {} }
+    copiar.textContent = ok ? "Copiado" : "Selecciónalo y cópialo"; setTimeout(() => { copiar.textContent = "Copiar texto"; }, 2500);
+  });
+  listo.addEventListener("click", async () => {
+    listo.disabled = true; listo.textContent = "Quitando…";
+    try { await llamaUltron(d, "/tiktok-texto", {}); caja.replaceChildren(); }
+    catch (e) { listo.disabled = false; listo.textContent = "Ya lo publiqué"; pasos.textContent = "No se pudo quitar: " + e.message; }
+  });
+  fila.append(copiar, listo);
+  t.append(cab, nom, txt, pasos, fila, el("p", "nota", "Llegó el " + hora(p.cuando) + " (hora de San Diego). Se quita sola en 7 días."));
+  caja.append(t);
+}
 function dibujaDespegues(d) {
   const caja = $("despegues"); caja.replaceChildren();
   const l = (d.despegues || []).filter(x => !SOLO || x.red === SOLO).slice(0, 3); if (!l.length) return;

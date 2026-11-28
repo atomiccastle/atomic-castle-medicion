@@ -432,6 +432,22 @@ async function calificaTitulo(req, env, cors) {
     alternativas: (Array.isArray(ia.alternativas) ? ia.alternativas : []).slice(0, 3).map(x => texto(x, 140)).filter(Boolean) }, 200, cors);
 }
 
+// ───────── TikTok: el texto del video que se mandó a la bandeja (TikTok no deja mandar el texto con el borrador) ─────────
+// tiktok_borrador.js (en la compu, con CLAUDE_TOKEN) lo guarda y avisa al celular; el tablero lo enseña con «Copiar texto».
+async function tiktokTexto(req, env, cors, deClaude) {
+  if (deClaude && req.method === "POST") {
+    const b = await leeJSON(req) || {}, nombre = texto(b.nombre, 120), txt = texto(b.texto, 2200);
+    if (!nombre || !txt) return json({ error: "Falta el nombre o el texto" }, 400);
+    await env.COLA.put("tiktok:texto", JSON.stringify({ nombre, texto: txt, cuando: new Date().toISOString() }), { expirationTtl: 7 * 86400 });
+    let aviso = null;
+    try { aviso = await avisaATodos(env, { titulo: "Tu video ya está en TikTok", cuerpo: "«" + nombre + "» está en tu bandeja de TikTok. Toca aquí para copiar el texto y publicarlo.", url: "./#inicio", clave: "tiktok-" + Date.now() }); } catch {}
+    return json({ ok: true, aviso }, 200);
+  }
+  if (!deClaude && req.method === "GET") return json({ pendiente: JSON.parse(await env.COLA.get("tiktok:texto") || "null") }, 200, cors);
+  if (!deClaude && req.method === "POST") { await env.COLA.delete("tiktok:texto"); return json({ ok: true }, 200, cors); }   // «Ya lo publiqué»
+  return json({ error: "No existe" }, 404, cors);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -439,7 +455,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo"].includes(ruta)) {
+    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/tiktok-texto"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
@@ -453,13 +469,15 @@ export default {
       if (ruta.startsWith("/avisos/")) return avisos(req, env, cors, ruta);
       if (ruta === "/buscar-youtube" && req.method === "POST") return buscarYouTube(req, env, cors);
       if (ruta === "/califica-titulo" && req.method === "POST") return calificaTitulo(req, env, cors);
+      if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
-    if (ruta === "/cola" || ruta === "/responder" || ruta === "/memoria") {
+    if (ruta === "/cola" || ruta === "/responder" || ruta === "/memoria" || ruta === "/tiktok-texto-claude") {
       if (!(await llaveValida(req, env.CLAUDE_TOKEN))) return json({ error: "Llave no válida" }, 401);
       if (ruta === "/cola" && req.method === "GET") return verCola(env);
       if (ruta === "/responder" && req.method === "POST") return responder(req, env);
       if (ruta === "/memoria") return memoriaClaude(req, env);
+      if (ruta === "/tiktok-texto-claude") return tiktokTexto(req, env, null, true);
     }
     return json({ error: "No existe" }, 404, cors);
   },
