@@ -965,7 +965,7 @@ const CAJA = /*CAJA*/null;
 const VERSION = "/*VERSION*/";        // huella del diseño: si la página nueva trae otra, se recarga completa
 const REDES = ["facebook", "instagram", "tiktok", "youtube"];
 const NOMBRE = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
-const ZONA = "America/Mexico_City";
+const ZONA = "America/Los_Angeles";   // San Diego (hora del Pacífico), donde vive el usuario
 const GUARDA = "atomic-tablero-clave";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -1317,7 +1317,7 @@ function aplicaSolo(d, repintar) {
 
 function dibuja(d) {
   pintaHace();
-  $("armado").textContent = "Página armada " + hora(d.armado) + " (hora del centro de México).";
+  $("armado").textContent = "Página armada " + hora(d.armado) + " (hora de San Diego).";
 
   // Avisos
   const av = $("avisos"); av.replaceChildren();
@@ -2048,7 +2048,7 @@ const guardaChat = () => { try { localStorage.setItem(CHAT_GUARDA, JSON.stringif
 function contextoUltron(d) {
   const L = [], n = v => v == null ? "sin dato" : Math.round(v).toLocaleString("es-MX");
   const porHora = h => h && h.horas > 0 ? n(h.cambio / h.horas) + "/h" : "sin dato";
-  L.push("Medición: " + hora(d.leido) + " (hora del centro de México). Ahora: " + hora(new Date().toISOString()) + ".");
+  L.push("Medición: " + hora(d.leido) + " (hora de San Diego). Ahora: " + hora(new Date().toISOString()) + ".");
   L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
   for (const r of REDES) { const x = d.redes[r]; if (!x) { L.push("- " + NOMBRE[r] + ": sin dato"); continue; }
     L.push("- " + NOMBRE[r] + ": " + n(x.vistas) + " vistas · " + n(x.seguidores) + (r === "youtube" ? " suscriptores" : " seguidores") + " · vistas " + porHora(x.hora) + " · seguidores " + porHora(x.seg_hora)); }
@@ -2248,7 +2248,7 @@ const fondoVistas = () => { try { return new Set(JSON.parse(localStorage.getItem
 const marcaFondoVista = id => { try { const s = fondoVistas(); s.add(id); localStorage.setItem(FONDO_VISTAS, JSON.stringify([...s].slice(-200))); } catch {} };
 const NUEVAS_SESION = new Set();   // las que eran nuevas al abrir la página: conservan su etiqueta hasta recargar
 const fondoNuevas = () => { const v = fondoVistas(); return (CHAT.aFondo || []).filter(p => p.estado === "lista" && !v.has(p.id)).length; };
-// La tarea de Claude corre cada 4 horas a los :15 (0:15, 4:15, 8:15, 12:15, 16:15 y 20:15, hora de la compu: centro de México)
+// La tarea de Claude corre cada 4 horas a los :15 (0:15, 4:15, 8:15, 12:15, 16:15 y 20:15, hora de la compu: San Diego)
 function proximaVuelta() {
   const ahora = new Date(), mx = new Date(ahora.toLocaleString("en-US", { timeZone: ZONA })), dif = ahora - mx;
   const t = new Date(mx); t.setSeconds(0, 0);
@@ -2435,7 +2435,7 @@ function dibujaHoras(d) {
   f.append(el("h2", "titulo-vista", "Mejor hora para publicar"));
   const hs = d.horas;
   if (!hs) { f.append(el("p", "bajada", "Todavía no hay mediciones.")); return; }
-  f.append(el("p", "bajada", "A qué hora del día (centro de México) entran más vistas en cada red. Es cuándo ve tu público, que es cuando conviene que el video ya esté arriba."));
+  f.append(el("p", "bajada", "A qué hora del día (hora de San Diego) entran más vistas en cada red. Es cuándo ve tu público, que es cuando conviene que el video ya esté arriba."));
   // La respuesta directa: las horas que mejor van sumando las cuatro redes (cada red pesa igual)
   const puntaje = Array.from({ length: 24 }, () => ({ s: 0, n: 0 }));
   for (const r of REDES) {

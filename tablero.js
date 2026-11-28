@@ -250,9 +250,9 @@ try {
 let ultron = null;
 try { ultron = JSON.parse(fs.readFileSync(path.join(AQUI, 'ultron', 'dia.json'), 'utf8')); delete ultron._nota; } catch { /* todavía no hay Ultron */ }
 
-// ───────── mejor hora: a qué hora del día (centro de México) suben más las vistas de cada red ─────────
+// ───────── mejor hora: a qué hora del día (hora de San Diego) suben más las vistas de cada red ─────────
 // De las mediciones de la nube: lo que subió entre dos mediciones seguidas (a lo más 2 horas de distancia), por hora, en la hora de en medio.
-const horaMx = ms => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hourCycle: 'h23' }).format(new Date(ms)));
+const horaMx = ms => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(new Date(ms)));
 const mejorHora = { medidas_h: 0, redes: {} };
 const nubeTodas = serie.filter(p => !p.antes);
 if (nubeTodas.length > 1) mejorHora.medidas_h = Math.round((nubeTodas[nubeTodas.length - 1].t - nubeTodas[0].t) / 36e5);
