@@ -303,6 +303,13 @@
   .vid-lista { padding: 4px 0; display: grid; }
   .vid { display: grid; grid-template-columns: 2.1em 1fr auto; gap: 4px 12px; align-items: center; padding: 14px 16px; cursor: pointer; border-bottom: 2px solid var(--hundido); }
   .vid:last-child { border-bottom: 0; }
+  .vid-controles { display: grid; gap: 10px; }
+  .vid-busca { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; background: #0B0C0D; border: 1px solid #000; color: var(--texto); font: 600 15.5px var(--lectura); }
+  .vid-busca:focus { outline: none; border-color: var(--amarillo); }
+  .vid-mes { padding: 12px 16px 6px; font-size: 13px; font-weight: 700; color: var(--amarillo); border-bottom: 1px solid var(--borde); }
+  .vid .puesto.tenue { color: var(--texto3); font-size: 22px; }
+  .vid-mas { margin: 10px 16px 14px; justify-self: start; }
+  .vid-vacio { margin: 0; padding: 18px 16px; color: var(--texto3); font: 500 15px/1.5 var(--lectura); }
   .vid:hover { background: rgba(255, 255, 255, .03); }
   .vid:focus-visible { outline-offset: -3px; }
   .vid .puesto { grid-row: 1 / 3; align-self: start; font-weight: 900; font-size: 30px; line-height: 1; color: var(--hueso); text-shadow: 0 1px 0 rgba(0, 0, 0, .45); font-variant-numeric: tabular-nums; }
@@ -807,7 +814,8 @@
 
   <div class="vista" data-vista="videos" hidden>
   <h2 class="titulo-vista">Tus videos</h2>
-  <p class="bajada">Del que lleva más vistas al que lleva menos, sumando las cuatro redes. Toca uno para ver su ficha.</p>
+  <p class="bajada" id="vid-bajada">Del que lleva más vistas al que lleva menos, sumando las cuatro redes. Toca uno para ver su ficha.</p>
+  <div class="vid-controles" id="vid-controles"></div>
   <div class="vid-lista" id="lista-videos"></div>
   </div>
 
@@ -1326,23 +1334,57 @@ function minilinea(serie, red, horasAtras) {
   return s;
 }
 
-// Videos: una repisa con las piezas ordenadas por vistas. Cada una lleva su puesto, sus vistas, lo de la última hora
-// y una barra: su largo es sus vistas contra las del primero, repartida en los colores de cada red.
+// Videos: tres maneras de verlos (Ahora, Más vistos, Recientes), un buscador por nombre y de 20 en 20.
+// Cada video lleva su puesto, sus vistas, lo de la última hora, su medidor de veces lo normal (contra la mediana
+// de tus otros videos) y lo de cada red.
+let VID_ORDEN = "vistos", VID_BUSCA = "", VID_LIMITE = 20;
+const totalVid = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+const horaVid = v => { let s = 0, con = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { s += x.hora.cambio; con = true; } } return con ? s : null; };
 function dibujaTabla(d) {
+  // Los controles se arman una sola vez (así el buscador no pierde lo que escribes); la lista se repinta
+  const ctl = $("vid-controles");
+  if (!ctl.children.length) {
+    const busca = el("input", "vid-busca"); busca.type = "search"; busca.placeholder = "Busca un video por nombre"; busca.setAttribute("aria-label", "Buscar un video");
+    busca.addEventListener("input", () => { VID_BUSCA = busca.value; VID_LIMITE = 20; pintaVideos(window.DATOS || d); });
+    const tabs = el("div"); tabs.id = "vid-tabs";
+    ctl.append(tabs, busca);
+  }
+  const tabs = $("vid-tabs"); tabs.replaceChildren(pestanasH([["ahora", "Ahora"], ["vistos", "Más vistos"], ["recientes", "Recientes"]], VID_ORDEN,
+    k => { VID_ORDEN = k; VID_LIMITE = 20; dibujaTabla(window.DATOS || d); }, "Ordenar videos"));
+  pintaVideos(d);
+}
+function pintaVideos(d) {
   const lista = $("lista-videos"); lista.replaceChildren();
-  const total = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
-  const ordenados = d.videos.slice().sort((a, b) => total(b) - total(a));
-  const maxT = ordenados.length ? total(ordenados[0]) : 1;
+  const bajada = $("vid-bajada");
+  bajada.textContent = VID_ORDEN === "ahora" ? "Los que más vistas sumaron en la última hora, en las cuatro redes. Toca uno para ver su ficha."
+    : VID_ORDEN === "recientes" ? "Del más nuevo al más viejo, por mes. Toca uno para ver su ficha."
+    : "Del que lleva más vistas al que lleva menos, sumando las cuatro redes. Toca uno para ver su ficha.";
   const mediana = arr => { const s = arr.slice().sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
-  ordenados.forEach((v, i) => {
+  const todos = d.videos.slice();
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const q = norm(VID_BUSCA.trim());
+  let lista_ = todos.filter(v => !q || norm(v.nombre).includes(q) || REDES.some(r => v.redes[r] && norm(v.redes[r].titulo).includes(q)));
+  if (VID_ORDEN === "ahora") lista_.sort((a, b) => (horaVid(b) ?? -1) - (horaVid(a) ?? -1));
+  else if (VID_ORDEN === "recientes") lista_.sort((a, b) => (b.publicado || "").localeCompare(a.publicado || ""));
+  else lista_.sort((a, b) => totalVid(b) - totalVid(a));
+  if (!lista_.length) { lista.append(el("p", "vid-vacio", q ? "Ningún video se llama así. Prueba con otra palabra." : "Todavía no hay videos.")); return; }
+  const totales = todos.map(totalVid);
+  let mesAnterior = null;
+  lista_.slice(0, VID_LIMITE).forEach((v, i) => {
+    // en «Recientes», un letrero por mes
+    if (VID_ORDEN === "recientes" && v.publicado) {
+      const mes = new Date(v.publicado).toLocaleDateString("es-MX", { timeZone: ZONA, month: "long", year: "numeric" });
+      if (mes !== mesAnterior) { lista.append(el("div", "vid-mes", mes.charAt(0).toUpperCase() + mes.slice(1))); mesAnterior = mes; }
+    }
+    const T = totalVid(v), h1 = horaVid(v);
     const fila = el("div", "vid"); fila.tabIndex = 0; fila.setAttribute("role", "link"); fila.id = "video-" + slug(v.nombre);
-    fila.setAttribute("aria-label", v.nombre + ", " + fmt(total(v)) + " vistas");
-    let hora1 = 0, conHora = false;
-    for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { hora1 += x.hora.cambio; conHora = true; } }
+    fila.setAttribute("aria-label", v.nombre + ", " + fmt(T) + " vistas");
     const edad = v.publicado ? (Date.now() - Date.parse(v.publicado)) / 36e5 : null;
     const nom = el("div", "nom"); nom.append(document.createTextNode(v.nombre), el("small", null, edad == null ? "" : "salió " + (edad < 48 ? "hace " + Math.round(edad) + " h" : "el " + dia(v.publicado))));
-    const tot = el("div", "tot num"); tot.append(cifra("span", null, total(v)), el("small", conHora && hora1 > 0 ? "sube" : null, conHora ? masC(hora1) + " en la hora" : "vistas"));
-    const norm = mediana(ordenados.filter(o => o !== v).map(total)), veces = norm > 0 ? total(v) / norm : null;
+    const tot = el("div", "tot num");
+    if (VID_ORDEN === "ahora") tot.append(h1 == null ? el("span", null, "—") : cifra("span", null, h1, true), el("small", null, "en la hora"));
+    else tot.append(cifra("span", null, T), el("small", h1 > 0 ? "sube" : null, h1 != null ? masC(h1) + " en la hora" : "vistas"));
+    const otros = totales.filter((x, k) => todos[k] !== v), nm = mediana(otros), veces = nm > 0 ? T / nm : null;
     const med = el("div", "med-fila");
     med.append(medidorH(nivelDeVeces(veces), veces == null ? "" : "Sus vistas son " + veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces lo normal de tus videos"),
       el("span", "veces-txt", veces == null ? "" : "×" + veces.toLocaleString("es-MX", { maximumFractionDigits: veces < 10 ? 1 : 0 }) + " lo normal"));
@@ -1351,10 +1393,16 @@ function dibujaTabla(d) {
       const x = v.redes[r], s = el("span"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
       s.append(p, x ? cifra("b", "num", x.vistas) : el("b", null, "—")); s.title = NOMBRE[r]; r4.append(s);
     }
-    fila.append(el("div", "puesto", String(i + 1)), nom, tot, med, r4);
+    const puesto = el("div", "puesto" + (VID_ORDEN === "recientes" ? " tenue" : ""), VID_ORDEN === "recientes" ? (v.publicado ? String(new Date(v.publicado).toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric" })) : "") : String(i + 1));
+    fila.append(puesto, nom, tot, med, r4);
     abreFichaAl(fila, v);
     lista.append(fila);
   });
+  if (lista_.length > VID_LIMITE) {
+    const mas = el("button", "boton-accion vid-mas", "Ver " + Math.min(20, lista_.length - VID_LIMITE) + " más (de " + lista_.length + ")"); mas.type = "button";
+    mas.addEventListener("click", () => { VID_LIMITE += 20; pintaVideos(window.DATOS || d); });
+    lista.append(mas);
+  }
 }
 
 // ───────── secciones (Inicio, Videos, Rivales, Metas y la ficha de cada video), por la dirección: #videos, #video/bocina… ─────────
