@@ -853,6 +853,42 @@
     .confeti { display: none; } .fiesta, .fiesta-card, .menu-opciones { animation: none; }
     .tira { transition: none; } .dial .arco { transition: none; }
   }
+  /* YouTube por dentro */
+  .yt-datos { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; align-items: baseline; }
+  .yt-datos dt { color: var(--texto2); font-size: 13.5px; }
+  .yt-datos dd { margin: 0; } .yt-datos dd b { font-size: 16px; } .yt-datos dd small { color: var(--texto3); font-size: 12px; }
+  .yt-sub { margin: 10px 0 0; font-size: 14px; color: var(--texto2); font-weight: 700; }
+  .yt-curva { width: 100%; max-width: 460px; height: auto; background: #141518; border: 1px solid var(--borde); border-radius: 10px; padding: 10px 10px 4px; box-sizing: border-box; }
+  .yt-linea { fill: none; stroke: var(--youtube); stroke-width: 2.4; stroke-linejoin: round; }
+  .yt-cien { stroke: #4A4D53; stroke-dasharray: 4 4; }
+  .yt-et { fill: #8A8E95; font-size: 10px; font-family: var(--letra); }
+  .yt-fuentes { display: grid; gap: 6px; max-width: 520px; }
+  .yt-fuente { display: grid; grid-template-columns: minmax(120px, 11em) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  .yt-fnom { color: var(--texto2); } .yt-fuente b { font-size: 13px; min-width: 4.2em; text-align: right; }
+  .yt-barra { height: 8px; border-radius: 4px; background: #1A1B1E; position: relative; overflow: hidden; }
+  .yt-barra::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--amarillo); border-radius: 4px; }
+  .yt-tabla { display: grid; gap: 2px; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 6px; }
+  .yt-tfila { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 8px; align-items: center; padding: 9px 10px; border-radius: 9px; color: var(--texto); text-decoration: none; font-size: 14px; }
+  .yt-tfila.cab { color: var(--texto3); font-size: 11.5px; font-weight: 700; padding-block: 4px; }
+  a.yt-tfila:hover { background: var(--panel2); }
+  .yt-tfila .arriba { color: var(--led-verde); } .yt-tfila .abajo { color: var(--led-rojo); }
+  .pill.nuevo { background: rgba(238, 138, 14, .14); color: var(--amarillo); }
+  /* Calificar un título */
+  .titulo-forma { display: grid; gap: 10px; max-width: 640px; }
+  .titulo-forma textarea { font: 600 16px/1.45 var(--lectura); color: var(--texto); background: #141518; border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; resize: vertical; }
+  .titulo-forma textarea:focus { outline: 2px solid var(--amarillo); outline-offset: 1px; }
+  .titulo-forma .boton-accion { justify-self: start; }
+  .titulo-res { display: grid; gap: 12px; max-width: 640px; }
+  .titulo-puntos { display: flex; align-items: center; gap: 14px; } .titulo-puntos b { font-size: 30px; font-family: var(--letra); }
+  .titulo-preguntas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .titulo-preguntas li { display: grid; grid-template-columns: 2.6em 1fr; gap: 2px 10px; padding: 10px 12px; border-radius: 11px; background: var(--panel); border: 1px solid var(--borde); }
+  .titulo-preguntas .marca { grid-row: span 2; font-weight: 800; font-size: 13px; align-self: start; padding-top: 1px; }
+  .titulo-preguntas li.si .marca { color: var(--led-verde); } .titulo-preguntas li.no .marca { color: var(--led-rojo); }
+  .titulo-preguntas b { font-size: 14px; } .titulo-preguntas small { color: var(--texto2); font: 500 13px/1.45 var(--lectura); }
+  .titulo-alt { display: grid; gap: 8px; }
+  .titulo-alt-f { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 11px; background: var(--panel); border: 1px solid var(--borde); font: 600 14.5px/1.4 var(--lectura); }
+  .titulo-alt-f .boton-accion { flex: none; }
+  @media (max-width: 520px) { .yt-tfila { grid-template-columns: 1.3fr repeat(3, 1fr); font-size: 13px; gap: 6px; padding-inline: 6px; } .yt-fuente { grid-template-columns: 9em 1fr auto; } }
 </style>
 </head>
 <body>
@@ -945,6 +981,8 @@
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
   <div class="vista" data-vista="comparar" id="vista-comparar" hidden></div>
   <div class="vista" data-vista="buscar" id="vista-buscar" hidden></div>
+  <div class="vista" data-vista="youtube" id="vista-youtube" hidden></div>
+  <div class="vista" data-vista="titulo" id="vista-titulo" hidden></div>
 
   <!-- El pie: la franja de tinta del canal, con el logo -->
   <footer class="pie">
@@ -1419,6 +1457,8 @@ function dibuja(d) {
   dibujaIdeas(d);
   dibujaComentarios(d);
   dibujaBuscar(d);
+  dibujaYouTube(d);
+  dibujaTitulo(d);
   if (VISTA === "horas") dibujaHoras(d);
   if (VISTA === "comparar") dibujaComparar(d);
   ruta();
@@ -1674,7 +1714,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar"];
+const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1774,7 +1814,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, redes, mismaEdad(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
+  f.append(volver, cab, redes, mismaEdad(d, v), ytPorDentro(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
@@ -1837,7 +1877,7 @@ function dibujaRivales(d) {
     f.append(b);
   }
   const cab = el("div", "riv-cab"), tabs = el("span", "rango"); tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Qué ver");
-  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"]]) {
+  for (const [k, t] of [["ahora", "Últimas 72 h"], ["virales", "Virales del mes"], ["global", "Todo YouTube"]]) {
     const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(PESTANA_RIV === k));
     b.addEventListener("click", () => { PESTANA_RIV = k; dibujaRivales(DATOS); }); tabs.append(b);
   }
@@ -1852,6 +1892,7 @@ function dibujaRivales(d) {
     cab.append(orden);
   }
   f.append(cab);
+  if (PESTANA_RIV === "global") { f.append(listaGlobal(d)); return; }
   const items = PESTANA_RIV === "ahora"
     ? rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25)
     : rv.virales.slice(0, 20);
@@ -1878,6 +1919,164 @@ function tarjetaRival(x, rv) {
   return c;
 }
 
+
+// ───────── YouTube por dentro: los números de YouTube Studio (cada 3 horas; YouTube los da con 1 a 3 días de atraso) ─────────
+const medianaDe = arr => { const x = arr.filter(n => n != null).sort((a, b) => a - b), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
+const pct = n => n == null ? "sin dato" : n.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " %";
+// La curva de retención: qué parte de quienes empezaron sigue viendo en cada punto del video
+function curvaRetencion(curva) {
+  const W = 320, H = 110, tope = Math.max(110, ...curva.map(p => p[1]));
+  const x = r => (r * W).toFixed(1), y = v => (H - v / tope * H).toFixed(1);
+  const s = sv("svg", { viewBox: `0 0 ${W} ${H + 18}`, class: "yt-curva", role: "img", "aria-label": "Curva de retención" });
+  s.append(sv("line", { x1: 0, x2: W, y1: y(100), y2: y(100), class: "yt-cien" }));
+  const t100 = sv("text", { x: W - 2, y: +y(100) - 4, "text-anchor": "end", class: "yt-et" }); t100.textContent = "100 %"; s.append(t100);
+  s.append(sv("polyline", { points: curva.map(p => x(p[0]) + "," + y(p[1])).join(" "), class: "yt-linea" }));
+  for (const [r, t] of [[0, "inicio"], [0.5, "mitad"], [1, "final"]]) { const e = sv("text", { x: x(r), y: H + 14, "text-anchor": r === 0 ? "start" : r === 1 ? "end" : "middle", class: "yt-et" }); e.textContent = t; s.append(e); }
+  return s;
+}
+function barrasFuentes(fuentes) {
+  const c = el("div", "yt-fuentes");
+  for (const f of fuentes.filter(f => f.pct >= 0.5).slice(0, 5)) {
+    const fila = el("div", "yt-fuente"), barra = el("span", "yt-barra"); barra.style.setProperty("--w", Math.max(2, f.pct) + "%");
+    fila.append(el("span", "yt-fnom", f.fuente), barra, el("b", "num", pct(f.pct))); c.append(fila);
+  }
+  return c;
+}
+function ytPorDentro(d, v) {
+  if (!v.redes.youtube) return el("span");
+  const s = el("section", "u-bloque"); s.append(el("h3", null, "YouTube por dentro"));
+  const y = v.yt;
+  if (!y) { s.append(el("p", "nota", "YouTube todavía no da los números privados de este video: tardan de 1 a 3 días en llegar.")); return s; }
+  s.append(el("p", "u-ayuda", "Lo que enseña YouTube Studio. Cada número va comparado con lo normal de tus otros videos en YouTube (la mediana)."));
+  const otros = d.videos.filter(o => o !== v && o.yt), norm = k => medianaDe(otros.map(o => o.yt[k]));
+  const dl = el("dl", "yt-datos");
+  const fila = (t, val, k, explica, esPct = true) => {
+    const dt = el("dt", null, t); if (explica) dt.title = explica;
+    const n = norm(k), dd = el("dd"); dd.append(el("b", "num", esPct ? pct(val) : (val == null ? "sin dato" : val.toLocaleString("es-MX"))));
+    if (n != null && val != null) dd.append(el("small", null, " · lo normal " + (esPct ? pct(n) : n.toLocaleString("es-MX"))));
+    dl.append(dt, dd);
+  };
+  fila("Se quedaron a ver", y.se_quedaron_pct, "se_quedaron_pct", "De cada 100 vistas, cuántas no pasaron el video de largo (vistas con interés)");
+  fila("Parte del video que ven", y.parte_del_video_pct, "parte_del_video_pct", "En promedio, qué parte del video ven (puede pasar de 100 si lo repiten)");
+  fila("Segundos que ven", y.segundos_que_ven, "segundos_que_ven", "En promedio, por vista", false);
+  fila("Suscriptores que dejó", y.suscriptores, "suscriptores", "Ganados menos perdidos por este video", false);
+  fila("Compartidos", y.compartidos, "compartidos", null, false);
+  s.append(dl);
+  if (y.curva && y.curva.length > 3) {
+    const en = r => { const p = y.curva.find(p => p[0] >= r); return p ? p[1] : null; };
+    s.append(el("h4", "yt-sub", "Quién sigue viendo en cada momento"), curvaRetencion(y.curva),
+      el("p", "nota", "Al inicio " + pct(en(0.01)) + " · a la mitad " + pct(en(0.5)) + " · al final " + pct(en(0.95)) + ". Pasa de 100 % cuando la gente lo repite."));
+  }
+  if (y.fuentes && y.fuentes.length) s.append(el("h4", "yt-sub", "De dónde llegaron sus vistas"), barrasFuentes(y.fuentes));
+  if (d.yt_privado) s.append(el("p", "nota", "Leídos de YouTube " + hora(d.yt_privado.leido) + ". YouTube los da con 1 a 3 días de atraso."));
+  return s;
+}
+// La herramienta «YouTube por dentro»: todos los videos lado a lado y de dónde llegan las vistas del canal
+function dibujaYouTube(d) {
+  const f = $("vista-youtube"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "YouTube por dentro"));
+  if (!d.yt_privado) { f.append(el("p", "bajada", "Todavía no llegan los números privados de YouTube: se leen cada 3 horas.")); return; }
+  f.append(el("p", "bajada", "Los números de YouTube Studio de cada video, sin abrir YouTube. YouTube los da con 1 a 3 días de atraso; los videos más nuevos aparecen después."));
+  const con = d.videos.filter(v => v.yt).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado));
+  const tabla = el("div", "yt-tabla"), cab = el("div", "yt-tfila cab");
+  for (const t of ["Video", "Se quedaron", "Parte que ven", "Suscriptores"]) cab.append(el("span", null, t));
+  tabla.append(cab);
+  const norm = k => medianaDe(con.map(v => v.yt[k]));
+  for (const v of con) {
+    const a = el("a", "yt-tfila"); a.href = "#video/" + slug(v.nombre);
+    const celda = (val, k, esPct) => { const n = norm(k), s = el("span", "num" + (n != null && val != null ? (val >= n * 1.1 ? " arriba" : val <= n * 0.9 ? " abajo" : "") : ""), esPct ? pct(val) : (val == null ? "—" : val.toLocaleString("es-MX"))); return s; };
+    a.append(el("b", null, v.nombre), celda(v.yt.se_quedaron_pct, "se_quedaron_pct", true), celda(v.yt.parte_del_video_pct, "parte_del_video_pct", true), celda(v.yt.suscriptores, "suscriptores", false));
+    tabla.append(a);
+  }
+  f.append(tabla, el("p", "nota", "En verde, 10 % o más arriba de lo normal de tus videos; en rojo, 10 % o más abajo. Toca un video para ver su curva."));
+  if (d.yt_privado.fuentes_28_dias) {
+    const s = el("section", "u-bloque"); s.append(el("h3", null, "De dónde llegan tus vistas (28 días)"), barrasFuentes(d.yt_privado.fuentes_28_dias));
+    s.append(el("p", "u-ayuda", "Casi todo llega del feed de Shorts: por eso lo que más cuenta es que el primer segundo detenga el dedo y que el video se vea completo, más que las palabras del título."));
+    f.append(s);
+  }
+  f.append(el("p", "nota", "Leídos " + hora(d.yt_privado.leido) + "."));
+}
+
+// ───────── Rivales: «Todo YouTube» (radar_global.js cada 4 horas) ─────────
+let SOLO_NUEVOS = false;
+function listaGlobal(d) {
+  const rg = d.radar_global, caja = el("div", "u-bloque");
+  if (!rg) { caja.append(el("p", "nota", "Todavía no hay radar en todo YouTube: se busca cada 4 horas.")); return caja; }
+  caja.append(el("p", "nota", "Los Shorts más vistos de los últimos " + rg.dias + " días en TODO YouTube sobre cómo funcionan las cosas (en español y en inglés), de cualquier canal. «Veces» es contra el promedio de su canal. Trae algo que no es del nicho: escoge por el título. Buscado " + hora(rg.leido) + "."));
+  const b = el("button", "boton-accion", SOLO_NUEVOS ? "Ver todos" : "Solo canales que no están en tu lista"); b.type = "button"; b.style.justifySelf = "start";
+  b.addEventListener("click", () => { SOLO_NUEVOS = !SOLO_NUEVOS; dibujaRivales(DATOS); }); caja.append(b);
+  const l = el("div", "riv-lista");
+  for (const x of rg.videos.filter(x => !SOLO_NUEVOS || !x.en_lista).slice(0, 30)) {
+    const t = tarjetaRival({ canal: x.canal + (x.subs ? " · " + compacto(x.subs) + " suscr." : ""), idioma: x.idioma, id: x.id, titulo: x.titulo, horas: (Date.now() - Date.parse(x.publicado)) / 36e5, vistas: x.vistas, por_hora: x.por_hora, outlier: x.veces, tema: null }, d.rivales || { temas: {} });
+    if (!x.en_lista) t.querySelector(".canal").append(el("span", "pill nuevo", "no está en tu lista"));
+    l.append(t);
+  }
+  caja.append(l);
+  return caja;
+}
+
+// ───────── «¿Ya está hecho?» en todo YouTube (por Ultron, con la llave del canal; 25 al día) ─────────
+async function buscaEnYouTube(d, q, caja, boton) {
+  boton.disabled = true; boton.textContent = "Buscando en todo YouTube…"; caja.replaceChildren();
+  try {
+    const r = await llamaUltron(d, "/buscar-youtube", { q });
+    const vs = r.videos || [];
+    const ver = el("div", "veredicto-h " + (vs.length ? "sacado" : "libre")), cab = el("div", "veredicto-cab");
+    const grandes = vs.filter(v => v.vistas >= 100000);
+    cab.append(el("i"), el("b", null, !vs.length ? "Nadie lo ha hecho en Shorts (en 2 años)" : grandes.length ? grandes.length + " Shorts con más de 100 mil vistas en todo YouTube" : "Hay " + vs.length + " Shorts, ninguno grande"));
+    ver.append(cab, el("p", null, vs.length ? "Lee los títulos: lo que importa es qué pieza explicaron. Si nadie enseñó el mecanismo por dentro, ahí está tu ángulo." : "Puede ser un buen tema o uno que no le interesa a nadie: revísalo con el radar."));
+    caja.append(ver);
+    const l = el("div", "riv-lista");
+    for (const v of vs) {
+      const t = tarjetaRival({ canal: v.canal, idioma: null, id: v.id, titulo: v.titulo, horas: (Date.now() - Date.parse(v.publicado)) / 36e5, vistas: v.vistas, por_hora: null, outlier: null, tema: null }, d.rivales || { temas: {} });
+      const ve = t.querySelector(".veces"); ve.replaceChildren(document.createTextNode(compacto(v.vistas)), el("small", null, "vistas")); ve.removeAttribute("title");   // aquí no hay «lo normal» con qué comparar
+      l.append(t);
+    }
+    caja.append(l);
+  } catch (e) { caja.append(el("p", "error-busca", e.message)); }
+  boton.disabled = false; boton.textContent = "Buscar en todo YouTube";
+}
+
+// ───────── Calificar un título (las 6 preguntas del canal; Ultron juzga 4 y 2 son reglas fijas) ─────────
+let ULTIMO_TITULO = "";
+function dibujaTitulo(d) {
+  const f = $("vista-titulo"); f.replaceChildren();
+  f.append(el("h2", "titulo-vista", "Calificar un título"));
+  f.append(el("p", "bajada", "Escribe el título como lo vas a publicar. Se califica con las 6 preguntas del canal, contra los virales del nicho y tus últimos títulos. Hasta 30 al día."));
+  if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
+  const forma = el("form", "titulo-forma"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 160; ta.placeholder = "Por ejemplo: ¿Cómo sabe la máquina que tu moneda es de verdad?"; ta.value = ULTIMO_TITULO; ta.setAttribute("aria-label", "Título a calificar");
+  const bt = el("button", "boton-accion", "Calificar"); bt.type = "submit";
+  forma.append(ta, bt);
+  const res = el("div", "titulo-res"); res.setAttribute("aria-live", "polite");
+  f.append(forma, res);
+  const virales = () => [...((d.rivales && d.rivales.virales) || []).map(x => x.titulo), ...((d.radar_global && d.radar_global.videos) || []).filter(x => x.idioma === "es").map(x => x.titulo)].map(sinHashtags).slice(0, 20);
+  const ultimos = () => d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 2).map(v => sinHashtags(v.redes.youtube.titulo));
+  async function califica(titulo) {
+    ULTIMO_TITULO = titulo; bt.disabled = true; bt.textContent = "Calificando…"; res.replaceChildren(el("p", "nota", "Ultron está revisando el título…"));
+    try {
+      const r = await llamaUltron(d, "/califica-titulo", { titulo, virales: virales(), ultimos: ultimos() });
+      res.replaceChildren();
+      const cab = el("div", "titulo-puntos"); cab.append(el("b", "num", r.puntos + " de " + r.de), medidorH(Math.round(r.puntos / r.de * 12), r.puntos + " de " + r.de + " puntos"));
+      res.append(cab);
+      const ul = el("ul", "titulo-preguntas");
+      for (const p of r.preguntas) { const li = el("li", p.si ? "si" : "no"); li.append(el("span", "marca", p.si ? "Sí" : "No"), el("b", null, p.p), p.por_que ? el("small", null, p.por_que) : el("span")); ul.append(li); }
+      res.append(ul);
+      if (r.forma_ganadora) res.append(el("p", "chip-h fuerte", "Usa «¿Cómo sabe…?», la forma que más está ganando en el nicho"));
+      if (r.repite_forma) res.append(el("p", "error-busca", "Se parece en forma a uno de tus dos últimos títulos: mejor cambiarle la forma."));
+      if (r.alternativas && r.alternativas.length) {
+        res.append(el("h3", null, "Otras opciones"));
+        const l = el("div", "titulo-alt");
+        for (const a of r.alternativas) { const fila = el("div", "titulo-alt-f"), b = el("button", "boton-accion", "Calificar esta"); b.type = "button";
+          b.addEventListener("click", () => { ta.value = a; califica(a); }); fila.append(el("span", null, a), b); l.append(fila); }
+        res.append(l);
+      }
+      res.append(el("p", "nota", "La forma del título no salva un aparato que no interesa: primero el aparato, luego el título. La IA puede equivocarse."));
+    } catch (e) { res.replaceChildren(el("p", "error-busca", e.message)); }
+    bt.disabled = false; bt.textContent = "Calificar";
+  }
+  forma.addEventListener("submit", e => { e.preventDefault(); const t = ta.value.trim(); if (t.length < 8) { res.replaceChildren(el("p", "error-busca", "Escribe el título completo.")); return; } califica(t); });
+}
+
 // ───────── «Más»: el cajón de herramientas ─────────
 function dibujaMas(d) {
   const f = $("vista-mas"); f.replaceChildren();
@@ -1890,7 +2089,9 @@ function dibujaMas(d) {
     ["#ultron", "Ultron", "Pregúntale lo que quieras y lee su análisis del día", null, "ultron"],
     ["#comentarios", "Comentarios", porAprobar ? "Respuestas listas para que las apruebes" : "Lo que dice tu público", ["M4 5h16v11H8l-4 4z"], null, porAprobar],
     ["#ideas", "Ideas y radar", d.ideas ? d.ideas.temas.length + " temas en el banco y el radar más nuevo" : "El banco de temas y el radar", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
-    ["#buscar", "¿Ya está hecho?", "Busca un aparato entre los Shorts de tus rivales", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
+    ["#buscar", "¿Ya está hecho?", "Busca un aparato en tus rivales y en todo YouTube", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
+    ["#titulo", "Calificar un título", "Las 6 preguntas del canal, antes de publicar", ["M4 6h16", "M4 12h10", "M4 18h7", "M16 16l2 2 4-4"]],
+    ["#youtube", "YouTube por dentro", d.yt_privado ? "Cuánto se quedan a ver y de dónde llegan" : "Los números de YouTube Studio", ["M3 6h18v12H3z", "M10 9.5v5l4.5-2.5z"]],
     ["#comparar", "Comparar videos", "Dos o tres videos en la misma gráfica, por edad", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"]],
     ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],
   ];
@@ -2581,6 +2782,11 @@ function dibujaBuscar(d) {
     sug.append(chips); f.append(sug);
   }
   f.append(res);
+  if (d.chat) {
+    const gs = el("section", "u-bloque"), gb = el("button", "boton-accion", "Buscar en todo YouTube"), gcaja = el("div", "lista"); gb.type = "button"; gb.style.justifySelf = "start";
+    gb.addEventListener("click", () => { const q = inp.value.trim(); if (q.length < 3) { err.textContent = "Escribe al menos 3 letras."; inp.focus(); return; } ULTIMA_BUSQUEDA = q; buscaEnYouTube(d, q, gcaja, gb); });
+    gs.append(el("h3", null, "En todo YouTube"), el("p", "u-ayuda", "Busca el mismo aparato en los Shorts de cualquier canal de los últimos 2 años, no solo en tus rivales. Hasta 25 búsquedas al día."), gb, gcaja); f.append(gs);
+  }
   inp.addEventListener("input", () => { err.textContent = ""; });
   forma.addEventListener("submit", e => { e.preventDefault(); const q = inp.value.trim(); if (q.length < 3) { err.textContent = "Escribe al menos 3 letras."; return; } ULTIMA_BUSQUEDA = q; busca(d, q, res); });
   if (ULTIMA_BUSQUEDA) busca(d, ULTIMA_BUSQUEDA, res);
@@ -2601,7 +2807,7 @@ function busca(d, q, res) {
   if (hallados.length) {
     const mejor = hallados[0], c = cat.canales[mejor.c] || {};
     ver.append(el("p", null, "El que más jaló: «" + sinHashtags(mejor.t) + "» de " + (c.n || "un rival") + ", " + compacto(mejor.v) + " vistas" + (mejor.o != null ? " (" + mejor.o + " veces lo normal de su canal)" : "") + ". Si lo haces, busca otra pieza o un ángulo que no hayan enseñado."));
-  } else ver.append(el("p", null, "Ninguno de los Shorts más nuevos de tus rivales lo tiene. Ojo: esto no revisa todo YouTube, solo a tus rivales."));
+  } else ver.append(el("p", null, "Ninguno de los Shorts más nuevos de tus rivales lo tiene. Esto solo revisa a tus rivales: abajo puedes buscar en todo YouTube."));
   const extras = el("div", "veredicto-extras");
   if (mios.length) { const s = el("span", "chip-h fuerte"); s.textContent = "Ya lo hiciste tú: " + mios.map(v => v.nombre).join(", "); extras.append(s); }
   if (banco.length) { const s = el("span", "chip-h"); s.textContent = "En tu banco: " + banco.map(t => "#" + t.n + " " + t.tema).join(", "); extras.append(s); }

@@ -363,6 +363,75 @@ async function avisos(req, env, cors, ruta) {
   return json({ error: "No existe" }, 404, cors);
 }
 
+// ───────── «¿Ya está hecho?» en TODO YouTube (con la llave gratis de YouTube del canal; 25 búsquedas al día) ─────────
+async function buscarYouTube(req, env, cors) {
+  if (!env.YOUTUBE_API_KEY) return json({ error: "Falta la llave de YouTube en Cloudflare." }, 500, cors);
+  const b = await leeJSON(req) || {}, q = texto(b.q, 80), idioma = b.idioma === "en" ? "en" : "es";
+  if (q.length < 3) return json({ error: "Escribe el aparato que quieres buscar." }, 400, cors);
+  if (!(await cuenta(env, "yt-busca", 25))) return json({ error: "Ya se hicieron las 25 búsquedas de hoy en todo YouTube. Mañana se reinicia." }, 429, cors);
+  const llama = async (recurso, p) => { const r = await fetch("https://www.googleapis.com/youtube/v3/" + recurso + "?" + new URLSearchParams({ ...p, key: env.YOUTUBE_API_KEY }));
+    const j = await r.json(); if (!r.ok) throw new Error(((j.error || {}).message || "YouTube contestó " + r.status).slice(0, 160)); return j; };
+  try {
+    const s = await llama("search", { part: "id", type: "video", q, videoDuration: "short", order: "relevance", maxResults: "30", relevanceLanguage: idioma,
+      publishedAfter: new Date(Date.now() - 2 * 365 * 864e5).toISOString() });
+    const ids = (s.items || []).map(x => x.id && x.id.videoId).filter(Boolean);
+    if (!ids.length) return json({ q, videos: [] }, 200, cors);
+    const v = await llama("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
+    const seg = d => { const m = String(d).match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+    const videos = (v.items || []).map(x => ({ id: x.id, titulo: x.snippet.title, canal: x.snippet.channelTitle, publicado: x.snippet.publishedAt,
+      vistas: +x.statistics.viewCount || 0, dur: seg(x.contentDetails.duration) })).filter(x => x.dur <= 185).sort((a, c) => c.vistas - a.vistas).slice(0, 15);
+    return json({ q, idioma, videos }, 200, cors);
+  } catch (e) { return json({ error: "No se pudo buscar en YouTube: " + e.message }, 502, cors); }
+}
+
+// ───────── Calificar un título con las 6 preguntas del canal (receta 3 del skill crecimiento-canal) ─────────
+// Dos se miden con reglas fijas (cuántas palabras y si nombra el aparato al principio); las otras cuatro las juzga la IA,
+// comparando con títulos de virales del nicho que manda el tablero. 30 al día.
+async function calificaTitulo(req, env, cors) {
+  const b = await leeJSON(req) || {}, titulo = texto(b.titulo, 160);
+  if (titulo.length < 8) return json({ error: "Escribe el título completo." }, 400, cors);
+  if (!(await cuenta(env, "titulos", 30))) return json({ error: "Ya se calificaron 30 títulos hoy. Mañana se reinicia." }, 429, cors);
+  const virales = (Array.isArray(b.virales) ? b.virales : []).slice(0, 20).map(x => texto(x, 140)).filter(Boolean);
+  const ultimos = (Array.isArray(b.ultimos) ? b.ultimos : []).slice(0, 2).map(x => texto(x, 140)).filter(Boolean);
+  const sinTags = titulo.replace(/#\S+/g, "").replace(/\s+/g, " ").trim(), palabras = sinTags.split(" ").filter(w => /[\p{L}\p{N}]/u.test(w));
+  const norma = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const sistema = "Eres el editor de títulos del canal Atomic Castle (Shorts que explican por dentro aparatos y máquinas de todos los días, en español). " +
+    "Contesta SOLO un objeto JSON, sin texto antes ni después, con estas claves:\n" +
+    '{"aparato": "el aparato u objeto del que habla el título, en 1 a 3 palabras",' +
+    '"pieza": {"si": true/false, "por_que": "frase corta"},' +
+    '"razon": {"si": true/false, "por_que": "frase corta"},' +
+    '"se_entiende": {"si": true/false, "por_que": "frase corta"},' +
+    '"parecido": {"si": true/false, "a": "el título viral de la lista al que más se parece en FORMA (no en tema), o vacío"},' +
+    '"repite_forma": true/false,' +
+    '"alternativas": ["3 títulos mejores, de 12 palabras o menos, con el aparato en las primeras 5 palabras, sin hashtags"]}\n' +
+    "Qué significa cada una: pieza = señala una pieza o un detalle concreto y visible del aparato. razon = promete una razón escondida o un resultado claro. " +
+    "se_entiende = alguien que no vio el video entiende de qué trata. parecido = se parece en forma a por lo menos uno de los virales de la lista, sin copiarlo. " +
+    "repite_forma = tiene la misma forma que alguno de los últimos títulos del canal. Ten en cuenta que la forma «¿Cómo sabe [la máquina] que…?» es la que más está ganando en el nicho. " +
+    "Las alternativas no prometen nada que el video no pueda enseñar.";
+  const usuario = "Título: " + titulo + "\n\nVirales del nicho:\n" + (virales.map(x => "- " + x).join("\n") || "(no hay)") + "\n\nÚltimos títulos del canal:\n" + (ultimos.map(x => "- " + x).join("\n") || "(no hay)");
+  let ia = null;
+  try {
+    const r = await env.AI.run(env.MODELO, { max_tokens: 700, temperature: 0.3, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] });
+    const t = sacaRespuesta(r), m = t.match(/\{[\s\S]*\}/);
+    ia = m ? JSON.parse(m[0]) : null;
+  } catch { ia = null; }
+  if (!ia) return json({ error: "La IA no contestó bien. Intenta otra vez." }, 502, cors);
+  const aparato = texto(b.aparato, 60) || texto(ia.aparato, 60);
+  const primeras = norma(palabras.slice(0, 5).join(" ")), clave = norma(aparato).split(/\s+/).filter(w => w.length > 3);
+  const si = x => !!(x && x.si === true), porque = x => texto(x && x.por_que, 160);
+  const preguntas = [
+    { p: "Nombra el aparato en las primeras 5 palabras", si: clave.length ? clave.some(w => primeras.includes(w)) : false, por_que: aparato ? "Aparato: " + aparato : "No se ve qué aparato es" },
+    { p: "Señala una pieza o un detalle concreto", si: si(ia.pieza), por_que: porque(ia.pieza) },
+    { p: "Promete una razón escondida o un resultado claro", si: si(ia.razon), por_que: porque(ia.razon) },
+    { p: "Se entiende sin ver el video", si: si(ia.se_entiende), por_que: porque(ia.se_entiende) },
+    { p: "Tiene 12 palabras o menos (sin hashtags)", si: palabras.length <= 12, por_que: palabras.length + " palabras" },
+    { p: "Se parece en forma a un viral del nicho", si: si(ia.parecido), por_que: texto(ia.parecido && ia.parecido.a, 160) },
+  ];
+  return json({ titulo, puntos: preguntas.filter(x => x.si).length, de: 6, preguntas, repite_forma: ia.repite_forma === true,
+    forma_ganadora: /^¿?\s*c[oó]mo sabe/i.test(sinTags),
+    alternativas: (Array.isArray(ia.alternativas) ? ia.alternativas : []).slice(0, 3).map(x => texto(x, 140)).filter(Boolean) }, 200, cors);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), cors = corsDe(req, env), ruta = url.pathname.replace(/\/+$/, "") || "/";
@@ -370,7 +439,7 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar"].includes(ruta)) {
+    if (["/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors);
@@ -382,6 +451,8 @@ export default {
       if (ruta === "/aprende" && req.method === "POST") return aprende(req, env, cors);
       if (ruta === "/lo-que-sabe" && req.method === "GET") return verLoQueSabe(env, cors);
       if (ruta.startsWith("/avisos/")) return avisos(req, env, cors, ruta);
+      if (ruta === "/buscar-youtube" && req.method === "POST") return buscarYouTube(req, env, cors);
+      if (ruta === "/califica-titulo" && req.method === "POST") return calificaTitulo(req, env, cors);
     }
     // Lo que usa la tarea de Claude (sin navegador: no lleva CORS)
     if (ruta === "/cola" || ruta === "/responder" || ruta === "/memoria") {

@@ -1,0 +1,695 @@
+{
+ "leido": "2026-11-28T02:02:37.793Z",
+ "desde": "2025-11-28",
+ "hasta": "2026-11-28",
+ "nota": "YouTube Analytics lleva de 1 a 3 días de atraso.",
+ "fuentes_28_dias": [
+  {
+   "fuente": "Feed de Shorts",
+   "vistas": 96229,
+   "pct": 55.7
+  },
+  {
+   "fuente": "Suscriptores e inicio",
+   "vistas": 68263,
+   "pct": 39.5
+  },
+  {
+   "fuente": "Búsqueda de YouTube",
+   "vistas": 4319,
+   "pct": 2.5
+  },
+  {
+   "fuente": "Otras páginas de YouTube",
+   "vistas": 1929,
+   "pct": 1.1
+  },
+  {
+   "fuente": "Página del canal",
+   "vistas": 1139,
+   "pct": 0.7
+  },
+  {
+   "fuente": "Notificaciones",
+   "vistas": 427,
+   "pct": 0.2
+  },
+  {
+   "fuente": "Fuera de YouTube",
+   "vistas": 351,
+   "pct": 0.2
+  },
+  {
+   "fuente": "Videos sugeridos",
+   "vistas": 66,
+   "pct": 0
+  },
+  {
+   "fuente": "Listas",
+   "vistas": 52,
+   "pct": 0
+  },
+  {
+   "fuente": "Directo o desconocido",
+   "vistas": 39,
+   "pct": 0
+  },
+  {
+   "fuente": "Página del sonido",
+   "vistas": 6,
+   "pct": 0
+  },
+  {
+   "fuente": "Enlaces en Shorts",
+   "vistas": 1,
+   "pct": 0
+  }
+ ],
+ "videos": [
+  {
+   "id": "GsINV-RvPRY",
+   "vistas": 85734,
+   "vistas_con_interes": 49558,
+   "se_quedaron_pct": 57.8,
+   "segundos_que_ven": 91,
+   "parte_del_video_pct": 66,
+   "minutos_vistos": 80490,
+   "suscriptores": 327,
+   "me_gusta": 3500,
+   "compartidos": 181,
+   "fuentes": [
+    {
+     "fuente": "Feed de Shorts",
+     "vistas": 52840,
+     "pct": 61.6
+    },
+    {
+     "fuente": "Suscriptores e inicio",
+     "vistas": 28628,
+     "pct": 33.4
+    },
+    {
+     "fuente": "Búsqueda de YouTube",
+     "vistas": 2202,
+     "pct": 2.6
+    },
+    {
+     "fuente": "Otras páginas de YouTube",
+     "vistas": 1416,
+     "pct": 1.7
+    },
+    {
+     "fuente": "Notificaciones",
+     "vistas": 354,
+     "pct": 0.4
+    }
+   ],
+   "curva": [
+    [
+     0.01,
+     128.3
+    ],
+    [
+     0.05,
+     106.1
+    ],
+    [
+     0.1,
+     91.4
+    ],
+    [
+     0.15,
+     83.6
+    ],
+    [
+     0.2,
+     79.3
+    ],
+    [
+     0.25,
+     75.8
+    ],
+    [
+     0.3,
+     72.4
+    ],
+    [
+     0.35,
+     70.6
+    ],
+    [
+     0.4,
+     68.3
+    ],
+    [
+     0.45,
+     67.5
+    ],
+    [
+     0.5,
+     65.1
+    ],
+    [
+     0.55,
+     63.7
+    ],
+    [
+     0.6,
+     62.5
+    ],
+    [
+     0.65,
+     61.8
+    ],
+    [
+     0.7,
+     60.1
+    ],
+    [
+     0.75,
+     56.9
+    ],
+    [
+     0.8,
+     54.7
+    ],
+    [
+     0.85,
+     50.2
+    ],
+    [
+     0.9,
+     47.1
+    ],
+    [
+     0.95,
+     45.8
+    ],
+    [
+     1,
+     33.3
+    ]
+   ]
+  },
+  {
+   "id": "DSs0fus_NO0",
+   "vistas": 32148,
+   "vistas_con_interes": 15657,
+   "se_quedaron_pct": 48.7,
+   "segundos_que_ven": 101,
+   "parte_del_video_pct": 70.9,
+   "minutos_vistos": 29504,
+   "suscriptores": 112,
+   "me_gusta": 1226,
+   "compartidos": 103,
+   "fuentes": [
+    {
+     "fuente": "Suscriptores e inicio",
+     "vistas": 20689,
+     "pct": 64.4
+    },
+    {
+     "fuente": "Feed de Shorts",
+     "vistas": 10491,
+     "pct": 32.6
+    },
+    {
+     "fuente": "Búsqueda de YouTube",
+     "vistas": 419,
+     "pct": 1.3
+    },
+    {
+     "fuente": "Página del canal",
+     "vistas": 237,
+     "pct": 0.7
+    },
+    {
+     "fuente": "Otras páginas de YouTube",
+     "vistas": 179,
+     "pct": 0.6
+    }
+   ],
+   "curva": [
+    [
+     0.01,
+     130.5
+    ],
+    [
+     0.05,
+     108.1
+    ],
+    [
+     0.1,
+     97
+    ],
+    [
+     0.15,
+     89.5
+    ],
+    [
+     0.2,
+     85.5
+    ],
+    [
+     0.25,
+     83.5
+    ],
+    [
+     0.3,
+     81.6
+    ],
+    [
+     0.35,
+     80.4
+    ],
+    [
+     0.4,
+     78.7
+    ],
+    [
+     0.45,
+     76.2
+    ],
+    [
+     0.5,
+     74
+    ],
+    [
+     0.55,
+     71.1
+    ],
+    [
+     0.6,
+     64.7
+    ],
+    [
+     0.65,
+     63.6
+    ],
+    [
+     0.7,
+     61.4
+    ],
+    [
+     0.75,
+     59.9
+    ],
+    [
+     0.8,
+     58.4
+    ],
+    [
+     0.85,
+     56.1
+    ],
+    [
+     0.9,
+     54.2
+    ],
+    [
+     0.95,
+     50.6
+    ],
+    [
+     1,
+     39.9
+    ]
+   ]
+  },
+  {
+   "id": "hVIsfK4LdFk",
+   "vistas": 16207,
+   "vistas_con_interes": 7683,
+   "se_quedaron_pct": 47.4,
+   "segundos_que_ven": 115,
+   "parte_del_video_pct": 74.3,
+   "minutos_vistos": 16065,
+   "suscriptores": 39,
+   "me_gusta": 617,
+   "compartidos": 128,
+   "fuentes": [
+    {
+     "fuente": "Suscriptores e inicio",
+     "vistas": 12403,
+     "pct": 76.5
+    },
+    {
+     "fuente": "Feed de Shorts",
+     "vistas": 3250,
+     "pct": 20.1
+    },
+    {
+     "fuente": "Búsqueda de YouTube",
+     "vistas": 195,
+     "pct": 1.2
+    },
+    {
+     "fuente": "Página del canal",
+     "vistas": 175,
+     "pct": 1.1
+    },
+    {
+     "fuente": "Fuera de YouTube",
+     "vistas": 86,
+     "pct": 0.5
+    }
+   ],
+   "curva": [
+    [
+     0.01,
+     133.3
+    ],
+    [
+     0.05,
+     103.8
+    ],
+    [
+     0.1,
+     92.8
+    ],
+    [
+     0.15,
+     86.2
+    ],
+    [
+     0.2,
+     83.2
+    ],
+    [
+     0.25,
+     81.4
+    ],
+    [
+     0.3,
+     80.2
+    ],
+    [
+     0.35,
+     78.4
+    ],
+    [
+     0.4,
+     77.5
+    ],
+    [
+     0.45,
+     76.4
+    ],
+    [
+     0.5,
+     75.8
+    ],
+    [
+     0.55,
+     75.4
+    ],
+    [
+     0.6,
+     74.4
+    ],
+    [
+     0.65,
+     73.3
+    ],
+    [
+     0.7,
+     72.7
+    ],
+    [
+     0.75,
+     72.1
+    ],
+    [
+     0.8,
+     66.1
+    ],
+    [
+     0.85,
+     63.3
+    ],
+    [
+     0.9,
+     60.9
+    ],
+    [
+     0.95,
+     56.6
+    ],
+    [
+     1,
+     41.3
+    ]
+   ]
+  },
+  {
+   "id": "rou755b0GXU",
+   "vistas": 8172,
+   "vistas_con_interes": 4115,
+   "se_quedaron_pct": 50.4,
+   "segundos_que_ven": 98,
+   "parte_del_video_pct": 66.3,
+   "minutos_vistos": 7295,
+   "suscriptores": 24,
+   "me_gusta": 341,
+   "compartidos": 35,
+   "fuentes": [
+    {
+     "fuente": "Suscriptores e inicio",
+     "vistas": 5445,
+     "pct": 66.6
+    },
+    {
+     "fuente": "Feed de Shorts",
+     "vistas": 2546,
+     "pct": 31.2
+    },
+    {
+     "fuente": "Búsqueda de YouTube",
+     "vistas": 96,
+     "pct": 1.2
+    },
+    {
+     "fuente": "Otras páginas de YouTube",
+     "vistas": 39,
+     "pct": 0.5
+    },
+    {
+     "fuente": "Página del canal",
+     "vistas": 27,
+     "pct": 0.3
+    }
+   ],
+   "curva": [
+    [
+     0.01,
+     125.6
+    ],
+    [
+     0.05,
+     97.6
+    ],
+    [
+     0.1,
+     86.3
+    ],
+    [
+     0.15,
+     82
+    ],
+    [
+     0.2,
+     79.3
+    ],
+    [
+     0.25,
+     77.4
+    ],
+    [
+     0.3,
+     75.6
+    ],
+    [
+     0.35,
+     74
+    ],
+    [
+     0.4,
+     71.3
+    ],
+    [
+     0.45,
+     68.5
+    ],
+    [
+     0.5,
+     66.5
+    ],
+    [
+     0.55,
+     65.8
+    ],
+    [
+     0.6,
+     65
+    ],
+    [
+     0.65,
+     63.9
+    ],
+    [
+     0.7,
+     61.1
+    ],
+    [
+     0.75,
+     59.7
+    ],
+    [
+     0.8,
+     58.1
+    ],
+    [
+     0.85,
+     51.5
+    ],
+    [
+     0.9,
+     49.6
+    ],
+    [
+     0.95,
+     43.4
+    ],
+    [
+     1,
+     30.4
+    ]
+   ]
+  },
+  {
+   "id": "K2NRJYvO8_o",
+   "vistas": 2737,
+   "vistas_con_interes": 1558,
+   "se_quedaron_pct": 56.9,
+   "segundos_que_ven": 106,
+   "parte_del_video_pct": 73.1,
+   "minutos_vistos": 2990,
+   "suscriptores": 2,
+   "me_gusta": 81,
+   "compartidos": 0,
+   "fuentes": [
+    {
+     "fuente": "Feed de Shorts",
+     "vistas": 1786,
+     "pct": 65.3
+    },
+    {
+     "fuente": "Suscriptores e inicio",
+     "vistas": 791,
+     "pct": 28.9
+    },
+    {
+     "fuente": "Página del canal",
+     "vistas": 60,
+     "pct": 2.2
+    },
+    {
+     "fuente": "Búsqueda de YouTube",
+     "vistas": 51,
+     "pct": 1.9
+    },
+    {
+     "fuente": "Otras páginas de YouTube",
+     "vistas": 34,
+     "pct": 1.2
+    }
+   ],
+   "curva": [
+    [
+     0.01,
+     122.7
+    ],
+    [
+     0.05,
+     105.1
+    ],
+    [
+     0.1,
+     94.3
+    ],
+    [
+     0.15,
+     90.8
+    ],
+    [
+     0.2,
+     88.4
+    ],
+    [
+     0.25,
+     85.7
+    ],
+    [
+     0.3,
+     84.6
+    ],
+    [
+     0.35,
+     83.3
+    ],
+    [
+     0.4,
+     81.8
+    ],
+    [
+     0.45,
+     78
+    ],
+    [
+     0.5,
+     76.2
+    ],
+    [
+     0.55,
+     75
+    ],
+    [
+     0.6,
+     73.5
+    ],
+    [
+     0.65,
+     71.8
+    ],
+    [
+     0.7,
+     70.2
+    ],
+    [
+     0.75,
+     67.9
+    ],
+    [
+     0.8,
+     58.5
+    ],
+    [
+     0.85,
+     49.2
+    ],
+    [
+     0.9,
+     47.8
+    ],
+    [
+     0.95,
+     43.8
+    ],
+    [
+     1,
+     32.2
+    ]
+   ]
+  }
+ ]
+}

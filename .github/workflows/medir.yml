@@ -53,6 +53,20 @@ jobs:
           META_IG_ID: ${{ secrets.META_IG_ID }}
           ULTRON_URL: ${{ secrets.ULTRON_URL }}
           ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Los números privados de YouTube (YouTube Studio): cada 3 horas. Si falla, no detiene nada.
+      - name: YouTube por dentro
+        continue-on-error: true
+        run: node youtube_privado.js
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      # El radar en todo YouTube (no solo la lista de rivales): cada 4 horas, unas 410 unidades de la llave. Si falla, no detiene nada.
+      - name: Radar en todo YouTube
+        continue-on-error: true
+        run: node radar_global.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - name: Guardar los números
         if: always()
         run: |

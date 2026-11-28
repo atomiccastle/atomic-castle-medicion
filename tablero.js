@@ -226,6 +226,19 @@ try {
   if (rv.catalogo) catalogo = { leido: rv.leido, canales: rv.canales.map(c => ({ n: c.nombre, i: c.idioma, s: c.subs, m: c.mediana })), videos: rv.catalogo };
 } catch { /* todavía no hay rivales.json: la sección lo dice */ }
 
+// ───────── YouTube por dentro (youtube_privado.js, cada 3 horas) y el radar en todo YouTube (radar_global.js, cada 4) ─────────
+let ytPrivado = null, radarGlobal = null;
+try {
+  const yp = JSON.parse(fs.readFileSync(path.join(DATOS, 'youtube_privado.json'), 'utf8'));
+  ytPrivado = { leido: yp.leido, hasta: yp.hasta, fuentes_28_dias: yp.fuentes_28_dias };
+  const porId = Object.fromEntries((yp.videos || []).map(x => [x.id, x]));
+  for (const v of videos) { const y = v.redes.youtube && porId[v.redes.youtube.id]; if (y) { const { id, ...resto } = y; v.yt = resto; } }
+} catch { /* todavía no hay números privados */ }
+try {
+  const rg = JSON.parse(fs.readFileSync(path.join(DATOS, 'radar_global.json'), 'utf8'));
+  radarGlobal = { leido: rg.leido, dias: rg.dias, videos: (rg.videos || []).slice(0, 40).map(({ consulta, canal_id, ...x }) => x) };
+} catch { /* todavía no hay radar global */ }
+
 // ───────── ideas: el banco de temas y el radar más nuevo (los pasa sincronizar_ideas.js desde la compu) ─────────
 let ideas = null;
 try {
@@ -329,7 +342,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // ───────── cifrar y escribir ─────────
