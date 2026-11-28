@@ -48,16 +48,36 @@ const palabrasDe = tema => { const p = norm(tema.split(/[:—]/)[0]).replace(/^(
     }
     aplicados.estados[num] = e.cuando; log.push('#' + n + ' ' + t.tema + ' → ' + e.estado);
   }
+  // Un envío del público se confirma en la corrida siguiente, al leer su recibo en el banco
+  // que GitHub ya guardó. Un fallo al subir el archivo deja la copia de Ultron disponible.
+  const recibos = new Set(banco.recibos_publico || []);
+  const anteriores = new Set(recibos);
   for (const x of nuevos) {
-    if (banco.temas.some(t => norm(t.tema) === norm(x.tema))) { aplicados.nuevos.push(x.id); log.push('«' + x.tema + '» ya estaba'); continue; }
-    const n = Math.max(0, ...banco.temas.map(t => t.n), ...banco.descartados.map(t => t.n || 0)) + 1;
-    banco.temas.push({ n, tema: x.tema, completo: x.tema, de_donde: x.de_donde || 'Radar del sitio', numero: x.numero || '', ojo: '', estado: 'propuesto', palabras: palabrasDe(x.tema) });
-    aplicados.nuevos.push(x.id); log.push('nuevo #' + n + ' ' + x.tema);
+    const publico = x.id.startsWith('publico:');
+    if (publico && anteriores.has(x.id)) {
+      aplicados.nuevos.push(x.id);
+      continue;
+    }
+    let tema = banco.temas.find(t => norm(t.tema) === norm(x.tema));
+    if (!tema) {
+      const n = Math.max(0, ...banco.temas.map(t => t.n), ...banco.descartados.map(t => t.n || 0)) + 1;
+      tema = { n, tema: x.tema, completo: x.tema, de_donde: x.de_donde || 'Radar del sitio', numero: x.numero || '', ojo: '', estado: 'propuesto', palabras: palabrasDe(x.tema) };
+      banco.temas.push(tema);
+    }
+    if (x.fuentes?.length) {
+      const fuentes = new Map((tema.fuentes || []).map(f => [f.red + ':' + f.id, f]));
+      for (const f of x.fuentes) fuentes.set(f.red + ':' + f.id, f);
+      tema.fuentes = [...fuentes.values()];
+    }
+    if (publico) recibos.add(x.id);
+    else aplicados.nuevos.push(x.id);
+    log.push('#' + tema.n + ' ' + tema.tema);
   }
+  banco.recibos_publico = [...recibos];
   banco._nota = 'Desde el 28-nov-2026 este es el banco de verdad: lo cambian los botones del sitio (banco_al_dia.js, en GitHub). Las «palabras» son las que se buscan en los títulos de los rivales; se pueden corregir a mano y se conservan.';
   banco.actualizado = new Date().toISOString();
   if (PROBAR) { console.log('banco (prueba): ' + log.join(' · ')); return; }
   fs.writeFileSync(F_BANCO, JSON.stringify(banco, null, 1) + '\n');
-  await llama({ aplicados });
+  if (Object.keys(aplicados.estados).length || aplicados.nuevos.length) await llama({ aplicados });
   console.log('banco: ' + log.join(' · '));
 })().catch(e => { console.error('banco: no se pudo poner al día (' + e.message + ')'); process.exit(1); });

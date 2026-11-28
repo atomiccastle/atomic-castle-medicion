@@ -931,6 +931,9 @@
   .mini-pun.alto { color: var(--led-verde); } .mini-pun.medio { color: var(--amarillo); } .mini-pun.bajo { color: var(--led-rojo); }
   @media (max-width: 520px) { .mini-pub { grid-template-columns: 110px minmax(0, 1fr); } }
   .yt-tfila.canales { grid-template-columns: 1.7fr 1fr .8fr .8fr; }
+  .editor-campo { display: grid; gap: 6px; margin: 12px 0; font-weight: 600; }
+  .editor-campo input, .editor-campo textarea, .editor-campo select { box-sizing: border-box; width: 100%; padding: 10px; font: inherit; font-size: 16px; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; }
+  .editor-fuente { margin: 10px 0; padding: 8px; border-left: 2px solid var(--borde); }
 </style>
 </head>
 <body>
@@ -1020,6 +1023,8 @@
   <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
   <div class="vista tema-ultron" data-vista="ultron" id="vista-ultron" hidden></div>
   <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
+  <div class="vista" data-vista="grabacion" id="vista-grabacion" hidden></div>
+  <div class="vista" data-vista="pruebas" id="vista-pruebas" hidden></div>
   <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
   <div class="vista" data-vista="comparar" id="vista-comparar" hidden></div>
@@ -1775,7 +1780,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura"];
+const SUBMAS = ["grabacion", "pruebas", "mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1788,7 +1793,11 @@ function ruta() {
     const activa = a.dataset.vista === vista || (vista === "video" && a.dataset.vista === "videos") || (SUBMAS.includes(vista) && vista !== "mas" && a.dataset.vista === "mas");
     if (activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  if (vista === "video") dibujaFicha(DATOS, arg);
+  if (vista === "grabacion") preparaGrabacion(DATOS, arg);
+  if (vista === "pruebas" && VISTA !== vista) vistaResultados(DATOS);
+  if (vista === "video" && !($("ficha").dataset.video === arg && document.activeElement?.classList.contains("nota-retencion"))) {
+    dibujaFicha(DATOS, arg); $("ficha").dataset.video = arg;
+  }
   if (vista === "inicio" && VISTA !== "inicio") dibujaGraficas(DATOS);    // las gráficas se miden al verse
   if (vista === "horas" && VISTA !== "horas") dibujaHoras(DATOS);
   if (vista === "comparar" && VISTA !== "comparar") dibujaComparar(DATOS);
@@ -2027,13 +2036,14 @@ function tarjetaRival(x, rv) {
 const medianaDe = arr => { const x = arr.filter(n => n != null).sort((a, b) => a - b), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
 const pct = n => n == null ? "sin dato" : n.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " %";
 // La curva de retención: qué parte de quienes empezaron sigue viendo en cada punto del video
-function curvaRetencion(curva) {
+function curvaRetencion(curva, caida) {
   const W = 320, H = 110, tope = Math.max(110, ...curva.map(p => p[1]));
   const x = r => (r * W).toFixed(1), y = v => (H - v / tope * H).toFixed(1);
   const s = sv("svg", { viewBox: `0 0 ${W} ${H + 18}`, class: "yt-curva", role: "img", "aria-label": "Curva de retención" });
   s.append(sv("line", { x1: 0, x2: W, y1: y(100), y2: y(100), class: "yt-cien" }));
   const t100 = sv("text", { x: W - 2, y: +y(100) - 4, "text-anchor": "end", class: "yt-et" }); t100.textContent = "100 %"; s.append(t100);
   s.append(sv("polyline", { points: curva.map(p => x(p[0]) + "," + y(p[1])).join(" "), class: "yt-linea" }));
+  if (caida) s.append(sv("line", { x1: x(caida.desde), x2: x(caida.hasta), y1: y(caida.a[1]), y2: y(caida.b[1]), stroke: "#ffb24a", "stroke-width": 4 }));
   for (const [r, t] of [[0, "inicio"], [0.5, "mitad"], [1, "final"]]) { const e = sv("text", { x: x(r), y: H + 14, "text-anchor": r === 0 ? "start" : r === 1 ? "end" : "middle", class: "yt-et" }); e.textContent = t; s.append(e); }
   return s;
 }
@@ -2065,10 +2075,13 @@ function ytPorDentro(d, v) {
   fila("Suscriptores que dejó", y.suscriptores, "suscriptores", "Ganados menos perdidos por este video", false);
   fila("Compartidos", y.compartidos, "compartidos", null, false);
   s.append(dl);
-  if (y.curva && y.curva.length > 3) {
+  if (y.curva && y.curva.length >= 2) {
+    const caida = mayorCaida(y.curva);
     const en = r => { const p = y.curva.find(p => p[0] >= r); return p ? p[1] : null; };
-    s.append(el("h4", "yt-sub", "Quién sigue viendo en cada momento"), curvaRetencion(y.curva),
+    s.append(el("h4", "yt-sub", "Quién sigue viendo en cada momento"), curvaRetencion(y.curva, caida),
       el("p", "nota", "Al inicio " + pct(en(0.01)) + " · a la mitad " + pct(en(0.5)) + " · al final " + pct(en(0.95)) + ". Pasa de 100 % cuando la gente lo repite."));
+    if (caida) s.append(notaRetencion(v, caida));
+    else s.append(el("p", "nota", "No hubo caídas entre los puntos medidos."));
   }
   if (y.fuentes && y.fuentes.length) s.append(el("h4", "yt-sub", "De dónde llegaron sus vistas"), barrasFuentes(y.fuentes));
   if (d.yt_privado) s.append(el("p", "nota", "Leídos de YouTube " + hora(d.yt_privado.leido) + ". YouTube los da con 1 a 3 días de atraso."));
@@ -2091,7 +2104,7 @@ function dibujaYouTube(d) {
     a.append(el("b", null, v.nombre), celda(v.yt.se_quedaron_pct, "se_quedaron_pct", true), celda(v.yt.parte_del_video_pct, "parte_del_video_pct", true), celda(v.yt.suscriptores, "suscriptores", false));
     tabla.append(a);
   }
-  f.append(tabla, el("p", "nota", "En verde, 10 % o más arriba de lo normal de tus videos; en rojo, 10 % o más abajo. Toca un video para ver su curva."));
+  f.append(comparaCaidas(d.videos), tabla, el("p", "nota", "En verde, 10 % o más arriba de lo normal de tus videos; en rojo, 10 % o más abajo. Toca un video para ver su curva."));
   if (d.yt_privado.fuentes_28_dias) {
     const s = el("section", "u-bloque"); s.append(el("h3", null, "De dónde llegan tus vistas (28 días)"), barrasFuentes(d.yt_privado.fuentes_28_dias));
     s.append(el("p", "u-ayuda", "Casi todo llega del feed de Shorts: por eso lo que más cuenta es que el primer segundo detenga el dedo y que el video se vea completo, más que las palabras del título."));
@@ -2373,6 +2386,7 @@ function dibujaMas(d) {
     ["#palabras", "Cuánto se busca", "Compara cómo nombrar un aparato", ["M4 19h16", "M7 15V9", "M12 15V5", "M17 15v-3"]],
     ["#youtube", "YouTube por dentro", d.yt_privado ? "Cuánto se quedan a ver y de dónde llegan" : "Los números de YouTube Studio", ["M3 6h18v12H3z", "M10 9.5v5l4.5-2.5z"]],
     ["#comparar", "Comparar videos", "Dos o tres videos en la misma gráfica, por edad", ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"]],
+    ["#pruebas", "Qué repetir en cada red", "Las acciones que probaste y sus vistas a las 24 horas", ["M3 5v14h18", "M7 15v-4", "M12 15V8", "M17 15V5"]],
     ["#horas", "Mejor hora para publicar", "A qué hora sube más cada red", ["M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2"]],
   ];
   for (const [h, t, s, p, tipo, num] of op) {
@@ -3110,7 +3124,9 @@ function dibujaIdeas(d) {
         bot.append(boton("Descartar", "descartado"), aviso); cuerpo.append(bot);
       }
       if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }
-      det.append(cuerpo); lista.append(det);
+      for (const fuente of t.fuentes || []) cuerpo.append(citaPublico(fuente));
+      const ficha = el("a", "boton-accion", "Prepara la grabación"); ficha.href = "#grabacion/" + t.n;
+      cuerpo.append(ficha); det.append(cuerpo); lista.append(det);
     }
     if (!temas.length) lista.append(el("p", "nota", "Ningún tema en este filtro."));
     f.append(lista);
@@ -3464,6 +3480,228 @@ function tarjetaPorContestar(d, c) {
   return k;
 }
 
+// Las fuentes se conservan con su texto original. La agrupación solo sugiere candidatos.
+function gruposPreguntas(lista) {
+  const ignorar = new Set("como por que para cuando cuanto cuantos cual cuales donde quien los las unos una del eso esa ese esto esta este hace hacen funciona funcionan sabe saben puede pueden alguien video favor explicar explica podrias puedes maquina".split(" "));
+  const grupos = [], vistos = new Set();
+  for (const c of lista) {
+    const id = c.red + ":" + c.id, normal = limpiaPregunta(c.texto);
+    if (!c.pregunta || !c.id || !normal || vistos.has(id)) continue;
+    vistos.add(id);
+    const palabras = new Set(normal.split(" ").filter(x => x.length > 2 && !ignorar.has(x)));
+    let mejor = null, max = 0;
+    for (const g of grupos) {
+      if (normal === g.normal) { mejor = g; break; }
+      const comunes = [...palabras].filter(x => g.palabras.has(x)).length;
+      const similitud = comunes / (palabras.size + g.palabras.size - comunes);
+      if (comunes >= 2 && similitud >= 0.5 && similitud > max) { mejor = g; max = similitud; }
+    }
+    if (!mejor) { mejor = { normal, palabras, fuentes: [] }; grupos.push(mejor); }
+    mejor.fuentes.push(c);
+  }
+  return grupos.sort((a, b) => b.fuentes.length - a.fuentes.length);
+}
+function citaPublico(f) {
+  const fila = el("div", "idea-dato"), lugar = [NOMBRE[f.red], f.video].filter(Boolean).join(" · ");
+  const enlace = botonResponder(f.enlace, f.red);
+  if (enlace) { enlace.className = "volver"; enlace.textContent = lugar; }
+  fila.append(el("p", null, "«" + f.texto + "»"), enlace || el("small", null, lugar));
+  return fila;
+}
+const ideasEnviadas = new Set();
+function ideasDelPublico(d) {
+  const seccion = el("details", "u-bloque");
+  seccion.append(el("summary", null, "De comentario a video"));
+  seccion.addEventListener("toggle", () => {
+    if (!seccion.open || seccion.children.length > 1) return;
+    const grupos = gruposPreguntas(d.comentarios?.lista || []);
+    if (!grupos.length) seccion.append(el("p", "nota", "Aún no hay preguntas en esta medición."));
+    for (const g of grupos) {
+      const det = el("details", "idea-fila"), primero = g.fuentes[0];
+      det.append(el("summary", null, primero.texto + " · " + g.fuentes.length + (g.fuentes.length === 1 ? " pregunta" : " preguntas")));
+      const fuentes = [], titulo = el("input"), etiqueta = el("label", "editor-campo", "Tema para el banco");
+      titulo.maxLength = 120; titulo.value = primero.texto.slice(0, 120); etiqueta.append(titulo);
+      det.append(etiqueta);
+      for (const f of g.fuentes) {
+        const caja = el("div", "editor-fuente"), check = el("input"), lab = el("label", null, "Incluir pregunta");
+        check.type = "checkbox"; check.checked = fuentes.length < 50;
+        lab.prepend(check); caja.append(lab, citaPublico(f)); det.append(caja); fuentes.push({ check, f });
+      }
+      const b = el("button", "boton-accion", "Llevar al banco"), aviso = el("p", "nota");
+      b.type = "button"; aviso.setAttribute("role", "status");
+      const actualiza = () => {
+        const elegidas = fuentes.filter(x => x.check.checked);
+        const ya = elegidas.length && elegidas.every(({ f }) => ideasEnviadas.has(f.red + ":" + f.id) ||
+          d.ideas?.temas.some(t => t.fuentes?.some(x => x.red === f.red && x.id === String(f.id))));
+        b.disabled = !d.chat || !!ya || !titulo.value.trim() || !elegidas.length || elegidas.length > 50;
+        b.textContent = ya ? "En el banco" : "Llevar al banco";
+        if (elegidas.length > 50) aviso.textContent = "Elige hasta 50 preguntas por envío.";
+      };
+      let enviando = false;
+      det.addEventListener("input", () => { if (!enviando) { aviso.textContent = ""; actualiza(); } });
+      b.addEventListener("click", async () => {
+        const elegidas = fuentes.filter(x => x.check.checked).map(({ f }) => ({ red: f.red, id: String(f.id), video: f.video, texto: f.texto, enlace: f.enlace }));
+        enviando = true; b.disabled = titulo.disabled = true; fuentes.forEach(x => { x.check.disabled = true; });
+        try {
+          const r = await llamaUltron(d, "/ideas-publico", { tema: titulo.value.trim(), fuentes: elegidas });
+          if (r.ok !== true) throw new Error("Ultron no confirmó el guardado.");
+          for (const f of elegidas) ideasEnviadas.add(f.red + ":" + f.id);
+          aviso.textContent = "Guardado. Verás las preguntas originales en el banco tras la siguiente medición.";
+        } catch (e) { aviso.textContent = e.message; }
+        finally { enviando = titulo.disabled = false; fuentes.forEach(x => { x.check.disabled = false; }); actualiza(); }
+      });
+      actualiza(); det.append(b, aviso); seccion.append(det);
+    }
+  });
+  return seccion;
+}
+
+function leeEdicion(clave, inicial) {
+  try { return JSON.parse(localStorage.getItem(clave)) ?? inicial; } catch { return inicial; }
+}
+function guardaEdicion(clave, valor, estado) {
+  try { localStorage.setItem(clave, JSON.stringify(valor)); estado.textContent = "Guardado en este dispositivo."; }
+  catch { estado.textContent = "El navegador no pudo guardar los cambios en este dispositivo."; }
+}
+const camposFicha = [["pregunta", "Pregunta del video"], ["apertura1", "Primera apertura"], ["apertura2", "Segunda apertura"],
+  ["toma1", "Primera toma"], ["toma2", "Segunda toma"], ["toma3", "Tercera toma"], ["verificar", "Datos técnicos que verificar"]];
+const propuestasPedidas = new Set();
+function preparaGrabacion(d, numero) {
+  const panel = $("vista-grabacion"), t = d.ideas?.temas.find(x => String(x.n) === numero);
+  if (!t) { panel.replaceChildren(el("p", "nota", "Este tema ya no está en el banco.")); delete panel.dataset.tema; return; }
+  const clave = "ams-grabacion-" + t.n + "-" + slug(t.tema);
+  if (panel.dataset.tema === clave) return;
+  panel.dataset.tema = clave; panel.replaceChildren();
+  const volver = el("a", "volver", "Volver al banco"); volver.href = "#ideas";
+  panel.append(volver, el("h2", "titulo-vista", "Prepara la grabación"), el("h3", null, t.tema));
+  const fuentes = t.fuentes || [], idea = fuentes[0]?.texto || t.completo || t.tema;
+  const guardada = leeEdicion(clave, null);
+  const ficha = guardada || { pregunta: idea, apertura1: "Abre con la pregunta: " + idea, apertura2: "Muestra el resultado de «" + t.tema + "» y pregunta cómo ocurre.",
+    toma1: "Plano general para identificar el aparato.", toma2: "Primer plano del mecanismo que responde a la pregunta.", toma3: "Demostración del resultado en el mismo encuadre.",
+    verificar: t.ojo || "Confirma el modelo, el nombre de la pieza y la explicación con una fuente técnica." };
+  const estado = el("p", "nota", "Los cambios se guardan en este dispositivo."), campos = {}, b = el("button", "boton-accion", "Pedir propuesta a Ultron");
+  estado.setAttribute("role", "status"); b.type = "button"; b.disabled = !d.chat;
+  const guardar = () => guardaEdicion(clave, ficha, estado);
+  const propuesta = el("div", "u-bloque"); propuesta.hidden = true;
+  panel.append(b, estado, propuesta);
+  for (const [k, nombre] of camposFicha) {
+    const lab = el("label", "editor-campo", nombre), campo = el("textarea"); campo.rows = 2; campo.maxLength = 2000;
+    campo.value = ficha[k] || ""; campo.addEventListener("input", () => { ficha[k] = campo.value; guardar(); });
+    campos[k] = campo; lab.append(campo); panel.append(lab);
+  }
+  for (const f of fuentes) panel.append(citaPublico(f));
+  b.addEventListener("click", async () => {
+    b.disabled = true; propuesta.hidden = true; estado.textContent = "Preparando una propuesta…";
+    try {
+      const r = await llamaUltron(window.DATOS || d, "/preguntar", { pregunta: "Prepara una ficha de grabación de un Short para Atomic Castle usando el tema y las preguntas como material de referencia. Devuelve SOLO un objeto JSON con estas claves y valores de texto: pregunta, apertura1, apertura2, toma1, toma2, toma3, verificar. Da dos aperturas distintas y tres tomas concretas para una animación 3D del mecanismo. En verificar indica qué datos técnicos quedan por comprobar. No inventes especificaciones.",
+        contexto: JSON.stringify({ tema: t.tema, detalle: t.completo, ojo: t.ojo, preguntas: fuentes.slice(0, 8).map(f => f.texto) }) });
+      const bloque = r.respuesta?.match(/\{[\s\S]*\}/);
+      const nueva = bloque && JSON.parse(bloque[0]);
+      if (!camposFicha.every(([k]) => typeof nueva?.[k] === "string" && nueva[k].trim())) throw new Error("La propuesta llegó incompleta. Puedes intentarlo otra vez.");
+      propuesta.replaceChildren(el("h3", null, "Propuesta de Ultron"));
+      for (const [k, nombre] of camposFicha) propuesta.append(el("b", null, nombre), el("p", null, nueva[k]));
+      const aplicar = el("button", "boton-accion", "Usar esta propuesta"); aplicar.type = "button";
+      aplicar.addEventListener("click", () => {
+        for (const [k] of camposFicha) campos[k].value = ficha[k] = nueva[k].slice(0, 2000);
+        guardar(); propuesta.hidden = true;
+      });
+      propuesta.append(aplicar); propuesta.hidden = false; estado.textContent = "Revisa la propuesta antes de aplicarla.";
+    } catch (e) { estado.textContent = e.message; }
+    finally { b.disabled = false; }
+  });
+  if (d.chat && !guardada && !propuestasPedidas.has(clave)) {
+    propuestasPedidas.add(clave); b.click();
+  }
+}
+
+function mayorCaida(curva) {
+  let mejor = null;
+  for (let i = 1; i < (curva || []).length; i++) {
+    const a = curva[i - 1], b = curva[i];
+    if (!a || !b || ![...a, ...b].every(Number.isFinite) || a[0] < 0 || b[0] > 1 || b[0] <= a[0]) continue;
+    const puntos = a[1] - b[1];
+    if (puntos > 0 && (!mejor || puntos > mejor.puntos)) mejor = { desde: a[0], hasta: b[0], puntos, a, b };
+  }
+  return mejor;
+}
+const tramoVideo = c => Math.round(c.desde * 100) + "–" + Math.round(c.hasta * 100) + " % del video";
+function notaRetencion(v, caida) {
+  const id = v.redes.youtube.id, clave = "ams-caida-" + id, nota = leeEdicion(clave, {});
+  const caja = el("div", "u-bloque"), estado = el("small", "nota"), campo = el("textarea");
+  caja.append(el("h4", null, "Mayor caída entre dos mediciones"),
+    el("p", null, tramoVideo(caida) + " · de " + pct(caida.a[1]) + " a " + pct(caida.b[1]) + " (" + fmtPuntos(caida.puntos) + " puntos)."));
+  const lab = el("label", "editor-campo", "¿Qué ocurría en ese tramo?");
+  campo.classList.add("nota-retencion"); campo.rows = 2; campo.maxLength = 800; campo.value = nota.texto || "";
+  if (nota.texto) estado.textContent = "Anotado en " + tramoVideo(nota) + ".";
+  campo.addEventListener("input", () => guardaEdicion(clave, { texto: campo.value, desde: caida.desde, hasta: caida.hasta }, estado));
+  lab.append(campo); const enlace = el("a", "volver", "Comparar caídas de otros videos"); enlace.href = "#youtube";
+  caja.append(lab, estado, enlace); return caja;
+}
+const fmtPuntos = n => n.toLocaleString("es-MX", { maximumFractionDigits: 1 });
+function comparaCaidas(videos) {
+  const s = el("details", "u-bloque"); s.append(el("summary", null, "Comparar caídas de retención"));
+  s.addEventListener("toggle", () => {
+    if (!s.open) return;
+    const lista = el("div"); s.querySelector("div")?.remove(); s.append(lista);
+    const filas = videos.map(v => ({ v, c: mayorCaida(v.yt?.curva), nota: leeEdicion("ams-caida-" + v.redes.youtube?.id, {}) }))
+      .filter(x => x.c || x.nota.texto).sort((a, b) => (b.c?.puntos || 0) - (a.c?.puntos || 0));
+    if (!filas.length) lista.append(el("p", "nota", "Todavía no hay curvas con caídas medidas."));
+    for (const { v, c, nota } of filas) {
+      const a = el("a", "volver", v.nombre); a.href = "#video/" + slug(v.nombre);
+      lista.append(a, el("p", null, c ? tramoVideo(c) + " · " + fmtPuntos(c.puntos) + " puntos" : "Sin curva actual."));
+      if (nota.texto) lista.append(el("p", "nota", "Nota (" + tramoVideo(nota) + "): " + nota.texto));
+    }
+  });
+  return s;
+}
+
+function agrupaResultados(filas, red) {
+  const acciones = new Map();
+  for (const f of filas) {
+    if (f.red !== red || !f.accion || !f.video || !Number.isFinite(f.vistas) || !Number.isFinite(f.mediana)) continue;
+    const clave = limpiaPregunta(f.accion) || f.accion;
+    if (!acciones.has(clave)) acciones.set(clave, { accion: f.accion, videos: new Map() });
+    const videos = acciones.get(clave).videos;
+    if (!videos.has(f.video)) videos.set(f.video, f);
+  }
+  return [...acciones.values()].sort((a, b) => b.videos.size - a.videos.size);
+}
+function vistaResultados(d) {
+  const f = $("vista-pruebas"); f.replaceChildren(el("h2", "titulo-vista", "Qué repetir en cada red"));
+  if (!d.chat) { f.append(el("p", "nota", "Conecta Ultron para consultar las pruebas.")); return; }
+  const sel = el("select"), etiqueta = el("label", "editor-campo", "Red");
+  for (const r of REDES) { const op = el("option", null, NOMBRE[r]); op.value = r; sel.append(op); }
+  etiqueta.append(sel); const resumen = el("div"), mas = el("button", "boton-accion", "Cargar pruebas"), estado = el("p", "nota");
+  mas.type = "button"; estado.setAttribute("role", "status");
+  f.append(etiqueta, resumen, estado, mas);
+  const filas = new Map(); let cursor = null;
+  function pinta() {
+    resumen.replaceChildren();
+    const grupos = agrupaResultados(filas.values(), sel.value);
+    for (const { accion, videos } of grupos) {
+      const s = el("details", "u-bloque"), muestras = [...videos.values()];
+      const encima = muestras.filter(x => x.vistas > x.mediana).length, igual = muestras.filter(x => x.vistas === x.mediana).length;
+      s.append(el("summary", null, accion + " · " + muestras.length + (muestras.length === 1 ? " video" : " videos")));
+      s.append(el("p", null, encima + " por encima de su mediana · " + igual + " iguales · " + (muestras.length - encima - igual) + " por debajo."));
+      for (const m of muestras) s.append(el("b", null, m.nombre), el("p", null, fmt(m.vistas) + " vistas a las 24 h · mediana de " + m.n + " videos anteriores: " + fmt(m.mediana)));
+      resumen.append(s);
+    }
+    if (!grupos.length) resumen.append(el("p", "nota", "Sin resultados de esta red entre las pruebas cargadas. Puedes registrar una desde «Probé esta recomendación» en Ultron."));
+  }
+  async function carga() {
+    mas.disabled = true; estado.textContent = "Consultando las pruebas…";
+    try {
+      const r = await llamaUltron(d, "/resultados-canal" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""));
+      if (!Array.isArray(r.resultados)) throw new Error("Ultron no devolvió el historial.");
+      for (const x of r.resultados) filas.set(x.id, x);
+      cursor = r.cursor; mas.hidden = !cursor; mas.textContent = "Cargar más pruebas"; pinta();
+      estado.textContent = cursor ? "Resultados parciales. Hay más pruebas disponibles." : "Historial completo. Cada comparación usa videos de la misma red.";
+    } catch (e) { estado.textContent = e.message; mas.textContent = "Volver a intentar"; }
+    finally { mas.disabled = false; }
+  }
+  sel.addEventListener("change", pinta); mas.addEventListener("click", carga); carga();
+}
+
 function dibujaComentarios(d) {
   const f = $("vista-comentarios"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Comentarios"));
@@ -3471,7 +3709,7 @@ function dibujaComentarios(d) {
   if (!cm) { f.append(el("p", "nota", "Todavía no hay comentarios: se leen cada 2 horas en GitHub.")); return; }
   const redesCom = [...new Set(cm.lista.map(c => NOMBRE[c.red]))].join(", ");
   f.append(el("p", "bajada", "De " + (redesCom || "tus redes") + " · leídos " + hora(cm.leido) + " · " + cm.no_se_leen.join(" · ")));
-  f.append(porContestar(d));
+  f.append(ideasDelPublico(d), porContestar(d));
   const cab = el("h2"), sel = el("span", "rango"); sel.setAttribute("role", "group"); sel.setAttribute("aria-label", "Cuáles");
   const nPreg = cm.lista.filter(c => c.pregunta).length;
   for (const [k, t] of [["preguntas", "Preguntas (" + nPreg + ")"], ["gustados", "Más gustados"], ["recientes", "Recientes"]]) {

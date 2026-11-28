@@ -217,6 +217,19 @@ async function pruebasCanal(req, env, cors) {
   return json({ ok: true, id }, 200, cors);
 }
 
+// Historial por páginas; los resultados conservan la acción y la referencia medidas a las 24 h.
+async function resultadosCanal(req, env, cors) {
+  const cursor = new URL(req.url).searchParams.get("cursor") || undefined;
+  const pagina = await env.COLA.list({ prefix: "resultado:", limit: 25, cursor });
+  const resultados = await Promise.all(pagina.keys.map(async ({ name }) => {
+    const fila = await env.COLA.get(name, "json");
+    if (!fila) return null;
+    const { red, video, nombre, accion, vistas, mediana, n, publicado } = fila;
+    return { id: name, red, video, nombre, accion, vistas, mediana, n, publicado };
+  }));
+  return json({ resultados: resultados.filter(Boolean), cursor: pagina.list_complete ? null : pagina.cursor }, 200, cors);
+}
+
 async function evidenciaCanal(env) {
   const pagina = await env.COLA.list({ prefix: "resultado:", limit: 12 });
   const filas = (await Promise.all(pagina.keys.map(k => env.COLA.get(k.name, "json")))).filter(Boolean);
@@ -842,9 +855,30 @@ async function ordenaCuaderno(env, forzar = false) {
 
 // /banco: los botones del sitio (Escoger, Descartar, Volver a propuesto, Agregar al banco). Quedan en «banco:cambios» hasta que
 // GitHub los pasa a rivales/banco.json (banco_al_dia.js) y avisa cuáles ya aplicó.
+async function guardaIdeaPublico(req, env, cors) {
+  const b = await leeJSON(req), tema = texto(b?.tema, 120);
+  if (!tema || !Array.isArray(b.fuentes) || !b.fuentes.length || b.fuentes.length > 50)
+    return json({ error: "Elige de 1 a 50 preguntas y escribe el tema." }, 400, cors);
+  const fuentes = [];
+  for (const f of b.fuentes) {
+    if (!REDES_OK.includes(f?.red) || !texto(f.id, 160) || !texto(f.texto, 600)) return json({ error: "Comentario incompleto." }, 400, cors);
+    fuentes.push({ red: f.red, id: texto(f.id, 160), video: texto(f.video, 200), texto: texto(f.texto, 600),
+      enlace: /^https:\/\//i.test(f.enlace || "") ? texto(f.enlace, 2048) : "" });
+  }
+  const identidad = [tema.toLowerCase(), ...fuentes.map(f => f.red + ":" + f.id).sort()];
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(identidad)));
+  const id = "publico:" + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+  await env.COLA.put(id, JSON.stringify({ id, tema, de_donde: "Preguntas del público", fuentes }));
+  return json({ ok: true, id }, 200, cors);
+}
+
 async function bancoTemas(req, env, cors) {
   const k = "banco:cambios", c = JSON.parse((await env.COLA.get(k)) || "{}"); c.estados ||= {}; c.nuevos ||= [];
-  if (req.method === "GET") return json(c, 200, cors);
+  if (req.method === "GET") {
+    const pagina = await env.COLA.list({ prefix: "publico:", limit: 25 });
+    const ideas = await Promise.all(pagina.keys.map(k => env.COLA.get(k.name, "json")));
+    return json({ ...c, nuevos: [...c.nuevos, ...ideas.filter(Boolean)] }, 200, cors);
+  }
   const b = await leeJSON(req) || {}, ahora = new Date().toISOString();
   if (b.n != null) {
     const n = Number(b.n); if (!Number.isInteger(n) || n < 1 || n > 9999 || !["escogido", "descartado", "propuesto"].includes(b.estado)) return json({ error: "Cambio no válido." }, 400, cors);
@@ -856,6 +890,9 @@ async function bancoTemas(req, env, cors) {
       c.nuevos.push({ id: crypto.randomUUID().slice(0, 8), tema, de_donde: texto(b.nuevo.de_donde, 120) || "Radar del sitio", numero: texto(b.nuevo.numero, 300), cuando: ahora });
   } else if (b.aplicados) {   // lo manda GitHub: quita lo que ya pasó a banco.json (solo si no cambió después) y deja las decisiones para el cuaderno
     for (const [n, cuando] of Object.entries(b.aplicados.estados || {})) if (c.estados[n] && c.estados[n].cuando === cuando) delete c.estados[n];
+    for (const id of b.aplicados.nuevos || []) {
+      if (/^publico:[a-f0-9]{64}$/.test(id)) await env.COLA.delete(id);
+    }
     const ya = new Set(b.aplicados.nuevos || []); c.nuevos = c.nuevos.filter(x => !ya.has(x.id));
     const dec = (Array.isArray(b.aplicados.decisiones) ? b.aplicados.decisiones : []).map(x => texto(x, 200)).filter(Boolean);
     if (dec.length) { const h = JSON.parse((await env.COLA.get("banco:hecho")) || "{}"); h.decisiones = [...(h.decisiones || []), ...dec].slice(-60); await env.COLA.put("banco:hecho", JSON.stringify(h)); }
@@ -954,8 +991,10 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
+    if (["/resultados-canal", "/ideas-publico", "/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
+      if (ruta === "/resultados-canal" && req.method === "GET") return resultadosCanal(req, env, cors);
+      if (ruta === "/ideas-publico" && req.method === "POST") return guardaIdeaPublico(req, env, cors);
       if (ruta === "/pruebas-canal") return pruebasCanal(req, env, cors);
       if (ruta === "/preguntar" && req.method === "POST") return preguntar(req, env, cors, false, ctx);
       if (ruta === "/a-fondo" && req.method === "POST") return mandarAFondo(req, env, cors, ctx);
