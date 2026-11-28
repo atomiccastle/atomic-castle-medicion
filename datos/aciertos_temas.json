@@ -5,16 +5,16 @@
   {
    "dias": 14,
    "desde": "2026-11-14",
-   "nicho_antes": 203,
-   "temas_con_shorts": 14,
-   "temas_dentro": 13,
+   "nicho_antes": 214,
+   "temas_con_shorts": 15,
+   "temas_dentro": 14,
    "temas_con_3": 2,
    "temas_con_3_dentro": 2,
    "pego_mas": 1,
    "pego_menos": 0,
-   "shorts": 25,
+   "shorts": 26,
    "dijo": 21,
-   "paso": 40,
+   "paso": 42,
    "temas": [
     {
      "tema": "La escalera eléctrica",
@@ -146,6 +146,22 @@
     },
     {
      "tema": "El gato hidráulico",
+     "p": 21,
+     "p10": 4,
+     "p90": 44,
+     "shorts": 1,
+     "pegaron": 1,
+     "tasa": 100,
+     "esperado": {
+      "de": 0,
+      "a": 1
+     },
+     "dentro": true,
+     "lado": null,
+     "antes": 0
+    },
+    {
+     "tema": "El Air Force One",
      "p": 21,
      "p10": 4,
      "p90": 44,
