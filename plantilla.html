@@ -711,6 +711,32 @@
   .veredicto-cab b { font-size: 19px; font-weight: 700; color: #FFFFFF; line-height: 1.25; }
   .veredicto-h p { margin: 0; font: 500 15px/1.55 var(--lectura); color: var(--texto2); }
   .veredicto-extras { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* Calificar y corregir a Ultron; lo que ha aprendido */
+  .u-anotado { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--led-verde); }
+  .u-califica { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #23252A; }
+  .u-calif-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #000; background: #1A1C20; color: var(--texto3); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .u-calif-btn:hover { color: var(--texto); }
+  .u-calif-btn .ico { width: 16px; height: 16px; }
+  .u-calif-btn.abajo .ico { transform: rotate(180deg); }
+  .u-calif-estado { color: var(--amarillo); font-size: 12px; }
+  .u-calif-hecho { color: var(--led-verde); font-size: 12.5px; font-weight: 700; }
+  .u-calif-link { background: none; border: 0; padding: 0; color: #FFB24A; font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .u-corrige { display: grid; gap: 8px; width: 100%; }
+  .u-corrige textarea { width: 100%; padding: 9px 11px; border-radius: 10px; background: #0B0D11; border: 1px solid #000; color: #fff; font: 600 14px/1.45 var(--lectura); resize: vertical; }
+  .u-corrige textarea:focus { outline: none; border-color: var(--amarillo); }
+  .u-sabe { border-radius: 12px; background: #16181C; border: 1px solid var(--borde); }
+  .u-sabe > summary { position: relative; padding: 12px 40px 12px 14px; font-size: 14.5px; font-weight: 700; cursor: pointer; list-style: none; }
+  .u-sabe > summary::-webkit-details-marker { display: none; }
+  .u-sabe > summary::after { content: ""; position: absolute; right: 16px; top: 17px; width: 8px; height: 8px; border-right: 2px solid var(--texto3); border-bottom: 2px solid var(--texto3); transform: rotate(45deg); }
+  .u-sabe[open] > summary::after { transform: rotate(-135deg); top: 21px; }
+  .u-sabe-cuerpo { display: grid; gap: 12px; padding: 0 14px 14px; }
+  .u-sabe-ayuda { margin: 0; font: 500 13.5px/1.5 var(--lectura); color: var(--texto3); }
+  .u-sabe-bloque { display: grid; gap: 6px; }
+  .u-sabe-bloque h4 { margin: 0; font-size: 14px; color: var(--texto2); }
+  .u-sabe-bloque .md { padding: 0; background: none; border: 0; font: 500 14px/1.55 var(--lectura); }
+  .u-sabe-nota { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: #0F1013; }
+  .u-sabe-nota .chip-h { justify-self: start; }
+  .u-sabe-nota p { margin: 0; font: 500 13.5px/1.45 var(--lectura); color: var(--texto2); }
   .u-ayuda { margin: 0; color: var(--texto2); font: 500 14.5px/1.55 var(--lectura); max-width: 60ch; }
   .vista-ultron-limpia .tarjeta { background: none; }
   @media (min-width: 760px) { .u-tabs { max-width: 480px; } }
@@ -929,7 +955,7 @@ const dia = t => new Date(t).toLocaleDateString("es-MX", { timeZone: ZONA, day: 
 const SVGNS = "http://www.w3.org/2000/svg";
 const sv = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
 // Íconos de trazo (no letras ni símbolos de texto)
-const TRAZOS = { flecha: ["M9 6l6 6-6 6"], palomita: ["M5 12.5l4.5 4.5L19 7"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"],
+const TRAZOS = { flecha: ["M9 6l6 6-6 6"], pulgar: ["M7 11v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3a4 4 0 0 0 4-4V6a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1-2 2h-7a3 3 0 0 1-3-3"], lapiz: ["M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4", "M13.5 6.5l4 4"], palomita: ["M5 12.5l4.5 4.5L19 7"], aviso: ["M12 3.5l9 16H3l9-16z", "M12 10v4.5", "M12 17.6v.01"],
   ojo: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"],
   ojoNo: ["M3 3l18 18", "M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1", "M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3", "M9.9 9.9a3 3 0 0 0 4.2 4.2"],
   cohete: ["M3 17l6-6 4 4 8-8", "M14 7h7v7"],
@@ -1913,8 +1939,8 @@ function chatUltron(d) {
   const bFondo = el("button", "boton-accion", "A fondo"); bFondo.type = "button"; bFondo.title = "Claude la contesta en su vuelta de cada 4 horas";
   const estado = el("small", "u-estado");
   botones.append(estado, bPreg); forma.append(campo, botones);
-  const nota = el("p", "nota u-nota", "Usa la IA gratis de Cloudflare: puede equivocarse, revisa los números importantes. Para algo más pensado, usa la pestaña «A fondo».");
-  caja.append(cab, lista, forma, nota);
+  const nota = el("p", "nota u-nota", "Aprende con el uso: califica sus respuestas con el pulgar, corrígelo cuando se equivoque o empieza con «Recuerda que…» para enseñarle algo. Usa la IA gratis de Cloudflare: revisa los números importantes.");
+  caja.append(cab, lista, forma, nota, loQueSabe(d));
   CHAT.nodo = caja;
 
   const SUGERENCIAS = ["¿Qué video va mejor ahora y por qué?", "¿Cuánto me falta para la siguiente meta en cada red?", "Escribe una respuesta para la pregunta con más me gusta", "¿Qué subieron los rivales que me sirva?"];
@@ -1926,9 +1952,15 @@ function chatUltron(d) {
       for (const s of SUGERENCIAS) { const b = el("button", "u-chip", s); b.type = "button"; b.addEventListener("click", () => { campo.value = s; envia(false); }); chips.append(b); }
       v.append(chips); lista.append(v);
     }
+    let ultimaPregunta = "";
     for (const m of CHAT.mensajes) {
       const b = el("div", "u-msg " + m.rol);
-      if (m.rol === "ultron") { const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); b.append(q, markdown(m.texto)); }
+      if (m.rol === "yo") ultimaPregunta = m.texto;
+      if (m.rol === "ultron") {
+        const q = el("div", "u-quien"); q.append(ojosUltron(18), el("b", null, "Ultron")); b.append(q, markdown(m.texto));
+        if (m.anotado) b.append(el("div", "u-anotado", "Lo anotó en su cuaderno"));
+        b.append(califica(m, ultimaPregunta));
+      }
       else if (m.rol === "error") b.append(el("p", null, m.texto));
       else b.append(el("p", null, m.texto));
       lista.append(b);
@@ -1956,7 +1988,7 @@ function chatUltron(d) {
     CHAT.mensajes.push({ rol: "yo", texto: pregunta }); campo.value = ""; estado.textContent = ""; ocupa(true);
     try {
       const r = await llamaUltron(D, "/preguntar", { pregunta, contexto: contextoUltron(D), historial });
-      CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta });
+      CHAT.mensajes.push({ rol: "ultron", texto: r.respuesta, anotado: !!r.anotado });
       if (r.tope) estado.textContent = r.usadas + " de " + r.tope + " preguntas hoy";
     } catch (e) { CHAT.mensajes.push({ rol: "error", texto: e.message }); }
     guardaChat(); ocupa(false); campo.focus();
@@ -1967,6 +1999,64 @@ function chatUltron(d) {
   borrar.addEventListener("click", () => { CHAT.mensajes = []; guardaChat(); estado.textContent = ""; pinta(); });
   pinta(); cargaAFondo();
   return caja;
+}
+
+// Calificar una respuesta: pulgar arriba (le sirvió), pulgar abajo (no) o «Corregir» (le escribes qué estuvo mal). Se guarda en su memoria.
+function califica(m, pregunta) {
+  const caja = el("div", "u-califica");
+  const D = () => window.DATOS;
+  const manda = async (tipo, nota) => {
+    try { await llamaUltron(D(), "/aprende", { tipo, pregunta: pregunta.slice(0, 300), respuesta: m.texto.slice(0, 400), nota: nota || "" }); m.calif = tipo; m.nota = nota || ""; guardaChat(); pinta_(); }
+    catch (e) { estado.textContent = e.message; }
+  };
+  const estado = el("small", "u-calif-estado");
+  const pinta_ = () => {
+    caja.replaceChildren();
+    if (m.calif) {
+      caja.append(el("small", "u-calif-hecho", m.calif === "bien" ? "Anotado: te sirvió" : m.calif === "mal" ? "Anotado: no te sirvió" : "Corrección anotada"));
+      if (m.calif === "mal") { const c = el("button", "u-calif-link", "Decirle qué estuvo mal"); c.type = "button"; c.addEventListener("click", () => abreCorregir()); caja.append(c); }
+      return;
+    }
+    const arriba = el("button", "u-calif-btn"); arriba.type = "button"; arriba.title = "Me sirvió"; arriba.setAttribute("aria-label", "Me sirvió"); arriba.append(icono("pulgar"));
+    const abajo = el("button", "u-calif-btn abajo"); abajo.type = "button"; abajo.title = "No me sirvió"; abajo.setAttribute("aria-label", "No me sirvió"); abajo.append(icono("pulgar"));
+    const corr = el("button", "u-calif-btn texto"); corr.type = "button"; corr.append(icono("lapiz"), document.createTextNode("Corregir"));
+    arriba.addEventListener("click", () => manda("bien")); abajo.addEventListener("click", () => manda("mal")); corr.addEventListener("click", () => abreCorregir());
+    caja.append(arriba, abajo, corr, estado);
+  };
+  const abreCorregir = () => {
+    caja.replaceChildren();
+    const f = el("form", "u-corrige"), t = el("textarea"); t.rows = 2; t.maxLength = 600; t.placeholder = "¿Qué estuvo mal? Por ejemplo: la gasolina no falló por el tema, sino por la primera frase"; t.setAttribute("aria-label", "Corrección para Ultron");
+    const fila = el("div", "u-botones"), cancelar = el("button", "boton-accion", "Cancelar"), guardar = el("button", "boton-accion principal", "Guardar corrección"); cancelar.type = "button"; guardar.type = "submit";
+    fila.append(estado, cancelar, guardar); f.append(t, fila); caja.append(f); t.focus();
+    cancelar.addEventListener("click", pinta_);
+    f.addEventListener("submit", e => { e.preventDefault(); const n = t.value.trim(); if (!n) { estado.textContent = "Escribe la corrección."; return; } guardar.disabled = true; manda("corrige", n); });
+  };
+  pinta_();
+  return caja;
+}
+// «Lo que ha aprendido Ultron»: su cuaderno (ordenado por Claude cada día) y sus notas nuevas
+function loQueSabe(d) {
+  const det = el("details", "u-sabe"), sum = el("summary", null, "Lo que ha aprendido Ultron");
+  const cuerpo = el("div", "u-sabe-cuerpo"); det.append(sum, cuerpo);
+  const NOMBRES = { recuerda: "Le pediste recordar", corrige: "Corrección", bien: "Te sirvió", mal: "No te sirvió", "a-fondo": "De Claude" };
+  det.addEventListener("toggle", async () => {
+    if (!det.open) return;
+    cuerpo.replaceChildren(el("p", "nota", "Cargando…"));
+    try {
+      const r = await llamaUltron(window.DATOS || d, "/lo-que-sabe");
+      cuerpo.replaceChildren();
+      cuerpo.append(el("p", "u-sabe-ayuda", "Ultron lee esto antes de contestarte. Claude lo ordena cada día: junta lo repetido y quita lo que ya no aplica."));
+      const c = el("div", "u-sabe-bloque"); c.append(el("h4", null, "Su cuaderno"));
+      c.append(r.cuaderno ? markdown(r.cuaderno) : el("p", "nota", "Todavía vacío: se llena con tus calificaciones, correcciones y lo que le pidas recordar."));
+      cuerpo.append(c);
+      const n = el("div", "u-sabe-bloque"); n.append(el("h4", null, "Notas nuevas (" + r.notas.length + ")"));
+      if (!r.notas.length) n.append(el("p", "nota", "Ninguna por ahora."));
+      for (const x of r.notas.slice(0, 20)) { const f = el("div", "u-sabe-nota"); f.append(el("span", "chip-h", NOMBRES[x.tipo] || x.tipo), el("p", null, x.texto)); n.append(f); }
+      cuerpo.append(n);
+      if (r.tieneFicha) cuerpo.append(el("p", "nota", "Además conoce la ficha del canal que usa Claude: qué pegó y por qué, tu público y las reglas del canal."));
+    } catch (e) { cuerpo.replaceChildren(el("p", "nota", e.message)); }
+  });
+  return det;
 }
 
 // Las preguntas a fondo, con su estado (se piden de nuevo cada vez que abres Ultron)

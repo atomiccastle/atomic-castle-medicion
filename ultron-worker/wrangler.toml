@@ -16,8 +16,8 @@ id = "f53c231322574d678f380d7eff80e0ba"
 [vars]
 MODELO = "@cf/google/gemma-4-26b-a4b-it"
 ORIGENES = "https://atomiccastle.github.io"
-# Tope de preguntas rápidas al día, para no pasarse de lo gratis (10,000 «neuronas» diarias, unas 200 preguntas)
-TOPE_DIA = "150"
+# Tope de preguntas rápidas al día, para no pasarse de lo gratis (10,000 «neuronas» diarias; con la memoria cada pregunta gasta más: unas 100 al día)
+TOPE_DIA = "100"
 
 # Llaves (se guardan con «wrangler secret put», nunca aquí):
 #   SITIO_TOKEN   la que lleva el tablero cifrado para preguntar
