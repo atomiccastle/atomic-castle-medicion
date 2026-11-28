@@ -2861,13 +2861,26 @@ function formaAFondo(d) {
   fila.append(estado, b); forma.append(campo, fila);
   forma.addEventListener("submit", async e => {
     e.preventDefault(); const pregunta = campo.value.trim(); if (!pregunta) { estado.textContent = "Escribe la pregunta primero."; campo.focus(); return; }
-    b.disabled = true; estado.textContent = "Analizando…";
+    b.disabled = true;
+    // Pensar a fondo tarda de 15 a 60 segundos (a veces más): se enseña cuánto lleva, y se espera hasta 3 minutos
+    const inicio = Date.now(), cuenta = () => { estado.textContent = "Analizando… " + Math.round((Date.now() - inicio) / 1000) + " s (suele tardar de 15 a 60 s)"; };
+    cuenta(); const reloj = setInterval(cuenta, 1000);
+    const D = window.DATOS || d, muestra = r => { campo.value = ""; estado.textContent = "Respuesta lista: está abajo."; CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || []).filter(x => x.id !== r.id)]; pintaAFondo(); CHAT.aFondoNodo?.querySelector("details[open]")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
     try {
-      const D = window.DATOS || d, r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) });
-      campo.value = ""; estado.textContent = r.estado === "lista" ? "Respuesta recibida." : "Pregunta en la cola.";
-      CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || [])]; pintaAFondo();
-    } catch (err) { estado.textContent = err.message; }
-    finally { b.disabled = false; }
+      const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) }, null, 180000);
+      clearInterval(reloj); muestra(r);
+    } catch (err) {
+      clearInterval(reloj);
+      // Si la conexión se cortó, Ultron pudo haber terminado igual (la respuesta se guarda): se busca en su lista hasta 2 minutos
+      // antes de dar error, para no hacerte preguntar dos veces.
+      let llego = null;
+      for (let i = 0; i < 12 && !llego; i++) {
+        estado.textContent = "La conexión se cortó; buscando la respuesta en Ultron… (" + (i + 1) + " de 12)";
+        await new Promise(r => setTimeout(r, 10000));
+        try { const l = await llamaUltron(D, "/a-fondo"); llego = (l.preguntas || []).find(p => p.pregunta === pregunta && p.estado === "lista" && Date.parse(p.creada) >= inicio - 5000); } catch {}
+      }
+      if (llego) muestra(llego); else estado.textContent = err.message + " Si vuelves a la pestaña en un rato, la respuesta puede aparecer sola.";
+    } finally { clearInterval(reloj); b.disabled = false; }
   });
   return forma;
 }
@@ -3016,9 +3029,9 @@ async function leeRespuestaUltron(resp, alFragmento) {
   } finally { await lector.cancel().catch(() => {}); lector.releaseLock(); }
 }
 
-async function llamaUltron(d, ruta, cuerpo, alFragmento) {
+async function llamaUltron(d, ruta, cuerpo, alFragmento, espera = 60000) {
   const ctl = new AbortController();
-  let t = setTimeout(() => ctl.abort(), 60000);
+  let t = setTimeout(() => ctl.abort(), espera);
   try {
     const r = await fetch(d.chat.url + ruta, { method: cuerpo ? "POST" : "GET", signal: ctl.signal, cache: "no-store",
       headers: { ...(alFragmento ? { accept: "text/event-stream, application/json" } : {}), authorization: "Bearer " + d.chat.token, "content-type": "application/json" }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
@@ -3086,7 +3099,7 @@ function chatUltron(d) {
     if (aFondo) {
       bFondo.disabled = true; estado.textContent = "Mandando…";
       try {
-        const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) });
+        const r = await llamaUltron(D, "/a-fondo", { pregunta, contexto: contextoUltron(D) }, null, 180000);
         campo.value = ""; estado.textContent = r.estado === "lista" ? "Respuesta recibida." : "Pregunta en la cola.";
         CHAT.aFondo = [{ ...r, pregunta }, ...(CHAT.aFondo || [])]; pintaAFondo();
       }

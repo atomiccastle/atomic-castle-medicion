@@ -143,7 +143,8 @@ async function preguntar(req, env, cors, aFondo = false, ctx = null) {
     // Sin «pensar» antes de contestar: con los números a la mano basta, y así contesta en segundos
     const stream = !aFondo && (req.headers.get("accept") || "").includes("text/event-stream");
     const modelo = aFondo ? PIENSA(env) : (env.MODELO_CHAT || env.MODELO);
-    const r = await iaRun(env, { messages, max_tokens: aFondo ? 8000 : 500, temperature: 0.4, tope_ms: aFondo ? 90000 : 25000, respaldo: env.MODELO,
+    // A fondo: menos azar (0.2) para que la misma pregunta no cambie de recomendación cuando hay empate, y hasta 150 s para pensar
+    const r = await iaRun(env, { messages, max_tokens: aFondo ? 8000 : 500, temperature: aFondo ? 0.2 : 0.4, tope_ms: aFondo ? 150000 : 25000, respaldo: env.MODELO,
       ...opcionesDe(modelo, aFondo ? "medium" : "low"), ...(stream ? { stream: true } : {}) }, modelo);
     if (stream && r && typeof r.getReader === "function") {
       // una copia de la respuesta se lee aparte para guardarla como ejemplo (modo aprendiz), sin hacer esperar al usuario
@@ -166,7 +167,7 @@ async function preguntar(req, env, cors, aFondo = false, ctx = null) {
     const respuesta = sacaRespuesta(r).trim();
     if (!respuesta) return json({ error: "Ultron no contestó. Intenta otra vez." }, 502, cors);
     { const g = guardaEjemplo(env, { pregunta, respuesta, modelo, fondo: aFondo }).catch(() => {}); if (ctx) ctx.waitUntil(g); else await g; }
-    return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar }, 200, cors);
+    return json({ respuesta, usadas: usadas + 1, tope, anotado: !!recordar, modelo_usado: (r && r.model) || null }, 200, cors);
   } catch (e) {
     return json({ error: "La IA de Cloudflare falló: " + String(e && e.message || e).slice(0, 160) }, 502, cors);
   }
@@ -176,9 +177,11 @@ async function mandarAFondo(req, env, cors, ctx) {
   const b = await leeJSON(req), pregunta = texto(b?.pregunta, MAX_PREGUNTA);
   if (!pregunta) return json({ error: "Falta la pregunta" }, 400, cors);
   const interna = new Request(req.url, { method: "POST", body: JSON.stringify({ pregunta, contexto: b.contexto }) });
-  const salida = await preguntar(interna, env, cors, true, ctx);
+  const t0 = Date.now(), salida = await preguntar(interna, env, cors, true, ctx);
   if (!salida.ok) return salida;
-  const { respuesta } = await salida.json(), ahora = new Date().toISOString();
+  const { respuesta, modelo_usado } = await salida.json(), ahora = new Date().toISOString();
+  // prueba: contesta sin guardar ni avisar (para medir sin dejar rastro)
+  if (b.prueba === true) return json({ prueba: true, respuesta, ms: Date.now() - t0, modelo_usado }, 200, cors);
   const id = "cola:" + ahora + ":" + crypto.randomUUID().slice(0, 8);
   const item = { id, pregunta, creada: ahora, estado: "lista", respuesta, respondida: ahora, autor: "Ultron" };
   await env.COLA.put(id, JSON.stringify(item), { expirationTtl: DIAS_COLA * 86400, metadata: { estado: "lista" } });
