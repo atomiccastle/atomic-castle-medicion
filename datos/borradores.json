@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-27T23:14:54.241Z",
+ "actualizado": "2026-11-28T01:32:37.026Z",
  "borradores": {
   "youtube:UgxdJi7b0bg6QGA6xJZ4AaABAg": {
    "texto": "Es una duda lógica, pero en estas máquinas el \"truco\" no es un algoritmo de azar, sino un regulador de fuerza que decide qué tan fuerte cae el gancho. 🕹️",
@@ -255,6 +255,126 @@
    "texto": "¡Cuidado con el detector de metales y los sensores de conductividad! Te va a costar más de lo que crees 😅",
    "saltado": false,
    "creado": "2026-11-27T23:14:54.241Z"
+  },
+  "youtube:UgzslFJER9MfiYz7KLp4AaABAg": {
+   "texto": "¡Qué locura! Lo que hacían era engañar al sensor de peso o al mecanismo de caída con el impacto, saltándose el proceso de validación de la moneda. Un hackeo analógico de manual. 🛠️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "youtube:UgzvVetUmAWUz4uLcZN4AaABAg": {
+   "texto": "¡Exacto! Tienes toda la razón, el orden de los componentes es clave para entender cómo se gestiona la energía. Gracias por el aporte técnico. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "youtube:UgwoFKixK1MYfmA1oAZ4AaABAg": {
+   "texto": "¡Exacto! Se sacrifica para que un cortocircuito no termine quemando todo el equipo. ⚡",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "youtube:UgwkH_23i-sx8WV8Gep4AaABAg": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "youtube:UgwErkB2d0C_DwA4Gx94AaABAg": {
+   "texto": "Más que una estafa, es pura ingeniería de probabilidad para controlar el negocio. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "youtube:UgyIUk50qp2y2cTw2kJ4AaABAg": {
+   "texto": "¡Jajaja, totalmente! Con lo que le gusta el dinero, seguro se daría cuenta del truco enseguida 🦀",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:50.296Z"
+  },
+  "facebook:1294625773521237_1998749261084242": {
+   "texto": "¡Jajaja, no te culpes! Es que esas máquinas están diseñadas para que la garra pierda fuerza justo en el momento clave. No es falta de puntería, es pura ingeniería 🧸",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.012Z"
+  },
+  "youtube:Ugzw3kltoD-0lvcFbDt4AaABAg": {
+   "texto": "Exacto, en ese caso el aire no fluye hacia afuera, sino que el movimiento del cono se controla mediante la presión interna de la caja. 🔊",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.013Z"
+  },
+  "youtube:UgyVHUvXDbmJjatDscR4AaABAg": {
+   "texto": "Tienes razón, la frecuencia de la red es de 60Hz. El cilindro ayuda a filtrar el ruido electromagnético que genera el conmutador, independientemente de la frecuencia. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.013Z"
+  },
+  "instagram:18114013094229118": {
+   "texto": "En realidad, la frecuencia de la red eléctrica suele ser de 50 o 60 Hz, dependiendo del país. El cilindro ayuda a filtrar el ruido de esa señal. 🔌",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.013Z"
+  },
+  "instagram:18131979319883973": {
+   "texto": "¡Jajaja, sería un reto de ingeniería total! El mecanismo tendría que ser mucho más potente para no trabarse. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.013Z"
+  },
+  "instagram:18159991108521840": {
+   "texto": "¡Exacto! Al elevar la temperatura, se altera la estructura interna y pierde sus propiedades magnéticas. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:31:54.013Z"
+  },
+  "youtube:Ugz9eAsgptOVlq4ifId4AaABAg": {
+   "texto": "¡Ese sonido es pura ingeniería! Me alegra que te haya gustado el detalle. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "instagram:17875354428643197": {
+   "texto": "En realidad es al revés; la caja porteada está diseñada precisamente para ganar esa respuesta en frecuencias bajas que la sellada no alcanza. 🔊",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "facebook:1293337936983354_4716567158572190": {
+   "texto": "¡Jajaja! No es que vaya y venga, es que el cilindro ayuda a filtrar el ruido eléctrico para que no dañe tu equipo. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "instagram:18151253215601221": {
+   "texto": "¡Qué suerte tuviste! Esos sensores suelen ser más sensibles de lo que parecen y logran detectar el peso o el grosor. 🪙",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "youtube:Ugz9AkDHhWT8dx4RQud4AaABAg": {
+   "texto": "¡Qué bueno que te haya gustado! Es increíble lo que hay detrás de ese mecanismo. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "instagram:17918783574541975": {
+   "texto": null,
+   "saltado": true,
+   "creado": "2026-11-28T01:32:35.354Z"
+  },
+  "youtube:UgyivGEm99CI_qTqFcx4AaABAg": {
+   "texto": "¡Jajaja, el truco clásico! Pero cuidado, que esas máquinas también tienen sensores de peso en la bandeja de salida. 😂",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
+  },
+  "youtube:UgzhstW-1P6fh-JHSKt4AaABAg": {
+   "texto": "¡Jajaja, es verdad! Esas máquinas antiguas eran mucho más simples y no tenían sensores tan avanzados como las de ahora. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
+  },
+  "youtube:UgzkU4R60XeU6qu6HqZ4AaABAg": {
+   "texto": "Tienes toda la razón, el negocio está en la configuración de la fuerza de la garra para que solo gane de vez en cuando. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
+  },
+  "youtube:UgxHoudcCd6zREKPVbh4AaABAg": {
+   "texto": "¡Jajaja, no siempre! Si logras entender el ajuste de la fuerza de la garra, todavía tienes oportunidad. 🕹️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
+  },
+  "instagram:17917104438560441": {
+   "texto": "¡Exacto! Estás hablando de la geometría del puerto para controlar la sintonía. Todo depende de cómo se diseñe ese túnel para mover el aire correctamente. 🔊",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
+  },
+  "instagram:17926922274450838": {
+   "texto": "¡Muchas gracias! Nos alegra mucho que te gusten. ⚙️",
+   "saltado": false,
+   "creado": "2026-11-28T01:32:37.026Z"
   }
  }
 }
