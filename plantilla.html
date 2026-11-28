@@ -1234,7 +1234,8 @@ function cuenta() {
   const rayas = $("lcd-barra").children;
   const pintaRayas = n => { for (let i = 0; i < rayas.length; i++) rayas[i].classList.toggle("on", i < n); };
   // Hasta 12 minutos después de la hora (la medición tarda 1 y GitHub tarda unos minutos en servir la página nueva)
-  if (u && leido < u && ahora - u < 12 * 6e4) {
+  // Si ya hubo una medición en los 12 minutos antes de la hora, el reloj de Cloudflare se salta esa vuelta: no hay nada que esperar.
+  if (u && leido < u - 12 * 6e4 && ahora - u < 12 * 6e4) {
     $("cuenta-et").textContent = "Midiendo ahora"; $("cuenta").textContent = "…";
     $("estado").classList.add("actualizando"); pintaRayas(0);
     if (ahora - ultimoIntento > 30e3) { ultimoIntento = ahora; refresca(); }
