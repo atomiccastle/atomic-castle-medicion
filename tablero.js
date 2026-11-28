@@ -200,6 +200,9 @@ const cruces = (puntos, hitos, tipo, red) => {
 };
 for (const r of REDES) { cruces(serieDe(r, true), HITOS_SEG, 'seguidores', r); cruces(serieDe(r), HITOS_VISTAS, 'vistas', r); }
 cruces(serieTotal, HITOS_VISTAS, 'vistas', 'total');
+// Si el número sube y baja alrededor del hito (999 → 1,000 → 999 → 1,000), el logro cuenta una sola vez: la primera.
+{ const primero = new Map(); for (const l of logros) if (!primero.has(l.id) || l.cuando < primero.get(l.id).cuando) primero.set(l.id, l);
+  logros.length = 0; logros.push(...primero.values()); }
 logros.sort((a, b) => b.cuando.localeCompare(a.cuando));
 
 // ───────── despegues: videos que en la última hora suben mucho más rápido que lo normal del canal en esa red ─────────

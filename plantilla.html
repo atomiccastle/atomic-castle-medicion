@@ -3020,6 +3020,8 @@ function siguienteFiesta() {
   b.focus();
 }
 let demoHecha = false;
+// Una fecha futura: con el año si falta más de 10 meses (para que no se confunda con este año)
+const fechaLlega = f => f.toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short", ...(f - Date.now() > 300 * 864e5 ? { year: "numeric" } : {}) });
 function revisaLogros(d) {
   if (location.hash === "#celebrar" && !demoHecha) {
     demoHecha = true; history.replaceState(null, "", location.pathname + "#metas"); ruta();
@@ -3085,7 +3087,7 @@ function dibujaMetas(d) {
     const fila = (a, b) => { const r = el("div", "fila"); r.append(el("span", null, a), b); c.append(r); };
     fila("Vas en", cifra("b", "num", m.actual)); fila("Faltan", cifra("b", "num", m.faltan));
     if (m.por_dia != null && m.por_dia > 0) fila("Al día", cifra("b", "num", m.por_dia, true));
-    if (m.llega) fila("Llegarías", el("b", null, new Date(m.llega).toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" })));
+    if (m.llega) fila("Llegarías", el("b", null, fechaLlega(new Date(m.llega))));
     else c.append(el("div", "nota-meta", m.por_dia != null && m.por_dia <= 0 ? "En las últimas horas no subió: no hay fecha." : "La fecha sale cuando haya 6 horas de mediciones de la nube."));
     // El simulador: «¿y si subo tantos al día?» → la fecha en que llegarías
     if (m.faltan > 0) {
@@ -3100,7 +3102,7 @@ function dibujaMetas(d) {
       lab.append(el("span", null, "¿Y si subes esto al día?"), rango); sim.append(lab, out);
       const pinta = () => {
         const v = Number(rango.value), dias = Math.ceil(m.faltan / v), fecha = new Date(Date.now() + dias * 864e5);
-        out.replaceChildren(el("b", "num", compacto(v) + " al día"), document.createTextNode(" → llegarías el " + fecha.toLocaleDateString("es-MX", { timeZone: ZONA, weekday: "short", day: "numeric", month: "short" }) + (dias <= 1 ? " (mañana)" : " (en " + dias.toLocaleString("es-MX") + " días)")));
+        out.replaceChildren(el("b", "num", compacto(v) + " al día"), document.createTextNode(dias > 3650 ? " → a ese ritmo tardarías más de 10 años" : " → llegarías el " + fechaLlega(fecha) + (dias <= 1 ? " (mañana)" : " (en " + dias.toLocaleString("es-MX") + " días)")));
         rango.setAttribute("aria-valuetext", compacto(v) + " al día");
         rango.style.setProperty("--p", ((v - paso) / (maxv - paso) * 100) + "%");
       };

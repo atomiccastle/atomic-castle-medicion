@@ -9,7 +9,7 @@ self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(resp => { const copia = resp.clone(); caches.open(CACHE).then(c => c.put("./", copia)); return resp; })
+    e.respondWith(fetch(r).then(resp => { if (resp.ok) { const copia = resp.clone(); caches.open(CACHE).then(c => c.put("./", copia)); } return resp; })   // solo se guardan copias buenas
       .catch(() => caches.match("./").then(c => c || Response.error())));
   }
 });
