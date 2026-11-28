@@ -671,12 +671,12 @@ function evaluaHc(h, id, edadH, vistas) {
   let mejorN = 0;
   for (const e of edades) {
     const mio = edadH <= HC_MEDIR_H ? vistas : enEdadHc(h.v[id], e);
-    if (mio == null) return { estado: "pendiente", motivo: "Tiene más de 8 días y no se midió cuando tenía 7: YouTube solo da sus vistas de hoy." };
+    if (mio == null) return { estado: "pendiente", falta: "historial", hay: 0, min: HC_MIN, motivo: "Tiene más de 8 días y no se midió cuando tenía 7: YouTube solo da sus vistas de hoy." };
     const comp = otros.map(x => enEdadHc(x, e)).filter(z => z != null), m = mediana(comp);
     mejorN = comp.length;
     if (comp.length >= HC_MIN && m) return { estado: "evaluado", edad_eval_h: Math.round(e * 10) / 10, veces: Math.round(mio / m * 10) / 10, normal: Math.round(m), normal_de: comp.length };
   }
-  return { estado: "pendiente", motivo: "Hay " + mejorN + " de " + HC_MIN + " videos de este canal medidos a la misma edad. Se va llenando cada vez que se mide el canal." };
+  return { estado: "pendiente", falta: "comparables", hay: mejorN, min: HC_MIN, motivo: "Hay " + mejorN + " de " + HC_MIN + " videos de este canal medidos a la misma edad. Se va llenando cada vez que se mide el canal." };
 }
 async function historiaCanales(req, env, cors) {   // POST de rivales.js: { t, canales: [{ id, v: [[id, publicado ms, vistas]] }] }
   const b = await leeJSON(req);
@@ -723,7 +723,7 @@ async function pluginVideo(req, env, cors) {
       etiquetas: (v.snippet.tags || []).slice(0, 30), categoria: v.snippet.categoryId || null, idioma: v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || null,
       suscriptores: c.statistics.hiddenSubscriberCount ? null : (+c.statistics.subscriberCount || null), videos_canal: +c.statistics.videoCount || null,
       normal: ev.normal ?? null, normal_de: ev.normal_de ?? 0, veces: ev.veces ?? null, edad_eval_h: ev.edad_eval_h ?? null,
-      estado: ev.estado, motivo: ev.motivo || null, leido: new Date().toISOString() };
+      estado: ev.estado, motivo: ev.motivo || null, falta: ev.falta || null, hay: ev.hay ?? null, min: ev.min ?? null, leido: new Date().toISOString() };
     await env.COLA.put(k, JSON.stringify(res), { expirationTtl: 1800 });
     return json(res, 200, cors);
   } catch (e) { return json({ error: "No se pudo leer el video: " + e.message }, 502, cors); }

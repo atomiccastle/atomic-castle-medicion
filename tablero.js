@@ -334,7 +334,9 @@ const evalua = ({ edadH, enEdad, otros }) => {
     mejorN = Math.max(mejorN, comp.length);
     if (comp.length >= MIN_COMPARABLES && m) return { estado: 'evaluado', base: 'misma_edad', edad: e, etiqueta: etiquetaEdad(e), veces: r1(mio / m), normal: m, comparables: comp.length, vistas_edad: mio };
   }
-  return { estado: 'pendiente', motivo: edadH < 1 ? 'Lleva menos de 1 hora.'
+  // hay/min: cuántos videos hay para comparar y cuántos hacen falta (la página lo enseña en lugar de la barra apagada)
+  return { estado: 'pendiente', falta: edadH < 1 ? 'edad' : !conDato ? 'historial' : 'comparables', hay: mejorN, min: MIN_COMPARABLES,
+    motivo: edadH < 1 ? 'Lleva menos de 1 hora.'
     : !conDato ? 'No tiene medidas de sus primeras horas (la nube mide cada video desde el 27 de noviembre): no hay un periodo igual para compararlo.'
     : 'Todavía no hay ' + MIN_COMPARABLES + ' videos medidos a la misma edad para compararlo (hay ' + mejorN + ').' };
 };
