@@ -350,6 +350,8 @@ async function avisos(req, env, cors, ruta) {
   if (ruta === "/avisos/enviar") {
     // eventos: [{clave, titulo, cuerpo, url}] — cada clave se avisa una sola vez (7 días)
     let mandados = 0;
+    // Sin ningún aparato suscrito no se marca nada: así el aviso todavía llega cuando alguien los encienda
+    if (!(await env.COLA.list({ prefix: "sub:", limit: 1 })).keys.length) return json({ ok: true, mandados: 0, aparatos: 0 }, 200, cors);
     for (const ev of (Array.isArray(b.eventos) ? b.eventos : []).slice(0, 10)) {
       const clave = texto(ev.clave, 120); if (!clave || await env.COLA.get("aviso:" + clave)) continue;
       await env.COLA.put("aviso:" + clave, "1", { expirationTtl: 7 * 86400 });
