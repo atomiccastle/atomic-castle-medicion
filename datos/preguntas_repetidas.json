@@ -1,20 +1,10 @@
 {
- "hecho": "2026-11-28T22:38:13.502Z",
- "revisadas": 68,
- "firma": "facebook:1293337936983354_1464894140045078,facebook:1293337936983354_1822401752346770,facebook:1293337936983354_1828985391578582,facebook:1293337936983354_2755661588216577,facebook:1293389310311550_1018760717227117,facebook:1293389310311550_1105309829187930,facebook:1293389310311550_1128172233312274,facebook:1293389310311550_1160186733615680,facebook:1293389310311550_1338560461668457,facebook:1293389310311550_1413446690564407,facebook:1293389310311550_1438872049312669,facebook:1293389310311550_1451805063736649,facebook:1293389310311550_1674504204301500,facebook:1293389310311550_2115078549142074,facebook:1293389310311550_40119760087667885,facebook:1293389310311550_4130264447268542,facebook:1293389310311550_4755205564761661,facebook:1294625773521237_1479842167589381,facebook:1297720079878473_995883703108553,facebook:1298759789774502_1115419911124977,facebook:1298759789774502_1132151399652924,facebook:1298759789774502_1143821178344395,facebook:1298759789774502_1191274853435485,facebook:1298759789774502_1197403252720429,facebook:1298759789774502_1488126446615585,facebook:1298759789774502_1689187609534211,facebook:1298759789774502_1762956748876394,facebook:1298759789774502_1816926629424084,facebook:1298759789774502_1817288743178759,facebook:1298759789774502_1931229158243838,facebook:1298759789774502_2966011497132582,instagram:17960640912270466,instagram:17978949702169529,instagram:17986796294899152,instagram:18084370901737469,instagram:18095263331197834,instagram:18103754594415283,instagram:18114911705357515,instagram:18120991528812695,instagram:18122221463054339,instagram:18123628091054128,instagram:18124740262947364,instagram:18136985164773039,instagram:18138883144808615,instagram:18376670314210257,instagram:18393004921228883,instagram:18441754489199966,instagram:18641256286017413,instagram:18651559066016431,youtube:UgwFw5Y8aEaHhvo7dRB4AaABAg,youtube:UgxIouWlP9M4ZAIdgTF4AaABAg,youtube:UgxdJi7b0bg6QGA6xJZ4AaABAg,youtube:UgxiRjLFaKxRe5c2Oj54AaABAg,youtube:UgxwiSpWGc-p5qYE4ZV4AaABAg,youtube:Ugy9a0XCQqphzzxowQt4AaABAg,youtube:UgyIe3psxwIjEQ3v8C54AaABAg,youtube:UgyMKX3QhAiLvyql8cd4AaABAg,youtube:Ugye3XSmh2Hg9WktvZt4AaABAg,youtube:Ugye6UYLq2l0eIX1i5F4AaABAg,youtube:UgyjBc1NzyVDy9vrZ3x4AaABAg,youtube:Ugz8xD1O7Bw94vtkWVx4AaABAg,youtube:UgzRLAtC-NRMb7vKDv94AaABAg,youtube:UgzRV5jrPVoc8bu9TTt4AaABAg,youtube:UgzYzVcUz6BQW6NZ37x4AaABAg,youtube:UgzjSBFgdtZn-I0Lr1t4AaABAg,youtube:UgztOzgpQwyi0YCHlD14AaABAg,youtube:UgzvOYXWU6UZ9tZi44F4AaABAg,youtube:UgzzOY8i1g6I3YdiIwd4AaABAg",
+ "hecho": "2026-11-29T00:38:26.814Z",
+ "revisadas": 70,
+ "firma": "facebook:1293337936983354_1464894140045078,facebook:1293337936983354_1822401752346770,facebook:1293337936983354_1828985391578582,facebook:1293337936983354_2755661588216577,facebook:1293389310311550_1018760717227117,facebook:1293389310311550_1105309829187930,facebook:1293389310311550_1128172233312274,facebook:1293389310311550_1160186733615680,facebook:1293389310311550_1338560461668457,facebook:1293389310311550_1413446690564407,facebook:1293389310311550_1438872049312669,facebook:1293389310311550_1451805063736649,facebook:1293389310311550_1674504204301500,facebook:1293389310311550_2115078549142074,facebook:1293389310311550_40119760087667885,facebook:1293389310311550_4130264447268542,facebook:1293389310311550_4755205564761661,facebook:1294625773521237_1479842167589381,facebook:1297720079878473_995883703108553,facebook:1298759789774502_1115419911124977,facebook:1298759789774502_1132151399652924,facebook:1298759789774502_1143821178344395,facebook:1298759789774502_1191274853435485,facebook:1298759789774502_1197403252720429,facebook:1298759789774502_1689187609534211,facebook:1298759789774502_1762956748876394,facebook:1298759789774502_1816926629424084,facebook:1298759789774502_1817288743178759,facebook:1298759789774502_1931229158243838,facebook:1298759789774502_2966011497132582,instagram:17960640912270466,instagram:17978949702169529,instagram:17986796294899152,instagram:18084370901737469,instagram:18095263331197834,instagram:18103754594415283,instagram:18107207948646097,instagram:18114911705357515,instagram:18120991528812695,instagram:18122221463054339,instagram:18123628091054128,instagram:18124740262947364,instagram:18136985164773039,instagram:18138883144808615,instagram:18376670314210257,instagram:18393004921228883,instagram:18441754489199966,instagram:18641256286017413,instagram:18651559066016431,youtube:UgwFw5Y8aEaHhvo7dRB4AaABAg,youtube:UgxB7Lw0PHDs-xNd6El4AaABAg,youtube:UgxIouWlP9M4ZAIdgTF4AaABAg,youtube:UgxdJi7b0bg6QGA6xJZ4AaABAg,youtube:UgxiRjLFaKxRe5c2Oj54AaABAg,youtube:UgxwiSpWGc-p5qYE4ZV4AaABAg,youtube:Ugy4fSKiw_yROZprWEJ4AaABAg,youtube:Ugy9a0XCQqphzzxowQt4AaABAg,youtube:UgyIe3psxwIjEQ3v8C54AaABAg,youtube:UgyMKX3QhAiLvyql8cd4AaABAg,youtube:Ugye3XSmh2Hg9WktvZt4AaABAg,youtube:Ugye6UYLq2l0eIX1i5F4AaABAg,youtube:UgyjBc1NzyVDy9vrZ3x4AaABAg,youtube:Ugz8xD1O7Bw94vtkWVx4AaABAg,youtube:UgzRLAtC-NRMb7vKDv94AaABAg,youtube:UgzRV5jrPVoc8bu9TTt4AaABAg,youtube:UgzYzVcUz6BQW6NZ37x4AaABAg,youtube:UgzjSBFgdtZn-I0Lr1t4AaABAg,youtube:UgztOzgpQwyi0YCHlD14AaABAg,youtube:UgzvOYXWU6UZ9tZi44F4AaABAg,youtube:UgzzOY8i1g6I3YdiIwd4AaABAg",
  "grupos": [
   {
-   "pregunta": "¿Qué pasa si se usa un hilo o alambre más resistente?",
-   "ids": [
-    "facebook:1298759789774502_1817288743178759",
-    "facebook:1298759789774502_1488126446615585",
-    "instagram:18123628091054128",
-    "instagram:17986796294899152",
-    "youtube:UgzjSBFgdtZn-I0Lr1t4AaABAg"
-   ]
-  },
-  {
-   "pregunta": "¿Qué pasa si se mete plástico o madera?",
+   "pregunta": "¿Qué pasa si se introduce plástico o madera?",
    "ids": [
     "facebook:1298759789774502_1931229158243838",
     "facebook:1298759789774502_1132151399652924",
@@ -23,12 +13,20 @@
    ]
   },
   {
-   "pregunta": "¿Las máquinas de peluches están truqueadas o programadas?",
+   "pregunta": "¿Las máquinas de peluches o premios están trucadas?",
    "ids": [
     "youtube:UgzvOYXWU6UZ9tZi44F4AaABAg",
     "youtube:UgzRLAtC-NRMb7vKDv94AaABAg",
     "youtube:Ugye6UYLq2l0eIX1i5F4AaABAg",
     "youtube:UgxdJi7b0bg6QGA6xJZ4AaABAg"
+   ]
+  },
+  {
+   "pregunta": "¿Qué pasa si se usa un hilo o alambre más resistente?",
+   "ids": [
+    "facebook:1298759789774502_1817288743178759",
+    "instagram:17986796294899152",
+    "youtube:UgzjSBFgdtZn-I0Lr1t4AaABAg"
    ]
   },
   {
@@ -40,22 +38,22 @@
    ]
   },
   {
-   "pregunta": "¿Qué diferencia hay entre cajón sellado y cajón con orificio?",
+   "pregunta": "¿Cómo funciona una bocina o caja sellada?",
    "ids": [
+    "facebook:1293389310311550_1674504204301500",
     "youtube:UgzzOY8i1g6I3YdiIwd4AaABAg",
-    "facebook:1293389310311550_40119760087667885",
-    "facebook:1293389310311550_4130264447268542"
+    "facebook:1293389310311550_1338560461668457"
    ]
   },
   {
-   "pregunta": "¿Qué pasa si se ata un hilo a una moneda para recuperarla?",
+   "pregunta": "¿Qué pasa si llueve?",
    "ids": [
-    "instagram:18120991528812695",
-    "youtube:UgxIouWlP9M4ZAIdgTF4AaABAg"
+    "youtube:UgxB7Lw0PHDs-xNd6El4AaABAg",
+    "facebook:1293337936983354_1464894140045078"
    ]
   },
   {
-   "pregunta": "¿Por qué no acepta monedas nuevas o brillantes?",
+   "pregunta": "¿Por qué no acepta las monedas nuevas o brillantes?",
    "ids": [
     "facebook:1298759789774502_1816926629424084",
     "facebook:1298759789774502_1762956748876394"
@@ -69,38 +67,66 @@
    ]
   },
   {
-   "pregunta": "¿Qué pasa si el orificio o puerto está en la parte trasera?",
+   "pregunta": "¿Cómo funciona el truco del hilo atado a una moneda?",
+   "ids": [
+    "instagram:18120991528812695",
+    "youtube:UgxIouWlP9M4ZAIdgTF4AaABAg"
+   ]
+  },
+  {
+   "pregunta": "¿Qué pasa si el orificio o tubo está en la parte trasera?",
    "ids": [
     "youtube:UgwFw5Y8aEaHhvo7dRB4AaABAg",
     "instagram:18641256286017413"
    ]
   },
   {
-   "pregunta": "¿Cómo se calcula el tamaño del tubo o puerto del cajón?",
+   "pregunta": "¿Cómo se calcula el tamaño y profundidad del tubo del cajón?",
    "ids": [
     "facebook:1293389310311550_1018760717227117",
     "facebook:1293389310311550_1438872049312669"
    ]
   },
   {
-   "pregunta": "¿Cómo funciona una bocina o caja sellada?",
+   "pregunta": "¿Cuál es la diferencia entre el orificio delantero y trasero?",
    "ids": [
-    "facebook:1293389310311550_1674504204301500",
-    "facebook:1293389310311550_1338560461668457"
+    "facebook:1293389310311550_40119760087667885",
+    "facebook:1293389310311550_4755205564761661"
    ]
   },
   {
-   "pregunta": "¿Qué es el woofer y qué son los graves?",
+   "pregunta": "¿Es correcto el orden de los componentes del cargador?",
+   "ids": [
+    "facebook:1293337936983354_2755661588216577",
+    "instagram:18376670314210257"
+   ]
+  },
+  {
+   "pregunta": "¿Cómo se defiende la máquina de los intentos de robo o trampa?",
+   "ids": [
+    "facebook:1298759789774502_1197403252720429",
+    "facebook:1298759789774502_1115419911124977"
+   ]
+  },
+  {
+   "pregunta": "¿Qué es el bass o graves y dónde está el woofer?",
    "ids": [
     "facebook:1293389310311550_1413446690564407",
     "youtube:UgxwiSpWGc-p5qYE4ZV4AaABAg"
    ]
   },
   {
-   "pregunta": "¿Cuál es el orden correcto de los componentes del cargador?",
+   "pregunta": "¿Qué pasa si se coloca un cojín o escoch?",
    "ids": [
-    "facebook:1293337936983354_2755661588216577",
-    "instagram:18376670314210257"
+    "instagram:17978949702169529",
+    "facebook:1293389310311550_1160186733615680"
+   ]
+  },
+  {
+   "pregunta": "¿Cómo funciona el mecanismo de devolución de monedas?",
+   "ids": [
+    "facebook:1298759789774502_1689187609534211",
+    "youtube:UgxiRjLFaKxRe5c2Oj54AaABAg"
    ]
   }
  ]

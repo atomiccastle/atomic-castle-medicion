@@ -1,4 +1,41 @@
 {
- "leido": "2026-11-29T00:08:00.538Z",
- "titulos": []
+ "leido": "2026-11-29T00:38:28.690Z",
+ "titulos": [
+  {
+   "titulo": "¿Cómo sabe tu serie de Navidad que se fundió un foco?",
+   "puntos": 6,
+   "de": 6,
+   "cuando": "2026-11-29T00:16:43.415Z"
+  },
+  {
+   "titulo": "Cuando se funde un foco, tu serie de Navidad NO se apaga por esto",
+   "puntos": 3,
+   "de": 6,
+   "cuando": "2026-11-29T00:16:50.753Z"
+  },
+  {
+   "titulo": "Tu serie de Navidad esconde un alambrito en cada foco",
+   "puntos": 6,
+   "de": 6,
+   "cuando": "2026-11-29T00:16:56.812Z"
+  },
+  {
+   "titulo": "Por esto se apaga solo la mitad de tu serie de Navidad",
+   "puntos": 3,
+   "de": 6,
+   "cuando": "2026-11-29T00:17:03.318Z"
+  },
+  {
+   "titulo": "Un foco fundido NO apaga tu serie de Navidad: este alambrito la salva",
+   "puntos": 4,
+   "de": 6,
+   "cuando": "2026-11-29T00:17:10.612Z"
+  },
+  {
+   "titulo": "¿Qué pasa si se funde una luz de Navidad?",
+   "puntos": 4,
+   "de": 6,
+   "cuando": "2026-11-29T00:24:04.963Z"
+  }
+ ]
 }
