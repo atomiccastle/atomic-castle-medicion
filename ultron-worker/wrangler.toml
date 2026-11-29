@@ -41,3 +41,11 @@ crons = ["7,37 * * * *"]
 #   GITHUB_DISPARO  llave de GitHub que solo lanza y ve las corridas de atomic-castle-medicion (vence el 28-nov-2027)
 #   SITIO_TOKEN   la que lleva el tablero cifrado para preguntar
 #   CLAUDE_TOKEN  la que usa la tarea de Claude para leer la cola y contestar
+
+[[durable_objects.bindings]]
+name = "PRODUCCION"
+class_name = "MemoriaProduccion"
+
+[[migrations]]
+tag = "v1-produccion"
+new_sqlite_classes = ["MemoriaProduccion"]

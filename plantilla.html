@@ -1119,7 +1119,8 @@
   <div class="vista" data-vista="mas" id="vista-mas" hidden></div>
   <div class="vista tema-ultron" data-vista="ultron" id="vista-ultron" hidden></div>
   <div class="vista" data-vista="ideas" id="vista-ideas" hidden></div>
-  <div class="vista" data-vista="grabacion" id="vista-grabacion" hidden></div>
+  <div class="vista" data-vista="calendario" id="vista-calendario" hidden></div>
+      <div class="vista" data-vista="grabacion" id="vista-grabacion" hidden></div>
   <div class="vista" data-vista="pruebas" id="vista-pruebas" hidden></div>
   <div class="vista" data-vista="comentarios" id="vista-comentarios" hidden></div>
   <div class="vista" data-vista="horas" id="vista-horas" hidden></div>
@@ -1224,7 +1225,7 @@ async function abreCon(k, caja) {
   const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(caja.iv) }, k, b64(caja.datos));
   return descomprime(new Uint8Array(claro));
 }
-function muestra(d) { $("puerta").hidden = true; $("tablero").hidden = false; window.DATOS = d; dibuja(d); }
+function muestra(d) { $("puerta").hidden = true; $("tablero").hidden = false; window.DATOS = d; iniciaMemoriaProduccion(); dibuja(d); }
 async function entraConClave(clave, recordar) {
   const k = await sacaLlave(clave), d = await abreCon(k, CAJA);
   LLAVE = k; if (recordar) await guardaLlave(k);
@@ -1880,7 +1881,7 @@ function abreFichaAl(elemento, v) {
   elemento.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } });
 }
 let VISTA = null;
-const SUBMAS = ["grabacion", "pruebas", "mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura", "aciertos"];
+const SUBMAS = ["calendario", "grabacion", "pruebas", "mas", "ultron", "ideas", "comentarios", "horas", "comparar", "buscar", "youtube", "titulo", "palabras", "miniatura", "aciertos"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
@@ -1893,6 +1894,7 @@ function ruta() {
     const activa = a.dataset.vista === vista || (vista === "video" && a.dataset.vista === "videos") || (SUBMAS.includes(vista) && vista !== "mas" && a.dataset.vista === "mas");
     if (activa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
+  if (vista === "calendario") dibujaCalendario(DATOS);
   if (vista === "grabacion") preparaGrabacion(DATOS, arg);
   if (vista === "pruebas" && VISTA !== vista) vistaResultados(DATOS);
   if (vista === "video" && !($("ficha").dataset.video === arg && document.activeElement?.classList.contains("nota-retencion"))) {
@@ -2762,6 +2764,7 @@ function dibujaMas(d) {
     ["#ultron", "Ultron", "Pregúntale lo que quieras y lee su análisis del día", null, "ultron"],
     ["#comentarios", "Comentarios", porAprobar ? "Respuestas listas para que las apruebes" : "Lo que dice tu público", ["M4 5h16v11H8l-4 4z"], null, porAprobar],
     ["#ideas", "Ideas y radar", d.ideas ? d.ideas.temas.length + " temas en el banco y el radar más nuevo" : "El banco de temas y el radar", ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"]],
+    ["#calendario", "Calendario de producción", "Fechas de grabación y publicación por red", ["M3 5h18v16H3z", "M3 10h18", "M7 3v4", "M17 3v4"]],
     ["#buscar", "¿Ya está hecho?", "Busca un aparato en tus rivales y en todo YouTube", ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z", "M20 20l-4-4"]],
     ["#titulo", "Calificar un título", "Las 6 preguntas del canal, antes de publicar", ["M4 6h16", "M4 12h10", "M4 18h7", "M16 16l2 2 4-4"]],
     ["#miniatura", "Calificar una miniatura", "Si se entiende en chiquito y sigue tu estilo", ["M3 5h18v14H3z", "M3 15l5-5 4 4 3-3 6 6", "M15.5 8.5h.01"]],
@@ -2810,15 +2813,198 @@ function botonResponder(enlace, red) {
 }
 const enlaceComentario = (d, red, id) => { const c = d.comentarios && d.comentarios.lista.find(x => x.red === red && String(x.id) === String(id)); return c ? c.enlace : null; };
 const PREFIJO_TAREA_HOY = "ams-tarea-hecha-";
-const tareasHechasSesion = new Set();
-function completaTareaHoy(id) {
-  tareasHechasSesion.add(id);
-  try { localStorage.setItem(PREFIJO_TAREA_HOY + id, "1"); } catch {}
+const PREF_MEMORIA = "ams-produccion-v1/";
+const registrosProduccion = new Map();
+let revisionProduccion = 0, sincronizando = false, esperaProduccion, memoriaIniciada = false;
+let estadoProduccion = "Pendiente de sincronizar", sinDisco = false, ultimaTarea = null;
+const esImportacion = orden => orden.startsWith("000000000000001-");
+function conservaRegistro(clave, registro) {
+  registrosProduccion.set(clave, registro);
+  try { localStorage.setItem(PREF_MEMORIA + clave, JSON.stringify(registro)); }
+  catch { sinDisco = true; }
 }
-function tareaHoyHecha(id) {
-  if (tareasHechasSesion.has(id)) return true;
-  try { return localStorage.getItem(PREFIJO_TAREA_HOY + id) === "1"; } catch { return false; }
+function cambiaProduccion(clave, valor, importar = false) {
+  const actual = registrosProduccion.get(clave);
+  if (importar && actual) return;
+  const tiempo = importar ? 1 : Math.max(Date.now(), Number(actual?.orden.slice(0, 15) || 0) + 1);
+  const orden = String(tiempo).padStart(15, "0") + "-" + (importar ? "00000000-0000-0000-0000-000000000000" : crypto.randomUUID());
+  conservaRegistro(clave, { valor, orden, pendiente: true });
+  estadoProduccion = "Cambios pendientes de sincronizar";
+  pintaEstadoProduccion();
+  programaSincronizacion();
 }
+function programaSincronizacion() {
+  clearTimeout(esperaProduccion);
+  esperaProduccion = setTimeout(sincronizaProduccion, 650);
+}
+function pintaEstadoProduccion() {
+  const aviso = sinDisco ? " · El navegador no pudo guardar la copia local" : "";
+  document.querySelectorAll(".estado-produccion").forEach(n => { n.textContent = estadoProduccion + aviso; });
+}
+function avisoProduccion() {
+  const n = el("p", "nota estado-produccion", estadoProduccion);
+  n.setAttribute("role", "status"); return n;
+}
+function iniciaMemoriaProduccion() {
+  if (memoriaIniciada) return;
+  memoriaIniciada = true;
+  try {
+    const llaves = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    for (const k of llaves.filter(k => k?.startsWith(PREF_MEMORIA))) {
+      try { const r = JSON.parse(localStorage.getItem(k)); if (typeof r?.orden === "string") registrosProduccion.set(k.slice(PREF_MEMORIA.length), r); } catch {}
+    }
+    for (const k of llaves) {
+      try {
+        const ficha = /^ams-grabacion-(\d+)-/.exec(k);
+        if (ficha) {
+          const vieja = JSON.parse(localStorage.getItem(k));
+          for (const [campo] of camposFicha) if (typeof vieja?.[campo] === "string") cambiaProduccion("ficha:" + ficha[1] + ":" + campo, vieja[campo].slice(0, 2000), true);
+        } else if (k.startsWith("ams-caida-")) {
+          const nota = JSON.parse(localStorage.getItem(k));
+          if (typeof nota?.texto === "string" && Number.isFinite(nota.desde) && nota.desde >= 0 && nota.hasta <= 1 && nota.hasta > nota.desde)
+            cambiaProduccion("nota:" + k.slice(10), { texto: nota.texto.slice(0, 800), desde: nota.desde, hasta: nota.hasta }, true);
+        } else if (k.startsWith(PREFIJO_TAREA_HOY) && localStorage.getItem(k) === "1") {
+          cambiaProduccion("tarea:" + k.slice(PREFIJO_TAREA_HOY.length), true, true);
+        }
+      } catch {}
+    }
+  } catch { sinDisco = true; }
+  programaSincronizacion();
+}
+async function sincronizaProduccion() {
+  if (!window.DATOS?.chat) {
+    estadoProduccion = "Memoria de Ultrón sin conectar"; pintaEstadoProduccion(); return;
+  }
+  if (sincronizando) return;
+  sincronizando = true;
+  try {
+    let mas;
+    do {
+      const cambios = [...registrosProduccion].filter(([, r]) => r.pendiente).slice(0, 30).map(([clave, r]) => ({ clave, orden: r.orden, valor: r.valor }));
+      const res = await llamaUltron(window.DATOS, "/produccion", { desde: revisionProduccion, cambios }, null, 12000);
+      if (!Array.isArray(res.confirmados) || res.confirmados.length !== cambios.length || !Array.isArray(res.cambios) || !Number.isSafeInteger(res.desde)) throw Error();
+      let cambioVisible = false;
+      function recibe(r, enviado) {
+        const local = registrosProduccion.get(r.clave);
+        if (local && local.orden > r.orden && !(enviado === local.orden && esImportacion(enviado))) return;
+        const distinto = local?.orden !== r.orden || JSON.stringify(local.valor) !== JSON.stringify(r.valor);
+        if (!distinto && !local.pendiente) return;
+        if (distinto) cambioVisible = true;
+        conservaRegistro(r.clave, { valor: r.valor, orden: r.orden, pendiente: false });
+      }
+      res.confirmados.forEach((r, i) => recibe(r, cambios[i].orden));
+      res.cambios.forEach(r => recibe(r));
+      revisionProduccion = res.desde;
+      if (cambioVisible) actualizaVistasProduccion();
+      mas = res.mas || [...registrosProduccion.values()].some(r => r.pendiente);
+    } while (mas);
+    estadoProduccion = "Sincronizado con Ultrón";
+  } catch { estadoProduccion = "Sin conexión con la memoria de Ultrón. Se reintentará automáticamente."; }
+  finally { sincronizando = false; pintaEstadoProduccion(); }
+}
+function valorProduccion(k, respaldo) { return registrosProduccion.get(k)?.valor ?? respaldo; }
+function vinculaCampo(campo, clave, defecto, nota = false) {
+  campo.dataset.produccion = clave;
+  campo.actualizaProduccion = () => {
+    const v = valorProduccion(clave, defecto);
+    const texto = nota ? v?.texto || "" : v;
+    if (campo.value !== texto) campo.value = texto;
+  };
+  campo.addEventListener("blur", campo.actualizaProduccion);
+  campo.actualizaProduccion();
+}
+function actualizaVistasProduccion() {
+  const d = window.DATOS; if (!d) return;
+  for (const campo of document.querySelectorAll("[data-produccion]")) {
+    if (campo !== document.activeElement) campo.actualizaProduccion();
+  }
+  pintaTareasHoy(d.ultron);
+  if (VISTA === "calendario") pintaAgenda(d);
+  document.querySelectorAll("details[data-notas-retencion]").forEach(det => { if (det.open) det.dispatchEvent(new Event("toggle")); });
+}
+addEventListener("storage", e => {
+  if (!e.key?.startsWith(PREF_MEMORIA) || !e.newValue) return;
+  try {
+    const k = e.key.slice(PREF_MEMORIA.length), r = JSON.parse(e.newValue), actual = registrosProduccion.get(k);
+    if (actual && (actual.orden > r.orden || (actual.orden === r.orden && !actual.pendiente && r.pendiente))) {
+      // Conserva la edición más reciente también en disco tras escrituras cruzadas de dos pestañas.
+      if (localStorage.getItem(e.key) === e.newValue) conservaRegistro(k, actual);
+      return;
+    }
+    registrosProduccion.set(k, r); actualizaVistasProduccion();
+    if (r.pendiente) programaSincronizacion();
+  } catch {}
+});
+function refrescaProduccionVisible() {
+  if (document.visibilityState === "visible" && window.DATOS) {
+    pintaTareasHoy(window.DATOS.ultron);
+    if (VISTA === "calendario") pintaAgenda(window.DATOS);
+    sincronizaProduccion();
+  }
+}
+document.addEventListener("visibilitychange", refrescaProduccionVisible);
+addEventListener("online", refrescaProduccionVisible);
+setInterval(refrescaProduccionVisible, 60000);
+function fechaProduccion(ahora = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
+}
+function eventosProduccion(d) {
+  const eventos = [];
+  for (const t of d?.ideas?.temas || []) {
+    for (const tipo of ["grabacion", ...REDES]) {
+      const fecha = valorProduccion("fecha:" + t.n + ":" + tipo, "");
+      if (!fecha) continue;
+      const id = "agenda:" + t.n + ":" + tipo + ":" + fecha;
+      eventos.push({ id, fecha, numero: t.n, texto: (tipo === "grabacion" ? "Grabar" : "Publicar en " + NOMBRE[tipo]) + " · " + t.tema });
+    }
+  }
+  return eventos.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.numero - b.numero);
+}
+function enlaceFicha(numero, texto) {
+  const a = el("a", "volver", texto); a.href = "#grabacion/" + numero; return a;
+}
+function fechasDeFicha(t) {
+  const s = el("section", "u-bloque");
+  s.append(el("h3", null, "Calendario de producción"));
+  for (const tipo of ["grabacion", ...REDES]) {
+    const k = "fecha:" + t.n + ":" + tipo;
+    const lab = el("label", "editor-campo", tipo === "grabacion" ? "Día de grabación" : "Publicar en " + NOMBRE[tipo]);
+    const campo = el("input"); campo.type = "date"; vinculaCampo(campo, k, "");
+    campo.addEventListener("change", () => { cambiaProduccion(k, campo.value); pintaTareasHoy(window.DATOS?.ultron); });
+    lab.append(campo); s.append(lab);
+  }
+  const a = el("a", "volver", "Ver calendario"); a.href = "#calendario"; s.append(a); return s;
+}
+function dibujaCalendario(d) {
+  const f = $("vista-calendario"); f.replaceChildren(el("h2", "titulo-vista", "Calendario de producción"));
+  const lab = el("label", "editor-campo", "Planear una idea"), sel = el("select");
+  const vacia = el("option", null, "Elige un tema del banco"); vacia.value = ""; sel.append(vacia);
+  for (const t of d.ideas?.temas || []) {
+    const op = el("option", null, t.tema); op.value = t.n; sel.append(op);
+  }
+  sel.addEventListener("change", () => { if (sel.value) location.hash = "#grabacion/" + sel.value; });
+  lab.append(sel); const agenda = el("div"); agenda.id = "agenda-produccion";
+  f.append(lab, avisoProduccion(), agenda); pintaAgenda(d);
+}
+function pintaAgenda(d) {
+  const caja = $("agenda-produccion"); if (!caja) return;
+  const eventos = eventosProduccion(d), hoy = fechaProduccion();
+  caja.replaceChildren();
+  if (!eventos.length) { caja.append(el("p", "nota", "Elige un tema y ponle fecha para verlo aquí.")); return; }
+  let dia, seccion;
+  for (const e of eventos) {
+    if (dia !== e.fecha) {
+      dia = e.fecha; seccion = el("section", "u-bloque");
+      const fecha = new Date(dia + "T12:00:00Z").toLocaleDateString("es-MX", { timeZone: "UTC", dateStyle: "long" });
+      seccion.append(el("h3", null, (dia === hoy ? "Hoy · " : "") + fecha)); caja.append(seccion);
+    }
+    const p = el("p"); p.append(enlaceFicha(e.numero, e.texto));
+    if (tareaHoyHecha(e.id)) p.append(el("small", "nota", "Completada"));
+    else if (e.fecha < hoy) p.append(el("small", "nota", "Pendiente"));
+    seccion.append(p);
+  }
+}
+function tareaHoyHecha(id) { return valorProduccion("tarea:" + id, false); }
 function importaCasillasHoy(antes) {
   if (!antes || !Array.isArray(antes.ids)) return;
   const llave = "ams-hoy-" + antes.dia;
@@ -2827,50 +3013,63 @@ function importaCasillasHoy(antes) {
     if (!Array.isArray(indices)) return;
     for (const i of indices) {
       if (Number.isInteger(i) && antes.ids[i]) {
-        localStorage.setItem(PREFIJO_TAREA_HOY + antes.ids[i], "1");
+        cambiaProduccion("tarea:" + antes.ids[i], true, true);
       }
     }
     localStorage.removeItem(llave);
   } catch {}
 }
 function pendientesHoy(j) {
-  return j.hoy.map((texto, i) => ({
+  const hoy = fechaProduccion();
+  const agenda = eventosProduccion(window.DATOS).filter(e => e.fecha <= hoy)
+    .map(e => e.fecha < hoy ? { ...e, texto: e.texto + " (pendiente del " + e.fecha + ")" } : e);
+  return agenda.concat((j?.hoy || []).map((texto, i) => ({
     texto, id: j.hoy_ids?.[i] || String(j.fecha) + "-" + i
-  })).filter(t => !tareaHoyHecha(t.id));
+  }))).filter(t => !tareaHoyHecha(t.id));
 }
 function pintaTareasHoy(j, foco) {
   const avance = $("u-tareas-avance"), adelanto = $("u-hoy-inicio");
-  if (!avance || !adelanto) return;
+  if (!avance) return;
   const pendientes = pendientesHoy(j), total = pendientes.length;
+  const tarjeta = $("ultron-inicio"); if (tarjeta) tarjeta.hidden = !j && !total;
   avance.textContent = total === 1 ? "1 pendiente" : total + " pendientes";
-  adelanto.hidden = !total;
-  adelanto.replaceChildren();
-  if (total) adelanto.append(el("b", null, "Para hoy: "), document.createTextNode(pendientes[0].texto));
+  if (adelanto) {
+    adelanto.hidden = !total;
+    adelanto.replaceChildren();
+    if (total) adelanto.append(el("b", null, "Para hoy: "), document.createTextNode(pendientes[0].texto));
+  }
   const lista = el("ul", "u-tareas");
   for (const [i, tarea] of pendientes.entries()) {
     const fila = el("li"), etiqueta = el("label"), casilla = el("input");
     casilla.type = "checkbox";
     casilla.addEventListener("change", () => {
       if (!casilla.checked) return;
-      completaTareaHoy(tarea.id);
+      ultimaTarea = tarea;
+      cambiaProduccion("tarea:" + tarea.id, true);
       pintaTareasHoy(j, i);
     });
-    etiqueta.append(casilla, el("span", null, tarea.texto)); fila.append(etiqueta); lista.append(fila);
+    etiqueta.append(casilla, el("span", null, tarea.texto)); fila.append(etiqueta);
+    if (tarea.numero != null) fila.append(enlaceFicha(tarea.numero, "Abrir ficha de grabación"));
+    lista.append(fila);
   }
   const contenido = $("u-lista-hoy");
   contenido.replaceChildren(total ? lista : el("p", "nota", "Todo al día. No quedan tareas pendientes."));
+  if (ultimaTarea && tareaHoyHecha(ultimaTarea.id)) {
+    const fila = el("div"), b = el("button", "boton-accion", "Deshacer"); b.type = "button";
+    b.addEventListener("click", () => {
+      cambiaProduccion("tarea:" + ultimaTarea.id, false); ultimaTarea = null; pintaTareasHoy(j, 0);
+    });
+    fila.append(el("span", "nota", "Completada: " + ultimaTarea.texto + " "), b); contenido.append(fila);
+  }
   if (foco !== undefined) (lista.querySelectorAll("input")[Math.min(foco, total - 1)] || avance).focus();
 }
-addEventListener("storage", e => {
-  if (e.key?.startsWith(PREFIJO_TAREA_HOY) && window.DATOS?.ultron?.hoy) pintaTareasHoy(window.DATOS.ultron);
-});
 function dibujaUltron(d) {
   const j = d.ultron, ini = $("ultron-inicio"), f = $("vista-ultron");
   // La tarjeta de Inicio
-  ini.replaceChildren(); ini.hidden = !j;
-  if (j) {
-    const cab = el("div", "j-cab"); cab.append(ojosUltron(30), el("b", null, "Ultron"), el("small", null, "análisis del " + hora(j.fecha)));
-    ini.append(cab, el("p", null, j.resumen || ""));
+  ini.replaceChildren();
+  {
+    const cab = el("div", "j-cab"); cab.append(ojosUltron(30), el("b", null, "Ultron"), el("small", null, j ? "análisis del " + hora(j.fecha) : "Producción"));
+    ini.append(cab); if (j?.resumen) ini.append(el("p", null, j.resumen));
     const adelanto = el("div", "j-hoy"); adelanto.id = "u-hoy-inicio"; adelanto.hidden = true; ini.append(adelanto);
     ini.append(el("span", "j-ver", "Ver todo lo que dice Ultron"));
   }
@@ -2904,20 +3103,20 @@ function dibujaUltron(d) {
 
   // ── Hoy ──
   const H = paneles.hoy;
+  {
+    const s = el("section", "u-bloque"), titulo = el("h3"), avance = el("span", "u-avance");
+    avance.id = "u-tareas-avance"; avance.tabIndex = -1; avance.setAttribute("aria-live", "polite");
+    titulo.append(document.createTextNode("Qué hacer hoy"), avance);
+    const contenido = el("div"); contenido.id = "u-lista-hoy";
+    s.append(titulo, contenido, avisoProduccion()); H.append(s);
+    importaCasillasHoy(j?.casillas_anteriores || (j?.hoy && !j.hoy_ids && {
+      dia: String(j.fecha).slice(0, 10), ids: j.hoy.map((_, i) => String(j.fecha) + "-" + i)
+    }));
+    pintaTareasHoy(j);
+  }
   if (!j) H.append(el("p", "nota", "El análisis sale cada día a las 10:00."));
   else {
     const res = el("div", "u-resumen"); res.append(el("p", null, j.resumen || "")); H.append(res);
-    if (Array.isArray(j.hoy)) {
-      const s = el("section", "u-bloque"), titulo = el("h3"), avance = el("span", "u-avance");
-      avance.id = "u-tareas-avance"; avance.tabIndex = -1; avance.setAttribute("aria-live", "polite");
-      titulo.append(document.createTextNode("Qué hacer hoy"), avance);
-      const contenido = el("div"); contenido.id = "u-lista-hoy";
-      s.append(titulo, contenido); H.append(s);
-      importaCasillasHoy(j.casillas_anteriores || (!j.hoy_ids && {
-        dia: String(j.fecha).slice(0, 10), ids: j.hoy.map((_, i) => String(j.fecha) + "-" + i)
-      }));
-      pintaTareasHoy(j);
-    }
     const lista = (titulo, items, clase, ico) => {
       if (!(items || []).length) return;
       const s = el("section", "u-bloque"), h = el("h3"); h.append(icono(ico, "u-marca " + clase), document.createTextNode(titulo), el("span", "u-avance", String(items.length))); s.append(h);
@@ -2999,9 +3198,9 @@ function contextoUltron(d, redes = REDES) {
   const L = [], n = v => v == null ? "sin dato" : Math.round(v).toLocaleString("es-MX");
   const porHora = h => h && h.horas > 0 ? n(h.cambio / h.horas) + "/h" : "sin dato";
   L.push("Medición: " + hora(d.leido) + " (hora de San Diego). Ahora: " + hora(new Date().toISOString()) + ".");
-  if (Array.isArray(d.ultron?.hoy)) {
+  {
     const tareas = pendientesHoy(d.ultron);
-    L.push("Qué hacer hoy · pendientes en este navegador (" + tareas.length + "):",
+    L.push("Qué hacer hoy · pendientes (" + tareas.length + "):",
       ...tareas.map(t => "- " + t.texto));
   }
   L.push("\nCANAL POR RED (vistas de los videos · seguidores · ritmo de la última medición):");
@@ -4173,13 +4372,6 @@ function ideasDelPublico(d) {
   return seccion;
 }
 
-function leeEdicion(clave, inicial) {
-  try { return JSON.parse(localStorage.getItem(clave)) ?? inicial; } catch { return inicial; }
-}
-function guardaEdicion(clave, valor, estado) {
-  try { localStorage.setItem(clave, JSON.stringify(valor)); estado.textContent = "Guardado en este dispositivo."; }
-  catch { estado.textContent = "El navegador no pudo guardar los cambios en este dispositivo."; }
-}
 const camposFicha = [["pregunta", "Pregunta del video"], ["apertura1", "Primera apertura"], ["apertura2", "Segunda apertura"],
   ["toma1", "Primera toma"], ["toma2", "Segunda toma"], ["toma3", "Tercera toma"], ["verificar", "Datos técnicos que verificar"]];
 const propuestasPedidas = new Set();
@@ -4192,18 +4384,20 @@ function preparaGrabacion(d, numero) {
   const volver = el("a", "volver", "Volver al banco"); volver.href = "#ideas";
   panel.append(volver, el("h2", "titulo-vista", "Prepara la grabación"), el("h3", null, t.tema));
   const fuentes = t.fuentes || [], idea = fuentes[0]?.texto || t.completo || t.tema;
-  const guardada = leeEdicion(clave, null);
-  const ficha = guardada || { pregunta: idea, apertura1: "Abre con la pregunta: " + idea, apertura2: "Muestra el resultado de «" + t.tema + "» y pregunta cómo ocurre.",
+  const prefijo = "ficha:" + t.n + ":";
+  const guardada = camposFicha.some(([k]) => registrosProduccion.has(prefijo + k));
+  const ficha = { pregunta: idea, apertura1: "Abre con la pregunta: " + idea, apertura2: "Muestra el resultado de «" + t.tema + "» y pregunta cómo ocurre.",
     toma1: "Plano general para identificar el aparato.", toma2: "Primer plano del mecanismo que responde a la pregunta.", toma3: "Demostración del resultado en el mismo encuadre.",
     verificar: t.ojo || "Confirma el modelo, el nombre de la pieza y la explicación con una fuente técnica." };
-  const estado = el("p", "nota", "Los cambios se guardan en este dispositivo."), campos = {}, b = el("button", "boton-accion", "Pedir propuesta a Ultron");
+  const estado = el("p", "nota"), campos = {}, b = el("button", "boton-accion", "Pedir propuesta a Ultron");
   estado.setAttribute("role", "status"); b.type = "button"; b.disabled = !d.chat;
-  const guardar = () => guardaEdicion(clave, ficha, estado);
+
   const propuesta = el("div", "u-bloque"); propuesta.hidden = true;
-  panel.append(b, estado, propuesta);
+  panel.append(b, estado, propuesta, avisoProduccion(), fechasDeFicha(t));
   for (const [k, nombre] of camposFicha) {
     const lab = el("label", "editor-campo", nombre), campo = el("textarea"); campo.rows = 2; campo.maxLength = 2000;
-    campo.value = ficha[k] || ""; campo.addEventListener("input", () => { ficha[k] = campo.value; guardar(); });
+    vinculaCampo(campo, prefijo + k, ficha[k] || "");
+    campo.addEventListener("input", () => cambiaProduccion(prefijo + k, campo.value));
     campos[k] = campo; lab.append(campo); panel.append(lab);
   }
   for (const f of fuentes) panel.append(citaPublico(f));
@@ -4219,8 +4413,11 @@ function preparaGrabacion(d, numero) {
       for (const [k, nombre] of camposFicha) propuesta.append(el("b", null, nombre), el("p", null, nueva[k]));
       const aplicar = el("button", "boton-accion", "Usar esta propuesta"); aplicar.type = "button";
       aplicar.addEventListener("click", () => {
-        for (const [k] of camposFicha) campos[k].value = ficha[k] = nueva[k].slice(0, 2000);
-        guardar(); propuesta.hidden = true;
+        for (const [k] of camposFicha) {
+          campos[k].value = nueva[k].slice(0, 2000);
+          cambiaProduccion(prefijo + k, campos[k].value);
+        }
+        propuesta.hidden = true;
       });
       propuesta.append(aplicar); propuesta.hidden = false; estado.textContent = "Revisa la propuesta antes de aplicarla.";
     } catch (e) { estado.textContent = e.message; }
@@ -4243,24 +4440,24 @@ function mayorCaida(curva) {
 }
 const tramoVideo = c => Math.round(c.desde * 100) + "–" + Math.round(c.hasta * 100) + " % del video";
 function notaRetencion(v, caida) {
-  const id = v.redes.youtube.id, clave = "ams-caida-" + id, nota = leeEdicion(clave, {});
+  const id = v.redes.youtube.id, clave = "nota:" + id, nota = valorProduccion(clave, {});
   const caja = el("div", "u-bloque"), estado = el("small", "nota"), campo = el("textarea");
   caja.append(el("h4", null, "Mayor caída entre dos mediciones"),
     el("p", null, tramoVideo(caida) + " · de " + pct(caida.a[1]) + " a " + pct(caida.b[1]) + " (" + fmtPuntos(caida.puntos) + " puntos)."));
   const lab = el("label", "editor-campo", "¿Qué ocurría en ese tramo?");
-  campo.classList.add("nota-retencion"); campo.rows = 2; campo.maxLength = 800; campo.value = nota.texto || "";
+  campo.classList.add("nota-retencion"); campo.rows = 2; campo.maxLength = 800; vinculaCampo(campo, clave, {}, true);
   if (nota.texto) estado.textContent = "Anotado en " + tramoVideo(nota) + ".";
-  campo.addEventListener("input", () => guardaEdicion(clave, { texto: campo.value, desde: caida.desde, hasta: caida.hasta }, estado));
+  campo.addEventListener("input", () => { cambiaProduccion(clave, { texto: campo.value, desde: caida.desde, hasta: caida.hasta }); estado.textContent = "Anotado en " + tramoVideo(caida) + "."; });
   lab.append(campo); const enlace = el("a", "volver", "Comparar caídas de otros videos"); enlace.href = "#youtube";
-  caja.append(lab, estado, enlace); return caja;
+  caja.append(lab, estado, avisoProduccion(), enlace); return caja;
 }
 const fmtPuntos = n => n.toLocaleString("es-MX", { maximumFractionDigits: 1 });
 function comparaCaidas(videos) {
-  const s = el("details", "u-bloque"); s.append(el("summary", null, "Comparar caídas de retención"));
+  const s = el("details", "u-bloque"); s.dataset.notasRetencion = ""; s.append(el("summary", null, "Comparar caídas de retención"));
   s.addEventListener("toggle", () => {
     if (!s.open) return;
     const lista = el("div"); s.querySelector("div")?.remove(); s.append(lista);
-    const filas = videos.map(v => ({ v, c: mayorCaida(v.yt?.curva), nota: leeEdicion("ams-caida-" + v.redes.youtube?.id, {}) }))
+    const filas = videos.map(v => ({ v, c: mayorCaida(v.yt?.curva), nota: valorProduccion("nota:" + v.redes.youtube?.id, {}) }))
       .filter(x => x.c || x.nota.texto).sort((a, b) => (b.c?.puntos || 0) - (a.c?.puntos || 0));
     if (!filas.length) lista.append(el("p", "nota", "Todavía no hay curvas con caídas medidas."));
     for (const { v, c, nota } of filas) {

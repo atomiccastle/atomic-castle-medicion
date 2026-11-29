@@ -11,6 +11,7 @@
 
 const MAX_PREGUNTA = 1500, MAX_CONTEXTO = 30000, MAX_HISTORIAL = 8, MAX_RESPUESTA = 12000, DIAS_COLA = 30;
 
+export { MemoriaProduccion } from "./produccion.js";
 import HABILIDAD from "../../ultron/habilidad.md";
 
 const SISTEMA = `Eres Ultron, el asistente de Atomic Master Studio, el tablero del canal Atomic Castle. Atomic Castle hace videos cortos (de unos 2 minutos) en Facebook, Instagram, TikTok y YouTube que enseñan por dentro aparatos y máquinas con un mecanismo escondido, en 3D con apariencia de foto real, en español.
@@ -1127,8 +1128,14 @@ export default {
     if (ruta === "/") return json({ ultron: "en línea" }, 200, cors);
 
     // Lo que usa el tablero
-    if (["/a-fondo/descartar", "/a-fondo/visto","/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
+    if (["/produccion", "/a-fondo/descartar", "/a-fondo/visto","/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
+      if (ruta === "/produccion") {
+        if (req.method !== "POST") return json({ error: "Se requiere POST" }, 405, cors);
+        const memoria = env.PRODUCCION.get(env.PRODUCCION.idFromName("atomic-master-studio"));
+        const respuesta = await memoria.fetch(req);
+        return new Response(respuesta.body, { status: respuesta.status, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } });
+      }
       if (ruta === "/cambios-video" && ["GET", "POST"].includes(req.method)) return cambiosVideo(req, env, cors);
       if (ruta === "/titulos-calificados" && req.method === "GET") return titulosCalificados(env, cors);
       if (ruta === "/resultados-canal" && req.method === "GET") return resultadosCanal(req, env, cors);

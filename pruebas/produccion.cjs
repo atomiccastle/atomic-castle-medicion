@@ -11,7 +11,14 @@ const raiz = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(raiz, 'plantilla.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const jsWorker = fs.readFileSync(path.join(raiz, 'ultron-worker/src/index.js'), 'utf8');
-const ui = vm.createContext({});
+const memoriaUI = script.slice(script.indexOf('const PREFIJO_TAREA_HOY'), script.indexOf('function dibujaUltron('));
+function entornoMemoria() {
+  return { crypto:webcrypto, window:{}, REDES:['facebook','instagram','youtube','tiktok'], NOMBRE:{}, ZONA:'America/Los_Angeles',
+    document:{ addEventListener(){}, querySelectorAll:() => [], createTextNode:s => s }, addEventListener(){},
+    setInterval(){}, setTimeout(){}, clearTimeout(){} };
+}
+const ui = vm.createContext(entornoMemoria());
+vm.runInContext(memoriaUI, ui);
 const normaliza = script.match(/^const limpiaPregunta = .*$/m)[0];
 vm.runInContext(normaliza + '\n' + script.slice(script.indexOf('function gruposPreguntas('), script.indexOf('function dibujaComentarios(')), ui);
 const pregunta = (id, texto, red = 'youtube') => ({ id, texto, red, pregunta: true, video: 'Dispensador' });
@@ -44,7 +51,7 @@ function worker() {
     }
   } };
   const w = vm.createContext({ crypto:webcrypto, TextEncoder, Response, URL });
-  vm.runInContext(jsWorker.replace(/^import HABILIDAD .*$/m, 'const HABILIDAD = "";').replace('export default {', 'const api = {'), w);
+  vm.runInContext(jsWorker.replace(/^export \{ MemoriaProduccion .*$/m, '').replace(/^import HABILIDAD .*$/m, 'const HABILIDAD = "";').replace('export default {', 'const api = {'), w);
   return { kv, env, w };
 }
 test('Ultron y el banco conservan originales y toleran reenvíos y un push fallido', async t => {
@@ -127,10 +134,11 @@ test('marcar una tarea la quita de Hoy e Inicio, incluso al reordenar o recargar
   const inicia = () => {
     const nodos = Object.fromEntries(['u-tareas-avance','u-hoy-inicio','u-lista-hoy'].map(id => [id,new Nodo('div')]));
     const contexto = vm.createContext({
-      el:(...a) => new Nodo(...a), $:id => nodos[id], document:{ createTextNode:s => s },
-      localStorage:{ getItem:k => memoria.get(k) ?? null, setItem:(k,v) => memoria.set(k,v), removeItem:k => memoria.delete(k) }
+      ...entornoMemoria(), el:(...a) => new Nodo(...a), $:id => nodos[id],
+      localStorage:{ get length() { return memoria.size; }, key:i => [...memoria.keys()][i], getItem:k => memoria.get(k) ?? null, setItem:(k,v) => memoria.set(k,v), removeItem:k => memoria.delete(k) }
     });
-    vm.runInContext(script.slice(script.indexOf('const PREFIJO_TAREA_HOY'), script.indexOf('addEventListener("storage", e =>',script.indexOf('const PREFIJO_TAREA_HOY'))), contexto);
+    vm.runInContext(memoriaUI, contexto);
+    contexto.iniciaMemoriaProduccion();
     contexto.importaCasillasHoy({ dia:'2026-11-28', ids:['nuevo','a','b'] });
     contexto.pintaTareasHoy(j);
     return { lista:nodos['u-lista-hoy'], avance:nodos['u-tareas-avance'], inicio:nodos['u-hoy-inicio'] };
@@ -146,6 +154,8 @@ test('marcar una tarea la quita de Hoy e Inicio, incluso al reordenar o recargar
   const ultimo = recarga.lista.querySelectorAll('input')[0]; ultimo.checked = true; ultimo.change();
   assert.equal(recarga.inicio.hidden,true); assert.equal(recarga.avance.textContent,'0 pendientes');
   assert.equal(recarga.lista.querySelectorAll('input').length,0);
+  recarga.lista.querySelectorAll('button')[0].click();
+  assert.equal(recarga.inicio.children.at(-1),'C');
 });
 
 test('el generador recibe el JSON completo por tubería y conserva las marcas de la edición anterior', () => {
@@ -157,4 +167,92 @@ test('el generador recibe el JSON completo por tubería y conserva las marcas de
   const anterior = JSON.parse(fs.readFileSync(path.join(raiz,'ultron/dia.json'),'utf8'));
   if (anterior.casillas_anteriores !== undefined) assert.deepEqual(dia.casillas_anteriores, anterior.casillas_anteriores);
   else assert.equal(dia.casillas_anteriores.ids.length, anterior.hoy.length);
+});
+
+test('la memoria conserva la última edición de cada campo, confirma reintentos y pagina sin perder cambios', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const { MemoriaProduccion } = await import('../ultron-worker/src/produccion.js');
+  const db = new DatabaseSync(':memory:');
+  const storage = {
+    sql: { exec: (q, ...args) => { const filas = db.prepare(q).all(...args); return { toArray: () => filas }; } },
+    transactionSync: fn => { db.exec('BEGIN'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
+  };
+  const memoria = new MemoriaProduccion({storage});
+  const orden = n => String(n).padStart(15,'0') + '-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const envia = (desde, cambios) => memoria.fetch(new Request('https://local/produccion', {method:'POST', body: JSON.stringify({desde,cambios})}));
+  const cambia = (clave, valor, n) => ({clave, valor, orden:orden(n)});
+  const original = cambia('ficha:12:pregunta','Borrador',10);
+  const primera = await (await envia(0,[original])).json();
+  const reintento = await (await envia(primera.desde,[original])).json();
+  assert.equal(reintento.cambios.length,0);
+  const edicion = cambia('ficha:12:pregunta','Versión editada',20);
+  const fecha = cambia('fecha:12:grabacion','2026-11-29',11);
+  await envia(primera.desde,[edicion,fecha]);
+  const viejo = await (await envia(0,[original,cambia('ficha:12:pregunta','Importación vieja',1)])).json();
+  assert.deepEqual(viejo.confirmados.map(c=>c.valor), ['Versión editada','Versión editada']);
+  const invalida = await envia(0,[cambia('fecha:12:youtube','2026-02-31',30)]);
+  assert.equal(invalida.status,400);
+  assert.equal((await envia(0,[cambia('secreto','algo',2)])).status,400);
+  await envia(0,[cambia('tarea:abc',true,12)]);
+  await envia(0,[cambia('tarea:abc',false,13)]);
+  await envia(0,[cambia('tarea:abc',true,12)]);
+  for(let i=0;i<4;i++) await envia(0,Array.from({length:25},(_,j)=>cambia('tarea:test'+(25*i+j),true,30)));
+  const a = await (await envia(0,[])).json(), b = await (await envia(a.desde,[])).json();
+  assert.equal(a.mas,true); assert.equal(b.mas,false);
+  const filas = new Map([...a.cambios,...b.cambios].map(c=>[c.clave,c.valor]));
+  assert.equal(filas.size,103); assert.equal(filas.get('tarea:abc'),false);
+  assert.equal(filas.get('fecha:12:grabacion'),fecha.valor); db.close();
+});
+
+test('el Worker exige la llave del tablero antes de consultar producción', async () => {
+  const { w, env } = worker();
+  const api = vm.runInContext('api',w);
+  const r = await api.fetch(new Request('https://local/produccion', { method:'POST' }),{...env,SITIO_TOKEN:'local'});
+  assert.equal(r.status,401);
+});
+
+test('dos dispositivos intercambian fichas, fechas y notas y conservan las ediciones sin conexión', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const { MemoriaProduccion } = await import('../ultron-worker/src/produccion.js');
+  const db = new DatabaseSync(':memory:');
+  const servicio = new MemoriaProduccion({storage:{ sql:{ exec:(q,...args) => {
+    const filas = db.prepare(q).all(...args); return { toArray:() => filas };
+  } }, transactionSync:fn => fn() }});
+  const datos = { chat:{}, ideas:{temas:[{n:12,tema:'El reloj'}]} };
+  function dispositivo(disco = new Map()) {
+    const c = vm.createContext({...entornoMemoria(), window:{DATOS:datos}, VISTA:'inicio', $:()=>null,
+      online:true, localStorage:{key:i=>[...disco.keys()][i], get length(){return disco.size},
+        getItem:k=>disco.get(k)??null, setItem:(k,v)=>disco.set(k,v)},
+      llamaUltron:async (_, ruta, cuerpo) => {
+        assert.equal(ruta,'/produccion'); if (!c.online) throw Error('Sin red');
+        return (await servicio.fetch(new Request('https://local/produccion',{method:'POST',body:JSON.stringify(cuerpo)}))).json();
+      }
+    });
+    vm.runInContext(memoriaUI + '\nconst camposFicha = [["pregunta"],["apertura1"]];',c);
+    c.iniciaMemoriaProduccion(); return c;
+  }
+  const disco = new Map([['ams-grabacion-12-el-reloj', JSON.stringify({pregunta:'Ficha anterior'})],
+    ['ams-caida-vid1',JSON.stringify({texto:'Corte',desde:.1,hasta:.2})],['ams-tarea-hecha-abc','1']]);
+  let a = dispositivo(disco);
+  const b = dispositivo(), hoy = a.fechaProduccion();
+  a.cambiaProduccion('fecha:12:grabacion',hoy);
+  a.cambiaProduccion('fecha:12:youtube','2099-11-29');
+  await a.sincronizaProduccion(); await b.sincronizaProduccion();
+  assert.equal(b.valorProduccion('ficha:12:pregunta'),'Ficha anterior');
+  assert.equal(b.valorProduccion('nota:vid1').texto,'Corte'); assert.ok(b.tareaHoyHecha('abc'));
+  const [tarea] = b.pendientesHoy(null); assert.equal(tarea.numero,12); assert.equal(tarea.texto,'Grabar · El reloj');
+  b.cambiaProduccion('tarea:'+tarea.id,true); await b.sincronizaProduccion(); await a.sincronizaProduccion();
+  assert.equal(a.pendientesHoy(null).length,0);
+  b.cambiaProduccion('tarea:'+tarea.id,false);
+  a.online=false; a.cambiaProduccion('ficha:12:apertura1','Escrito sin red');
+  await a.sincronizaProduccion();
+  b.cambiaProduccion('ficha:12:pregunta','Pregunta nueva'); await b.sincronizaProduccion();
+  a=dispositivo(disco); await a.sincronizaProduccion(); await b.sincronizaProduccion();
+  assert.equal(a.pendientesHoy(null).length,1);
+  assert.equal(b.valorProduccion('ficha:12:apertura1'),'Escrito sin red');
+  assert.equal(a.valorProduccion('ficha:12:pregunta'),'Pregunta nueva');
+  b.cambiaProduccion('fecha:12:youtube',''); await b.sincronizaProduccion(); await a.sincronizaProduccion();
+  assert.equal(a.eventosProduccion(datos).length,1);
+  assert.equal(a.fechaProduccion(new Date('2026-11-29T07:59:00Z')),'2026-11-28');
+  db.close();
 });
