@@ -1,5 +1,5 @@
 {
- "calculado": "2026-11-28T23:38:11.102Z",
+ "calculado": "2026-11-29T00:08:00.034Z",
  "con_rivales_de": "2026-11-28T23:37:33.744Z",
  "metodo": "Beta-Binomial: «pegó» = 3× o más lo normal de su canal; solo Shorts de 3 días o más; el nicho pesa como 6 videos; rango del 80 %.",
  "nicho": {
@@ -826,23 +826,39 @@
  "canal": {
   "redes": {
    "facebook": {
-    "calificados": 3,
-    "ganaron": 1,
-    "p": 40,
-    "p10": 14,
-    "p90": 68,
+    "calificados": 4,
+    "ganaron": 2,
+    "p": 50,
+    "p10": 25,
+    "p90": 75,
+    "seguro": "por probar"
+   },
+   "instagram": {
+    "calificados": 4,
+    "ganaron": 2,
+    "p": 50,
+    "p10": 25,
+    "p90": 75,
     "seguro": "por probar"
    },
    "tiktok": {
-    "calificados": 3,
-    "ganaron": 1,
-    "p": 40,
-    "p10": 14,
-    "p90": 68,
+    "calificados": 4,
+    "ganaron": 2,
+    "p": 50,
+    "p10": 25,
+    "p90": 75,
+    "seguro": "por probar"
+   },
+   "youtube": {
+    "calificados": 4,
+    "ganaron": 2,
+    "p": 50,
+    "p10": 25,
+    "p90": 75,
     "seguro": "por probar"
    }
   },
-  "pendientes": 8,
+  "pendientes": 4,
   "videos": 8
  }
 }
