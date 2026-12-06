@@ -2224,6 +2224,41 @@
   .ficha-cab > .portada { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: clamp(150px, 26vw, 300px); border-radius: 14px;
     box-shadow: 0 18px 44px -14px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .1); }
   @media (max-width: 600px) { .ficha-cab.con-portada { grid-template-columns: 1fr; } .ficha-cab > .portada { grid-column: 1; grid-row: auto; order: -1; width: min(100%, 340px); align-self: start; } }
+  /* Ultron de hoy dentro del núcleo (6-dic-2026): un solo panel arriba; a la izquierda el titular y los dos renglones,
+     a la derecha lo de hoy en renglones cortos */
+  .nucleo-caja { margin-bottom: 14px; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 40%, rgba(255, 255, 255, .04)), var(--vidrio);
+    border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio); }
+  .nucleo-caja:has(> .nucleo:empty):has(> .ultron-inicio[hidden]) { display: none; }
+  .nucleo-caja > .nucleo { margin: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+  .nucleo-caja > .ultron-inicio { margin: 0 16px; padding: 10px 0 12px; border-radius: 0; background: none; border: 0; border-top: 1px solid var(--filo); box-shadow: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 5px 22px; align-items: start; }
+  .nucleo-caja > .ultron-inicio:has(> .j-hoy[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .nucleo-caja > .ultron-inicio > * { grid-column: 1; min-width: 0; }
+  .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 2; grid-row: 1 / span 6; display: grid; gap: 5px; }
+  .nucleo-caja > .ultron-inicio > .j-hoy[hidden] { display: none; }
+  .nucleo-caja .j-cab { gap: 7px; }
+  .nucleo-caja .j-cab svg, .nucleo-caja .j-cab > :first-child:not(b):not(small) { width: 20px; height: 20px; flex: none; }
+  .nucleo-caja .j-cab b { font: 800 10.5px var(--letra); letter-spacing: .14em; text-transform: uppercase; color: var(--texto2); }
+  .nucleo-caja .j-cab small { font-size: 11px; color: var(--texto3); }
+  .nucleo-caja .ultron-inicio .j-titular { font: 700 14px/1.4 var(--letra); color: var(--texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .nucleo-caja .ultron-inicio .j-renglon { grid-template-columns: 16px 1fr; gap: 7px; font-size: 12.5px; line-height: 1.35; }
+  .nucleo-caja .ultron-inicio .j-renglon span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nucleo-caja .j-renglon i { width: 16px; height: 16px; font-size: 9.5px; margin-top: 0; }
+  .nucleo-caja .ultron-inicio .j-ver { font-size: 12.5px; margin-top: 2px; }
+  .nucleo-caja .j-hoy-t { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+  .nucleo-caja .u-tareas { gap: 5px; }
+  .nucleo-caja .u-tarea { padding: 6px 8px; border-radius: 10px; gap: 8px; }
+  .nucleo-caja .u-tarea label { grid-template-columns: 18px 1fr; gap: 7px; align-items: center; }
+  .nucleo-caja .u-tarea input { width: 16px; height: 16px; margin: 0; }
+  .nucleo-caja .ultron-inicio .u-tarea-tx b { font-size: 12.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nucleo-caja .ultron-inicio .u-tarea-tx small { font-size: 11px; -webkit-line-clamp: 1; }
+  .nucleo-caja .u-tarea-b { padding: 5px 9px; border-radius: 8px; font-size: 11.5px; }
+  @media (max-width: 760px) {
+    .nucleo-caja > .ultron-inicio { margin: 0 10px; grid-template-columns: minmax(0, 1fr); }
+    .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 1; grid-row: auto; }
+    .nucleo-caja > .ultron-inicio > .j-ver { order: 9; }
+  }
 </style>
 </head>
 <body>
@@ -2286,9 +2321,11 @@
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div id="tiktok-pendiente"></div>
-  <section class="nucleo" id="nucleo" aria-label="Estado del sistema"></section>
+  <div class="nucleo-caja">
+    <section class="nucleo" id="nucleo" aria-label="Estado del sistema"></section>
+    <div class="ultron-inicio tema-ultron" id="ultron-inicio" hidden></div>
+  </div>
   <div class="consola" id="total"></div>
-  <div class="ultron-inicio tema-ultron" id="ultron-inicio" hidden></div>
   <div class="despegues" id="despegues"></div>
   <div id="videos-ahora"></div>
   <div id="semana"></div>
