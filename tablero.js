@@ -97,7 +97,9 @@ const videos = grupos.map(g => {
   for (const r of REDES) {
     const v = g.redes[r]; if (!v) { redes[r] = null; continue; }
     const s = historia[r + ':' + v.id] || [];
-    redes[r] = { id: v.id, titulo: v.titulo, publicado: v.publicado, vistas: v.vistas ?? null, me_gusta: v.me_gusta ?? null, comentarios: v.comentarios ?? null,
+    // La portada: la que dio la red; en YouTube, si no vino, la de siempre por su id (no caduca)
+    const portada = v.portada || (r === 'youtube' && v.id ? 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' : null);
+    redes[r] = { id: v.id, titulo: v.titulo, publicado: v.publicado, portada, vistas: v.vistas ?? null, me_gusta: v.me_gusta ?? null, comentarios: v.comentarios ?? null,
       compartidos: v.compartidos ?? null, guardados: v.guardados ?? null, personas: v.personas ?? null,
       hora: subio(s, v.vistas, 1), dia: subio(s, v.vistas, 24), serie: recorta(s.slice()) };
   }
@@ -594,7 +596,7 @@ const conReglas = html => {
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1], css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   // Ultron también en img-src y media-src: el Video Hub enseña desde ahí el borrador y su tira de fotogramas (enlaces firmados)
   const u = chat ? ' ' + chat.url : '';
-  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self' data: https://i.ytimg.com${u}; media-src${u || " 'none'"}; font-src 'self'; connect-src 'self'${u}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
+  const reglas = `default-src 'none'; script-src ${huella(js)}; style-src ${huella(css)}; img-src 'self' data: https://i.ytimg.com https://*.fbcdn.net https://*.cdninstagram.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com${u}; media-src${u || " 'none'"}; font-src 'self'; connect-src 'self'${u}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`;
   return html.replace('<!--REGLAS-->', `<meta http-equiv="Content-Security-Policy" content="${reglas}">`);
 };
 fs.writeFileSync(path.join(SALIDA, 'index.html'), conReglas(plantilla.replace('/*CAJA*/null', JSON.stringify(caja))));

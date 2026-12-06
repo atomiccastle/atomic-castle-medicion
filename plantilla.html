@@ -1838,6 +1838,163 @@
   .cambio-forma { display: grid; gap: 4px; max-width: 460px; }
   .cambio-redes { border: 0; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 600; }
   .cambio-redes legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+
+  /* ═════════ Tema «vidrio»: el mismo tablero, ahora con paneles de vidrio esmerilado sobre una luz de brasas naranjas.
+     Va al final para ganarle a lo de arriba sin tocarlo; para volver al tema de antes basta con borrar este bloque. ═════════ */
+  :root {
+    --vidrio: rgba(28, 22, 17, .52); --vidrio2: rgba(44, 34, 24, .55); --vidrio-hondo: rgba(0, 0, 0, .34);
+    --filo: rgba(255, 255, 255, .12); --filo-alto: rgba(255, 196, 120, .38);
+    --brillo-vidrio: 0 0 0 1px rgba(255, 255, 255, .05) inset, 0 1px 0 rgba(255, 255, 255, .16) inset, 0 22px 50px -22px rgba(0, 0, 0, .75);
+    --naranja-claro: #FFB24A; --naranja-hondo: #B8530A;
+    /* el gris de los paneles se vuelve vidrio: deja pasar la luz de atrás */
+    --panel: rgba(36, 28, 21, .58); --panel2: rgba(58, 45, 32, .55); --hundido: rgba(6, 5, 4, .5);
+    --r: 18px;
+  }
+  html { background: #0B0907; }
+  body { background: transparent; }
+  /* Las brasas: manchas de luz naranja que se mueven despacio detrás de todo */
+  body::before { content: ""; position: fixed; inset: -20vmax; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(38vmax 38vmax at 12% 8%, rgba(238, 138, 14, .55), transparent 60%),
+      radial-gradient(32vmax 32vmax at 92% 22%, rgba(229, 72, 77, .22), transparent 60%),
+      radial-gradient(46vmax 46vmax at 72% 96%, rgba(184, 83, 10, .55), transparent 60%),
+      radial-gradient(28vmax 28vmax at 4% 88%, rgba(255, 178, 74, .16), transparent 60%);
+    filter: blur(20px); animation: brasas 40s ease-in-out infinite alternate; }
+  /* Rejilla en perspectiva y grano fino, como pantalla de consola */
+  body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(rgba(255, 255, 255, .5) .6px, transparent .6px) 0 0 / 3px 3px,
+      linear-gradient(rgba(238, 138, 14, .07) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(238, 138, 14, .07) 1px, transparent 1px) 0 0 / 48px 48px;
+    opacity: .5;
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 45%, #000 100%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 45%, #000 100%); }
+  @keyframes brasas { to { transform: translate3d(-4vmax, 3vmax, 0) rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+  /* Vidrio en todas las piezas */
+  .pieza, .grafica, .ficha-red, .meta-card, .tarjeta, .logros, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto, .despegues, .banco-ojo, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola, #puerta form, .ultimo, .vids-ahora, .semana, .hub-tarjeta, .b-tarjeta, .mon {
+    background: linear-gradient(155deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 40%, rgba(255, 255, 255, .04)), var(--vidrio);
+    border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio);
+    backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); }
+  .pieza, .grafica, .meta-card, .tarjeta, .logros, .despegues, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola { border-radius: 22px; }
+  /* los filos de color que ya tenían se quedan */
+  .ficha-red { border-top: 6px solid var(--color); }
+  .mon { border-left: 3px solid var(--youtube); }
+  #puerta form { border-radius: 30px; }
+  /* Una pieza dentro de otra no vuelve a empañar (se vería lechoso y cuesta al celular) */
+  :is(.pieza, .grafica, .consola, .tarjeta, .estante, .mas-lista) :is(.pieza, .grafica, .ficha-red, .tarjeta, .idea, .md, .com, .horas-red, .meta-card) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* La consola de Inicio: esquinas de mira (HUD) en naranja */
+  .consola { position: relative; }
+  .consola::before { content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 16px;
+    background:
+      linear-gradient(var(--amarillo), var(--amarillo)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--amarillo), var(--amarillo)) 0 0 / 2px 16px no-repeat,
+      linear-gradient(var(--amarillo), var(--amarillo)) 100% 0 / 16px 2px no-repeat, linear-gradient(var(--amarillo), var(--amarillo)) 100% 0 / 2px 16px no-repeat,
+      linear-gradient(var(--amarillo), var(--amarillo)) 0 100% / 16px 2px no-repeat, linear-gradient(var(--amarillo), var(--amarillo)) 0 100% / 2px 16px no-repeat,
+      linear-gradient(var(--amarillo), var(--amarillo)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--amarillo), var(--amarillo)) 100% 100% / 2px 16px no-repeat;
+    opacity: .7; filter: drop-shadow(0 0 4px rgba(238, 138, 14, .7)); }
+  .consola::after { content: ""; position: absolute; left: 22px; right: 22px; top: -1px; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 178, 74, .9), transparent); }
+
+  /* Encabezado de vidrio */
+  .barra { background: linear-gradient(180deg, rgba(40, 30, 20, .62), rgba(20, 15, 11, .5)); border-bottom: 1px solid var(--filo);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%); }
+  .barra.pegada { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 30px -10px rgba(0, 0, 0, .7); }
+  .nombre-corto { letter-spacing: .02em; }
+  .nombre-corto .atomic, #puerta h1 .atomic { background: linear-gradient(110deg, #FFD08A, var(--amarillo) 40%, #FFB24A 55%, var(--amarillo) 70%); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: destello 6s ease-in-out infinite; }
+  @keyframes destello { 0%, 60% { background-position: 100% 0; } 100% { background-position: -20% 0; } }
+  @media (prefers-reduced-motion: reduce) { .nombre-corto .atomic, #puerta h1 .atomic { animation: none; } }
+  .boton-cab { border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid var(--filo); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+  .boton-cab:hover { background: rgba(255, 255, 255, .12); border-color: var(--filo-alto); }
+  .boton-cab[aria-expanded="true"] { background: rgba(238, 138, 14, .2); border-color: var(--filo-alto); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 16px -4px rgba(238, 138, 14, .7); }
+  .estado { border-radius: 12px; background: rgba(0, 0, 0, .45); border: 1px solid var(--filo); }
+  .menu-opciones { border-radius: 20px; border: 1px solid var(--filo);
+    background: linear-gradient(155deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)), rgba(26, 20, 15, .82);
+    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); box-shadow: var(--brillo-vidrio); }
+  .menu-opciones button:hover, .menu-opciones button:focus-visible { background: rgba(255, 255, 255, .08); }
+  .op-linea { background: var(--filo); height: 1px; }
+
+  /* Pestañas: un dock de vidrio que flota (abajo en el celular, arriba en la compu) */
+  .pestanas { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; border-radius: 28px; border: 1px solid var(--filo);
+    background: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03)), rgba(24, 18, 13, .62);
+    box-shadow: var(--brillo-vidrio); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); }
+  .pestanas a { border-radius: 22px; transition: background .25s, color .25s; }
+  .pestanas a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, rgba(255, 178, 74, .55), rgba(184, 83, 10, .6));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 6px 18px -6px rgba(238, 138, 14, .85); }
+  .pestanas a[aria-current="page"]::before { display: none; }
+  @media (min-width: 700px) {
+    .pestanas { position: sticky; top: 64px; z-index: 9; justify-self: center; border-radius: 999px !important; padding: 6px; gap: 4px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(24, 18, 13, .55); box-shadow: var(--brillo-vidrio); }
+    .pestanas a { border-radius: 999px; padding: 9px 18px; }
+    .pestanas a:hover { color: var(--texto); background: rgba(255, 255, 255, .06); }
+    .pestanas a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, rgba(255, 178, 74, .6), rgba(184, 83, 10, .65)); box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 6px 18px -6px rgba(238, 138, 14, .85); }
+  }
+
+  /* Títulos: blanco que se calienta a naranja, con su brillo */
+  .titulo-vista { background: linear-gradient(120deg, #fff, #FFD9A8 45%, var(--amarillo)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+    filter: drop-shadow(0 0 18px rgba(238, 138, 14, .25)); }
+  section > h2, .vista > h2:not(.titulo-vista) { text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: #FFE3BF; }
+  section > h2 > span:first-child, .vista > h2:not(.titulo-vista) > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+  section > h2 > span:first-child::before, .vista > h2:not(.titulo-vista)::before { content: ""; width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); flex: none;
+    background: var(--amarillo); box-shadow: 0 0 10px var(--amarillo); }
+  .vista > h2:not(.titulo-vista) { justify-content: flex-start; }
+  .ficha-cab .grande, .master-num:not(.tapado) { background: linear-gradient(180deg, #fff, #FFC98A); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .master-num:not(.tapado) { filter: drop-shadow(0 0 22px rgba(238, 138, 14, .35)); }
+
+  /* Botones: pastillas de vidrio; el principal es una luz naranja */
+  .boton-accion { border-radius: 999px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .07); box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset;
+    transition: transform .15s ease, background .2s, border-color .2s, box-shadow .2s; }
+  .boton-accion:hover { border-color: var(--filo-alto); background: rgba(255, 255, 255, .12); }
+  .boton-accion.principal, #puerta button { border: 1px solid rgba(255, 255, 255, .25); color: #1A0E02; background: linear-gradient(135deg, #FFC268, var(--amarillo) 55%, var(--naranja-hondo));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 8px 24px -6px rgba(238, 138, 14, .75); }
+  .boton-accion.principal:hover, #puerta button:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset, 0 10px 30px -4px rgba(238, 138, 14, .95); }
+  #puerta input[type=password], .vid-busca { border-radius: 14px; background: var(--vidrio-hondo); border: 1px solid var(--filo); box-shadow: 0 1px 2px rgba(0, 0, 0, .4) inset; }
+  #puerta input[type=password]:focus, .vid-busca:focus { border-color: var(--filo-alto); box-shadow: 0 0 0 4px rgba(238, 138, 14, .18); }
+
+  /* Lista de videos: más aire y su portada */
+  .vid { border-bottom: 1px solid rgba(255, 255, 255, .06); transition: background .2s; }
+  .vid:hover { background: rgba(255, 178, 74, .06); }
+  .vid { grid-template-columns: 2.1em 46px minmax(0, 1fr) auto; }
+  .vid > .portada { grid-column: 2; grid-row: 1 / 4; align-self: start; width: 46px; border-radius: 9px; }
+  .vid .med-fila, .vid .med, .vid .redes4 { grid-column: 3 / -1; }
+  .vid .puesto { grid-row: 1 / 4; }
+  .vid:first-child .puesto { color: var(--amarillo); text-shadow: 0 0 14px rgba(238, 138, 14, .6); }
+  @media (max-width: 420px) { .vid { grid-template-columns: 1.7em 40px minmax(0, 1fr) auto; padding: 12px 12px; gap: 4px 10px; } .vid > .portada { width: 40px; } .vid .puesto { font-size: 24px; } }
+
+  /* La portada: siempre vertical (9:16) y recortada al centro; si no hay imagen, una tarjeta con el triángulo de «play» */
+  .portada { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 12px; background: linear-gradient(160deg, #3A2A1A, #15100B); border: 1px solid var(--filo); }
+  .portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portada.sin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; transform: translate(-40%, -50%);
+    background: rgba(238, 138, 14, .55); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+  /* Inicio: «Últimas publicaciones», una repisa de portadas */
+  .ver-todos { font-size: 12.5px; letter-spacing: .04em; text-decoration: none; color: var(--naranja-claro); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .05); }
+  .ver-todos:hover { border-color: var(--filo-alto); }
+  .ultimos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  @media (max-width: 520px) { .ultimos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  .ultimo { display: grid; align-content: start; gap: 8px; padding: 8px 8px 12px; border-radius: 18px; cursor: pointer; min-width: 0; transition: transform .2s ease, border-color .2s, box-shadow .2s; }
+  .ultimo:hover { transform: translateY(-3px); border-color: var(--filo-alto); box-shadow: var(--brillo-vidrio), 0 14px 34px -14px rgba(238, 138, 14, .6); }
+  .ultimo:focus-visible { outline-offset: 2px; }
+  .ultimo .portada { border-radius: 13px; }
+  .ultimo .portada::before { content: ""; position: absolute; inset: 45% 0 0; z-index: 1; background: linear-gradient(180deg, transparent, rgba(8, 6, 4, .92)); pointer-events: none; }
+  .ultimo .sobre { position: absolute; left: 9px; right: 9px; bottom: 8px; z-index: 2; display: grid; gap: 1px; line-height: 1.1; }
+  .ultimo .sobre .num { font-size: 22px; font-weight: 900; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+  .ultimo .sobre small { font-size: 11.5px; font-weight: 800; color: var(--texto2); }
+  .ultimo .sobre small.sube { color: var(--naranja-claro); }
+  .ultimo .edad { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff;
+    background: rgba(10, 8, 6, .6); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .ultimo .edad.nuevo { color: #1A0E02; background: var(--amarillo); border-color: transparent; box-shadow: 0 0 12px rgba(238, 138, 14, .7); }
+  .ultimo .titulo { padding: 0 4px; font-weight: 800; font-size: 14px; line-height: 1.25; min-height: 2.5em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ultimo .chips { padding: 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; font-weight: 800; color: var(--texto3); }
+  .ultimo .chips span { display: inline-flex; align-items: center; gap: 4px; }
+  .ultimo .chips .punto { width: 6px; height: 6px; }
+  .ultimo .chips b { color: var(--texto2); }
+
+  /* Ficha de un video: su portada al lado del título */
+  .ficha-cab.con-portada { grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; }
+  .ficha-cab.con-portada > :not(.portada) { grid-column: 1; }
+  .ficha-cab > .portada { grid-column: 2; grid-row: 1 / span 4; align-self: start; width: clamp(84px, 22vw, 132px); box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 178, 74, .18); }
 </style>
 </head>
 <body>
@@ -1916,6 +2073,12 @@
     </h2>
     <p class="nota" id="nota-graficas"></p>
     <div class="graficas" id="graficas"></div>
+  </section>
+
+  <!-- Lo último que subió, con su portada (la imagen del video). Toca uno para ver su ficha. -->
+  <section id="sec-ultimos" hidden>
+    <h2><span>Últimas publicaciones</span><a class="ver-todos" href="#videos">Ver todos</a></h2>
+    <div class="ultimos" id="ultimos"></div>
   </section>
   </div>
 
@@ -2543,6 +2706,7 @@ function dibuja(d) {
   dibujaSemana(d);
   dibujaGraficas(d);
   dibujaTabla(d);
+  dibujaUltimos(d);
   dibujaRivales(d);
   dibujaMetas(d);
   dibujaMas(d);
@@ -2740,6 +2904,48 @@ function minilinea(serie, red, horasAtras) {
 // de tus otros videos) y lo de cada red.
 let VID_ORDEN = "vistos", VID_BUSCA = "", VID_LIMITE = 20;
 const totalVid = v => REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
+const diaVid = v => { let s = 0, con = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.dia) { s += x.dia.cambio; con = true; } } return con ? s : null; };
+// ───────── Portadas: la imagen de cada video. Primero la de YouTube (no caduca); si falla, la de TikTok, Instagram o Facebook ─────────
+const portadasDe = v => {
+  const u = [], y = v.redes.youtube;
+  if (y && y.portada) u.push(y.portada);
+  if (y && y.id) u.push("https://i.ytimg.com/vi/" + y.id + "/hqdefault.jpg");
+  for (const r of ["tiktok", "instagram", "facebook"]) { const x = v.redes[r]; if (x && x.portada) u.push(x.portada); }
+  return [...new Set(u)];
+};
+function portadaH(v) {
+  const caja = el("div", "portada"), urls = portadasDe(v);
+  if (!urls.length) { caja.classList.add("sin"); return caja; }
+  const img = el("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+  let k = 0;
+  img.addEventListener("error", () => { if (++k < urls.length) img.src = urls[k]; else { img.remove(); caja.classList.add("sin"); } });
+  img.src = urls[0]; caja.append(img);
+  return caja;
+}
+// Inicio, al final: las últimas publicaciones como repisa de portadas
+function dibujaUltimos(d) {
+  const caja = $("ultimos"), sec = $("sec-ultimos"); if (!caja) return;
+  const lista = d.videos.filter(v => v.publicado).sort((a, b) => (b.publicado || "").localeCompare(a.publicado || "")).slice(0, 12);
+  sec.hidden = !lista.length; caja.replaceChildren();
+  for (const v of lista) {
+    const T = totalVid(v), d24 = diaVid(v), edad = (Date.now() - Date.parse(v.publicado)) / 36e5;
+    const c = el("div", "ultimo"); c.tabIndex = 0; c.setAttribute("role", "link"); c.setAttribute("aria-label", v.nombre + ", " + fmt(T) + " vistas");
+    const por = portadaH(v);
+    const sobre = el("div", "sobre");
+    sobre.append(cifra("span", "num", T), d24 != null && d24 > 0 ? el("small", "sube", masC(d24) + " en 24 h") : el("small", null, "vistas"));
+    const nuevo = v.nuevo || edad < 24;
+    por.append(el("span", "edad" + (nuevo ? " nuevo" : ""), edad < 48 ? "hace " + Math.max(1, Math.round(edad)) + " h" : dia(v.publicado)), sobre);
+    const chips = el("div", "chips");
+    for (const r of REDES) {
+      const x = v.redes[r]; if (!x) continue;
+      const s = el("span"), p = el("span", "punto"); p.style.setProperty("--color", `var(--${r})`);
+      s.append(p, cifra("b", "num", x.vistas)); s.title = NOMBRE[r]; chips.append(s);
+    }
+    c.append(por, el("div", "titulo", v.nombre), chips);
+    abreFichaAl(c, v);
+    caja.append(c);
+  }
+}
 const horaVid = v => { let s = 0, con = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { s += x.hora.cambio; con = true; } } return con ? s : null; };
 function dibujaTabla(d) {
   // Los controles se arman una sola vez (así el buscador no pierde lo que escribes); la lista se repinta
@@ -2798,7 +3004,7 @@ function pintaVideos(d) {
       s.append(p, x ? cifra("b", "num", x.vistas) : el("b", null, "—")); s.title = NOMBRE[r]; r4.append(s);
     }
     const puesto = el("div", "puesto" + (VID_ORDEN === "recientes" ? " tenue" : ""), VID_ORDEN === "recientes" ? (v.publicado ? String(new Date(v.publicado).toLocaleDateString("es-MX", { timeZone: ZONA, day: "numeric" })) : "") : String(i + 1));
-    fila.append(puesto, nom, tot, med, r4);
+    fila.append(puesto, portadaH(v), nom, tot, med, r4);
     abreFichaAl(fila, v);
     lista.append(fila);
   });
@@ -3170,6 +3376,7 @@ function dibujaFicha(d, arg) {
   const total = REDES.reduce((a, r) => a + ((v.redes[r] && v.redes[r].vistas) || 0), 0);
   let hora1 = 0, conHora = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { hora1 += x.hora.cambio; conHora = true; } }
   const edad = (Date.now() - Date.parse(v.publicado)) / 36e5;
+  if (portadasDe(v).length) { cab.classList.add("con-portada"); cab.append(portadaH(v)); }
   cab.append(el("h2", "titulo-vista", v.nombre),
     el("div", "nota", "Publicado el " + dia(v.publicado) + " · " + (edad < 48 ? Math.round(edad) + " horas" : Math.round(edad / 24) + " días") + " al aire"),
     cifra("div", "grande num", total), el("div", "nota num", "vistas en las cuatro redes" + (conHora ? " · " + masC(hora1) + " en la última hora" : "")));
