@@ -2051,15 +2051,15 @@
   @media (max-width: 380px) { .ult-video .portada { width: 104px; } }
 
   /* El núcleo de Inicio: Ultron, el sistema, la compu, la cola de render y los seguidores (6-dic-2026) */
-  .nucleo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 250px) minmax(0, 1fr); align-items: center; gap: 12px 22px; padding: 18px 20px 14px; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .nucleo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 168px) minmax(0, 1fr); align-items: center; gap: 8px 18px; padding: 12px 16px 10px; margin-bottom: 14px; position: relative; overflow: hidden; }
   .nucleo:empty { display: none; }
-  .nucleo-lado { display: grid; gap: 8px; min-width: 0; }
-  .lectura { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .025); color: var(--texto); text-decoration: none; min-width: 0; transition: border-color .15s, transform .15s; }
+  .nucleo-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+  .lectura { display: grid; gap: 0; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .025); color: var(--texto); text-decoration: none; min-width: 0; transition: border-color .15s, transform .15s; }
   a.lectura:hover, a.lectura:focus-visible { border-color: var(--filo-alto); transform: translateX(3px); }
   .nucleo-lado.der a.lectura:hover, .nucleo-lado.der a.lectura:focus-visible { transform: translateX(-3px); }
-  .lectura small { font: 700 10.5px var(--letra); letter-spacing: .12em; text-transform: uppercase; color: var(--texto3); }
-  .lectura b { display: flex; align-items: center; gap: 8px; font: 800 16px/1.25 var(--letra); }
-  .lectura em { font: 600 11.5px var(--lectura); font-style: normal; color: var(--texto3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lectura small { font: 700 9.5px var(--letra); letter-spacing: .12em; text-transform: uppercase; color: var(--texto3); }
+  .lectura b { display: flex; align-items: center; gap: 7px; font: 800 14.5px/1.25 var(--letra); }
+  .lectura em { font: 600 11px var(--lectura); font-style: normal; color: var(--texto3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lectura.red { border-right: 3px solid var(--color); }
   .nucleo-lado.der .lectura { text-align: right; } .nucleo-lado.der .lectura b { justify-content: flex-end; }
   .punto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #55585E; }
@@ -2086,11 +2086,12 @@
   .nucleo-anillo.vivo .nucleo-barrido { background: conic-gradient(from 0deg, rgba(79, 195, 232, .28), transparent 22%); animation-duration: 2s; }
   .nucleo-anillo.apagado .nucleo-barrido { display: none; }
   .nucleo-nombre { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font: 800 10.5px var(--letra); letter-spacing: .3em; color: var(--texto2); }
-  .nucleo-dice { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font: 600 14px/1.5 var(--lectura); color: var(--texto2); min-height: 1.5em; }
+  .nucleo-dice { grid-column: 1 / -1; margin: 0; text-align: center; font: 600 13px/1.45 var(--lectura); color: var(--texto2); min-height: 1.5em; }
   .nucleo-dice::after { content: "▍"; color: var(--naranja-claro); animation: u-late 1s steps(1) infinite; }
   @media (max-width: 760px) {
-    .nucleo { grid-template-columns: 1fr 1fr; padding: 14px 12px 12px; gap: 10px; }
-    .nucleo-anillo { grid-column: 1 / -1; grid-row: 1; width: min(220px, 60vw); justify-self: center; }
+    .nucleo { grid-template-columns: 1fr 1fr; padding: 12px 10px 10px; gap: 8px; }
+    .nucleo-lado { grid-template-columns: minmax(0, 1fr); }
+    .nucleo-anillo { grid-column: 1 / -1; grid-row: 1; width: min(150px, 42vw); justify-self: center; }
     .lectura { padding: 7px 9px; } .lectura b { font-size: 14.5px; }
   }
   /* El mando del Video Hub: la compu, los filtros y la vía de las 9 etapas */
@@ -2145,6 +2146,52 @@
   @media (prefers-reduced-motion: reduce) {
     .nucleo-anillo .r, .nucleo-barrido, .hub-anillo::before, .hub-via-linea i, .hub-nodo.vivo .bola::after, .hub-tarjeta.vivo::after, .hub-pasos i.a, .punto.trabaja, .nucleo-dice::after { animation: none !important; }
   }
+
+  /* Gráficas HUD (6-dic-2026): curva brillante con su pico, cápsulas, rejilla y esquinas; el dial de cada red */
+  .graficas .grafica { background: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, .05), transparent 60%), linear-gradient(180deg, rgba(14, 15, 19, .92), rgba(9, 10, 13, .9)); border-color: rgba(255, 255, 255, .09); }
+  .graficas .grafica::after { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--color), transparent); opacity: .7; pointer-events: none; }
+  .hud .hud-rej { stroke: rgba(255, 255, 255, .07); stroke-width: 1; stroke-dasharray: 2 4; }
+  .hud .hud-rej.base { stroke: rgba(255, 255, 255, .18); stroke-dasharray: none; }
+  .hud .hud-rej.v { stroke: rgba(255, 255, 255, .045); stroke-dasharray: none; }
+  .hud .hud-eje { fill: var(--texto3); font: 600 10.5px var(--letra); font-variant-numeric: tabular-nums; }
+  .hud .hud-esq { fill: none; stroke: var(--color); stroke-width: 1.5; opacity: .55; }
+  .hud .hud-prom { stroke: #FFB24A; stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .9; }
+  .hud .curva-linea { fill: none; stroke: var(--color); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--color)); }
+  .hud .curva-eco { fill: none; stroke: var(--color); stroke-width: 1; opacity: .3; }
+  .hud .curva-pt { fill: #0B0C0F; stroke: var(--color); stroke-width: 1; opacity: .8; }
+  .hud .curva-hoy { fill: none; stroke: var(--color); stroke-width: 1.5; stroke-dasharray: 2 2; }
+  .hud .pico-aro { fill: none; stroke: #fff; stroke-width: 1.4; filter: drop-shadow(0 0 4px var(--color)); }
+  .hud .pico-pt { fill: #fff; }
+  .hud .pico-guia { stroke: rgba(255, 255, 255, .5); stroke-width: 1; }
+  .hud .pico-tag { fill: rgba(10, 11, 14, .9); stroke: var(--color); stroke-width: 1; }
+  .hud .pico-txt { fill: #fff; font: 800 10.5px var(--letra); font-variant-numeric: tabular-nums; }
+  .hud .cap-tubo { fill: rgba(255, 255, 255, .03); stroke: var(--color); stroke-opacity: .35; stroke-width: 1.2; }
+  .hud .cap-lleno { filter: drop-shadow(0 0 5px var(--color)); } .hud .cap-lleno.parcial { opacity: .5; }
+  .hud .cap-tapa { fill: #fff; filter: drop-shadow(0 0 4px #fff); }
+  .hud .hud-val { fill: var(--texto2); font: 700 10.5px var(--letra); font-variant-numeric: tabular-nums; } .hud .hud-val.pico { fill: #fff; }
+  .hud .mira-l { stroke: rgba(255, 255, 255, .35); stroke-width: 1; stroke-dasharray: 3 3; }
+  .hud .mira-p { fill: #fff; stroke: var(--color); stroke-width: 2; filter: drop-shadow(0 0 6px var(--color)); }
+  .stat-g { background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .07); border-left: 2px solid var(--color, #FFB24A); border-radius: 4px 10px 10px 4px; }
+  .stat-barra { position: relative; display: block; height: 4px; margin: 4px 0 2px; border-radius: 2px; background: rgba(255, 255, 255, .07); }
+  .stat-barra::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); border-radius: 2px; background: #FFB24A; box-shadow: 0 0 6px #FFB24A; }
+  .stat-barra::before { content: ""; position: absolute; z-index: 1; top: 50%; left: calc(var(--p) * 100%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #FFB24A; }
+  .stat-g.bajo .stat-barra::after { background: #FF7A7E; box-shadow: 0 0 6px #FF7A7E; } .stat-g.bajo .stat-barra::before { box-shadow: 0 0 6px #FF7A7E; }
+  .stat-g.alto .stat-barra::after { background: var(--led-verde); box-shadow: 0 0 6px var(--led-verde); } .stat-g.alto .stat-barra::before { box-shadow: 0 0 6px var(--led-verde); }
+  /* El dial: reemplaza la tira de luces; los cuatro unidos por una línea que brilla */
+  .canales { background: rgba(6, 7, 9, .7); }
+  .medidor.aro { position: relative; display: grid; place-items: center; width: 100%; max-width: 104px; padding: 0; background: none; border-radius: 0; }
+  .medidor.aro::before { content: ""; position: absolute; left: -40%; right: -40%; top: 50%; height: 2px; margin-top: -1px; background: linear-gradient(90deg, transparent, var(--color), transparent); opacity: .55; }
+  .dial { position: relative; width: 100%; height: auto; overflow: visible; }
+  .canal:first-child .medidor.aro::before { left: 50%; } .canal:last-child .medidor.aro::before { right: 50%; }
+  .dial-fondo { fill: #08090B; stroke: rgba(255, 255, 255, .06); stroke-width: 1; }
+  .dial-borde { fill: none; stroke: var(--color); stroke-opacity: .18; stroke-width: 2.5; stroke-linecap: round; }
+  .dial-lleno { fill: none; stroke: var(--color); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 3px var(--color)); } .dial-lleno.cero { display: none; }
+  .dial .tk { stroke: var(--led-apagado); stroke-width: 1.6; stroke-linecap: round; transition: stroke .25s; transition-delay: calc(var(--k) * 14ms); }
+  .dial .tk.on.r { stroke: var(--led-rojo); } .dial .tk.on.n { stroke: var(--led-naranja); } .dial .tk.on.v { stroke: var(--led-verde); }
+  .dial-centro { fill: rgba(255, 255, 255, .03); stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
+  .dial-num { fill: var(--texto); font: 900 15px var(--letra); font-variant-numeric: tabular-nums; }
+  .dial-et { fill: var(--texto3); font: 700 6.5px var(--letra); letter-spacing: .08em; text-transform: uppercase; }
+  @media (prefers-reduced-motion: reduce) { .dial .tk { transition: none; } }
 
   /* Rivales: la miniatura de cada video, como en Inicio */
   .mini-enlace { display: block; text-decoration: none; }
@@ -2201,7 +2248,6 @@
     <a class="logo-link" id="recargar" href="./" title="Recargar" aria-label="Recargar Atomic Master Studio"><img src="icono-96.png" alt="" width="38" height="38"></a>
     <h1 class="oculto">Atomic Master Studio</h1>
     <span class="nombre-corto" aria-hidden="true"><span class="atomic">Atomic</span> Studio</span>
-    <a class="boton-cab ultron-cab tema-ultron" id="ultron-cab" href="#ultron" aria-label="Ultron" title="Ultron"></a>
     <!-- La pantallita: luz de estado (verde al día, naranja atrasado, rojo parado), reloj y 10 rayitas que se apagan en los 30 minutos -->
     <div class="estado" id="estado">
       <span class="led-estado" aria-hidden="true"></span>
@@ -2517,8 +2563,8 @@ $("salir").addEventListener("click", async () => { await olvida(); location.relo
 const recargaFresca = () => { $("recargar").classList.add("cargando"); location.href = location.pathname + "?v=" + Date.now(); };
 $("recargar").addEventListener("click", e => { e.preventDefault(); recargaFresca(); });
 // Ultron junto al nombre: lleva a su sección
-$("ultron-cab").append(ojosUltron(24));
-const marcaUltron = () => { if (location.hash === "#ultron") $("ultron-cab").setAttribute("aria-current", "page"); else $("ultron-cab").removeAttribute("aria-current"); };
+$("ultron-cab")?.append(ojosUltron(24));
+const marcaUltron = () => { const b = $("ultron-cab"); if (!b) return; if (location.hash === "#ultron") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
 addEventListener("hashchange", marcaUltron); marcaUltron();
 // El menú de opciones del encabezado
 const OPC = $("opciones"), MENU = $("menu-opciones");
@@ -2749,6 +2795,26 @@ function medidorH(nivel, etiqueta) {
   for (let k = 1; k <= 12; k++) m.append(el("i", (k <= 4 ? "r" : k <= 8 ? "n" : "v") + (k <= nivel ? " on" : "")));
   return m;
 }
+// ───────── El dial de cada red (6-dic-2026): 48 rayitas en un arco de 270°, se prenden según el medidor (rojo, naranja, verde) ─────────
+function diaHUD(m, prender) {
+  const g = sv("svg", { viewBox: "0 0 100 100", class: "dial", "aria-hidden": "true" }), N = 48, lit = Math.round(m.nivel / 12 * N);
+  const pol = (a, r) => [50 + r * Math.cos(a), 50 + r * Math.sin(a)];
+  const arco = (r, a0, a1) => { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+  g.append(sv("circle", { cx: 50, cy: 50, r: 47, class: "dial-fondo" }), sv("path", { d: arco(46, A0, A1), class: "dial-borde" }),
+    sv("path", { d: arco(46, A0, A0 + (A1 - A0) * Math.max(0.001, lit / N)), class: "dial-lleno" + (lit ? "" : " cero") }));
+  for (let k = 0; k < N; k++) {
+    const a = A0 + (A1 - A0) * (k + 0.5) / N, [x1, y1] = pol(a, k % 4 ? 35 : 33), [x2, y2] = pol(a, 40);
+    const t = sv("line", { x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2), class: "tk " + (k < N / 3 ? "r" : k < 2 * N / 3 ? "n" : "v") });
+    t.style.setProperty("--k", k); g.append(t); if (k < lit) prender.push(t);
+  }
+  g.append(sv("circle", { cx: 50, cy: 50, r: 27, class: "dial-centro" }));
+  const v = sv("text", { x: 50, y: 52, class: "dial-num", "text-anchor": "middle" });
+  v.textContent = m.veces == null ? "—" : "×" + m.veces.toLocaleString("es-MX", { maximumFractionDigits: m.veces < 10 ? 1 : 0 });
+  const u = sv("text", { x: 50, y: 64, class: "dial-et", "text-anchor": "middle" }); u.textContent = m.veces == null ? "sin dato" : "lo normal";
+  g.append(v, u);
+  return g;
+}
 function medidorRed(d, r) {
   const x = d.redes[r], sin = { nivel: 0, veces: null };
   if (!x || !x.hora || !(x.hora.horas > 0)) return sin;
@@ -2863,13 +2929,12 @@ function dibuja(d) {
     c.title = "Ver todo de " + NOMBRE[r];
     c.addEventListener("click", () => { location.hash = "#red/" + r; });
     c.append(el("div", "tapa", NOMBRE[r]));
-    const m = medidorRed(d, r), med = el("div", "medidor");
+    const m = medidorRed(d, r), med = el("div", "medidor aro");
     med.setAttribute("role", "img");
     med.setAttribute("aria-label", m.veces == null ? "Sin dato de la última hora" : "Sube " + m.veces.toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " veces lo normal");
     med.title = m.veces == null ? "Sin dato de la última hora" : "Última hora: " + fmt(m.porHora) + " por hora. Lo normal (24 h): " + fmt(m.normal) + " por hora.";
-    for (let k = 1; k <= 12; k++) { const i = el("i", k <= 4 ? "r" : k <= 8 ? "n" : "v"); i.style.setProperty("--k", k); med.append(i); if (k <= m.nivel) prender.push(i); }
+    med.append(diaHUD(m, prender));
     c.append(med);
-    c.append(el("div", "veces", m.veces == null ? "sin dato" : "×" + m.veces.toLocaleString("es-MX", { maximumFractionDigits: m.veces < 10 ? 1 : 0 })));
     c.append(x ? cifra("div", "vistas num", x.vistas) : el("div", "vistas num", "sin dato"));
     if (x && totalV) c.append(el("div", "dato", (x.vistas / totalV * 100).toLocaleString("es-MX", { maximumFractionDigits: x.vistas / totalV < .1 ? 1 : 0 }) + " %"));
     if (x && x.hora) { const s = el("div", "dato"); s.append(cifra("b", "num", x.hora.cambio, true), document.createTextNode("/h")); c.append(s); }
@@ -2948,56 +3013,88 @@ const fechaDia = (d, largo) => new Date(d + "T12:00:00Z").toLocaleDateString("es
 // ───────── Gráficas: un analizador de luces, como el de una mesa de mezclas ─────────
 // Cada columna es una hora (24 h) o un día (7 días, Todo); se prende de abajo hacia arriba según lo que subió,
 // contra la columna más alta de esa red: rojo abajo, naranja en medio, verde arriba. Al tocar una columna sale el número.
+let ID_GRAF = 0;
 function columnasLED(caja, cols, r, opciones) {
-  const W = Math.max(260, caja.clientWidth - 28), H = 156, m = { l: 40, r: 2, t: 8, b: 22 };
-  const filas = 12, gapF = 2, plotH = H - m.t - m.b, segH = (plotH - gapF * (filas - 1)) / filas;
-  const n = cols.length, banda = (W - m.l - m.r) / n, ancho = Math.max(3, Math.min(30, banda - (banda > 10 ? 3 : 1.5)));
-  const vmax = Math.max(0, ...cols.map(c => c.v || 0)) || 1;
-  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opciones.aria });
-  const color = k => k < 4 ? "var(--led-rojo)" : k < 8 ? "var(--led-naranja)" : "var(--led-verde)";
-  // la escala: lo más alto arriba, la mitad en medio y el cero abajo
+  const capsulas = cols.length <= 14, W = Math.max(260, caja.clientWidth - 28), H = capsulas ? 178 : 168, m = { l: 40, r: 10, t: capsulas ? 26 : 22, b: 22 };
+  const plotH = H - m.t - m.b, y0 = m.t + plotH, n = cols.length, banda = (W - m.l - m.r) / n, id = "g" + (++ID_GRAF);
+  const vmax = Math.max(0, ...cols.map(c => c.v || 0)) || 1, Y = v => y0 - plotH * Math.min(1, Math.max(0, v) / vmax), X = i => m.l + banda * (i + 0.5);
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opciones.aria, class: "hud " + (capsulas ? "capsulas" : "curva") });
+  svg.style.setProperty("--color", `var(--${r})`);
+  const defs = sv("defs"), gr = sv("linearGradient", { id: id + "a", x1: 0, y1: 0, x2: 0, y2: 1 });
+  for (const [o, op] of [[0, capsulas ? .95 : .5], [1, capsulas ? .25 : 0]]) { const st = sv("stop", { offset: o }); st.style.stopColor = `var(--${r})`; st.style.stopOpacity = op; gr.append(st); }
+  defs.append(gr); svg.append(defs);
+  // la rejilla del HUD: 3 líneas con su número, rayitas verticales y las esquinas del marco
   const redondo = v => { const e = PREF.exacto; PREF.exacto = false; const t = compacto(v); PREF.exacto = e; return t; };
-  for (const [v, y] of [[vmax, m.t], [vmax / 2, m.t + plotH / 2], [0, m.t + plotH]]) {
-    svg.append(sv("line", { x1: m.l - 4, x2: W - m.r, y1: y, y2: y, stroke: "#2C2E33", "stroke-width": 1 }));
-    const tx = sv("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", fill: "var(--texto3)", "font-size": 11 }); tx.textContent = redondo(v); svg.append(tx);
+  for (const [v, y] of [[vmax, m.t], [vmax / 2, m.t + plotH / 2], [0, y0]]) {
+    svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: "hud-rej" + (v === 0 ? " base" : "") }));
+    const tx = sv("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "hud-eje" }); tx.textContent = redondo(v); svg.append(tx);
   }
-  cols.forEach((c, i) => {
-    const x = m.l + banda * i + (banda - ancho) / 2;
-    const prendidas = c.v == null ? 0 : c.v <= 0 ? 0 : Math.max(1, Math.round(c.v / vmax * filas));
-    for (let k = 0; k < filas; k++) {
-      const y = m.t + plotH - (k + 1) * segH - k * gapF, on = k < prendidas;
-      svg.append(sv("rect", { x, y, width: ancho, height: segH, rx: Math.min(1.5, segH / 3),
-        fill: on ? color(k) : "#202226", "fill-opacity": on && c.parcial ? 0.55 : 1 }));
+  const paso = Math.max(1, Math.round(n / 8));
+  for (let i = 0; i <= n; i += paso) svg.append(sv("line", { x1: m.l + banda * i, x2: m.l + banda * i, y1: m.t, y2: y0, class: "hud-rej v" }));
+  const e = 8, x1 = m.l - 4, x2 = W - m.r + 4, ya = m.t - 8, yb = y0 + 4;
+  svg.append(sv("path", { class: "hud-esq", d: `M${x1} ${ya + e}V${ya}H${x1 + e}M${x2 - e} ${ya}H${x2}V${ya + e}M${x1} ${yb - e}V${yb}H${x1 + e}M${x2 - e} ${yb}H${x2}V${yb - e}` }));
+  const pico = cols.reduce((a, c, i) => c.v != null && !c.parcial && (a < 0 || c.v > cols[a].v) ? i : a, -1);
+  if (capsulas) {
+    // Cápsulas: el tubo, lo lleno (de abajo hacia arriba) con su brillo arriba y el número encima
+    const ancho = Math.max(8, Math.min(26, banda * 0.46));
+    cols.forEach((c, i) => {
+      const x = X(i) - ancho / 2;
+      svg.append(sv("rect", { x, y: m.t, width: ancho, height: plotH, rx: ancho / 2, class: "cap-tubo" }));
+      if (c.v == null) return;
+      const h = Math.max(ancho * 0.5, plotH * Math.min(1, c.v / vmax) - 3), yt = y0 - h - 1.5;
+      svg.append(sv("rect", { x: x + 2.5, y: yt, width: ancho - 5, height: h, rx: (ancho - 5) / 2, fill: `url(#${id}a)`, class: "cap-lleno" + (c.parcial ? " parcial" : "") }));
+      svg.append(sv("rect", { x: x + 2.5, y: yt, width: ancho - 5, height: 3, rx: 1.5, class: "cap-tapa" }));
+      const t = sv("text", { x: X(i), y: m.t - 8, "text-anchor": "middle", class: "hud-val" + (i === pico ? " pico" : "") }); t.textContent = redondo(c.v); svg.append(t);
+    });
+  } else {
+    // Curva: lisa (sin pasar por debajo del cero), con su área que se desvanece; se corta donde no hay dato
+    const tramos = []; let t = [];
+    cols.forEach((c, i) => { if (c.v == null) { if (t.length) tramos.push(t); t = []; } else t.push([X(i), Y(c.v)]); });
+    if (t.length) tramos.push(t);
+    for (const pts of tramos) {
+      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let k = 1; k < pts.length; k++) {
+        const p0 = pts[k - 2] || pts[k - 1], p1 = pts[k - 1], p2 = pts[k], p3 = pts[k + 1] || p2;
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, Math.min(y0, p1[1] + (p2[1] - p0[1]) / 6)], c2 = [p2[0] - (p3[0] - p1[0]) / 6, Math.min(y0, p2[1] - (p3[1] - p1[1]) / 6)];
+        d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      if (pts.length > 1) svg.append(sv("path", { d: d + `L${pts[pts.length - 1][0].toFixed(1)} ${y0}L${pts[0][0].toFixed(1)} ${y0}Z`, fill: `url(#${id}a)`, class: "curva-area" }));
+      svg.append(sv("path", { d, class: "curva-eco", transform: "translate(0 5)" }), sv("path", { d, class: "curva-linea" }));
+      for (const p of pts) svg.append(sv("circle", { cx: p[0], cy: p[1], r: 1.8, class: "curva-pt" }));
     }
-    if (c.v == null) svg.append(sv("rect", { x, y: m.t + plotH - 2, width: ancho, height: 2, fill: "var(--texto3)", "fill-opacity": .4 }));
-  });
-  // la línea del promedio (punteada, por encima de las columnas)
+    cols.forEach((c, i) => { if (c.parcial && c.v != null) svg.append(sv("circle", { cx: X(i), cy: Y(c.v), r: 3.5, class: "curva-hoy" })); });
+  }
+  // la línea del promedio (punteada, del mismo naranja que el número «Promedio» de arriba)
   const con = cols.filter(c => c.v != null && !c.parcial);
-  if (con.length >= 2) {
-    const prom = con.reduce((a, c) => a + c.v, 0) / con.length, y = m.t + plotH * (1 - Math.min(1, prom / vmax));
-    // sin letrero: es del mismo naranja que el número «Promedio» de arriba
-    svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "#FFB24A", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+  if (con.length >= 2) { const prom = con.reduce((a, c) => a + c.v, 0) / con.length; svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: Y(prom), y2: Y(prom), class: "hud-prom" })); }
+  // el pico: un aro con su letrero (en las cápsulas el número ya va encima)
+  if (pico >= 0 && !capsulas) {
+    const px = X(pico), py = Y(cols[pico].v), txt = redondo(cols[pico].v), w = txt.length * 6.6 + 14, lx = Math.min(W - m.r - w, Math.max(m.l, px - w / 2)), ly = Math.max(1, py - 26);
+    svg.append(sv("circle", { cx: px, cy: py, r: 6, class: "pico-aro" }), sv("circle", { cx: px, cy: py, r: 2.6, class: "pico-pt" }),
+      sv("line", { x1: px, x2: px, y1: py - 6, y2: ly + 15, class: "pico-guia" }), sv("rect", { x: lx, y: ly, width: w, height: 15, rx: 3, class: "pico-tag" }));
+    const tt = sv("text", { x: lx + w / 2, y: ly + 11, "text-anchor": "middle", class: "pico-txt" }); tt.textContent = txt; svg.append(tt);
   }
   // etiquetas de abajo (sin encimarse)
   const cada = opciones.cadaEtq || 1;
   cols.forEach((c, i) => {
     if (!c.etq || (i % cada && i !== n - 1) || (i !== n - 1 && n - 1 - i < cada && i % cada === 0 && n - 1 - i < cada / 2)) return;
-    const tx = sv("text", { x: m.l + banda * (i + 0.5), y: H - 6, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle", fill: "var(--texto3)", "font-size": 11 });
-    if (i === 0) tx.setAttribute("x", m.l); if (i === n - 1) tx.setAttribute("x", W - m.r);
+    const tx = sv("text", { x: X(i), y: H - 6, "text-anchor": !capsulas && i === 0 ? "start" : !capsulas && i === n - 1 ? "end" : "middle", class: "hud-eje" });
+    if (!capsulas && i === 0) tx.setAttribute("x", m.l); if (!capsulas && i === n - 1) tx.setAttribute("x", W - m.r);
     tx.textContent = c.etq; svg.append(tx);
   });
-  // puntero
-  const marco = sv("rect", { y: 0, height: m.t + plotH + 3, rx: 4, fill: "#FFFFFF", "fill-opacity": .06, visibility: "hidden" });
-  svg.insertBefore(marco, svg.firstChild);
+  // puntero: una mira vertical con su punto brillante
+  const mira = sv("g", { class: "hud-mira", visibility: "hidden" }), mL = sv("line", { y1: m.t, y2: y0, class: "mira-l" }), mP = sv("circle", { r: 4.5, class: "mira-p" });
+  mira.append(mL, mP); svg.append(mira);
   cols.forEach((c, i) => {
     const area = sv("rect", { x: m.l + banda * i, y: 0, width: banda, height: H, fill: "transparent" });
     const muestra = () => {
-      marco.setAttribute("x", m.l + banda * i); marco.setAttribute("width", banda); marco.setAttribute("visibility", "visible");
+      mL.setAttribute("x1", X(i)); mL.setAttribute("x2", X(i)); mP.setAttribute("cx", X(i)); mP.setAttribute("cy", c.v == null ? y0 : capsulas ? Math.min(y0 - 4, y0 - Math.max(0, plotH * Math.min(1, c.v / vmax) - 3)) : Y(c.v));
+      mira.setAttribute("visibility", "visible");
       const rr = svg.getBoundingClientRect(), k = rr.width / W;
-      muestraTip(svg, (m.l + banda * (i + 0.5)) * k, m.t * (rr.height / H) + 10, c.tip);
+      muestraTip(svg, X(i) * k, m.t * (rr.height / H) + 10, c.tip);
     };
     area.addEventListener("pointermove", muestra); area.addEventListener("pointerdown", muestra);
-    area.addEventListener("pointerleave", () => { marco.setAttribute("visibility", "hidden"); escondeTip(); });
+    area.addEventListener("pointerleave", () => { mira.setAttribute("visibility", "hidden"); escondeTip(); });
     svg.append(area);
   });
   caja.append(svg);
@@ -3010,7 +3107,8 @@ function statsG(cols, unidad, cuando) {
   const caja = el("div", "stats-g");
   for (const [t, c, v] of [["Más bajo", bajo, bajo.v], ["Promedio", null, prom], ["Más alto", alto, alto.v]]) {
     const s = el("div", "stat-g" + (t === "Más alto" ? " alto" : t === "Más bajo" ? " bajo" : ""));
-    s.append(el("span", "stat-et", t), cifra("b", "num", v), el("span", "stat-sub", c ? cuando(c) : unidad));
+    const barra = el("span", "stat-barra"); barra.style.setProperty("--p", String(alto.v > 0 ? Math.max(0.03, Math.min(1, v / alto.v)) : 0));
+    s.append(el("span", "stat-et", t), cifra("b", "num", v), barra, el("span", "stat-sub", c ? cuando(c) : unidad));
     caja.append(s);
   }
   return caja;
