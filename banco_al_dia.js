@@ -14,7 +14,7 @@ const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } catch {}
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
 const PROBAR = process.argv.includes('--probar');
-const hoyTxt = () => new Date().toLocaleDateString('es-MX', { timeZone: 'America/Los_Angeles', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ /g, '-');
+const hoyTxt = (d = new Date()) => d.toLocaleDateString('es-MX', { timeZone: 'America/Los_Angeles', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ /g, '-');
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 // Las palabras con que se buscan los rivales que ya lo sacaron: el nombre sin «el/la/tu…» (igual que hacía sincronizar_ideas.js)
 const palabrasDe = tema => { const p = norm(tema.split(/[:—]/)[0]).replace(/^(el|la|los|las|tu|tus|un|una)\s+/, '').replace(/^(de|del)\s+/, ''); return p ? [p] : []; };
@@ -81,8 +81,21 @@ function siguienteN(banco, piso = 0) {
     else aplicados.nuevos.push(x.id);
     log.push('#' + tema.n + ' ' + tema.tema);
   }
+  banco.hechos ||= [];
   for (const [num, e] of estados) {
     const n = Number(num), i = banco.temas.findIndex(t => t.n === n);
+    if (e.estado === 'hecho') {   // se publicó en el Video Hub (la tarjeta y el tema llevan el mismo número): pasa a «Hechos»
+      const d = banco.descartados.findIndex(t => t.n === n);
+      const t = i >= 0 ? banco.temas.splice(i, 1)[0] : d >= 0 ? banco.descartados.splice(d, 1)[0] : null;
+      if (banco.hechos.some(h => h.n === n)) log.push('#' + n + ' ya estaba en hechos');
+      else if (t || e.tema) {
+        const publicado = hoyTxt(new Date(e.cuando));
+        banco.hechos.unshift({ tema: t ? t.tema : e.tema, publicado: /^\d/.test(publicado) ? publicado : fecha, n });
+        aplicados.decisiones.push('Publicaste el tema #' + n + ' (' + (t ? t.tema : e.tema) + ') (' + e.cuando.slice(0, 10) + ')');
+        log.push('#' + n + ' ' + (t ? t.tema : e.tema) + ' → hecho');
+      } else log.push('#' + n + ' publicado, pero no está en el banco');
+      aplicados.estados[num] = e.cuando; continue;
+    }
     if (i < 0) { aplicados.estados[num] = e.cuando; log.push('#' + n + ' ya no está en el banco'); continue; }
     const t = banco.temas[i];
     if (e.estado === 'descartado') {

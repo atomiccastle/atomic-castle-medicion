@@ -294,6 +294,39 @@ test('Ultron le da número al tema nuevo y GitHub lo guarda con ese número (y s
   assert.equal(despues.nuevos.length, 0); assert.equal(despues.ultimo_n, 30);
   assert.equal((await pide({ nuevo: { tema: 'La tostadora' }, desde: 0 })).n, 31);
 });
+test('lo publicado en el Video Hub pasa solo a «Hechos» del banco, aunque estuviera descartado', async t => {
+  const { kv, env, w } = worker(); env.GITHUB_DISPARO = 'prueba';
+  const ordenes = []; w.fetch = async url => { ordenes.push(url); return new Response(null, { status: 204 }); };
+  assert.equal(await w.bancoPublicado(env, 35, 'La esquina'), true);
+  await w.bancoPublicado(env, 27);
+  await w.bancoPublicado(env, 12, 'El torniquete');     // ya estaba en hechos: no se repite
+  await w.bancoPublicado(env, 50, 'La tarjeta suelta'); // sin tema en el banco: entra con el nombre de la tarjeta
+  assert.equal(await w.bancoPublicado(env, 'x'), false);
+  assert.equal(ordenes.length, 1);
+  const entradas = await (await w.bancoTemas({ method: 'GET' }, env, {})).json();
+  assert.equal(entradas.estados[35].estado, 'hecho');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atomic-banco-hecho-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'rivales'));
+  fs.copyFileSync(path.join(raiz, 'banco_al_dia.js'), path.join(dir, 'banco.cjs'));
+  const banco = path.join(dir, 'rivales/banco.json'), recibo = path.join(dir, 'confirmado');
+  fs.writeFileSync(banco, JSON.stringify({ ultimo_n: 40, temas: [{ n: 27, tema: 'Antibióticos' }, { n: 30, tema: 'Llaves' }],
+    descartados: [{ n: 35, tema: 'La esquina', porque: 'x' }], hechos: [{ n: 12, tema: 'El torniquete', publicado: '1-dic-2026' }] }));
+  fs.writeFileSync(path.join(dir, 'simula.cjs'), "global.fetch = async (url, op) => { if (op.body) require('fs').writeFileSync('confirmado',op.body); return Response.json(" + JSON.stringify(entradas) + "); };");
+  execFileSync(process.execPath, ['--require', './simula.cjs', 'banco.cjs'], { cwd: dir, env: { ...process.env, ULTRON_URL: 'https://prueba.invalid', ULTRON_SITIO_TOKEN: 'prueba' } });
+  const final = JSON.parse(fs.readFileSync(banco));
+  assert.deepEqual(final.temas.map(x => x.n), [30]);
+  assert.equal(final.descartados.length, 0);
+  assert.deepEqual(final.hechos.map(h => h.n).sort((a, b) => a - b), [12, 27, 35, 50]);
+  const h35 = final.hechos.find(h => h.n === 35);
+  assert.equal(h35.tema, 'La esquina'); assert.match(h35.publicado, /^\d{1,2}-[a-z]{3}-\d{4}$/);
+  assert.equal(final.hechos.find(h => h.n === 50).tema, 'La tarjeta suelta');
+  const ack = JSON.parse(fs.readFileSync(recibo, 'utf8'));
+  assert.equal(Object.keys(ack.aplicados.estados).length, 4);
+  assert.equal(ack.aplicados.decisiones.filter(d => d.startsWith('Publicaste')).length, 3);
+  await w.bancoTemas(new Request('https://prueba.invalid/banco', { method: 'POST', body: JSON.stringify(ack) }), env, {});
+  assert.deepEqual(JSON.parse(kv.get('banco:cambios')).estados, {});
+});
 test('al agregar o escoger un tema, Ultron lanza la medición al momento (una orden cada 45 s como máximo)', async () => {
   const { kv, env, w } = worker(); env.GITHUB_DISPARO = 'prueba';
   const ordenes = []; w.fetch = async (url, op) => { ordenes.push(url); return new Response(null, { status: 204 }); };

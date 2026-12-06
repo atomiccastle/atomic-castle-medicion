@@ -1284,11 +1284,21 @@ async function trasEntrega(env, n, etapa) {
 // Ya salió en las redes: la tarjeta queda publicada (pasa a «Publicados»)
 async function marcaPublicada(env, n) {
   const v = (await tarjetasHub(env)).filter(x => x.n === n).at(-1);
-  if (!v) return;
+  if (!v) return null;
   const { n: _, ...valor } = v;
   const m = env.PRODUCCION.get(env.PRODUCCION.idFromName("atomic-master-studio"));
   const orden = String(Date.now()).padStart(15, "0") + "-" + crypto.randomUUID();
   await m.fetch("https://produccion/", { method: "POST", body: JSON.stringify({ desde: 0, cambios: [{ clave: "hub:" + n, orden, valor: { ...valor, etapa: "publicar", estado: "listo", publicado: true } }] }) });
+  return v;
+}
+// Lo publicado pasa solo a «Hechos» del banco (6-dic-2026, lo pidió el usuario): la tarjeta y su tema llevan el mismo número.
+// Queda como un cambio más del banco (estado «hecho») y se lanza la medición: banco_al_dia.js lo mueve en rivales/banco.json.
+async function bancoPublicado(env, n, nombre) {
+  n = Number(n); if (!Number.isInteger(n) || n < 1 || n > 9999) return false;
+  const k = "banco:cambios", c = JSON.parse((await env.COLA.get(k)) || "{}"); c.estados ||= {}; c.nuevos ||= [];
+  c.estados[n] = { estado: "hecho", tema: texto(nombre, 120), cuando: new Date().toISOString() };
+  await env.COLA.put(k, JSON.stringify(c));
+  return lanzaPorBanco(env);
 }
 async function tarjetasHub(env) {
   const m = env.PRODUCCION.get(env.PRODUCCION.idFromName("atomic-master-studio"));
@@ -1395,7 +1405,7 @@ export default {
       if (ruta === "/hub/califica-miniatura") return calificaMiniatura(req, env, {});
       const b = await leeJSON(req) || {}, accion = "entrega_" + ruta.slice(13).replace("-", "_");
       const r = await pideHub(env, { ...b, accion });
-      if (accion === "entrega_publicado" && r.status === 200) ctx.waitUntil(marcaPublicada(env, b.n).catch(() => {}));
+      if (accion === "entrega_publicado" && r.status === 200) ctx.waitUntil(marcaPublicada(env, b.n).catch(() => null).then(v => bancoPublicado(env, b.n, v && v.nombre)).catch(() => {}));
       return json(r.j, r.status);
     }
     // Lo que Ultron aprendió de tus notas del hub: la página (editor) y el despertador (lo escribe para Claude)
