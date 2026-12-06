@@ -50,7 +50,7 @@ async function youtube() {
   catch { pl = await json(G + 'playlistItems?part=contentDetails&maxResults=50&playlistId=UU' + CANAL_YT.slice(2), H); }
   const ids = (pl.items || []).map(x => x.contentDetails.videoId);
   const vs = ids.length ? (await json(G + 'videos?part=snippet,statistics&maxResults=50&id=' + ids.join(','), H)).items : [];
-  const videos = vs.map(v => ({ id: v.id, titulo: v.snippet.title, publicado: v.snippet.publishedAt, vistas: Number(v.statistics.viewCount || 0), me_gusta: Number(v.statistics.likeCount || 0), comentarios: Number(v.statistics.commentCount || 0) }));
+  const videos = vs.map(v => ({ id: v.id, titulo: v.snippet.title, publicado: v.snippet.publishedAt, portada: ((v.snippet.thumbnails || {}).high || (v.snippet.thumbnails || {}).medium || {}).url || null, vistas: Number(v.statistics.viewCount || 0), me_gusta: Number(v.statistics.likeCount || 0), comentarios: Number(v.statistics.commentCount || 0) }));
   return { seguidores: Number(c.statistics.subscriberCount), vistas: suma(videos), videos };
 }
 
@@ -62,8 +62,8 @@ async function meta() {
   const out = { facebook: null, instagram: null, errores: [] };
   try {
     const p = await json(G + PAG + '?fields=followers_count', H);
-    const l = await json(G + PAG + '/video_reels?limit=50&fields=id,description,created_time,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', H);
-    const videos = (l.data || []).map(r => ({ id: r.id, titulo: (r.description || '').split('\n')[0].slice(0, 110), publicado: r.created_time, vistas: r.views ?? null,
+    const l = await json(G + PAG + '/video_reels?limit=50&fields=id,description,created_time,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', H);
+    const videos = (l.data || []).map(r => ({ id: r.id, titulo: (r.description || '').split('\n')[0].slice(0, 110), publicado: r.created_time, portada: r.picture || null, vistas: r.views ?? null,
       me_gusta: ((r.likes || {}).summary || {}).total_count ?? null, comentarios: ((r.comments || {}).summary || {}).total_count ?? null }));
     out.facebook = { seguidores: p.followers_count, vistas: suma(videos), videos };
     // Por día: las vistas de todo lo de la página (Meta no da vistas por día de cada reel). Días de la hora del Pacífico.
@@ -73,11 +73,11 @@ async function meta() {
   try {
     if (!IG) throw new Error('falta META_IG_ID');
     const p = await json(G + IG + '?fields=followers_count', H);
-    const l = await json(G + IG + '/media?limit=50&fields=id,caption,media_product_type,timestamp,like_count,comments_count', H);
+    const l = await json(G + IG + '/media?limit=50&fields=id,caption,media_product_type,timestamp,thumbnail_url,like_count,comments_count', H);
     const videos = [];
     for (const m of (l.data || []).filter(x => x.media_product_type === 'REELS')) {
       let v = {}; try { v = Object.fromEntries(((await json(G + m.id + '/insights?metric=views,reach,saved,shares', H)).data || []).map(x => [x.name, x.values[0].value])); } catch {}
-      videos.push({ id: m.id, titulo: (m.caption || '').split('\n')[0].slice(0, 110), publicado: m.timestamp, vistas: v.views ?? null, personas: v.reach ?? null,
+      videos.push({ id: m.id, titulo: (m.caption || '').split('\n')[0].slice(0, 110), publicado: m.timestamp, portada: m.thumbnail_url || null, vistas: v.views ?? null, personas: v.reach ?? null,
         me_gusta: m.like_count ?? null, comentarios: m.comments_count ?? null, compartidos: v.shares ?? null, guardados: v.saved ?? null });
     }
     out.instagram = { seguidores: p.followers_count, vistas: suma(videos), videos };
@@ -97,8 +97,8 @@ async function tiktok() {
   if (!t.access_token) throw new Error('TikTok no dio acceso: ' + (t.error_description || t.error || 'sin motivo') + ' (hay que dar el permiso otra vez: tiktok_permiso.js)');
   const H = { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, G = 'https://open.tiktokapis.com/v2/';
   const u = (await json(G + 'user/info/?fields=follower_count,likes_count,video_count', { headers: H })).data.user;
-  const d = (await json(G + 'video/list/?fields=id,title,create_time,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20 }) })).data;
-  const videos = (d.videos || []).filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(),
+  const d = (await json(G + 'video/list/?fields=id,title,create_time,cover_image_url,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20 }) })).data;
+  const videos = (d.videos || []).filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
     vistas: v.view_count, me_gusta: v.like_count, comentarios: v.comment_count, compartidos: v.share_count }));
   // Si TikTok cambió el permiso de fondo al renovarlo, la nube no puede guardarlo: se avisa para darlo otra vez.
   return { seguidores: u.follower_count, vistas: suma(videos), videos, aviso: t.refresh_token && t.refresh_token !== RT ? 'TikTok entregó un permiso nuevo: hay que actualizar TIKTOK_REFRESH_TOKEN' : null };

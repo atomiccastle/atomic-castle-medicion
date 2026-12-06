@@ -34,8 +34,10 @@ if (reglas) {
   // Los únicos otros sitios permitidos: hablarle a Ultron (Worker de Cloudflare, connect-src) y ver las miniaturas de YouTube (img-src)
   const otros = reglas.match(/https?:\/\/[^\s;']+/g) || [];
   const conectar = (reglas.match(/connect-src([^;]*)/) || [, ''])[1], imagenes = (reglas.match(/img-src([^;]*)/) || [, ''])[1];
-  revisa(otros.every(u => (/^https:\/\/ultron\.[a-z0-9-]+\.workers\.dev$/.test(u) && conectar.includes(u)) || (u === 'https://i.ytimg.com' && imagenes.includes(u) && !conectar.includes(u))),
-    'ningún otro sitio, salvo hablarle a Ultron y las miniaturas de YouTube', 'las reglas dejan cargar cosas de otro sitio: ' + otros.join(' '));
+  // Las portadas de los videos: YouTube y los servidores de imágenes de Facebook, Instagram y TikTok (solo imágenes, nunca conectar)
+  const PORTADAS = ['https://i.ytimg.com', 'https://*.fbcdn.net', 'https://*.cdninstagram.com', 'https://*.tiktokcdn.com', 'https://*.tiktokcdn-us.com', 'https://*.tiktokcdn-eu.com'];
+  revisa(otros.every(u => (/^https:\/\/ultron\.[a-z0-9-]+\.workers\.dev$/.test(u) && conectar.includes(u)) || (PORTADAS.includes(u) && imagenes.includes(u) && !conectar.includes(u))),
+    'ningún otro sitio, salvo hablarle a Ultron y las portadas de los videos', 'las reglas dejan cargar cosas de otro sitio: ' + otros.join(' '));
   // El Video Hub enseña el borrador y su tira de fotogramas desde Ultron: sin Ultron en media-src e img-src, salen en negro
   const ultron = otros.find(u => /^https:\/\/ultron\./.test(u));
   if (ultron) {
