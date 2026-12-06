@@ -2273,6 +2273,31 @@
     .nucleo-caja > .ultron-inicio { margin: 2px 10px 10px; padding: 13px 13px 12px; grid-template-columns: minmax(0, 1fr); }
     .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 1; grid-row: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .07); }
   }
+  /* Los cuadros del núcleo (6-dic-2026, tarde): etiquetas normales (sin mayúsculas) y, en el celular, las cuatro redes en
+     una fila de canales con su color arriba y el estado del sistema en una rejilla pareja de 2×2, debajo del anillo */
+  .nucleo .lectura small { font: 600 11.5px var(--letra); letter-spacing: .02em; text-transform: none; color: var(--texto3); }
+  .nucleo .lectura em { margin-top: 1px; }
+  @media (max-width: 760px) {
+    .nucleo-caja > .nucleo { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 10px 8px; }
+    .nucleo-caja .nucleo-anillo { grid-column: 1; grid-row: auto; order: 0; width: min(140px, 38vw); }
+    .nucleo-caja .nucleo-lado { order: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+    .nucleo-caja .nucleo-lado.der { order: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .nucleo-caja .nucleo-dice { order: 3; }
+    .nucleo-caja .lectura { padding: 8px 10px; border-radius: 12px; align-content: start; }
+    .nucleo-caja a.lectura:hover, .nucleo-caja a.lectura:focus-visible { transform: none; }
+    .nucleo-caja .lectura b { font-size: 14px; gap: 7px; }
+    .nucleo-caja .lectura em { font-size: 11px; }
+    /* Las redes: canal angosto, número grande, color de la red arriba */
+    .nucleo-caja .nucleo-lado.der .lectura { text-align: left; padding: 9px 8px 8px; border-right: 1px solid var(--filo); border-top: 3px solid var(--color);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--color) 12%, transparent), rgba(255, 255, 255, .02) 60%); }
+    .nucleo-caja .nucleo-lado.der .lectura b { justify-content: flex-start; font-size: 17px; letter-spacing: -.01em; margin-top: 2px; }
+    .nucleo-caja .nucleo-lado.der .lectura small { font-size: 11px; color: var(--texto2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nucleo-caja .nucleo-lado.der .lectura em { white-space: normal; font-size: 10.5px; line-height: 1.25; color: var(--led-verde); }
+    .nucleo-caja .nucleo-lado.der .lectura em.baja { color: #FF8A7A; }
+    .nucleo-caja .nucleo-lado.der .lectura em span { font-weight: 800; }
+    .nucleo-caja .nucleo-lado.der .lectura .en24 { display: block; font-weight: 600; color: var(--texto3); }
+  }
+  @media (max-width: 340px) { .nucleo-caja .nucleo-lado.der { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (prefers-reduced-motion: reduce) { .j-preguntar { transition: none; } }
 </style>
 </head>
@@ -6084,7 +6109,10 @@ function dibujaNucleo(d) {
     lectura("Cola de render", s.render.length ? s.render.length + " en fila" : "Vacía", s.render.length ? (s.pausa ? "off" : "trabaja") : null, "#hub", s.render.length ? s.render.filter(t => t.estado !== "tomado").map(t => nombreTarjeta(t.n)).slice(0, 2).join(" · ") || null : "Nada esperando GPU"));
   for (const r of REDES) {
     const x = d.redes[r], cam = x?.seg_dia?.cambio;
-    R.append(lectura(NOMBRE[r] + (r === "youtube" ? " · suscr." : " · seg."), x ? compacto(x.seguidores) : "sin dato", null, "#red/" + r, cam != null ? (cam >= 0 ? "+" : "−") + compacto(Math.abs(cam)) + " en 24 h" : null, `var(--${r})`));
+    const dif = cam != null ? (cam >= 0 ? "+" : "−") + compacto(Math.abs(cam)) + " en 24 h" : null, quien = r === "youtube" ? "suscriptores" : "seguidores";
+    const l = lectura(NOMBRE[r], x ? compacto(x.seguidores) : "sin dato", null, "#red/" + r, dif, `var(--${r})`);
+    l.title = NOMBRE[r] + ": " + (x ? compacto(x.seguidores) + " " + quien : "sin dato") + (dif ? ", " + dif : "");
+    l.setAttribute("aria-label", l.title); const em = l.querySelector("em"); if (em) { if (cam < 0) em.classList.add("baja"); em.replaceChildren(el("span", null, dif.replace(" en 24 h", "")), " ", el("span", "en24", "en 24 h")); } R.append(l);
   }
   const dice = el("p", "nucleo-dice"); dice.setAttribute("role", "status");
   box.replaceChildren(L, anilloNucleo(s), R, dice);
