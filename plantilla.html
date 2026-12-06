@@ -1911,7 +1911,7 @@
   @media (prefers-reduced-motion: reduce) { #fondo-fx *, #fondo-fx *::after, #fondo-fx *::before { animation: none !important; } #fondo-fx .chispa, #fondo-fx .fugaz { display: none; } }
 
   /* Vidrio en todas las piezas */
-  .pieza, .grafica, .ficha-red, .meta-card, .tarjeta, .logros, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto, .despegues, .banco-ojo, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola, #puerta form, .ultimos, .vids-ahora, .semana, .hub-tarjeta, .b-tarjeta, .mon {
+  .pieza, .grafica, .ficha-red, .meta-card, .tarjeta, .logros, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto, .despegues, .banco-ojo, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola, #puerta form, .ultimos, .vids-ahora, .semana, .hub-tarjeta, .b-tarjeta, .mon, .nucleo, .hub-mando {
     background: linear-gradient(155deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 40%, rgba(255, 255, 255, .04)), var(--vidrio);
     border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio); }
   .pieza, .grafica, .meta-card, .tarjeta, .logros, .despegues, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola { border-radius: 22px; }
@@ -2050,6 +2050,102 @@
   }
   @media (max-width: 380px) { .ult-video .portada { width: 104px; } }
 
+  /* El núcleo de Inicio: Ultron, el sistema, la compu, la cola de render y los seguidores (6-dic-2026) */
+  .nucleo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 250px) minmax(0, 1fr); align-items: center; gap: 12px 22px; padding: 18px 20px 14px; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .nucleo:empty { display: none; }
+  .nucleo-lado { display: grid; gap: 8px; min-width: 0; }
+  .lectura { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .025); color: var(--texto); text-decoration: none; min-width: 0; transition: border-color .15s, transform .15s; }
+  a.lectura:hover, a.lectura:focus-visible { border-color: var(--filo-alto); transform: translateX(3px); }
+  .nucleo-lado.der a.lectura:hover, .nucleo-lado.der a.lectura:focus-visible { transform: translateX(-3px); }
+  .lectura small { font: 700 10.5px var(--letra); letter-spacing: .12em; text-transform: uppercase; color: var(--texto3); }
+  .lectura b { display: flex; align-items: center; gap: 8px; font: 800 16px/1.25 var(--letra); }
+  .lectura em { font: 600 11.5px var(--lectura); font-style: normal; color: var(--texto3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lectura.red { border-right: 3px solid var(--color); }
+  .nucleo-lado.der .lectura { text-align: right; } .nucleo-lado.der .lectura b { justify-content: flex-end; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #55585E; }
+  .punto.on { background: var(--led-verde); box-shadow: 0 0 8px var(--led-verde); }
+  .punto.trabaja { background: #4FC3E8; box-shadow: 0 0 8px #4FC3E8; animation: u-late 1.4s ease-in-out infinite; }
+  .punto.off { background: var(--led-rojo); box-shadow: 0 0 8px var(--led-rojo); }
+  .nucleo-anillo { position: relative; aspect-ratio: 1; width: 100%; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; border-radius: 50%; }
+  .nucleo-anillo:focus-visible { outline: 2px solid var(--naranja-claro); outline-offset: 4px; }
+  .nucleo-anillo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .nucleo-anillo .r, .nucleo-anillo .avance { fill: none; transform-origin: 150px 150px; transform-box: view-box; }
+  .nucleo-anillo .r1 { stroke: rgba(200, 204, 214, .4); stroke-width: 6; stroke-dasharray: 1 5.3; animation: gira 60s linear infinite; }
+  .nucleo-anillo .r2 { stroke: rgba(255, 178, 74, .7); stroke-width: 3; stroke-dasharray: 90 24 14 24; animation: gira 24s linear infinite reverse; }
+  .nucleo-anillo .r3 { stroke: var(--naranja-claro); stroke-width: 9; stroke-dasharray: 70 140; stroke-linecap: round; animation: gira 9s cubic-bezier(.6, 0, .4, 1) infinite; }
+  .nucleo-anillo .r4 { stroke: rgba(255, 255, 255, .12); stroke-width: 2; }
+  .nucleo-anillo .tk { stroke: rgba(200, 204, 214, .3); stroke-width: 1.5; animation: gira 120s linear infinite; }
+  .nucleo-anillo .avance { stroke: #4FC3E8; stroke-width: 5; stroke-linecap: round; transform: rotate(-90deg); transition: stroke-dasharray 1s ease; }
+  .nucleo-anillo.vivo .r3 { stroke: #4FC3E8; animation-duration: 1.6s; } .nucleo-anillo.vivo .r2 { animation-duration: 6s; }
+  .nucleo-anillo.piensa .r3 { animation-duration: 3.2s; }
+  .nucleo-anillo.apagado .r2, .nucleo-anillo.apagado .r3 { stroke: #4A4C53; animation-play-state: paused; }
+  .nucleo-anillo.apagado .nucleo-ojos { opacity: .5; }
+  .nucleo-ojos { position: absolute; inset: 31%; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(255, 59, 47, .16), transparent 70%); }
+  .nucleo-ojos .u-ojos { width: 100%; height: 100%; }
+  .nucleo-barrido { position: absolute; inset: 8%; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255, 178, 74, .22), transparent 22%); animation: gira 5s linear infinite; }
+  .nucleo-anillo.vivo .nucleo-barrido { background: conic-gradient(from 0deg, rgba(79, 195, 232, .28), transparent 22%); animation-duration: 2s; }
+  .nucleo-anillo.apagado .nucleo-barrido { display: none; }
+  .nucleo-nombre { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font: 800 10.5px var(--letra); letter-spacing: .3em; color: var(--texto2); }
+  .nucleo-dice { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font: 600 14px/1.5 var(--lectura); color: var(--texto2); min-height: 1.5em; }
+  .nucleo-dice::after { content: "▍"; color: var(--naranja-claro); animation: u-late 1s steps(1) infinite; }
+  @media (max-width: 760px) {
+    .nucleo { grid-template-columns: 1fr 1fr; padding: 14px 12px 12px; gap: 10px; }
+    .nucleo-anillo { grid-column: 1 / -1; grid-row: 1; width: min(220px, 60vw); justify-self: center; }
+    .lectura { padding: 7px 9px; } .lectura b { font-size: 14.5px; }
+  }
+  /* El mando del Video Hub: la compu, los filtros y la vía de las 9 etapas */
+  .hub-mando { display: grid; gap: 14px; padding: 16px; border-radius: 22px; }
+  .nucleo { border-radius: 22px; }
+  .hub-mando .hub-compu { margin-top: 0; flex-wrap: wrap; }
+  .hub-mando-cab { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hub-mando-t { flex: 1; min-width: 180px; display: grid; gap: 2px; }
+  .hub-mando-t b { font: 800 18px var(--letra); } .hub-mando-t small { font: 600 12.5px var(--lectura); color: var(--texto3); }
+  .hub-anillo { position: relative; width: 58px; height: 58px; display: grid; place-items: center; flex: none; }
+  .hub-anillo::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(255, 178, 74, .5); animation: gira 14s linear infinite; }
+  .hub-anillo.vivo::before { border-color: #4FC3E8; animation-duration: 2.4s; }
+  .hub-anillo .u-ojos { width: 38px; height: 38px; }
+  .hub-pill { font: 800 11px/1 var(--letra); letter-spacing: .08em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--filo); color: var(--texto3); white-space: nowrap; }
+  .hub-pill.on { color: var(--led-verde); border-color: rgba(61, 214, 140, .4); } .hub-pill.trabaja { color: #4FC3E8; border-color: rgba(79, 195, 232, .45); }
+  .hub-pill.off { color: #FF9A8F; border-color: rgba(229, 72, 77, .45); }
+  .hub-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hub-filtro-b { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--filo); background: rgba(255, 255, 255, .03); color: var(--texto2); font: 700 13px var(--letra); cursor: pointer; transition: border-color .15s, color .15s, background-color .15s; }
+  .hub-filtro-b b { min-width: 1.7em; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--texto); font-size: 12px; text-align: center; }
+  .hub-filtro-b:hover { border-color: var(--filo-alto); color: var(--texto); }
+  .hub-filtro-b[aria-pressed="true"] { border-color: var(--naranja-claro); color: var(--texto); background: rgba(238, 138, 14, .14); }
+  .hub-filtro-b.trabaja[aria-pressed="true"], .hub-filtro-b.render[aria-pressed="true"] { border-color: #4FC3E8; background: rgba(79, 195, 232, .12); }
+  .hub-via { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); padding-top: 2px; }
+  .hub-via-linea { position: absolute; left: 5.5%; right: 5.5%; top: 20px; height: 3px; border-radius: 2px; overflow: hidden; background: linear-gradient(90deg, rgba(255, 178, 74, .18), rgba(255, 178, 74, .5), rgba(79, 195, 232, .45)); }
+  .hub-via-linea i { position: absolute; inset: 0; width: 22%; background: linear-gradient(90deg, transparent, #FFD08A, transparent); animation: via-flujo 3.4s linear infinite; }
+  @keyframes via-flujo { from { transform: translateX(-100%); } to { transform: translateX(460%); } }
+  .hub-nodo { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; padding: 0 2px; border: 0; background: none; color: var(--texto3); font: 700 11px var(--letra); cursor: pointer; min-width: 0; }
+  .hub-nodo .bola { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #141519; border: 2px solid #2E3037; font: 800 14px var(--letra); color: var(--texto3); transition: transform .15s, border-color .15s; }
+  .hub-nodo.hay .bola { border-color: rgba(255, 178, 74, .75); color: var(--texto); box-shadow: 0 0 14px rgba(238, 138, 14, .25); }
+  .hub-nodo.vivo .bola { border-color: #4FC3E8; box-shadow: 0 0 14px rgba(79, 195, 232, .35); }
+  .hub-nodo.vivo .bola::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #4FC3E8; animation: nodo-onda 1.8s ease-out infinite; }
+  @keyframes nodo-onda { from { transform: scale(.9); opacity: .8; } to { transform: scale(1.45); opacity: 0; } }
+  .hub-nodo:hover .bola, .hub-nodo:focus-visible .bola { transform: translateY(-2px) scale(1.06); }
+  .hub-nodo[aria-pressed="true"] .bola { background: var(--naranja-claro); border-color: var(--naranja-claro); color: #160c02; }
+  .hub-nodo[aria-pressed="true"] { color: var(--texto); }
+  .hub-nodo .nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hub-tarjeta { position: relative; overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s; }
+  .hub-tarjeta:hover { transform: translateY(-2px); border-color: var(--filo-alto); box-shadow: 0 12px 28px rgba(0, 0, 0, .35); }
+  .hub-tarjeta.vivo { border-color: rgba(79, 195, 232, .45); }
+  .hub-tarjeta.vivo::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(79, 195, 232, .09), transparent); animation: tarjeta-scan 2.8s linear infinite; }
+  @keyframes tarjeta-scan { from { transform: translateX(-100%); } to { transform: translateX(380%); } }
+  .hub-tarjeta.espera { border-color: rgba(255, 178, 74, .5); }
+  .hub-pasos i.a { animation: paso-brilla 1.8s ease-in-out infinite; }
+  @keyframes paso-brilla { 50% { opacity: .55; } }
+  .hub-insignia { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font: 800 10.5px/1.4 var(--letra); letter-spacing: .04em; vertical-align: 2px; white-space: nowrap; }
+  .hub-insignia.render, .hub-insignia.trabaja { color: #4FC3E8; background: rgba(79, 195, 232, .12); border: 1px solid rgba(79, 195, 232, .4); }
+  .hub-insignia.espera { color: #160c02; background: var(--naranja-claro); }
+  @media (max-width: 520px) {
+    .hub-nodo .bola { width: 30px; height: 30px; font-size: 12px; } .hub-via-linea { top: 15px; }
+    .hub-nodo { font-size: 9px; gap: 4px; } .hub-anillo { width: 48px; height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nucleo-anillo .r, .nucleo-barrido, .hub-anillo::before, .hub-via-linea i, .hub-nodo.vivo .bola::after, .hub-tarjeta.vivo::after, .hub-pasos i.a, .punto.trabaja, .nucleo-dice::after { animation: none !important; }
+  }
+
   /* Rivales: la miniatura de cada video, como en Inicio */
   .mini-enlace { display: block; text-decoration: none; }
   .mini-enlace:hover .portada { border-color: var(--filo-alto); }
@@ -2144,6 +2240,7 @@
   <div class="vista" data-vista="inicio">
   <div class="avisos" id="avisos"></div>
   <div id="tiktok-pendiente"></div>
+  <section class="nucleo" id="nucleo" aria-label="Estado del sistema"></section>
   <div class="consola" id="total"></div>
   <div class="ultron-inicio tema-ultron" id="ultron-inicio" hidden></div>
   <div class="despegues" id="despegues"></div>
@@ -2717,6 +2814,7 @@ function dibuja(d) {
   }
   for (const e of d.errores || []) aviso(document.createTextNode(e));
 
+  dibujaNucleo(d);
   // La consola: arriba el «master» (el total, solo si se midieron las cuatro) y abajo un canal por red con su medidor
   const t = $("total"); t.replaceChildren();
   const todas = REDES.every(r => d.redes[r]);
@@ -5613,7 +5711,11 @@ async function cargaHubRemoto(d) {
   if (!d?.chat || LEYENDO_HUB) return;
   LEYENDO_HUB = true;
   try {
-    const nuevo = await llamaUltron(d, "/hub/estado", null, null, 15000), antes = ESTADO_HUB_REMOTO;
+    let nuevo;
+    try { nuevo = await llamaUltron(d, "/hub/estado", null, null, 15000); ULTRON_VISTO.ok = true; }
+    catch (e) { ULTRON_VISTO.ok = false; throw e; }
+    finally { ULTRON_VISTO.cuando = Date.now(); }
+    const antes = ESTADO_HUB_REMOTO;
     const cambio = JSON.stringify(nuevo) !== JSON.stringify(ESTADO_HUB_REMOTO) || estadoCompu(nuevo?.latido || null, Date.now()).texto !== TEXTO_COMPU;
     ESTADO_HUB_REMOTO = nuevo;
     // La tarjeta abierta se redibuja si llegó un borrador o unos datos nuevos (la tira puede llegar un poco después que el video)
@@ -5631,7 +5733,7 @@ async function cargaHubRemoto(d) {
     if (cab?._t) cab.textContent = textoCabezaHub({ ...cab._t, estado: tarjetaHub(cab._t.n)?.estado || cab._t.estado });
     if (cambio && VISTA === "hub" && RUTA_HUB == null && !document.activeElement?.matches?.("#vista-hub input")) dibujaHub(d, HUB_PEDIDA);   // no mientras escribes una idea
     else if (HUB_REDIBUJA && VISTA === "hub" && RUTA_HUB != null && !notaAbiertaHub()) { HUB_REDIBUJA = false; dibujaHub(d, RUTA_HUB); }
-  } catch {} finally { LEYENDO_HUB = false; }
+  } catch {} finally { LEYENDO_HUB = false; if (VISTA === "inicio") dibujaNucleo(d); }
 }
 // Cada 30 s; con un trabajo en curso en la tarjeta abierta, cada 10 s (para que sus pasos se vean avanzar)
 let VUELTA_HUB = 0;
@@ -5754,6 +5856,147 @@ function lineaEstado(t) {
   else p.append(el("i", "hub-punto " + t.estado), document.createTextNode(ETAPAS[t.i][1] + ": " + textoEstado(t).toLowerCase()));
   return p;
 }
+// ───────── El núcleo de Inicio (6-dic-2026): Ultron, el sistema, la compu (GPU), la cola de render y los seguidores ─────────
+// Los trabajos que usan la GPU de la compu (Blender): son «la cola de render». Los demás son de Claude (guiones, textos…).
+const TIPOS_RENDER = new Set(["subir_borrador", "corregir_borrador", "render_final", "cuadros_escenas"]);
+const ULTRON_VISTO = { ok: null, cuando: 0 };   // si /hub/estado contestó la última vez, y cuándo
+const NUCLEO = { dicho: "", tt: null, firma: "" };
+function estadoSistema(d, hub, ahora) {
+  const compu = estadoCompu(hub?.latido || null, ahora);
+  const activos = (hub?.trabajos || []).filter(t => EN_CURSO.has(t.estado) && t.n !== 0);
+  const render = activos.filter(t => TIPOS_RENDER.has(t.tipo)), claude = activos.filter(t => !TIPOS_RENDER.has(t.tipo));
+  const renderando = render.find(t => t.estado === "tomado") || null;
+  const minMed = d?.leido ? Math.max(0, Math.round((ahora - Date.parse(d.leido)) / 6e4)) : null;
+  const ultron = !d?.chat ? "sin" : ULTRON_VISTO.ok == null ? "busca" : ULTRON_VISTO.ok ? "on" : "off";
+  const pausa = compu.tono === "mal" || compu.tono === "nada";
+  const gpu = compu.tono === "nada" ? ["Sin conectar", "nada"] : compu.tono === "mal" ? ["Apagada", "off"]
+    : renderando ? ["Renderizando", "trabaja"]
+    : compu.tono === "trabaja" ? ["Trabajando", "trabaja"] : ["Lista", "on"];
+  return { compu, activos, render, claude, renderando, minMed, ultron, pausa, gpu };
+}
+const nombreTarjeta = n => tarjetaHub(n)?.nombre || (n ? "#" + n : "");
+function lectura(etq, valor, tono, href, sub, color) {
+  const a = el(href ? "a" : "div", "lectura"); if (href) a.href = href;
+  if (color) { a.classList.add("red"); a.style.setProperty("--color", color); }
+  const b = el("b", "num"); if (tono) b.append(el("i", "punto " + tono)); b.append(document.createTextNode(valor));
+  a.append(el("small", null, etq), b); if (sub) a.append(el("em", null, sub));
+  return a;
+}
+function anilloNucleo(s) {
+  const vivo = !!s.renderando && !s.pausa, apagado = s.ultron === "off" || s.ultron === "sin";
+  const b = el("button", "nucleo-anillo" + (vivo ? " vivo" : s.claude.length && !s.pausa ? " piensa" : "") + (apagado ? " apagado" : ""));
+  b.type = "button"; b.title = "Abrir el Video Hub"; b.setAttribute("aria-label", "Abrir el Video Hub");
+  b.addEventListener("click", () => { location.hash = "#hub"; });
+  const g = sv("svg", { viewBox: "0 0 300 300", "aria-hidden": "true" }), C = 2 * Math.PI * 92;
+  const tk = sv("g", { class: "r tk" });
+  for (let i = 0; i < 72; i++) { const a = i * 5 * Math.PI / 180, r0 = i % 6 ? 76 : 70; tk.append(sv("line", { x1: 150 + r0 * Math.cos(a), y1: 150 + r0 * Math.sin(a), x2: 150 + 80 * Math.cos(a), y2: 150 + 80 * Math.sin(a) })); }
+  const pct = vivo ? Math.max(0.02, Math.min(1, s.renderando.avance || 0)) : 0;
+  g.append(sv("circle", { cx: 150, cy: 150, r: 142, class: "r r1" }), sv("circle", { cx: 150, cy: 150, r: 128, class: "r r2" }),
+    sv("circle", { cx: 150, cy: 150, r: 110, class: "r r3" }), sv("circle", { cx: 150, cy: 150, r: 92, class: "r r4" }),
+    sv("circle", { cx: 150, cy: 150, r: 92, class: "avance", "stroke-dasharray": `${(C * pct).toFixed(1)} ${C.toFixed(1)}` }), tk);
+  const ojos = el("span", "nucleo-ojos"); ojos.append(ojosUltron(96));
+  b.append(el("span", "nucleo-barrido"), g, ojos, el("span", "nucleo-nombre", vivo ? "RENDER " + Math.round(pct * 100) + " %" : "ULTRON"));
+  return b;
+}
+function fraseNucleo(d, s) {
+  const h = new Date().getHours(), p = [h < 5 ? "Trabajando tarde." : h < 12 ? "Buenos días." : h < 19 ? "Buenas tardes." : "Buenas noches."];
+  p.push(s.ultron === "on" ? "Ultron en línea." : s.ultron === "off" ? "Ultron no contesta." : s.ultron === "sin" ? "Ultron sin conectar en este aparato." : "Conectando con Ultron…");
+  if (s.renderando && !s.pausa) p.push("Tu compu renderiza «" + nombreTarjeta(s.renderando.n) + "»" + (s.renderando.avance != null ? " (" + Math.round(s.renderando.avance * 100) + " %)." : "."));
+  else if (s.compu.tono === "ok") p.push("Tu compu está lista.");
+  else if (s.compu.tono === "trabaja") p.push("Tu compu está trabajando.");
+  else if (s.compu.tono === "mal") p.push("Tu compu no responde.");
+  const fila = s.render.length - (s.renderando ? 1 : 0);
+  if (fila > 0) p.push(fila === 1 ? "1 render en la cola." : fila + " renders en la cola.");
+  if (s.pausa && s.activos.length) p.push("Hay " + s.activos.length + (s.activos.length === 1 ? " trabajo esperando" : " trabajos esperando") + " a que la prendas.");
+  const gan = REDES.reduce((a, r) => a + (d.redes[r]?.seg_dia?.cambio || 0), 0);
+  if (gan > 0) p.push("+" + compacto(gan) + " seguidores en 24 h.");
+  return p.join(" ");
+}
+function escribeNucleo(nodo, txt) {
+  clearTimeout(NUCLEO.tt);
+  if (NUCLEO.dicho === txt || IDIOMA === "en" || matchMedia("(prefers-reduced-motion: reduce)").matches) { NUCLEO.dicho = txt; nodo.textContent = txt; return; }
+  NUCLEO.dicho = txt; let i = 0;
+  const paso = () => { nodo.textContent = txt.slice(0, ++i); if (i < txt.length) NUCLEO.tt = setTimeout(paso, 16 + Math.random() * 26); };
+  paso();
+}
+function dibujaNucleo(d) {
+  const box = $("nucleo"); if (!box || !d) return;
+  const ahora = Date.now(), s = estadoSistema(d, ESTADO_HUB_REMOTO, ahora);
+  // Si nada cambió, no se redibuja (así los anillos no brincan cada 30 s)
+  const firma = JSON.stringify([d.leido, s.minMed, s.ultron, s.gpu, s.activos.map(t => t.id + t.estado + Math.round((t.avance || 0) * 100)), new Date().getHours() < 12, IDIOMA]);
+  if (firma === NUCLEO.firma && box.childElementCount) { if (d.chat && !LEYENDO_HUB && ahora - ULTRON_VISTO.cuando > 30000) cargaHubRemoto(d); return; }
+  NUCLEO.firma = firma;
+  const L = el("div", "nucleo-lado izq"), R = el("div", "nucleo-lado der");
+  L.append(
+    lectura("Ultron", s.ultron === "on" ? "En línea" : s.ultron === "off" ? "No contesta" : s.ultron === "busca" ? "Conectando…" : "Sin conectar", s.ultron === "on" ? "on" : s.ultron === "off" ? "off" : s.ultron === "busca" ? "trabaja" : "nada", "#ultron", s.claude.length && !s.pausa ? s.claude.length + (s.claude.length === 1 ? " trabajo de Claude" : " trabajos de Claude") : null),
+    lectura("Sistema", s.minMed == null ? "Sin dato" : s.minMed <= 40 ? "En línea" : s.minMed <= 120 ? "Atrasado" : "Detenido", s.minMed == null ? "nada" : s.minMed <= 40 ? "on" : s.minMed <= 120 ? "trabaja" : "off", null, s.minMed == null ? null : "Medido hace " + (s.minMed < 90 ? s.minMed + " min" : Math.round(s.minMed / 60) + " h")),
+    lectura("Compu · GPU", s.gpu[0], s.gpu[1], "#hub", s.renderando && !s.pausa ? nombreTarjeta(s.renderando.n) + (s.renderando.avance != null ? " · " + Math.round(s.renderando.avance * 100) + " %" : "") : s.compu.tono === "mal" ? s.compu.texto.replace("Tu compu no responde desde ", "Sin señal desde ") : null),
+    lectura("Cola de render", s.render.length ? s.render.length + " en fila" : "Vacía", s.render.length ? (s.pausa ? "off" : "trabaja") : null, "#hub", s.render.length ? s.render.filter(t => t.estado !== "tomado").map(t => nombreTarjeta(t.n)).slice(0, 2).join(" · ") || null : "Nada esperando GPU"));
+  for (const r of REDES) {
+    const x = d.redes[r], cam = x?.seg_dia?.cambio;
+    R.append(lectura(NOMBRE[r] + (r === "youtube" ? " · suscr." : " · seg."), x ? compacto(x.seguidores) : "sin dato", null, "#red/" + r, cam != null ? (cam >= 0 ? "+" : "−") + compacto(Math.abs(cam)) + " en 24 h" : null, `var(--${r})`));
+  }
+  const dice = el("p", "nucleo-dice"); dice.setAttribute("role", "status");
+  box.replaceChildren(L, anilloNucleo(s), R, dice);
+  escribeNucleo(dice, fraseNucleo(d, s));
+  // Sin un estado reciente del hub, se pide (cada 30 s como mucho)
+  if (d.chat && !LEYENDO_HUB && ahora - ULTRON_VISTO.cuando > 30000) cargaHubRemoto(d);
+}
+// En Inicio: el núcleo se pone al día cada 30 s (el estado de la compu y la cola) mientras la página se ve
+setInterval(() => { if (VISTA === "inicio" && document.visibilityState === "visible" && window.DATOS) dibujaNucleo(window.DATOS); }, 30000);
+
+// ───────── El mando del Video Hub (6-dic-2026): tu compu, los filtros y la vía de las 9 etapas ─────────
+let HUB_FILTRO = "todos";   // todos · espera · trabaja · render · etapa:<k>
+function grupoHub(t) {
+  const trs = trabajosDe(ESTADO_HUB_REMOTO, t.n);
+  if (trs.some(x => TIPOS_RENDER.has(x.tipo))) return "render";
+  if (trs.length || t.estado === "trabaja") return "trabaja";
+  if (t.estado === "espera" || t.estado === "pregunta") return "espera";
+  return "otro";
+}
+const pasaFiltroHub = t => HUB_FILTRO === "todos" || (HUB_FILTRO.startsWith("etapa:") ? t.i === Number(HUB_FILTRO.slice(6)) : grupoHub(t) === HUB_FILTRO);
+function mandoHub(d, tarjetas, compu) {
+  const s = estadoSistema(d, ESTADO_HUB_REMOTO, Date.now()), m = el("section", "hub-mando");
+  const cab = el("div", "hub-mando-cab");
+  const anillo = el("span", "hub-anillo" + (s.activos.length && !s.pausa ? " vivo" : "")); anillo.append(ojosUltron(40));
+  const tit = el("div", "hub-mando-t"); tit.append(el("b", null, "Estudio de Ultron"), el("small", null, "Claude escribe y arma; tu compu renderiza con su GPU."));
+  const pill = el("span", "hub-pill " + s.gpu[1], (s.gpu[1] === "on" ? "● " : s.gpu[1] === "trabaja" ? "◉ " : "○ ") + "GPU · ");
+  pill.append(el("span", null, s.gpu[0]));
+  if (s.renderando && !s.pausa && s.renderando.avance != null) pill.append(document.createTextNode(" " + Math.round(s.renderando.avance * 100) + " %"));
+  cab.append(anillo, tit, pill); m.append(cab, compu);
+  // Los filtros: cuántos hay en cada grupo; tocar uno deja solo esos en «En camino»
+  const cuenta = g => tarjetas.filter(t => grupoHub(t) === g).length;
+  const filtros = el("div", "hub-filtros"); filtros.setAttribute("role", "group"); filtros.setAttribute("aria-label", "Filtrar los videos en camino");
+  for (const [k, txt, n] of [["todos", "Todos", tarjetas.length], ["espera", "Te toca", cuenta("espera")], ["trabaja", "Claude trabajando", cuenta("trabaja")], ["render", "Renderizando", cuenta("render")]]) {
+    const b = el("button", "hub-filtro-b " + k); b.type = "button"; b.setAttribute("aria-pressed", String(HUB_FILTRO === k));
+    b.append(document.createTextNode(txt), el("b", "num", String(n)));
+    b.addEventListener("click", () => { HUB_FILTRO = HUB_FILTRO === k ? "todos" : k; dibujaHub(d, null); });
+    filtros.append(b);
+  }
+  m.append(filtros);
+  // La vía: las 9 etapas con cuántos videos hay en cada una; la que tiene a Claude o a la GPU trabajando late
+  const via = el("div", "hub-via"); via.setAttribute("role", "group"); via.setAttribute("aria-label", "Etapas: toca una para ver solo esos videos");
+  const linea = el("span", "hub-via-linea"); linea.append(el("i")); via.append(linea);
+  ETAPAS.forEach((e, k) => {
+    const aqui = tarjetas.filter(t => t.i === k), vivo = aqui.some(t => trabajosDe(ESTADO_HUB_REMOTO, t.n).length);
+    const b = el("button", "hub-nodo" + (aqui.length ? " hay" : "") + (vivo && !s.pausa ? " vivo" : "")); b.type = "button";
+    b.setAttribute("aria-pressed", String(HUB_FILTRO === "etapa:" + k));
+    b.title = e[1] + ": " + (aqui.length ? aqui.map(t => t.nombre).join(", ") : "ninguno");
+    b.append(el("span", "bola num", String(aqui.length)), el("span", "nom", e[0] === "render" ? "Render" : e[0] === "miniatura" ? "Mini" : e[1]));
+    b.addEventListener("click", () => { HUB_FILTRO = HUB_FILTRO === "etapa:" + k ? "todos" : "etapa:" + k; dibujaHub(d, null); });
+    via.append(b);
+  });
+  m.append(via);
+  return m;
+}
+// La insignia de cada tarjeta: qué pasa con ella ahora mismo
+function insigniaHub(t) {
+  const g = grupoHub(t), tr = trabajoVisible(ESTADO_HUB_REMOTO, t.n);
+  if (g === "render") return el("span", "hub-insignia render", "◉ GPU" + (tr?.estado === "tomado" && tr.avance != null ? " " + Math.round(tr.avance * 100) + " %" : " en fila"));
+  if (g === "trabaja") return el("span", "hub-insignia trabaja", "◉ Claude");
+  if (g === "espera") return el("span", "hub-insignia espera", "Te toca");
+  return null;
+}
 function dibujaHub(d, n) {
   HUB_PEDIDA = n ?? null; HUB_REDIBUJA = false;
   const f = $("vista-hub"); sueltaEditor(f.querySelector(".hub-editor")); f.replaceChildren();
@@ -5773,16 +6016,24 @@ function dibujaHub(d, n) {
     catch (e) { avisoPuente.textContent = "No se pudo: " + e.message; probar.disabled = false; }
   });
   compu.append(probar, avisoPuente);
-  f.append(el("p", "bajada", "Tus videos, de la idea a publicarlos. Lo naranja espera tu visto bueno; lo azul es Claude trabajando."), compu);
+  f.append(el("p", "bajada", "Tus videos, de la idea a publicarlos. Lo naranja espera tu visto bueno; lo azul es Claude trabajando."), mandoHub(d, tarjetas, compu));
   if (!tarjetas.length) {
     const vacio = el("div", "hub-vacio"); vacio.append(el("p", null, "Todavía no hay videos en camino. Escoge un tema del banco y toca «Hacer este video»."));
     const a = el("a", "boton-accion principal", "Abrir el banco de temas"); a.href = "#ideas"; vacio.append(a); f.append(vacio);
   }
   if (tarjetas.length) f.append(el("h3", "hub-h3", "En camino"));
   const lista = el("div", "hub-lista");
-  for (const t of tarjetas) {
-    const a = el("a", "hub-tarjeta" + ((t.estado === "espera" || t.estado === "pregunta") && !trabajoDe(ESTADO_HUB_REMOTO, t.n) ? " espera" : "")); a.href = "#hub/" + t.n;
-    const cab = el("div", "hub-cab"); cab.append(el("b", null, t.nombre), el("small", null, t.publica ? "Publica el " + diaCorto(t.publica) : "Sin fecha"));
+  const vistas = tarjetas.filter(pasaFiltroHub);
+  if (tarjetas.length && !vistas.length) {
+    const v = el("div", "hub-vacio"), b = el("button", "boton-accion", "Ver todos"); b.type = "button";
+    b.addEventListener("click", () => { HUB_FILTRO = "todos"; dibujaHub(d, null); });
+    v.append(el("p", null, "Ningún video en camino con este filtro."), b); lista.append(v);
+  }
+  for (const t of vistas) {
+    const g = grupoHub(t);
+    const a = el("a", "hub-tarjeta" + ((t.estado === "espera" || t.estado === "pregunta") && !trabajoDe(ESTADO_HUB_REMOTO, t.n) ? " espera" : "") + (g === "render" || g === "trabaja" ? " vivo" : "")); a.href = "#hub/" + t.n;
+    const cab = el("div", "hub-cab"), nom = el("b", null, t.nombre), ins = insigniaHub(t); if (ins) nom.append(ins);
+    cab.append(nom, el("small", null, t.publica ? "Publica el " + diaCorto(t.publica) : "Sin fecha"));
     a.append(cab, barraEtapas(t), lineaEstado(t));
     // El filtro de 4 preguntas del tema y lo que sigue (toda la tarjeta abre el video; el botón dice qué vas a hacer ahí)
     const avL = avisoFiltroHub(filtroDeTema(d, t.n)); if (avL) a.append(el("p", "hub-filtro " + avL.tono, avL.texto));
