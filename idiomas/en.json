@@ -2034,5 +2034,8 @@
 ["· Renderizando · Cuadro {} de {} · termina mañana hacia las {}","· Rendering · Frame {} of {} · ends tomorrow around {}"],
 ["· Renderizando · Cuadro {} de {} · termina el {} hacia las {}","· Rendering · Frame {} of {} · ends {} around {}"],
 ["Últimas publicaciones","Latest posts"],
-["{} en 24 h","{} in 24 h"]
+["{} en 24 h","{} in 24 h"],
+["Últimas 24 h","Last 24 h"],
+["Vs. lo normal","Vs. typical"],
+["Publicado ↓","Published ↓"]
 ]
