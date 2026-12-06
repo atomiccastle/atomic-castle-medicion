@@ -87,7 +87,9 @@ async function descubre(lista) {
   const ahora = Date.now(), cuentas = [], reels = [], errores = [];
   for (const { u } of lista) {
     try {
-      const b = await cuenta(u, `media.limit(${MAX_REELS}){id,caption,like_count,comments_count,timestamp,media_product_type,permalink,view_count}`);
+      // Con su portada (thumbnail_url); si Meta no la deja pedir para esta cuenta, se pide como antes, sin portada
+      const CAMPOS = 'id,caption,like_count,comments_count,timestamp,media_product_type,permalink,view_count';
+      let b; try { b = await cuenta(u, `media.limit(${MAX_REELS}){${CAMPOS},thumbnail_url}`); } catch (e) { if (e.codigo !== 100) throw e; b = await cuenta(u, `media.limit(${MAX_REELS}){${CAMPOS}}`); }
       const media = ((b.media && b.media.data) || []).filter(m => m.media_product_type === 'REELS' && m.view_count != null);
       const normal = mediana(media.filter(m => ahora - Date.parse(m.timestamp) >= 3 * 864e5).map(m => m.view_count)) ?? mediana(media.map(m => m.view_count));
       cuentas.push({ u: b.username, nombre: b.name || b.username, seguidores: b.followers_count ?? null, normal: normal != null ? Math.round(normal) : null, reels: media.length });
@@ -95,6 +97,7 @@ async function descubre(lista) {
         const horas = (ahora - Date.parse(m.timestamp)) / 36e5; if (horas > DIAS * 24) continue;
         reels.push({ cuenta: b.username, id: m.id, enlace: /^https:\/\/www\.instagram\.com\//.test(m.permalink || '') ? m.permalink : null,
           texto: textoDe(m.caption), publicado: m.timestamp, horas: Math.round(horas * 10) / 10,
+          portada: /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(m.thumbnail_url || '') ? m.thumbnail_url : null,
           vistas: m.view_count, me_gusta: m.like_count ?? null, comentarios: m.comments_count ?? null,
           veces: normal ? Math.round(m.view_count / normal * 10) / 10 : null });
       }
