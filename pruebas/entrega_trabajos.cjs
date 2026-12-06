@@ -59,6 +59,30 @@ test('escribir_texto: Claude escribe texto.json con las reglas del canal y la co
   assert.deepEqual(cuerpo.datos, textoBueno());
 });
 
+test('otro texto, solo el título: guarda copia, le pasa el pedido a Claude y deja igual las descripciones', async () => {
+  const h = entregaFalsa(); escribe(h.dir, textoBueno());
+  let orden;
+  trabajos.configura({ claude: async o => { orden = o; const t = textoBueno(); t.youtube.titulo = 'Así se funde un foco'; t.meta.texto = 'Cambiado sin permiso #navidad'; escribe(h.dir, t); return 'Listo'; } });
+  const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { nombre: 'La serie', parte: 'titulo', pide: 'más corto' } }, ayuda);
+  assert.equal(r.estado, 'hecho', r.mensaje);
+  assert.match(orden, /SOLO el título/); assert.match(orden, /«más corto»/);
+  const nuevo = JSON.parse(fs.readFileSync(path.join(h.dir, 'texto.json'), 'utf8'));
+  assert.equal(nuevo.youtube.titulo, 'Así se funde un foco');
+  assert.equal(nuevo.meta.texto, textoBueno().meta.texto);
+  assert.equal(fs.readdirSync(h.dir).filter(x => x.startsWith('texto.antes-')).length, 1);
+  const [, cuerpo] = h.envios.find(e => e[0] === '/hub/entrega/texto');
+  assert.equal(cuerpo.datos.youtube.titulo, 'Así se funde un foco');
+  assert.equal(cuerpo.huella, E.huellaTexto(fs.readFileSync(path.join(h.dir, 'texto.json'), 'utf8')));
+});
+
+test('otro texto: si Claude deja igual lo que se pidió cambiar, pregunta y no sube nada', async () => {
+  const h = entregaFalsa(); escribe(h.dir, textoBueno());
+  trabajos.configura({ claude: async () => { escribe(h.dir, textoBueno()); return 'Listo'; } });
+  const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { parte: 'descripciones' } }, ayuda);
+  assert.equal(r.estado, 'pregunta');
+  assert.ok(!h.envios.some(e => e[0] === '/hub/entrega/texto'));
+});
+
 test('escribir_texto rechaza un texto con hashtags de más y no lo sube', async () => {
   const h = entregaFalsa();
   trabajos.configura({ claude: async () => { const t = textoBueno(); t.tiktok.texto = 'x #a #b #c #d #e #f'; escribe(h.dir, t); return 'Listo'; } });

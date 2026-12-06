@@ -1635,7 +1635,8 @@
   .hed-mini-img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: #000; cursor: zoom-in; }
   .hed-mini-nota { color: var(--texto); } .hed-mini-nota.hecha { opacity: .7; }
   .hed-texto-campo { display: grid; gap: 4px; }
-  .hed-texto-campo textarea, .hed-mini textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  .hed-texto-campo textarea, .hed-mini textarea, .hed-otro-texto textarea, .hed-otro-texto select { width: 100%; box-sizing: border-box; font: inherit; }
+  .hed-otro-texto { display: grid; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
   .boton-accion.activo { outline: 2px solid var(--naranja, #EE8A0E); }
   .hed-entrega .boton-accion:disabled { opacity: .45; cursor: not-allowed; }
   .hed-guion-cab { display: grid; gap: 2px; margin-bottom: 8px; }
@@ -6625,7 +6626,28 @@ function seccionEntrega(d, t, repinta, cual) {
       if (malos) b.disabled = true;
       sec.append(b, el("p", "u-ayuda", malos ? "Corrige lo marcado arriba para poder aprobarlo." : pend.length ? "Tu compu escribe tus cambios en texto.json (guarda antes una copia) y el texto queda aprobado." : "Lo deja aprobado tal cual."));
     }
+    sec.append(pideOtroTexto(pend));
     return sec;
+  };
+  // «Otro texto»: Claude vuelve a escribir todo, solo el título o solo las descripciones, con lo que le pidas (6-dic-2026)
+  const pideOtroTexto = pend => {
+    const caja = el("div", "hed-otro-texto");
+    caja.append(el("b", null, "Otro texto"));
+    if (trabajo("escribir_texto")) { caja.append(aviso("escribir_texto", "")); return caja; }
+    const u = ultimoDe("escribir_texto");
+    if (u && ["error", "pregunta"].includes(u.estado)) caja.append(el("p", "error-busca", u.mensaje || "Tuvo un problema"));
+    const sel = el("select"); sel.setAttribute("aria-label", "Qué volver a escribir");
+    for (const [v, txt] of [["titulo", "Solo el título"], ["descripciones", "Solo las descripciones"], ["todo", "Todo"]]) { const o = el("option", null, txt); o.value = v; sel.append(o); }
+    const ta = el("textarea"); ta.rows = 2; ta.maxLength = 600; ta.placeholder = "Qué cambiar (si quieres). Por ejemplo: más corto, que empiece con la pregunta";
+    ta.setAttribute("aria-label", "Qué cambiar en el texto");
+    const b = botonHub("Pedirle a Claude otro texto", async () => {
+      b.disabled = true;
+      try { await llamaUltron(d, "/hub/trabajo", { n: t.n, tipo: "escribir_texto", datos: { nombre: t.nombre, parte: sel.value, pide: ta.value.trim() } }); await cargaHubRemoto(d); await recarga(); }
+      catch (er) { b.disabled = false; b.textContent = "No se pudo: " + er.message; }
+    }, true);
+    if (pend.length) b.disabled = true;
+    caja.append(sel, ta, b, el("p", "u-ayuda", pend.length ? "Primero guarda o deshaz tus cambios de arriba." : "Claude lo escribe en tu compu (guarda una copia del anterior). Lo que no pidas se queda igual, y el texto nuevo lo vuelves a aprobar."));
+    return caja;
   };
   const pintaPublicar = e => {
     const sec = el("div", "hed-publicar-sec");
