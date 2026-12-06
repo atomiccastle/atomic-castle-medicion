@@ -101,7 +101,9 @@ export class MemoriaHub {
         if (!(s === null || s === undefined || (s && texto(s.archivo, 200) && Number.isSafeInteger(s.lineas) && s.lineas >= 0))) mal("Subtítulos inválidos");
         if (!(b.ids === undefined || (Array.isArray(b.ids) && b.ids.length <= 20 && b.ids.every(x => texto(x, 60))))) mal("Lista inválida");
         const version = (e.texto?.version || 0) + 1;
-        e.texto = { version, huella: b.huella, datos: { youtube: { titulo: d.youtube.titulo, descripcion: d.youtube.descripcion }, meta: { texto: d.meta.texto }, tiktok: { texto: d.tiktok.texto } }, srt: s || null, creado: ahora };
+        // Las opciones de título que escribió Claude (hasta 8, de 100 letras como máximo), para escoger en el hub (6-dic-2026)
+        const titulos = Array.isArray(d.titulos) ? [...new Set(d.titulos.filter(x => texto(x, 100)).map(x => x.trim()).filter(Boolean))].slice(0, 8) : [];
+        e.texto = { version, huella: b.huella, datos: { youtube: { titulo: d.youtube.titulo, descripcion: d.youtube.descripcion }, meta: { texto: d.meta.texto }, tiktok: { texto: d.tiktok.texto }, ...(titulos.length ? { titulos } : {}) }, srt: s || null, creado: ahora };
         const ids = new Set(b.ids || []);
         for (const x of e.ediciones) if (ids.has(x.id)) x.aplicada = true;
         // Un texto nuevo hay que volver a aprobarlo, salvo que venga de «Texto listo» (guardar_texto lo manda con aprobar)

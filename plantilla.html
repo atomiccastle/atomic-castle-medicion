@@ -1636,6 +1636,7 @@
   .hed-mini-nota { color: var(--texto); } .hed-mini-nota.hecha { opacity: .7; }
   .hed-texto-campo { display: grid; gap: 4px; }
   .hed-texto-campo textarea, .hed-mini textarea, .hed-otro-texto textarea, .hed-otro-texto select { width: 100%; box-sizing: border-box; font: inherit; }
+  .hed-tit-ops { display: grid; gap: 2px; margin: 6px 0 4px; }
   .hed-otro-texto { display: grid; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
   .boton-accion.activo { outline: 2px solid var(--naranja, #EE8A0E); }
   .hed-entrega .boton-accion:disabled { opacity: .45; cursor: not-allowed; }
@@ -6598,6 +6599,19 @@ function seccionEntrega(d, t, repinta, cual) {
       caja.append(el("b", null, nombre + (ed ? " · sin guardar" : "")), ta, cuenta);
       if (ed) { const des = botonHub("Deshacer", () => pide("/hub/entrega/deshacer", { n: t.n, id: ed.id }, des)); caja.append(des); }
       if (campo === "youtube.titulo") {
+        // Las opciones de título que escribió Claude: tocar «Usar este» lo pone como título (queda como un cambio tuyo sin guardar)
+        const ops = (e.texto.datos?.titulos || []).filter(x => typeof x === "string" && x.trim());
+        if (ops.length) {
+          const lista = el("div", "hed-tit-ops");
+          lista.append(el("p", "hed-guion-rev-t", "Opciones de Claude"));
+          for (const op of ops) {
+            const fila = el("div", "hed-tit-alt");
+            if (op === val) fila.append(el("span", null, op + " · " + op.length + " caracteres"), el("small", "u-ayuda", "✓ Es el tuyo"));
+            else { const b = botonHub("Usar este", () => { b.disabled = true; pide("/hub/entrega/editar", { n: t.n, campo: "youtube.titulo", despues: op }, b); }); fila.append(el("span", null, op + " · " + op.length + " caracteres"), b); }
+            lista.append(fila);
+          }
+          caja.append(lista);
+        }
         const res = el("div", "hed-tit-res");
         const cal = botonHub("Que Ultron lo califique", async () => {
           cal.disabled = true;
@@ -6637,7 +6651,7 @@ function seccionEntrega(d, t, repinta, cual) {
     const u = ultimoDe("escribir_texto");
     if (u && ["error", "pregunta"].includes(u.estado)) caja.append(el("p", "error-busca", u.mensaje || "Tuvo un problema"));
     const sel = el("select"); sel.setAttribute("aria-label", "Qué volver a escribir");
-    for (const [v, txt] of [["titulo", "Solo el título"], ["descripciones", "Solo las descripciones"], ["todo", "Todo"]]) { const o = el("option", null, txt); o.value = v; sel.append(o); }
+    for (const [v, txt] of [["titulo", "Solo el título (5 opciones nuevas)"], ["descripciones", "Solo las descripciones"], ["todo", "Todo"]]) { const o = el("option", null, txt); o.value = v; sel.append(o); }
     const ta = el("textarea"); ta.rows = 2; ta.maxLength = 600; ta.placeholder = "Qué cambiar (si quieres). Por ejemplo: más corto, que empiece con la pregunta";
     ta.setAttribute("aria-label", "Qué cambiar en el texto");
     const b = botonHub("Pedirle a Claude otro texto", async () => {

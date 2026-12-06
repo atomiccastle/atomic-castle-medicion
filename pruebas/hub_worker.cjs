@@ -476,6 +476,17 @@ test('entrega: los 4 trabajos nuevos existen y la fila ligera atiende primero lo
   assert.equal((await pide2({ accion: 'latido', version: 'despertador-4', ayudante: true, ligero: null })).j.ligero.id, mini.id);
 });
 
+test('entrega: guarda las opciones de título de Claude (sin repetidas, de 100 letras como máximo, hasta 8)', async () => {
+  const pide = await memoria();
+  const largo = 'x'.repeat(101);
+  await pide({ accion: 'entrega_texto', n: 15, huella: 'abcdef012345', datos: { ...textoBueno(), titulos: ['Uno', 'Dos', 'Uno', largo, 7] }, srt: null });
+  let e = (await pide({ accion: 'entrega', n: 15 })).j.entrega;
+  assert.deepEqual(e.texto.datos.titulos, ['Uno', 'Dos']);
+  await pide({ accion: 'entrega_texto', n: 15, huella: 'abcdef012346', datos: textoBueno(), srt: null });
+  e = (await pide({ accion: 'entrega', n: 15 })).j.entrega;
+  assert.equal(e.texto.datos.titulos, undefined);
+});
+
 test('entrega: el texto sube con versión y las ediciones se aplican', async () => {
   const pide = await memoria();
   assert.equal((await pide({ accion: 'entrega_texto', n: 15, huella: 'abcdef012345', datos: textoBueno(), srt: { archivo: 'x.es.srt', lineas: 103 } })).j.version, 1);

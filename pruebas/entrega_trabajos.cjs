@@ -75,6 +75,28 @@ test('otro texto, solo el título: guarda copia, le pasa el pedido a Claude y de
   assert.equal(cuerpo.huella, E.huellaTexto(fs.readFileSync(path.join(h.dir, 'texto.json'), 'utf8')));
 });
 
+test('el texto trae opciones de título: suben las que caben, sin repetir', async () => {
+  const h = entregaFalsa();
+  let orden;
+  trabajos.configura({ claude: async o => { orden = o; escribe(h.dir, { ...textoBueno(), titulos: ['Uno', 'Dos', 'Uno', 'x'.repeat(101)] }); return 'Listo'; } });
+  const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto' }, ayuda);
+  assert.equal(r.estado, 'hecho', r.mensaje);
+  assert.match(orden, /5 opciones distintas en "titulos"/);
+  const [, cuerpo] = h.envios.find(e => e[0] === '/hub/entrega/texto');
+  assert.deepEqual(cuerpo.datos.titulos, ['Uno', 'Dos']);
+});
+
+test('otro título: las opciones nuevas reemplazan a las anteriores; otras descripciones las dejan igual', async () => {
+  const h = entregaFalsa(); escribe(h.dir, { ...textoBueno(), titulos: ['Viejo 1', 'Viejo 2'] });
+  trabajos.configura({ claude: async () => { const t = textoBueno(); t.youtube.titulo = 'Nuevo'; escribe(h.dir, { ...t, titulos: ['Nuevo', 'Otro nuevo'] }); return 'Listo'; } });
+  await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { parte: 'titulo' } }, ayuda);
+  assert.deepEqual(h.envios.find(e => e[0] === '/hub/entrega/texto')[1].datos.titulos, ['Nuevo', 'Otro nuevo']);
+  const h2 = entregaFalsa(); escribe(h2.dir, { ...textoBueno(), titulos: ['Viejo 1', 'Viejo 2'] });
+  trabajos.configura({ claude: async () => { const t = textoBueno(); t.tiktok.texto = 'Otro #navidad'; escribe(h2.dir, { ...t, titulos: ['Cambiado'] }); return 'Listo'; } });
+  await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { parte: 'descripciones' } }, ayuda);
+  assert.deepEqual(h2.envios.find(e => e[0] === '/hub/entrega/texto')[1].datos.titulos, ['Viejo 1', 'Viejo 2']);
+});
+
 test('otro texto: si Claude deja igual lo que se pidió cambiar, pregunta y no sube nada', async () => {
   const h = entregaFalsa(); escribe(h.dir, textoBueno());
   trabajos.configura({ claude: async () => { escribe(h.dir, textoBueno()); return 'Listo'; } });
