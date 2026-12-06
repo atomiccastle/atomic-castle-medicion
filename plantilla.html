@@ -1842,12 +1842,12 @@
   /* ═════════ Tema «vidrio»: el mismo tablero, ahora con paneles de vidrio esmerilado sobre una luz de brasas naranjas.
      Va al final para ganarle a lo de arriba sin tocarlo; para volver al tema de antes basta con borrar este bloque. ═════════ */
   :root {
-    --vidrio: rgba(20, 21, 25, .5); --vidrio2: rgba(36, 38, 44, .55); --vidrio-hondo: rgba(0, 0, 0, .34);
+    --vidrio: rgba(18, 19, 23, .72); --vidrio2: rgba(36, 38, 44, .55); --vidrio-hondo: rgba(0, 0, 0, .34);
     --filo: rgba(255, 255, 255, .12); --filo-alto: rgba(255, 196, 120, .38);
     --brillo-vidrio: 0 0 0 1px rgba(255, 255, 255, .05) inset, 0 1px 0 rgba(255, 255, 255, .16) inset, 0 22px 50px -22px rgba(0, 0, 0, .75);
     --naranja-claro: #FFB24A; --naranja-hondo: #B8530A;
     /* el gris de los paneles se vuelve vidrio: deja pasar la luz de atrás */
-    --panel: rgba(26, 27, 31, .58); --panel2: rgba(46, 48, 54, .55); --hundido: rgba(4, 4, 6, .5);
+    --panel: rgba(24, 25, 29, .74); --panel2: rgba(44, 46, 52, .7); --hundido: rgba(4, 4, 6, .5);
     --r: 18px;
   }
   html { background: #030304; }
@@ -1855,42 +1855,46 @@
   /* ───── El fondo: una galaxia en negro y gris. Nebulosas que se mueven despacio, una banda de luz (la vía láctea),
      estrellas que titilan, chispas que suben, estrellas fugaces, una rejilla en perspectiva y prismas de vidrio que giran.
      Todo vive en #fondo-fx, detrás de la página, y se apaga si el aparato pide menos movimiento. ───── */
-  #fondo-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  #fondo-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; transform: translateZ(0);
     background: radial-gradient(120% 90% at 50% 0%, #121317 0%, #07070A 55%, #020203 100%); }
-  #fondo-fx .nube { position: absolute; border-radius: 50%; filter: blur(60px); mix-blend-mode: screen; }
-  #fondo-fx .n1 { width: 48vmax; height: 48vmax; left: -14vmax; top: -16vmax; background: radial-gradient(circle, rgba(170, 176, 190, .42), transparent 65%); animation: orbita1 30s ease-in-out infinite alternate; }
-  #fondo-fx .n2 { width: 40vmax; height: 40vmax; right: -12vmax; top: 16vh; background: radial-gradient(circle, rgba(110, 116, 132, .45), transparent 65%); animation: orbita2 36s ease-in-out infinite alternate; }
-  #fondo-fx .n3 { width: 52vmax; height: 52vmax; left: 22vw; bottom: -28vmax; background: radial-gradient(circle, rgba(70, 74, 86, .7), transparent 65%); animation: orbita3 42s ease-in-out infinite alternate; }
-  #fondo-fx .n4 { width: 22vmax; height: 22vmax; left: 6vw; bottom: 10vh; background: radial-gradient(circle, rgba(238, 138, 14, .22), transparent 65%); animation: orbita2 24s ease-in-out infinite alternate-reverse; }
+  /* sin filtro de desenfoque ni mezcla: el degradado ya es suave, y así la tarjeta gráfica solo las mueve */
+  #fondo-fx .nube { position: absolute; border-radius: 50%; will-change: transform; }
+  #fondo-fx .n1 { width: 48vmax; height: 48vmax; left: -14vmax; top: -16vmax; background: radial-gradient(circle, rgba(170, 176, 190, .3), rgba(170, 176, 190, .1) 35%, transparent 68%); animation: orbita1 30s ease-in-out infinite alternate; }
+  #fondo-fx .n2 { width: 40vmax; height: 40vmax; right: -12vmax; top: 16vh; background: radial-gradient(circle, rgba(110, 116, 132, .32), rgba(110, 116, 132, .1) 35%, transparent 68%); animation: orbita2 36s ease-in-out infinite alternate; }
+  #fondo-fx .n3 { width: 52vmax; height: 52vmax; left: 22vw; bottom: -28vmax; background: radial-gradient(circle, rgba(70, 74, 86, .5), rgba(70, 74, 86, .16) 35%, transparent 68%); animation: orbita3 42s ease-in-out infinite alternate; }
+  #fondo-fx .n4 { width: 22vmax; height: 22vmax; left: 6vw; bottom: 10vh; background: radial-gradient(circle, rgba(238, 138, 14, .16), rgba(238, 138, 14, .05) 35%, transparent 68%); animation: orbita2 24s ease-in-out infinite alternate-reverse; }
   @keyframes orbita1 { to { transform: translate(18vw, 22vh) scale(1.15); } }
   @keyframes orbita2 { to { transform: translate(-22vw, 18vh) scale(.85); } }
   @keyframes orbita3 { to { transform: translate(-16vw, -14vh) scale(1.1); } }
   /* la vía láctea: una franja diagonal de polvo de estrellas que gira muy despacio */
   #fondo-fx .via { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 26vmax; margin: -13vmax 0 0 -80vmax; transform: rotate(-24deg);
     background: radial-gradient(50% 50% at 50% 50%, rgba(220, 224, 235, .13), rgba(150, 156, 172, .06) 45%, transparent 75%);
-    filter: blur(14px); animation: via 240s linear infinite; }
+    will-change: transform; animation: via 240s linear infinite; }
   #fondo-fx .via::after { content: ""; position: absolute; inset: 30% 10%; opacity: .55;
     background: radial-gradient(rgba(255, 255, 255, .75) .7px, transparent 1px) 0 0 / 9px 11px, radial-gradient(rgba(255, 255, 255, .5) .6px, transparent 1px) 4px 6px / 13px 7px;
     mask-image: radial-gradient(closest-side, #000, transparent); -webkit-mask-image: radial-gradient(closest-side, #000, transparent); }
   @keyframes via { to { transform: rotate(336deg); } }
-  #fondo-fx .estrella { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); animation: titila ease-in-out infinite; }
+  #fondo-fx canvas.cielo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #fondo-fx .estrella { position: absolute; will-change: opacity; width: 2px; height: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); animation: titila ease-in-out infinite; }
   #fondo-fx .estrella.grande { width: 3px; height: 3px; box-shadow: 0 0 10px #fff, 0 0 3px #fff; }
   @keyframes titila { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
-  #fondo-fx .chispa { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #F2F3F7; box-shadow: 0 0 8px rgba(200, 205, 220, .9), 0 0 2px #fff; opacity: 0; animation: sube linear infinite; }
+  #fondo-fx .chispa { position: absolute; bottom: -10px; will-change: transform, opacity; width: 3px; height: 3px; border-radius: 50%; background: #F2F3F7; box-shadow: 0 0 8px rgba(200, 205, 220, .9), 0 0 2px #fff; opacity: 0; animation: sube linear infinite; }
   #fondo-fx .chispa.naranja { background: #FFD08A; box-shadow: 0 0 8px var(--amarillo), 0 0 2px #fff; }
   @keyframes sube { 10% { opacity: .9; } 85% { opacity: .5; } to { transform: translate3d(var(--dx, 20px), -105vh, 0); opacity: 0; } }
   #fondo-fx .fugaz { position: absolute; width: 140px; height: 1.5px; border-radius: 2px; opacity: 0; transform: rotate(-28deg);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9)); filter: drop-shadow(0 0 4px #fff); animation: fugaz 9s ease-in infinite; }
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9)); box-shadow: 0 0 6px rgba(255, 255, 255, .6); will-change: transform, opacity; animation: fugaz 9s ease-in infinite; }
   #fondo-fx .f1 { top: 12vh; left: 62vw; } #fondo-fx .f2 { top: 34vh; left: 18vw; animation-delay: 4.5s; animation-duration: 13s; }
-  @keyframes fugaz { 0%, 88% { opacity: 0; translate: 0 0; } 90% { opacity: 1; } 100% { opacity: 0; translate: -34vw 18vw; } }
-  #fondo-fx .rejilla { position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 55vh; opacity: .2;
+  @keyframes fugaz { 0%, 88% { opacity: 0; transform: rotate(-28deg) translateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: rotate(-28deg) translateX(-38vw); } }
+  #fondo-fx .rejilla { position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 55vh; opacity: .2; overflow: hidden;
+    transform: perspective(500px) rotateX(62deg); transform-origin: bottom;
+    mask-image: linear-gradient(to top, #000, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000, transparent 85%); }
+  #fondo-fx .rejilla::before { content: ""; position: absolute; left: 0; right: 0; top: -64px; bottom: 0; will-change: transform;
     background-image: linear-gradient(rgba(200, 205, 220, .5) 1px, transparent 1px), linear-gradient(90deg, rgba(200, 205, 220, .5) 1px, transparent 1px);
-    background-size: 64px 64px; transform: perspective(500px) rotateX(62deg); transform-origin: bottom;
-    mask-image: linear-gradient(to top, #000, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000, transparent 85%); animation: rejilla 6s linear infinite; }
-  @keyframes rejilla { to { background-position: 0 64px; } }
-  #fondo-fx .prisma { position: absolute; width: var(--s, 150px); height: var(--s, 150px); transform-style: preserve-3d; animation: prisma 28s linear infinite; opacity: .7; }
+    background-size: 64px 64px; animation: rejilla 6s linear infinite; }
+  @keyframes rejilla { to { transform: translateY(64px); } }
+  #fondo-fx .prisma { position: absolute; width: var(--s, 150px); height: var(--s, 150px); transform-style: preserve-3d; will-change: transform; animation: prisma 28s linear infinite; opacity: .7; }
   #fondo-fx .prisma i { position: absolute; inset: 0; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .3);
-    background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(160, 166, 180, .05) 40%, rgba(238, 138, 14, .08)); box-shadow: inset 0 0 30px rgba(180, 186, 200, .25), 0 0 40px rgba(255, 255, 255, .06); }
+    background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(160, 166, 180, .05) 40%, rgba(238, 138, 14, .08)); box-shadow: inset 0 0 24px rgba(180, 186, 200, .22); }
   #fondo-fx .prisma i:nth-child(1) { transform: translateZ(calc(var(--s, 150px) / 2)); }
   #fondo-fx .prisma i:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s, 150px) / 2)); }
   #fondo-fx .prisma i:nth-child(3) { transform: rotateY(90deg) translateZ(calc(var(--s, 150px) / 2)); }
@@ -1901,21 +1905,22 @@
   #fondo-fx .p2 { left: 4vw; top: 62vh; --s: 86px; animation-duration: 36s; animation-direction: reverse; opacity: .45; }
   #fondo-fx .p3 { right: 30vw; bottom: 6vh; --s: 56px; animation-duration: 22s; opacity: .4; }
   @keyframes prisma { from { transform: rotateX(-24deg) rotateY(0) rotateZ(8deg); } to { transform: rotateX(-24deg) rotateY(360deg) rotateZ(8deg); } }
-  @media (max-width: 700px) { #fondo-fx .p1 { --s: 100px; right: -20px; top: 12vh; } #fondo-fx .p3 { display: none; } }
-  @media (prefers-reduced-motion: reduce) { #fondo-fx *, #fondo-fx *::after { animation: none !important; } #fondo-fx .chispa, #fondo-fx .fugaz { display: none; } }
+  @media (max-width: 700px) { #fondo-fx .p1 { --s: 100px; right: -20px; top: 12vh; } #fondo-fx .p2, #fondo-fx .p3, #fondo-fx .f2 { display: none; } #fondo-fx .via { animation: none; } }
+  /* mientras corre una transición de sección o el usuario arrastra, el fondo se congela un momento */
+  .fondo-quieto #fondo-fx *, .fondo-quieto #fondo-fx *::before { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) { #fondo-fx *, #fondo-fx *::after, #fondo-fx *::before { animation: none !important; } #fondo-fx .chispa, #fondo-fx .fugaz { display: none; } }
 
   /* Vidrio en todas las piezas */
   .pieza, .grafica, .ficha-red, .meta-card, .tarjeta, .logros, .idea, .md, .com, .horas-red, .cmp-tabla, .veredicto, .despegues, .banco-ojo, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola, #puerta form, .ultimos, .vids-ahora, .semana, .hub-tarjeta, .b-tarjeta, .mon {
     background: linear-gradient(155deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 40%, rgba(255, 255, 255, .04)), var(--vidrio);
-    border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio);
-    backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); }
+    border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio); }
   .pieza, .grafica, .meta-card, .tarjeta, .logros, .despegues, .tabla-caja, .riv-lista, .vid-lista, .mas-lista, .estante, .consola { border-radius: 22px; }
   /* los filos de color que ya tenían se quedan */
   .ficha-red { border-top: 6px solid var(--color); }
   .mon { border-left: 3px solid var(--youtube); }
   #puerta form { border-radius: 30px; }
-  /* Una pieza dentro de otra no vuelve a empañar (se vería lechoso y cuesta al celular) */
-  :is(.pieza, .grafica, .consola, .tarjeta, .estante, .mas-lista) :is(.pieza, .grafica, .ficha-red, .tarjeta, .idea, .md, .com, .horas-red, .meta-card) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Fluidez: los paneles no empañan lo de atrás (volver a desenfocar un fondo que se mueve, en cada cuadro, es lo que traba).
+     Solo el encabezado y las pestañas, que son chicos, conservan el empañado, y más ligero. */
   /* La consola de Inicio: esquinas de mira (HUD) en naranja */
   .consola { position: relative; }
   .consola::before { content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 16px;
@@ -1929,8 +1934,8 @@
     background: linear-gradient(90deg, transparent, rgba(255, 178, 74, .9), transparent); }
 
   /* Encabezado de vidrio */
-  .barra { background: linear-gradient(180deg, rgba(30, 31, 36, .62), rgba(12, 12, 15, .5)); border-bottom: 1px solid var(--filo);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%); }
+  .barra { background: linear-gradient(180deg, rgba(26, 27, 31, .8), rgba(12, 12, 15, .72)); border-bottom: 1px solid var(--filo);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .barra.pegada { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 30px -10px rgba(0, 0, 0, .7); }
   .nombre-corto { letter-spacing: .02em; }
   .nombre-corto .atomic, #puerta h1 .atomic { background: linear-gradient(110deg, #FFD08A, var(--amarillo) 40%, #FFB24A 55%, var(--amarillo) 70%); background-size: 220% 100%;
@@ -1942,22 +1947,22 @@
   .boton-cab[aria-expanded="true"] { background: rgba(238, 138, 14, .2); border-color: var(--filo-alto); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 16px -4px rgba(238, 138, 14, .7); }
   .estado { border-radius: 12px; background: rgba(0, 0, 0, .45); border: 1px solid var(--filo); }
   .menu-opciones { border-radius: 20px; border: 1px solid var(--filo);
-    background: linear-gradient(155deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)), rgba(20, 21, 25, .85);
-    backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); box-shadow: var(--brillo-vidrio); }
+    background: linear-gradient(155deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)), rgba(20, 21, 25, .97);
+    box-shadow: var(--brillo-vidrio); }
   .menu-opciones button:hover, .menu-opciones button:focus-visible { background: rgba(255, 255, 255, .08); }
   .op-linea { background: var(--filo); height: 1px; }
 
   /* Pestañas: un dock de vidrio que flota (abajo en el celular, arriba en la compu) */
   .pestanas { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; border-radius: 28px; border: 1px solid var(--filo);
-    background: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03)), rgba(16, 17, 20, .62);
-    box-shadow: var(--brillo-vidrio); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); }
+    background: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03)), rgba(16, 17, 20, .78);
+    box-shadow: var(--brillo-vidrio); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .pestanas a { border-radius: 22px; transition: background .25s, color .25s; }
   .pestanas a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, rgba(255, 178, 74, .55), rgba(184, 83, 10, .6));
     box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 6px 18px -6px rgba(238, 138, 14, .85); }
   .pestanas a[aria-current="page"]::before { display: none; }
   @media (min-width: 700px) {
     .pestanas { position: sticky; top: 64px; z-index: 9; justify-self: center; border-radius: 999px !important; padding: 6px; gap: 4px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(16, 17, 20, .55); box-shadow: var(--brillo-vidrio); }
+      background: linear-gradient(155deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)), rgba(16, 17, 20, .72); box-shadow: var(--brillo-vidrio); }
     .pestanas a { border-radius: 999px; padding: 9px 18px; }
     .pestanas a:hover { color: var(--texto); background: rgba(255, 255, 255, .06); }
     .pestanas a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, rgba(255, 178, 74, .6), rgba(184, 83, 10, .65)); box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 6px 18px -6px rgba(238, 138, 14, .85); }
@@ -1985,7 +1990,7 @@
   #puerta input[type=password]:focus, .vid-busca:focus { border-color: var(--filo-alto); box-shadow: 0 0 0 4px rgba(238, 138, 14, .18); }
 
   /* Lista de videos: más aire y su portada (horizontal, como en YouTube) */
-  .vid { border-bottom: 1px solid rgba(255, 255, 255, .06); transition: background .2s; }
+  .vid { border-bottom: 1px solid rgba(255, 255, 255, .06); transition: background .2s; content-visibility: auto; contain-intrinsic-size: auto 96px; }
   .vid:hover { background: rgba(255, 255, 255, .04); }
   .vid { grid-template-columns: 2.1em 112px minmax(0, 1fr) auto; }
   .vid > .portada { grid-column: 2; grid-row: 1 / 4; align-self: start; width: 112px; border-radius: 10px; }
@@ -2011,7 +2016,7 @@
   .ult-cab { padding: 16px 6px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); color: var(--texto3); font-size: 13px; font-weight: 700; }
   .ult-cab span:not(:first-child) { text-align: right; }
   .ult-cab .activa { color: var(--texto); }
-  .ult-fila { padding: 14px 6px; border-bottom: 1px solid rgba(255, 255, 255, .07); cursor: pointer; border-radius: 14px; transition: background .2s; }
+  .ult-fila { content-visibility: auto; contain-intrinsic-size: auto 104px; padding: 14px 6px; border-bottom: 1px solid rgba(255, 255, 255, .07); cursor: pointer; border-radius: 14px; transition: background .2s; }
   .ult-fila:last-child { border-bottom: 0; }
   .ult-fila:hover { background: rgba(255, 255, 255, .045); }
   .ult-fila:focus-visible { outline-offset: -2px; }
@@ -3013,23 +3018,42 @@ function dibujaUltimos(d) {
     caja.append(f);
   }
 }
-// El fondo: estrellas que titilan y chispas que suben (pocas, para que el celular no sufra)
+// El fondo: las estrellas se pintan una sola vez en un lienzo (no cuestan nada al hacer scroll);
+// unas pocas titilan y unas chispas suben. En el celular, menos.
 (function cielo() {
   const fx = document.getElementById("fondo-fx"); if (!fx) return;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, chico = innerWidth < 700;
-  for (let i = 0; i < (chico ? 55 : 110); i++) {
-    const e = document.createElement("i"); e.className = "estrella" + (Math.random() < .12 ? " grande" : "");
+  const lienzo = document.createElement("canvas"); lienzo.className = "cielo"; fx.prepend(lienzo);
+  let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;   // siempre el mismo cielo
+  const pinta = () => {
+    const r = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+    lienzo.width = Math.round(w * r); lienzo.height = Math.round(h * r);
+    const c = lienzo.getContext("2d"); c.scale(r, r); semilla = 7;
+    const n = Math.round(w * h / (chico ? 5200 : 4200));
+    for (let i = 0; i < n; i++) {
+      const x = azar() * w, y = azar() * h, t = azar(), z = t < .06 ? 1.5 : t < .3 ? 1 : .6;
+      c.globalAlpha = .25 + azar() * .65; c.fillStyle = azar() < .08 ? "#FFD9A8" : "#fff";
+      if (z > 1) { c.shadowColor = "#fff"; c.shadowBlur = 6; } else c.shadowBlur = 0;
+      c.beginPath(); c.arc(x, y, z, 0, 6.2832); c.fill();
+    }
+  };
+  pinta();
+  let ancho = innerWidth, espera; addEventListener("resize", () => { if (Math.abs(innerWidth - ancho) < 80) return; ancho = innerWidth; clearTimeout(espera); espera = setTimeout(pinta, 250); });
+  for (let i = 0; i < (chico ? 6 : 14); i++) {
+    const e = document.createElement("i"); e.className = "estrella grande";
     e.style.left = Math.random() * 100 + "%"; e.style.top = Math.random() * 100 + "%";
-    e.style.animationDuration = 2.5 + Math.random() * 5 + "s"; e.style.animationDelay = -Math.random() * 6 + "s"; e.style.opacity = String(.25 + Math.random() * .6);
+    e.style.animationDuration = 2.5 + Math.random() * 5 + "s"; e.style.animationDelay = -Math.random() * 6 + "s";
     fx.append(e);
   }
   if (quieto) return;
-  for (let i = 0; i < (chico ? 12 : 22); i++) {
+  for (let i = 0; i < (chico ? 6 : 14); i++) {
     const e = document.createElement("i"); e.className = "chispa" + (Math.random() < .25 ? " naranja" : "");
-    e.style.left = Math.random() * 100 + "vw"; e.style.animationDuration = 9 + Math.random() * 14 + "s"; e.style.animationDelay = -Math.random() * 20 + "s";
-    e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); e.style.transform = "scale(" + (.6 + Math.random() * 1.2) + ")";
+    e.style.left = Math.random() * 100 + "vw"; e.style.animationDuration = 10 + Math.random() * 14 + "s"; e.style.animationDelay = -Math.random() * 20 + "s";
+    e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
     fx.append(e);
   }
+  // Al cambiar de sección, el fondo se congela lo que dura la transición: toda la fuerza va a pintar la sección nueva
+  let suelta; addEventListener("hashchange", () => { document.documentElement.classList.add("fondo-quieto"); clearTimeout(suelta); suelta = setTimeout(() => document.documentElement.classList.remove("fondo-quieto"), 450); });
 })();
 const horaVid = v => { let s = 0, con = false; for (const r of REDES) { const x = v.redes[r]; if (x && x.hora) { s += x.hora.cambio; con = true; } } return con ? s : null; };
 function dibujaTabla(d) {
