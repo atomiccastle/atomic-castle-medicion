@@ -2050,6 +2050,31 @@
   }
   @media (max-width: 380px) { .ult-video .portada { width: 104px; } }
 
+  /* Rivales: la miniatura de cada video, como en Inicio */
+  .mini-enlace { display: block; text-decoration: none; }
+  .mini-enlace:hover .portada { border-color: var(--filo-alto); }
+  .riv.con-mini { grid-template-columns: 4.2em 132px minmax(0, 1fr); column-gap: 14px; }
+  .riv.con-mini > .portada, .riv.con-mini > .mini-enlace { grid-column: 2; grid-row: 1 / 4; align-self: start; width: 132px; }
+  .riv.con-mini > .mini-enlace .portada { width: 100%; }
+  .riv.con-mini > a.tit, .riv.con-mini > span.tit, .riv.con-mini > .canal, .riv.con-mini > .datos, .riv.con-mini > .tema { grid-column: 3; }
+  .riv.con-mini > .riv-acc { grid-column: 2 / -1; }
+  .riv .portada { border-radius: 10px; }
+  .rh-item { grid-template-columns: 3.6em 112px minmax(0, 1fr); align-items: start; }
+  .rh-item > .mini-enlace .portada { width: 112px; border-radius: 9px; }
+  .tend.con-mini { grid-template-columns: 124px minmax(0, 1fr); column-gap: 12px; }
+  .tend.con-mini > * { grid-column: 2; }
+  .tend.con-mini > .mini-enlace { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+  .tend.con-mini > .mini-enlace .portada { width: 124px; border-radius: 9px; }
+  @media (max-width: 520px) {
+    .riv.con-mini { grid-template-columns: 3.3em 96px minmax(0, 1fr); column-gap: 10px; padding: 12px; }
+    .riv.con-mini > .portada, .riv.con-mini > .mini-enlace { width: 96px; }
+    .riv.con-mini .veces { font-size: 21px; }
+    .rh-item { grid-template-columns: 3.2em 88px minmax(0, 1fr); }
+    .rh-item > .mini-enlace .portada { width: 88px; }
+    .tend.con-mini { grid-template-columns: 96px minmax(0, 1fr); }
+    .tend.con-mini > .mini-enlace .portada { width: 96px; }
+  }
+
   /* Ficha de un video: su miniatura al lado del título */
   .ficha-cab.con-portada { grid-template-columns: minmax(0, 1fr) auto; column-gap: 22px; }
   .ficha-cab.con-portada > :not(.portada) { grid-column: 1; }
@@ -2975,8 +3000,10 @@ const portadasDe = v => {
   for (const r of ["tiktok", "instagram", "facebook"]) { const x = v.redes[r]; if (x && x.portada) u.push(x.portada); }
   return [...new Set(u)];
 };
-function portadaH(v) {
-  const caja = el("div", "portada"), urls = portadasDe(v);
+function portadaH(v) { return portadaDe(portadasDe(v)); }
+// Una portada con estas imágenes (en orden: si una falla, la siguiente; si ninguna, la tarjeta con el «play»)
+function portadaDe(urls) {
+  const caja = el("div", "portada"); urls = (urls || []).filter(Boolean);
   if (!urls.length) { caja.classList.add("sin"); return caja; }
   const img = el("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
   let k = 0;
@@ -2986,6 +3013,13 @@ function portadaH(v) {
   img.addEventListener("load", () => { if (/ytimg\.com/.test(img.src) && img.naturalWidth <= 120 && img.naturalHeight <= 90) sigue(); });
   img.src = urls[0]; caja.append(img);
   return caja;
+}
+// La miniatura de un video de YouTube por su id (la de YouTube no caduca). Con enlace, al tocarla abre el video.
+function miniYouTube(id, enlace) {
+  const p = portadaDe(id ? ["https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg"] : []);
+  if (!enlace) return p;
+  const a = el("a", "mini-enlace"); a.href = enlace; a.target = "_blank"; a.rel = "noopener noreferrer"; a.tabIndex = -1; a.setAttribute("aria-hidden", "true"); a.append(p);
+  return a;
 }
 // Inicio, al final: las últimas publicaciones, una fila por video con su miniatura y sus números
 function dibujaUltimos(d) {
@@ -3876,7 +3910,7 @@ function seccionQueHacer(d, rv) {
     a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = x.titulo;
     const meta = el("div", "rh-meta"); meta.append(document.createTextNode(x.canal + " · " + compacto(x.vistas))); if (x.idioma === "en") meta.append(el("span", "pill en", "inglés"));
     cuerpo.append(a, meta, accionesRival(d, x, rv, rec));
-    fila.append(ve, cuerpo); s.append(fila);
+    fila.append(ve, miniYouTube(x.id, a.href), cuerpo); s.append(fila);
   }
   return s;
 }
@@ -4034,7 +4068,9 @@ function listaInstagram(d) {
     dd(cifra("b", "num", x.vistas), " vistas");
     if (x.me_gusta != null) dd(cifra("b", "num", x.me_gusta), " me gusta");
     datos.append(el("span", null, x.horas < 48 ? "hace " + Math.round(x.horas) + " h" : "hace " + Math.round(x.horas / 24) + " días"));
-    c.append(veces, t, canal, datos); l.append(c);
+    if (x.portada) { c.classList.add("con-mini"); const m = portadaDe([x.portada]); if (x.enlace) { const ma = el("a", "mini-enlace"); ma.href = x.enlace; ma.target = "_blank"; ma.rel = "noopener noreferrer"; ma.tabIndex = -1; ma.setAttribute("aria-hidden", "true"); ma.append(m); c.append(veces, ma); } else c.append(veces, m); }
+    else c.append(veces);
+    c.append(t, canal, datos); l.append(c);
   }
   if (!ig.reels.length) l.append(el("p", "nota", "Nada por ahora."));
   caja.append(l);
@@ -4071,7 +4107,8 @@ function tarjetaRival(x, rv) {
   dd(cifra("b", "num", x.vistas), " vistas");
   if (x.por_hora != null) dd(el("b", "num", compacto(x.por_hora)), " por hora");
   datos.append(el("span", null, x.horas < 48 ? "hace " + Math.round(x.horas) + " h" : "hace " + Math.round(x.horas / 24) + " días"));
-  c.append(veces, a, canal, datos);
+  c.classList.add("con-mini");
+  c.append(veces, miniYouTube(x.id, a.href), a, canal, datos);
   if (x.tema != null) c.append(el("div", "tema", "Es el tema #" + x.tema + " de tu banco: " + (rv.temas[x.tema] || "")));
   // Qué conviene hacer con este video (solo los que pegan: 5 veces lo normal o más)
   const vecesRec = x.outlier ?? x.veces;
@@ -4439,6 +4476,7 @@ function tarjetaTendencia(d, x, tipo) {
   if (tipo === "yt") {
     const a = el("a", "tend-t", sinHashtags(x.titulo)); a.href = (x.short ? "https://www.youtube.com/shorts/" : "https://www.youtube.com/watch?v=") + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
     const horas = (Date.now() - Date.parse(x.publicado)) / 36e5;
+    c.classList.add("con-mini"); c.append(miniYouTube(x.id, a.href));
     c.append(a, el("p", "tend-meta", x.canal + " · " + compacto(x.vistas) + " vistas · " + (horas < 48 ? Math.max(1, Math.round(horas)) + " h" : Math.round(horas / 24) + " días") + " · " + (x.short ? "Short" : "video largo")));
   } else {
     const a = el("a", "tend-t", x.q); a.href = "https://trends.google.com/trends/explore?geo=" + encodeURIComponent(x.pais) + "&q=" + encodeURIComponent(x.q); a.target = "_blank"; a.rel = "noopener noreferrer";
