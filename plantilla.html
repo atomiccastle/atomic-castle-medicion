@@ -2224,41 +2224,56 @@
   .ficha-cab > .portada { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: clamp(150px, 26vw, 300px); border-radius: 14px;
     box-shadow: 0 18px 44px -14px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .1); }
   @media (max-width: 600px) { .ficha-cab.con-portada { grid-template-columns: 1fr; } .ficha-cab > .portada { grid-column: 1; grid-row: auto; order: -1; width: min(100%, 340px); align-self: start; } }
-  /* Ultron de hoy dentro del núcleo (6-dic-2026): un solo panel arriba; a la izquierda el titular y los dos renglones,
-     a la derecha lo de hoy en renglones cortos */
+  /* Ultron de hoy dentro del núcleo (6-dic-2026, rediseño de la tarde): una pantalla hundida en el chasis, debajo de los
+     medidores. Nada se corta con «…»: el titular completo, dos luces (verde va bien, ámbar vigilar), lo de hoy y una barra
+     para preguntarle directo. En la compu, lo de hoy va a la derecha. */
   .nucleo-caja { margin-bottom: 14px; border-radius: 22px; overflow: hidden;
     background: linear-gradient(155deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 40%, rgba(255, 255, 255, .04)), var(--vidrio);
     border: 1px solid var(--filo); box-shadow: var(--brillo-vidrio); }
   .nucleo-caja:has(> .nucleo:empty):has(> .ultron-inicio[hidden]) { display: none; }
   .nucleo-caja > .nucleo { margin: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
-  .nucleo-caja > .ultron-inicio { margin: 0 16px; padding: 10px 0 12px; border-radius: 0; background: none; border: 0; border-top: 1px solid var(--filo); box-shadow: none;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 5px 22px; align-items: start; }
+  .nucleo-caja > .ultron-inicio { margin: 2px 14px 14px; padding: 14px 16px 14px; border-radius: 16px; gap: 12px 26px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    background: linear-gradient(180deg, rgba(0, 0, 0, .42), rgba(0, 0, 0, .26)); border: 1px solid rgba(255, 59, 47, .2);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), inset 0 0 28px rgba(255, 59, 47, .05), 0 1px 0 rgba(255, 255, 255, .05); }
   .nucleo-caja > .ultron-inicio:has(> .j-hoy[hidden]) { grid-template-columns: minmax(0, 1fr); }
   .nucleo-caja > .ultron-inicio > * { grid-column: 1; min-width: 0; }
-  .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 2; grid-row: 1 / span 6; display: grid; gap: 5px; }
+  .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: 7px; }
   .nucleo-caja > .ultron-inicio > .j-hoy[hidden] { display: none; }
-  .nucleo-caja .j-cab { gap: 7px; }
-  .nucleo-caja .j-cab svg, .nucleo-caja .j-cab > :first-child:not(b):not(small) { width: 20px; height: 20px; flex: none; }
-  .nucleo-caja .j-cab b { font: 800 10.5px var(--letra); letter-spacing: .14em; text-transform: uppercase; color: var(--texto2); }
-  .nucleo-caja .j-cab small { font-size: 11px; color: var(--texto3); }
-  .nucleo-caja .ultron-inicio .j-titular { font: 700 14px/1.4 var(--letra); color: var(--texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .nucleo-caja .ultron-inicio .j-renglon { grid-template-columns: 16px 1fr; gap: 7px; font-size: 12.5px; line-height: 1.35; }
-  .nucleo-caja .ultron-inicio .j-renglon span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nucleo-caja .j-renglon i { width: 16px; height: 16px; font-size: 9.5px; margin-top: 0; }
-  .nucleo-caja .ultron-inicio .j-ver { font-size: 12.5px; margin-top: 2px; }
-  .nucleo-caja .j-hoy-t { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
-  .nucleo-caja .u-tareas { gap: 5px; }
-  .nucleo-caja .u-tarea { padding: 6px 8px; border-radius: 10px; gap: 8px; }
-  .nucleo-caja .u-tarea label { grid-template-columns: 18px 1fr; gap: 7px; align-items: center; }
-  .nucleo-caja .u-tarea input { width: 16px; height: 16px; margin: 0; }
-  .nucleo-caja .ultron-inicio .u-tarea-tx b { font-size: 12.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nucleo-caja .ultron-inicio .u-tarea-tx small { font-size: 11px; -webkit-line-clamp: 1; }
-  .nucleo-caja .u-tarea-b { padding: 5px 9px; border-radius: 8px; font-size: 11.5px; }
+  .nucleo-caja > .ultron-inicio > .j-preguntar { grid-column: 1 / -1; }
+  .nucleo-caja .j-cab { gap: 8px; }
+  .nucleo-caja .j-cab svg { width: 24px; height: 24px; flex: none; }
+  .nucleo-caja .j-cab b { font: 700 14px var(--letra); letter-spacing: .02em; color: var(--texto); }
+  .nucleo-caja .j-cab small { font: 600 12px var(--lectura); color: var(--texto3); }
+  .nucleo-caja .ultron-inicio .j-titular { margin-top: -2px; font: 700 16px/1.4 var(--letra); color: var(--hueso-claro); text-wrap: pretty; }
+  .j-senales { display: grid; gap: 7px; }
+  .nucleo-caja .ultron-inicio .j-renglon { grid-template-columns: 10px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.42; color: var(--texto2); }
+  .nucleo-caja .j-renglon i { width: 8px; height: 8px; margin-top: .52em; border-radius: 50%; }
+  .nucleo-caja .j-renglon.bien i { background: var(--led-verde); box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 0 8px var(--led-verde); }
+  .nucleo-caja .j-renglon.ojo i { background: #FFB35C; box-shadow: 0 0 0 2px rgba(0, 0, 0, .5), 0 0 8px #FFB35C; }
+  .nucleo-caja .j-hoy-t { font: 700 13px var(--letra); color: var(--texto2); }
+  .nucleo-caja .j-hoy-t small { margin-left: 6px; font: 600 12px var(--lectura); color: var(--texto3); }
+  .nucleo-caja .u-tareas { gap: 6px; }
+  .nucleo-caja .u-tarea { padding: 9px 10px; border-radius: 12px; gap: 10px; background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .08); }
+  .nucleo-caja .u-tarea label { grid-template-columns: 20px 1fr; gap: 9px; align-items: start; }
+  .nucleo-caja .u-tarea input { width: 18px; height: 18px; margin: 1px 0 0; }
+  .nucleo-caja .ultron-inicio .u-tarea-tx b { font-size: 13.5px; line-height: 1.32; text-wrap: pretty; }
+  .nucleo-caja .ultron-inicio .u-tarea-tx small { font-size: 12px; -webkit-line-clamp: 2; }
+  .nucleo-caja .u-tarea-b { align-self: center; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; min-height: 34px; display: inline-grid; place-items: center; }
+  /* La barra para preguntar: parece un campo de texto y lleva al chat de Ultron */
+  .j-preguntar { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 6px 0 14px; border-radius: 14px; text-decoration: none;
+    background: rgba(255, 255, 255, .04); border: 1px solid var(--borde); color: var(--texto3); font: 600 14px var(--lectura); transition: border-color .15s, background .15s; }
+  .j-preguntar span { flex: 1; min-width: 0; }
+  .j-preguntar i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--u-rojo); color: #fff;
+    box-shadow: 0 0 14px rgba(255, 59, 47, .35); }
+  .j-preguntar i svg { width: 17px; height: 17px; }
+  .j-preguntar:hover, .j-preguntar:focus-visible { border-color: rgba(255, 59, 47, .55); background: rgba(255, 59, 47, .06); color: var(--texto2); }
+  .j-preguntar:focus-visible { outline: 2px solid var(--u-brasa); outline-offset: 2px; }
   @media (max-width: 760px) {
-    .nucleo-caja > .ultron-inicio { margin: 0 10px; grid-template-columns: minmax(0, 1fr); }
-    .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 1; grid-row: auto; }
-    .nucleo-caja > .ultron-inicio > .j-ver { order: 9; }
+    .nucleo-caja > .ultron-inicio { margin: 2px 10px 10px; padding: 13px 13px 12px; grid-template-columns: minmax(0, 1fr); }
+    .nucleo-caja > .ultron-inicio > .j-hoy { grid-column: 1; grid-row: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .07); }
   }
+  @media (prefers-reduced-motion: reduce) { .j-preguntar { transition: none; } }
 </style>
 </head>
 <body>
@@ -7730,7 +7745,7 @@ function pintaTareasHoy(j, foco) {
   const ini = $("u-hoy-inicio");
   if (ini) {
     ini.replaceChildren(); ini.hidden = !total;
-    if (total) { const ul = el("ul", "u-tareas"); pendientes.slice(0, 3).forEach((t, i) => ul.append(filaTarea(t, x => alHacer(x, i)))); ini.append(el("span", "j-hoy-t", "Para hoy"), ul); }
+    if (total) { const ul = el("ul", "u-tareas"); pendientes.slice(0, 3).forEach((t, i) => ul.append(filaTarea(t, x => alHacer(x, i)))); const tt = el("span", "j-hoy-t", "Para hoy"); if (total > 3) tt.append(el("small", null, "y " + (total - 3) + " más en Ultron")); ini.append(tt, ul); }
   }
   const tarjeta = $("ultron-inicio"); if (tarjeta) tarjeta.hidden = !j && !total;
   // En la página: todas
@@ -7749,22 +7764,44 @@ function pintaTareasHoy(j, foco) {
 }
 // Ultron (desde el 2-dic-2026): en Inicio, una frase con lo más importante, lo que va bien y lo que hay que vigilar en un renglón
 // cada uno, y lo de hoy como tareas con su botón. En su página: lo de hoy, «Pregúntale» y lo demás plegado. Sin pestañas.
+// Los textos de Ultron en Inicio: sin el «Tu «Tu…» que sale cuando el título del video ya empieza con «Tu» y sin los
+// emojis del título dentro de las comillas
+function limpiaUltron(t) {
+  return String(t || "").replace(/\bTu «(Tu |Tus )/g, "«$1").replace(/«([^»]*)»/g, (m, x) => "«" + x.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim() + "»").trim();
+}
+// «10:08 a.m.» si es de hoy, «Ayer, 10:08 a.m.» si fue ayer; si no, la fecha completa
+function horaCorta(t) {
+  const f = new Date(t), dia = x => x.toLocaleDateString("en-CA", { timeZone: ZONA }), hoy = new Date();
+  const hh = f.toLocaleTimeString("es-MX", { timeZone: ZONA, hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ");
+  if (dia(f) === dia(hoy)) return "Hoy, " + hh;
+  if (dia(f) === dia(new Date(hoy - 864e5))) return "Ayer, " + hh;
+  return hora(t);
+}
 let FONDO_CARGADO = false;
 function dibujaUltron(d) {
   const j = d.ultron, ini = $("ultron-inicio"), f = $("vista-ultron");
-  // ── La tarjeta de Inicio ──
+  // ── La tarjeta de Inicio ── (6-dic-2026: textos completos, luces verde/ámbar y una barra que abre el chat)
   ini.replaceChildren();
   {
-    const cab = el("div", "j-cab"); cab.append(ojosUltron(30), el("b", null, "Ultron"), el("small", null, j ? hora(j.fecha) : "Producción"));
+    const cuando = j ? horaCorta(j.fecha) : "Producción", cab = el("div", "j-cab"), t = el("small", null, cuando);
+    if (j) t.title = hora(j.fecha);
+    cab.append(ojosUltron(24), el("b", null, "Ultron"), t);
     ini.append(cab);
-    const titular = j?.titular || (j?.resumen ? j.resumen.split(/(?<=[.!?])\s/)[0] : "");
+    const titular = limpiaUltron(j?.titular || (j?.resumen ? j.resumen.split(/(?<=[.!?])\s/)[0] : ""));
     if (titular) ini.append(el("p", "j-titular", titular));
-    const renglon = (x, clase, marca) => { if (!x) return; const p = el("p", "j-renglon " + clase); p.append(el("i", null, marca), el("span", null, x.titulo)); ini.append(p); };
+    const senales = el("div", "j-senales");
+    const renglon = (x, clase, marca) => { if (!x) return; const p = el("p", "j-renglon " + clase); const i = el("i"); i.setAttribute("aria-label", marca); p.append(i, el("span", null, limpiaUltron(x.titulo))); senales.append(p); };
     // El titular ya dice lo primero de «va bien»: el renglón verde es el que sigue
-    renglon(j?.titular ? j?.bien?.[1] : j?.bien?.[0], "bien", "✓");
-    renglon(j?.mal?.[0], "ojo", "!");
+    renglon(j?.titular ? j?.bien?.[1] : j?.bien?.[0], "bien", "Va bien:");
+    renglon(j?.mal?.[0], "ojo", "Vigilar:");
+    if (senales.childElementCount) ini.append(senales);
     const hoy = el("div", "j-hoy"); hoy.id = "u-hoy-inicio"; hoy.hidden = true; ini.append(hoy);
-    const ver = el("a", "j-ver", "Pregúntale a Ultron y ve todo"); ver.href = "#ultron"; ini.append(ver);
+    const preg = el("a", "j-preguntar"); preg.href = "#ultron"; preg.setAttribute("aria-label", "Pregúntale algo a Ultron");
+    const ic = el("i"); ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+    preg.append(el("span", null, "Pregúntale algo a Ultron…"), ic);
+    // Al llegar a su página, el cursor queda en el chat
+    preg.addEventListener("click", () => setTimeout(() => { const c = document.querySelector("#vista-ultron textarea"); if (c) { c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); } }, 120));
+    ini.append(preg);
   }
   // ── La página ──
   f.replaceChildren();

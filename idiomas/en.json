@@ -2089,5 +2089,9 @@
 ["Filtrar los videos en camino","Filter the videos in progress"],
 ["Etapas: toca una para ver solo esos videos","Stages: tap one to see only those videos"],
 ["Ningún video en camino con este filtro.","No videos in progress with this filter."],
-["◉ GPU en fila","◉ GPU queued"]
+["◉ GPU en fila","◉ GPU queued"],
+["Pregúntale algo a Ultron…","Ask Ultron something…"],
+["Pregúntale algo a Ultron","Ask Ultron something"],
+["Va bien:","Going well:"],
+["Vigilar:","Keep an eye on:"]
 ]
