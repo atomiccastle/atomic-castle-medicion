@@ -1,0 +1,673 @@
+// Video Hub (parte 1). Ejecutar con node --test pruebas/. Ninguna prueba usa servicios externos.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const raiz = path.join(__dirname, '..');
+
+// ── Ultron: las llaves hub:<n> en la memoria de producción ──
+const jsProduccion = fs.readFileSync(path.join(raiz, 'ultron-worker/src/produccion.js'), 'utf8');
+const v = vm.createContext({});
+vm.runInContext(jsProduccion.slice(0, jsProduccion.indexOf('export class MemoriaProduccion')), v);
+const orden = '001795940000000-' + '0'.repeat(8) + '-0000-0000-0000-' + '0'.repeat(12);
+const c = (clave, valor) => ({ clave, orden, valor });
+
+test('ultron acepta tarjetas del hub', () => {
+  const ok = { nombre: 'La olla exprés', etapa: 'guion', estado: 'espera', creado: '2026-11-29' };
+  assert.equal(v.cambioValido(c('hub:12', ok)), true);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, publicado: true, borrado: false })), true);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, etapa: 'montaje' })), false);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, estado: 'otro' })), false);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, nombre: '' })), false);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, nombre: 'x'.repeat(121) })), false);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, creado: '2026-13-40' })), false);
+  assert.equal(v.cambioValido(c('hub:12', { ...ok, extra: 1 })), false);
+  assert.equal(v.cambioValido(c('hub:abc', ok)), false);
+  assert.equal(v.cambioValido(c('fecha:12:youtube', '2026-12-02')), true);   // lo de antes sigue igual
+});
+
+
+// ── Negocio: ingresos y gastos (dinero:<id>) ──
+test('ultron acepta ingresos y gastos válidos y rechaza los raros', () => {
+  const ing = { tipo: 'ingreso', fecha: '2026-11-28', monto: 8000, red: 'tiktok', nota: 'Recompensas de noviembre' };
+  const gas = { tipo: 'gasto', fecha: '2026-11-01', monto: 10000, para: 'suscripcion', nota: 'Claude Max', cada_mes: true, hasta: '' };
+  assert.equal(v.cambioValido(c('dinero:a1b2c3', ing)), true);
+  assert.equal(v.cambioValido(c('dinero:a1b2c3', gas)), true);
+  assert.equal(v.cambioValido(c('dinero:a1b2c3', { ...gas, hasta: '2027-03-31' })), true);
+  assert.equal(v.cambioValido(c('dinero:a1b2c3', { ...ing, borrado: true })), true);
+  for (const malo of [{ ...ing, monto: 0 }, { ...ing, monto: -5 }, { ...ing, monto: 10.5 }, { ...ing, monto: 100000001 }, { ...ing, red: 'twitter' },
+    { ...gas, para: 'comida' }, { ...ing, nota: 'x'.repeat(201) }, { ...ing, fecha: '2026-13-01' }, { ...ing, tipo: 'regalo' }, { ...gas, hasta: 'mañana' }, { ...ing, extra: 1 }, { ...ing, cada_mes: true }])
+    assert.equal(v.cambioValido(c('dinero:a1b2c3', malo)), false, JSON.stringify(malo));
+  assert.equal(v.cambioValido(c('dinero:a b', ing)), false);
+  assert.equal(v.cambioValido(c('dinero:' + 'x'.repeat(30), ing)), false);
+});
+
+// ── La página: el bloque del Video Hub, con la memoria de producción hecha sobre un Map ──
+const html = fs.readFileSync(path.join(raiz, 'plantilla.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const tramo = (desde, hasta) => { const i = script.indexOf(desde), j = script.indexOf(hasta, i); if (i < 0 || j < 0) throw new Error('no encontré ' + desde); return script.slice(i, j); };
+function pagina() {
+  const registrosProduccion = new Map();
+  // memoria: la vista de los valores (como valorProduccion), para leer y sembrar fechas en las pruebas
+  const memoria = { get: k => registrosProduccion.get(k)?.valor, set: (k, valor) => registrosProduccion.set(k, { valor }) };
+  const ctx = vm.createContext({ REDES: ['facebook', 'instagram', 'tiktok', 'youtube'], memoria, registrosProduccion,
+    valorProduccion: (k, d) => registrosProduccion.get(k)?.valor ?? d, cambiaProduccion: (k, valor) => registrosProduccion.set(k, { valor }), fechaProduccion: () => '2026-11-29' });
+  // las «const» del bloque no quedan en el contexto: se pasan a mano
+  vm.runInContext(tramo('// ───────── Video Hub ─────────', '// ───────── fin del Video Hub (lógica) ─────────') + '\nObject.assign(globalThis, { ETAPAS, textoEstado, avanzaEtapa, regresaEtapa });', ctx);
+  return ctx;
+}
+const banco = temas => ({ ideas: { temas } });
+
+test('crea una tarjeta en Idea y no la duplica', () => {
+  const p = pagina();
+  p.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  p.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  assert.equal(p.videosHub(banco([])).length, 1);
+  p.avanzaEtapa(7);
+  p.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  const [t] = p.videosHub(banco([]));
+  assert.equal(t.etapa, 'guion');
+  assert.equal(t.i, 1);
+  assert.equal(t.estado, 'espera');
+  assert.equal(t.creado, '2026-11-29');
+});
+
+test('avanza, regresa y se publica', () => {
+  const p = pagina();
+  p.creaVideoHub({ n: 3, tema: 'El flexómetro' });
+  p.regresaEtapa(3);
+  assert.equal(p.videosHub(banco([]))[0].etapa, 'idea');
+  for (let k = 0; k < 8; k++) p.avanzaEtapa(3);
+  assert.equal(p.videosHub(banco([]))[0].etapa, 'publicar');
+  p.avanzaEtapa(3);
+  assert.equal(p.memoria.get('hub:3').publicado, true);
+  assert.equal(p.memoria.get('hub:3').estado, 'listo');
+  assert.equal(p.videosHub(banco([])).length, 0);
+});
+
+test('borrar la saca del hub y crearla otra vez la regresa en Idea', () => {
+  const p = pagina();
+  p.creaVideoHub({ n: 5, tema: 'El gato hidráulico' }); p.avanzaEtapa(5); p.borraVideoHub(5);
+  assert.equal(p.videosHub(banco([])).length, 0);
+  p.creaVideoHub({ n: 5, tema: 'El gato hidráulico' });
+  assert.equal(p.videosHub(banco([]))[0].etapa, 'idea');
+});
+
+test('ordena por fecha de publicación', () => {
+  const p = pagina();
+  p.creaVideoHub({ n: 1, tema: 'Sin fecha' });
+  p.creaVideoHub({ n: 3, tema: 'Tres' });
+  p.creaVideoHub({ n: 9, tema: 'Nueve' });
+  p.memoria.set('fecha:9:youtube', '2026-12-02');
+  p.memoria.set('fecha:3:instagram', '2026-12-05');
+  p.memoria.set('fecha:3:tiktok', '');
+  assert.deepEqual(Array.from(p.videosHub(banco([])), t => t.n), [9, 3, 1]);
+  assert.equal(p.videosHub(banco([]))[0].publica, '2026-12-02');
+  assert.equal(p.videosHub(banco([]))[2].publica, null);
+});
+
+test('conserva el nombre si el tema sale del banco', () => {
+  const p = pagina();
+  p.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  assert.equal(p.videosHub(banco([]))[0].nombre, 'La olla exprés');
+});
+
+test('textoEstado da los textos de cada estado', () => {
+  const p = pagina();
+  assert.deepEqual(['espera', 'trabaja', 'pregunta', 'listo'].map(estado => p.textoEstado({ estado })),
+    ['Espera tu visto bueno', 'Claude trabajando', 'Claude te pregunta algo', 'Publicado']);
+  assert.equal(p.ETAPAS.length, 9);
+  assert.deepEqual(Array.from(p.ETAPAS, e => e[1]), ['Idea', 'Guion', 'Voz', 'Escenas', 'Borrador', 'Render final', 'Miniatura', 'Texto', 'Publicar']);
+});
+
+// ── La navegación: qué pestaña de abajo se prende y en qué orden se desliza ──
+function navegacion() {
+  const ctx = vm.createContext({});
+  vm.runInContext(tramo('// ───────── Navegación de abajo ─────────', '// ───────── fin de la navegación de abajo ─────────') + '\nObject.assign(globalThis, { ORDEN_DESLIZAR });', ctx);
+  return ctx;
+}
+test('pestanaDe prende la pestaña de abajo correcta, también con enlaces viejos', () => {
+  const n = navegacion();
+  const casos = { inicio: 'inicio', red: 'inicio', hub: 'hub', videos: 'hub', video: 'hub', comparar: 'hub', pruebas: 'hub', rivales: 'rivales', metas: 'mas', ultron: 'mas', comentarios: 'mas', mas: 'mas',
+    // las herramientas del video viven en el hub
+    ideas: 'hub', buscar: 'hub', aciertos: 'hub', titulo: 'hub', miniatura: 'hub', palabras: 'hub', calendario: 'hub', horas: 'hub', grabacion: 'hub' };
+  for (const [vista, pestana] of Object.entries(casos)) assert.equal(n.pestanaDe(vista), pestana, vista);
+});
+test('deslizar recorre el inicio, el hub con sus pestañas, rivales y más', () => {
+  assert.deepEqual(Array.from(navegacion().ORDEN_DESLIZAR), ['inicio', 'hub', 'videos', 'comparar', 'pruebas', 'rivales', 'mas']);
+});
+
+// ── Inicio: los videos que más suben en la última hora ──
+function inicio() {
+  const ctx = vm.createContext({ REDES: ['facebook', 'instagram', 'tiktok', 'youtube'] });
+  vm.runInContext(tramo('// ───────── Tus videos ahora ─────────', '// ───────── fin de tus videos ahora ─────────'), ctx);
+  return ctx;
+}
+const vid = (nombre, redes) => ({ nombre, redes: { facebook: null, instagram: null, tiktok: null, youtube: null, ...redes } });
+test('videosAhora suma las redes y ordena de mayor a menor', () => {
+  const d = { videos: [vid('A', { facebook: { hora: { cambio: 10 } }, tiktok: { hora: { cambio: 5 } } }), vid('B', { youtube: { hora: { cambio: 30 } } }), vid('C', { instagram: { vistas: 9 } })] };
+  const i = inicio();
+  assert.deepEqual(JSON.parse(JSON.stringify(i.videosAhora(d))), [{ nombre: 'B', sube: 30 }, { nombre: 'A', sube: 15 }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(i.videosAhora(d, 1))), [{ nombre: 'B', sube: 30 }]);
+});
+test('videosAhora no trae nada si ninguno sube', () => {
+  const d = { videos: [vid('A', { facebook: { hora: { cambio: 0 } } }), vid('B', {})] };
+  assert.equal(inicio().videosAhora(d).length, 0);
+});
+
+// ── Revisión final ──
+test('crear en un aparato sin copia no pisa la tarjeta que ya existe en Ultron', () => {
+  const llamadas = [];
+  const registrosProduccion = new Map();
+  const ctx = vm.createContext({ REDES: [], registrosProduccion, fechaProduccion: () => '2026-11-29',
+    valorProduccion: (k, d) => registrosProduccion.get(k)?.valor ?? d,
+    cambiaProduccion: (k, valor, importar = false) => { llamadas.push({ k, importar }); registrosProduccion.set(k, { valor }); } });
+  vm.runInContext(tramo('// ───────── Video Hub ─────────', '// ───────── fin del Video Hub (lógica) ─────────'), ctx);
+  ctx.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  assert.deepEqual(llamadas[0], { k: 'hub:7', importar: true });   // «solo si no existe»: Ultron conserva la que ya avanzó
+  ctx.borraVideoHub(7);
+  ctx.creaVideoHub({ n: 7, tema: 'La olla exprés' });
+  assert.deepEqual(llamadas.at(-1), { k: 'hub:7', importar: false });   // la borraste aquí: crearla otra vez sí la reemplaza
+});
+
+test('el banco nunca vuelve a usar el número de un tema que ya salió', () => {
+  const js = fs.readFileSync(path.join(raiz, 'banco_al_dia.js'), 'utf8');
+  const i = js.indexOf('function siguienteN('), j = js.indexOf('\n}\n', i);
+  assert.ok(i >= 0, 'falta siguienteN en banco_al_dia.js');
+  const b = vm.createContext({}); vm.runInContext(js.slice(i, j + 2), b);
+  const banco = { temas: [{ n: 3 }, { n: 5 }], descartados: [{ n: 4 }], hechos: [{ tema: 'X' }], ultimo_n: 24 };
+  assert.equal(b.siguienteN(banco), 25);
+  assert.equal(banco.ultimo_n, 25);
+  assert.equal(b.siguienteN({ temas: [{ n: 30 }], descartados: [] }), 31);   // sin contador: el más alto que hay
+});
+
+// ── Parte 2: el estado de la compu y el trabajo de cada tarjeta ──
+test('estadoCompu dice si la compu está lista, trabajando o no responde', () => {
+  const p = pagina(), ahora = Date.parse('2026-11-29T12:00:00Z'), min = m => ahora - m * 60000;
+  const ver = l => JSON.parse(JSON.stringify(p.estadoCompu(l, ahora)));
+  assert.deepEqual(ver(null), { texto: 'Tu compu todavía no se ha conectado', tono: 'nada' });
+  assert.deepEqual(ver({ cuando: min(1), trabajo: null }), { texto: 'Tu compu está lista', tono: 'ok' });
+  assert.deepEqual(ver({ cuando: min(1), trabajo: 't1' }), { texto: 'Tu compu está trabajando', tono: 'trabaja' });
+  assert.deepEqual(ver({ cuando: min(7), trabajo: null }), { texto: 'Tu compu no responde desde hace 7 min', tono: 'mal' });
+  assert.deepEqual(ver({ cuando: min(150), trabajo: 't1' }), { texto: 'Tu compu no responde desde hace 2 h', tono: 'mal' });
+});
+test('trabajoDe da el trabajo en curso de una tarjeta, no los terminados', () => {
+  const p = pagina();
+  const estado = { trabajos: [{ id: 'c', n: 7, estado: 'hecho' }, { id: 'b', n: 7, estado: 'tomado' }, { id: 'a', n: 3, estado: 'pendiente' }] };
+  assert.equal(p.trabajoDe(estado, 7).id, 'b');
+  assert.equal(p.trabajoDe(estado, 3).id, 'a');
+  assert.equal(p.trabajoDe({ trabajos: [{ id: 'c', n: 7, estado: 'hecho' }] }, 7), null);
+  assert.equal(p.trabajoDe(null, 7), null);
+});
+
+test('mandarAClaude: ya mandado y sin notas nuevas no vuelve a ofrecer el botón', () => {
+  const p = pagina(), T = 1000;
+  const nota = (id, creado, extra = {}) => ({ id, creado, actualizado: creado, estado: 'pendiente', ...extra });
+  const corrige = (estado, creado = T, n = 15) => ({ id: 'j' + estado, n, tipo: 'corregir_borrador', estado, creado });
+  const ver = (pend, trabajos) => { const r = p.mandarAClaude(pend, trabajos, 15); return { boton: r.boton, nuevas: r.nuevas, ultimo: r.ultimo?.id || null }; };
+  const viejas = [nota('a', 500), nota('b', 900)];
+  // nunca se mandó: sale el botón con todas
+  assert.deepEqual(ver(viejas, []), { boton: true, nuevas: 2, ultimo: null });
+  // ya se mandó (Claude preguntó, terminó o está trabajando) y no hay notas nuevas: no sale
+  for (const e of ['pregunta', 'hecho', 'tomado', 'pendiente']) assert.deepEqual(ver(viejas, [corrige(e)]), { boton: false, nuevas: 0, ultimo: 'j' + e });
+  // agregas una nota después de mandarlo: vuelve a salir (cuenta solo la nueva)
+  assert.deepEqual(ver([...viejas, nota('c', 1500)], [corrige('pregunta')]), { boton: true, nuevas: 1, ultimo: 'jpregunta' });
+  // reabres una hecha después de mandarlo: también cuenta como nueva
+  assert.deepEqual(ver([...viejas, nota('d', 200, { estado: 'reabierta', actualizado: 1600 })], [corrige('hecho')]), { boton: true, nuevas: 1, ultimo: 'jhecho' });
+  // si el trabajo falló o se interrumpió, Claude no las corrigió: se puede volver a mandar
+  for (const e of ['error', 'interrumpido']) assert.equal(ver(viejas, [corrige(e)]).boton, true);
+  // el trabajo de otra tarjeta, o uno que no es de corregir, no cuenta
+  assert.equal(ver(viejas, [corrige('hecho', T, 7), { id: 'x', n: 15, tipo: 'subir_borrador', estado: 'hecho', creado: T }]).boton, true);
+  // vale el más nuevo (los trabajos vienen del más nuevo al más viejo)
+  assert.deepEqual(ver(viejas, [corrige('pregunta', 950), corrige('error', 400)]), { boton: false, nuevas: 0, ultimo: 'jpregunta' });
+  // sin notas pendientes nunca sale
+  assert.equal(ver([], []).boton, false);
+});
+
+test('textoTrabajo pone en pausa el trabajo si la compu no responde', () => {
+  const p = pagina(), ahora = Date.parse('2026-11-29T12:00:00Z');
+  const vivo = { cuando: ahora - 60000, trabajo: 'b' }, muerto = { cuando: ahora - 9 * 60000, trabajo: 'b' };
+  assert.equal(p.textoTrabajo({ estado: 'tomado', avance: 0.45 }, vivo, ahora), 'Claude trabajando · 45 %');
+  assert.equal(p.textoTrabajo({ estado: 'pendiente', avance: 0 }, vivo, ahora), 'Claude trabajando (en fila)');
+  assert.equal(p.textoTrabajo({ estado: 'tomado', avance: 0.45 }, muerto, ahora), 'En pausa: tu compu no responde');
+  assert.equal(p.textoTrabajo({ estado: 'pendiente', avance: 0 }, null, ahora), 'En pausa: tu compu no responde');
+});
+
+test('ultimoArchivo da el último borrador de la tarjeta', () => {
+  const p = pagina();
+  const estado = { archivos: [{ n: 7, tipo: 'audio', version: 2, clave: 'a' }, { n: 7, tipo: 'borrador', version: 3, clave: 'b' }, { n: 8, tipo: 'borrador', version: 9, clave: 'c' }] };
+  assert.equal(p.ultimoArchivo(estado, 7, 'borrador').clave, 'b');
+  assert.equal(p.ultimoArchivo(estado, 9, 'borrador'), null);
+  assert.equal(p.ultimoArchivo(null, 7, 'borrador'), null);
+});
+
+// ── Parte 3: el editor de notas ──
+const palabras = [[0, 0.5, 'Avientas'], [0.5, 0.7, 'tu'], [0.7, 1.1, 'bolsa'], [1.1, 1.3, 'al'], [1.3, 2.0, 'camión,'], [2.0, 2.4, 'y'], [2.4, 3.0, 'en'], [3.0, 3.6, 'segundos'], [3.6, 4.2, 'desaparece.'], [12, 12.5, 'La'], [12.5, 13.2, 'tolva.']];
+const escenasP = [{ name: 'Gancho', t0: 0, t1: 4.9 }, { name: 'Bolsas', t0: 4.9, t1: 12 }, { name: 'La tolva', t0: 12, t1: 27 }];
+test('escenaEn y fraseEn dicen dónde está y qué se oye', () => {
+  const p = pagina();
+  assert.equal(p.escenaEn(escenasP, 13).name, 'La tolva');
+  assert.equal(p.escenaEn(escenasP, 99), null);
+  assert.equal(p.fraseEn(palabras, 1.2), 'Avientas tu bolsa al camión, y en segundos desaparece.');
+  assert.equal(p.fraseEn([], 3), '');
+});
+test('sugerenciasUltron: gancho lento, silencio al final y escenas largas', () => {
+  const p = pagina();
+  const s = JSON.parse(JSON.stringify(p.sugerenciasUltron({ escenas: escenasP, words: palabras, duracion: 30 })));
+  assert.deepEqual(s, [
+    { t: 0, para: 'Guion', texto: 'El gancho tarda: la primera frase dura 4.2 s; que se entienda en menos de 3 s.' },
+    { t: 12, para: 'Animación', texto: 'Escena de 15 s («La tolva»): revisa que no haya planos quietos de más de 3 s.' },
+    { t: 13.2, para: 'Audio', texto: 'Silencio al final: 16.8 s sin voz.' },
+  ]);
+  assert.equal(p.sugerenciasUltron({ escenas: [{ name: 'A', t0: 0, t1: 5 }], words: [[0, 1, 'Hola.'], [1, 4.5, 'fin.']], duracion: 5 }).length, 0);
+});
+test('estimaMinutos de la página da lo mismo que el del despertador', () => {
+  const p = pagina(), d = require('../hub/notas_carpeta.js');
+  for (const notas of [[{ t: 13, para: 'Animación', texto: 'x' }], [{ t: 3, para: 'Audio', texto: 'y' }], [{ t: 3, para: 'Guion', texto: 'z' }]])
+    assert.deepEqual(JSON.parse(JSON.stringify(p.estimaMinutos(notas, escenasP, 30, 158))), d.estimaMinutos(notas, escenasP, 30, 158));
+});
+test('candidatosDatos: primero los datos de la misma versión, luego los más nuevos; nada de otra tarjeta ni de otro tipo', () => {
+  const p = pagina();
+  const archivos = [{ tipo: 'datos', version: 1, clave: 'd1' }, { tipo: 'datos', version: 3, clave: 'd3' }, { tipo: 'datos', version: 2, clave: 'd2' }, { tipo: 'tira', version: 2, clave: 't2' }, { tipo: 'borrador', version: 2, clave: 'b2' }];
+  assert.deepEqual(p.candidatosDatos(archivos, { version: 2, clave: 'b2' }).map(x => x.clave), ['d2', 'd3', 'd1']);
+  assert.deepEqual(p.candidatosDatos(archivos, { version: 9, clave: 'b9' }).map(x => x.clave), ['d3', 'd2', 'd1']);
+  assert.deepEqual(p.candidatosDatos([], { version: 1 }), []);
+});
+
+// ── Editor 2: revisión, zona segura, velocidad y versiones ──
+test('avisosRevision: con los números de las luces da 2 avisos y 2 bien', () => {
+  const p = pagina();
+  const datos = { duracion: 168.5, revision: { quietos: [[24.13, 29.33], [41.9, 48.47], [80.9, 85.67], [147.03, 151.93]], gancho: 3.62, huecos: [], finSinVoz: 1.34, criterio: { tolerancia: 0.03, minimo: 4.5 } } };
+  const a = JSON.parse(JSON.stringify(p.avisosRevision(datos)));
+  assert.deepEqual(a.map(x => [x.tipo, x.titulo]), [['ojo', '4 planos casi quietos'], ['ojo', 'Gancho: la primera frase dura 3.6 s'], ['ok', 'Voz sin huecos'], ['ok', 'Final: 1.3 s sin voz']]);
+  assert.deepEqual(a[0].tiempos, [[24.13, 29.33], [41.9, 48.47], [80.9, 85.67], [147.03, 151.93]]);
+  assert.equal(a[0].detalle, 'de 4.5 s o más');
+  assert.equal(a[1].para, 'Guion');
+  assert.equal(p.avisosRevision({ duracion: 10 }), null);
+  const malo = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 30, revision: { quietos: [], gancho: 2, huecos: [[10, 12.5]], finSinVoz: 4 } })));
+  assert.deepEqual(malo.map(x => [x.tipo, x.titulo]), [['ok', 'Sin planos quietos'], ['ok', 'Gancho de 2 s'], ['ojo', '1 hueco en la voz de más de 1 s'], ['ojo', 'Silencio al final: 4 s']]);
+  assert.equal(malo[3].t, 26);
+});
+test('avisosRevision: el inicio casi quieto va primero, con su nota en el segundo 0 (regla E, 1.5 s)', () => {
+  const p = pagina();
+  const a = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 169, revision: { quietos: [[24, 29.2]], inicio_quieto: [0, 2], gancho: 2.5, huecos: [], finSinVoz: 1, criterio: { tolerancia: 0.03, minimo: 3 } } })));
+  assert.deepEqual(a.slice(0, 2).map(x => [x.tipo, x.titulo]), [['ojo', 'El inicio está casi quieto (0:00–0:02)'], ['ojo', '1 plano casi quieto']]);
+  assert.deepEqual(a[0].notas, [{ t: 0, para: 'Animación', texto: 'El inicio está casi quieto 0:00–0:02: que la pieza ya esté haciendo algo en el primer segundo y medio' }]);
+  assert.equal(a[1].detalle, 'de 3 s o más');
+});
+test('fmtTramo escribe minutos y segundos', () => {
+  const p = pagina();
+  assert.equal(p.fmtTramo([24.13, 29.33]), '0:24–0:29');
+  assert.equal(p.fmtTramo([80.9, 85.67]), '1:20–1:25');
+});
+test('zonasSeguras: cada red tapa algo y la zona segura no choca con lo que tapa', () => {
+  const p = pagina();
+  for (const red of ['tiktok', 'reels', 'shorts']) {
+    const z = p.zonasSeguras(red);
+    assert.ok(z.tapa.length >= 3, red);
+    for (const r of [z.segura, ...z.tapa]) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= 1.0001 && r.y + r.h <= 1.0001, red);
+    for (const t of z.tapa) assert.ok(!(z.segura.x < t.x + t.w && t.x < z.segura.x + z.segura.w && z.segura.y < t.y + t.h && t.y < z.segura.y + z.segura.h), red + ' choca con ' + t.nombre);
+  }
+  assert.equal(p.zonasSeguras('otra'), null);
+});
+test('velocidadSiguiente da la vuelta 1 → ½ → ¼ → 1', () => {
+  const p = pagina();
+  assert.deepEqual([1, 0.5, 0.25].map(v => p.velocidadSiguiente(v)), [0.5, 0.25, 1]);
+  assert.equal(p.velocidadSiguiente(2), 1);
+});
+test('versionAnterior da la versión de antes de la que se ve', () => {
+  const p = pagina();
+  const b = [{ version: 3, clave: 'c' }, { version: 2, clave: 'b' }, { version: 1, clave: 'a' }];
+  assert.equal(p.versionAnterior(b, b[0]).clave, 'b');
+  assert.equal(p.versionAnterior(b, b[2]), null);
+  assert.equal(p.versionAnterior(b, { version: 9, clave: 'z' }).clave, 'c');
+});
+test('ideasDelHub: tus ideas primero, luego las escogidas; las tuyas sin número aparte y sin repetir las que ya llegaron', () => {
+  const p = pagina();
+  const temas = [{ n: 1, tema: 'El cajero automático', estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 2, tema: 'La alarma de la ropa', estado: 'escogido', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 5, tema: 'El gato hidráulico', estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } },
+    { n: 30, tema: 'El refrigerador', estado: 'propuesto', de_donde: 'Idea tuya' }, { n: 7, tema: 'La plancha', estado: 'descartado', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 9, tema: 'La licuadora', estado: 'escogido', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }];
+  const r = JSON.parse(JSON.stringify(p.ideasDelHub(temas, new Set([2]), [{ tema: 'el refrigerador ' }, { tema: 'La tostadora' }])));
+  assert.deepEqual(r.libres.map(t => t.n), [30, 9, 1]);
+  assert.deepEqual(r.pendientes, ['La tostadora']);
+  assert.deepEqual(JSON.parse(JSON.stringify(p.ideasDelHub([], new Set(), []))), { libres: [], pendientes: [] });
+});
+test('ideasDelHub: solo los temas que pasan el filtro de 4 preguntas; tus ideas sin filtro todavía salen', () => {
+  const p = pagina(), F = v => ({ veredicto: v, reprueba: [], medias: [] });
+  const temas = [{ n: 4, tema: 'La revolvedora', estado: 'propuesto', filtro_res: F('no') }, { n: 6, tema: 'El flexómetro', estado: 'propuesto', filtro_res: F('pasa') },
+    { n: 7, tema: 'La olla exprés', estado: 'propuesto', filtro_res: F('otra_pieza') }, { n: 11, tema: 'La lavadora', estado: 'escogido', filtro_res: F('medias') },
+    { n: 12, tema: 'El torniquete', estado: 'propuesto', filtro_res: F('pasa') }, { n: 21, tema: 'El sacapuntas', estado: 'propuesto' }, { n: 31, tema: 'El reloj', estado: 'propuesto', de_donde: 'Idea tuya' }];
+  assert.deepEqual(p.ideasDelHub(temas, new Set(), []).libres.map(t => t.n), [31, 6, 12]);
+  assert.deepEqual(p.ideasDelHub(temas.filter(t => t.n !== 31), new Set([6]), []).libres.map(t => t.n), [12]);
+});
+test('ideasDelHub: una idea que quitaste ya no sale y entra la siguiente del banco', () => {
+  const p = pagina();
+  const temas = [1, 2, 3, 4].map((n, k) => ({ n, tema: ['El cajero', 'La alarma', 'El gato', 'La olla'][k], estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }));
+  assert.deepEqual(p.ideasDelHub(temas, new Set(), [], new Set([2])).libres.map(t => t.n), [1, 3, 4]);
+  assert.deepEqual(p.ideasDelHub(temas, new Set(), []).libres.map(t => t.n), [1, 2, 3]);
+});
+test('modoGiro: automático sigue al celular; vertical u horizontal fijos; horizontal en pantalla vertical se gira 90°', () => {
+  const p = pagina(), m = (g, o) => JSON.parse(JSON.stringify(p.modoGiro(g, o)));
+  assert.deepEqual(m('auto', { completa: false, ancha: true, retrato: false }), { horizontal: true, girado: false });
+  assert.deepEqual(m('auto', { completa: false, ancha: false, retrato: true }), { horizontal: false, girado: false });
+  assert.deepEqual(m('vertical', { completa: false, ancha: true, retrato: false }), { horizontal: false, girado: false });
+  assert.deepEqual(m('horizontal', { completa: false, ancha: false, retrato: true }), { horizontal: true, girado: true });
+  assert.deepEqual(m('horizontal', { completa: false, ancha: true, retrato: false }), { horizontal: true, girado: false });
+  assert.deepEqual(m('otro', { completa: false, ancha: true, retrato: false }), { horizontal: true, girado: false });
+});
+test('puntoLocal: el dedo en partes de la capa, también con el editor girado 90°', () => {
+  const p = pagina(), r = { left: 100, top: 50, right: 400, bottom: 650, width: 300, height: 600 };
+  const a = p.puntoLocal({ clientX: 300, clientY: 100 }, r, false), b = p.puntoLocal({ clientX: 300, clientY: 100 }, r, true);
+  assert.deepEqual([+a.x.toFixed(4), +a.y.toFixed(4)], [0.6667, 0.0833]);
+  assert.deepEqual([+b.x.toFixed(4), +b.y.toFixed(4)], [0.0833, 0.3333]);
+});
+test('candado del giro: cerrado guarda cómo se ve ahora; abierto regresa a automático', () => {
+  const p = pagina();
+  assert.equal(p.siguienteCandado('auto', true), 'horizontal');
+  assert.equal(p.siguienteCandado('auto', false), 'vertical');
+  assert.equal(p.siguienteCandado('horizontal', true), 'auto');
+  assert.equal(p.siguienteCandado('vertical', true), 'auto');
+});
+test('cada aviso de la revisión trae sus notas, una por tramo y en su segundo', () => {
+  const p = pagina();
+  const a = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 168.5, revision: { quietos: [[24.13, 29.33], [41.9, 48.47]], gancho: 3.62, huecos: [[60, 61.5]], finSinVoz: 4 } })));
+  assert.deepEqual(a[0].notas, [
+    { t: 24.13, para: 'Animación', texto: 'Plano casi quieto 0:24–0:29 (5.2 s): que se mueva algo (cámara o pieza)' },
+    { t: 41.9, para: 'Animación', texto: 'Plano casi quieto 0:41–0:48 (6.6 s): que se mueva algo (cámara o pieza)' }]);
+  assert.deepEqual(a[1].notas, [{ t: 0, para: 'Guion', texto: 'El gancho tarda 3.6 s: que se entienda en menos de 3 s.' }]);
+  assert.deepEqual(a[2].notas, [{ t: 60, para: 'Audio', texto: 'Hueco en la voz 1:00–1:01 (1.5 s): que no se sienta vacío' }]);
+  assert.deepEqual(a[3].notas, [{ t: 164.5, para: 'Audio', texto: 'Silencio al final de 4 s: que termine con la voz' }]);
+  const bien = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 30, revision: { quietos: [], gancho: 2, huecos: [], finSinVoz: 1 } })));
+  assert.ok(bien.every(x => x.tipo === 'ok' && !x.notas));
+});
+test('estadoAviso: nuevo hasta que estén todas; agregadas; corregidas cuando Claude las hizo todas', () => {
+  const p = pagina(), aviso = { notas: [{ texto: 'A' }, { texto: 'B' }] };
+  assert.equal(p.estadoAviso(aviso, []), 'nuevo');
+  assert.equal(p.estadoAviso(aviso, [{ texto: 'A', estado: 'pendiente' }]), 'nuevo');
+  assert.equal(p.estadoAviso(aviso, [{ texto: 'A', estado: 'pendiente' }, { texto: 'B', estado: 'hecha' }]), 'agregadas');
+  assert.equal(p.estadoAviso(aviso, [{ texto: 'A', estado: 'hecha' }, { texto: 'B', estado: 'hecha' }]), 'corregidas');
+});
+test('avisosRevision con lo aprendido: si sueles quitar los «casi quietos», solo marca los de 6 s o más', () => {
+  const p = pagina();
+  const datos = { duracion: 168.5, revision: { quietos: [[24.13, 29.33], [41.9, 48.47], [80.9, 85.67], [147.03, 151.93]], gancho: 2, huecos: [], finSinVoz: 1 } };
+  const a = JSON.parse(JSON.stringify(p.avisosRevision(datos, { minimoQuieto: 6 })));
+  assert.equal(a[0].titulo, '1 plano casi quieto');
+  assert.deepEqual(a[0].tiempos, [[41.9, 48.47]]);
+  assert.equal(a[0].detalle, 'de 6 s o más (sueles quitar los más cortos)');
+  const todos = JSON.parse(JSON.stringify(p.avisosRevision(datos, { minimoQuieto: 4.5 })));
+  assert.equal(todos[0].tiempos.length, 4);
+});
+test('paraDeTema: lo que sueles pedir se vuelve nota con su «Para»', () => {
+  const p = pagina();
+  assert.equal(p.paraDeTema('Letreros y textos más grandes'), 'Texto en pantalla');
+  assert.equal(p.paraDeTema('Música, efectos y volumen'), 'Audio');
+  assert.equal(p.paraDeTema('Mover la cámara o las piezas'), 'Animación');
+  assert.equal(p.paraDeTema('Otro'), 'Animación');
+});
+
+// ── Render final desde el hub ──
+test('estimaRender: cuadros, minutos (más 5 de preparar y armar) y la hora de fin en hora del Pacífico', () => {
+  const p = pagina(), r = p.estimaRender(168.5, 30, 6.2, Date.parse('2026-11-29T21:00:00Z'));
+  assert.equal(r.cuadros, 5055);
+  assert.equal(r.minutos, 528);
+  assert.equal(r.termina, '9:48 p.m.');
+});
+test('segPorCuadroMedido toma el render final hecho más nuevo y, si no hay, 6.2', () => {
+  const p = pagina();
+  assert.equal(p.segPorCuadroMedido([]), 6.2);
+  assert.equal(p.segPorCuadroMedido([{ tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: null } }]), 6.2);
+  assert.equal(p.segPorCuadroMedido([{ tipo: 'corregir_borrador', estado: 'hecho', resultado: { segPorCuadro: 1 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 5.4 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 7 } }]), 5.4);
+});
+test('estadoRender dice si el render de la tarjeta corre, se cortó o terminó (vale el más nuevo)', () => {
+  const p = pagina(), r = (estado, n = 15) => ({ n, tipo: 'render_final', estado });
+  const ver = tr => JSON.parse(JSON.stringify(p.estadoRender(tr, 15)));
+  assert.deepEqual(ver([]), { corriendo: false, cortado: false, hecho: false });
+  assert.deepEqual(ver([r('tomado')]), { corriendo: true, cortado: false, hecho: false });
+  assert.deepEqual(ver([r('pendiente')]), { corriendo: true, cortado: false, hecho: false });
+  assert.deepEqual(ver([r('interrumpido')]), { corriendo: false, cortado: true, hecho: false });
+  assert.deepEqual(ver([r('error'), r('hecho')]), { corriendo: false, cortado: true, hecho: false });
+  assert.deepEqual(ver([r('hecho', 7), r('hecho')]), { corriendo: false, cortado: false, hecho: true });
+});
+test('botonRender: con el video final listo ofrece aceptarlo, nunca volver a renderizar', () => {
+  const p = pagina(), er = (o = {}) => ({ corriendo: false, cortado: false, hecho: false, ...o });
+  assert.equal(p.botonRender(er({ corriendo: true }), false), 'renderizando');
+  assert.equal(p.botonRender(er({ corriendo: true }), true), 'renderizando');
+  assert.equal(p.botonRender(er({ hecho: true }), true), 'aceptar');
+  assert.equal(p.botonRender(er({ hecho: true }), false), 'aceptar');
+  assert.equal(p.botonRender(er({ cortado: true }), true), 'aceptar');     // ya hay video final: aceptarlo, no seguir el render
+  assert.equal(p.botonRender(er(), true), 'aceptar');
+  assert.equal(p.botonRender(er({ cortado: true }), false), 'seguir');
+  assert.equal(p.botonRender(er(), false), 'empezar');
+});
+test('«Preparar miniatura y texto» sale desde Render final hasta Publicar (no solo en Render final)', () => {
+  const p = pagina();
+  for (const etapa of ['render', 'miniatura', 'texto', 'publicar']) assert.equal(p.muestraPreparar(etapa), true, etapa);
+  for (const etapa of ['guion', 'voz', 'borrador']) assert.equal(p.muestraPreparar(etapa), false, etapa);
+});
+test('textoTrabajo de un render final dice el cuadro y la hora de fin', () => {
+  const p = pagina(), ahora = Date.parse('2026-11-29T21:00:00Z'), vivo = { cuando: ahora - 60000, trabajo: 'r' };
+  assert.equal(p.textoTrabajo({ tipo: 'render_final', estado: 'tomado', avance: 0.3, mensaje: 'Cuadro 1,234 de 5,055 · termina hacia las 7:22 p.m.' }, vivo, ahora), 'Renderizando · Cuadro 1,234 de 5,055 · termina hacia las 7:22 p.m.');
+  assert.equal(p.textoTrabajo({ tipo: 'render_final', estado: 'pendiente', avance: 0 }, vivo, ahora), 'Render final en fila');
+});
+
+// ── El guion en la tarjeta ──
+test('segundosDe cuenta las palabras al ritmo de La voz de Ever ya ajustada (180 por minuto)', () => {
+  const p = pagina();
+  assert.equal(p.segundosDe('Cada foco de tu serie esconde un alambrito.'), 2.7);   // 8 palabras
+  assert.equal(p.segundosDe(''), 0);
+});
+test('frasesConEdiciones numera las frases y pone tus cambios sin guardar de esa versión', () => {
+  const p = pagina();
+  const parrafos = [[{ id: 'p1f1', texto: 'Uno dos.' }, { id: 'p1f2', texto: 'Tres.' }], [{ id: 'p2f1', texto: 'Cuatro cinco seis.' }]];
+  const ed = [{ id: 'e1', version: 2, frase: 'p1f2', antes: 'Tres.', despues: 'Tres y medio.', aplicada: false },
+    { id: 'e2', version: 1, frase: 'p2f1', antes: 'x', despues: 'VIEJA', aplicada: false }, { id: 'e3', version: 2, frase: 'p2f1', antes: 'x', despues: 'APLICADA', aplicada: true }];
+  const f = JSON.parse(JSON.stringify(p.frasesConEdiciones(parrafos, ed, 2)));
+  assert.deepEqual(f.map(x => [x.num, x.parrafo, x.texto, x.original, x.edicion?.id || null]),
+    [[1, 1, 'Uno dos.', 'Uno dos.', null], [2, 1, 'Tres y medio.', 'Tres.', 'e1'], [3, 2, 'Cuatro cinco seis.', 'Cuatro cinco seis.', null]]);
+  const r = p.resumenGuion(f);
+  assert.equal(r.palabras, 8);
+  assert.equal(r.gancho, p.segundosDe('Uno dos.'));
+});
+test('textoTrabajo de guardar el guion lo dice claro', () => {
+  const p = pagina(), ahora = Date.parse('2026-11-29T21:00:00Z'), vivo = { cuando: ahora - 60000, trabajo: 'g' };
+  assert.equal(p.textoTrabajo({ tipo: 'guardar_guion', estado: 'tomado', avance: 0 }, vivo, ahora), 'Guardando tu guion en la compu');
+});
+test('revisaGuion: gancho lento, duración, duda en los primeros 10 s, CTA, gancho repetido y frase larga', () => {
+  const p = pagina();
+  const F = textos => textos.map((texto, i) => ({ id: 'p1f' + (i + 1), texto }));
+  const reglas = (fr, op) => JSON.parse(JSON.stringify(p.revisaGuion(fr, op))).map(x => x.regla + ':' + x.frase);
+  // gancho de 4 s (12 palabras): con 5 s está bien, con 3 s avisa
+  const g = F(['Uno dos tres cuatro cinco seis siete ocho nueve diez once doce.', ...Array(40).fill('Frase de relleno con siete palabras aquí mismo.')]);
+  assert.ok(!reglas(g, { minGancho: 5 }).some(r => r.startsWith('gancho')));
+  assert.ok(reglas(g, { minGancho: 3 }).includes('gancho:p1f1'));
+  // muy corto (menos de 1:26)
+  assert.ok(reglas(F(['Hola tú.', 'Adiós.']), {}).some(r => r.startsWith('duracion')));
+  // duda en los primeros 10 s y CTA
+  const d = reglas(F(['Tu lavadora suena.', 'Aunque nadie sabe por qué.', ...Array(40).fill('Frase de relleno con siete palabras aquí mismo.'), 'Sígueme para más.']), {});
+  assert.ok(d.includes('duda:p1f2'));
+  assert.ok(d.includes('cta:p1f43'));
+  // gancho repetido: mismas 3 primeras palabras que un guion de antes, o la fórmula «Si conectas…, ya tienes…»
+  assert.ok(reglas(F(['Si conectas tu tele, ya tienes un monitor.']), {}).includes('repetido:p1f1'));
+  assert.ok(reglas(F(['Tu lavadora tiene una alarma.']), { ultimosGanchos: ['Tu lavadora tiene un secreto.'] }).includes('repetido:p1f1'));
+  // frase de más de 20 palabras
+  assert.ok(reglas(F(['Corta.', 'Una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuna.']), {}).includes('larga:p1f2'));
+  // una regla que quitas mucho (3 o más y más del doble de las que aceptas) se calla
+  assert.ok(!reglas(F(['Corta.', 'Una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuna.']), { quitadas: { larga: { quitadas: 3, aceptadas: 1 } } }).some(r => r.startsWith('larga')));
+  // las frases borradas no cuentan
+  assert.ok(!reglas([{ id: 'p1f1', texto: '' }, { id: 'p1f2', texto: 'Hola.' }], { minGancho: 0.1 }).includes('gancho:p1f1'));
+});
+test('dos filas en la página: la compu trabaja si corre cualquiera, el guion dice que Claude lo escribe y la hora del render dice «mañana»', () => {
+  const p = pagina(), ahora = Date.parse('2026-11-30T02:45:00Z');
+  assert.equal(p.estadoCompu({ cuando: ahora - 60000, trabajo: null, ligero: 'g1' }, ahora).tono, 'trabaja');
+  assert.equal(p.textoTrabajo({ tipo: 'escribir_guion', estado: 'tomado', avance: 0.05 }, { cuando: ahora - 60000, trabajo: 'x' }, ahora), 'Claude escribiendo el guion · 5 %');
+  assert.equal(p.textoTrabajo({ tipo: 'escribir_guion', estado: 'pendiente' }, { cuando: ahora - 60000, trabajo: 'x' }, ahora), 'Guion en fila');
+  const r = p.estimaRender(168.5, 30, 16, ahora);
+  assert.equal(r.dia, 'mañana ');
+  assert.equal(p.estimaRender(168.5, 30, 6.2, Date.parse('2026-11-29T21:00:00Z')).dia, '');
+  // los trabajos en curso de una tarjeta (puede haber dos: uno de cada fila)
+  const e = { trabajos: [{ id: 'a', n: 15, tipo: 'render_final', estado: 'tomado' }, { id: 'b', n: 15, tipo: 'escribir_guion', estado: 'pendiente' }, { id: 'c', n: 15, tipo: 'prueba', estado: 'hecho' }] };
+  assert.deepEqual(p.trabajosDe(e, 15).map(t => t.id), ['a', 'b']);
+});
+
+// ── Parte 5: miniatura, texto y publicar en la página ──
+const EN = require('../hub/entrega.js');
+const casosTexto = () => {
+  const b = () => ({ youtube: { titulo: 'Título', descripcion: 'Desc #Shorts #a' }, meta: { texto: 'Hola #a' }, tiktok: { texto: 'Hola #a' } });
+  const c = [b()];
+  let x = b(); x.tiktok.texto = 'x #a #b #c #d #e #f'; c.push(x);
+  x = b(); x.meta.texto = 'x'.repeat(2201); c.push(x);
+  x = b(); x.youtube.titulo = 'x'.repeat(101); c.push(x);
+  x = b(); x.youtube.descripcion = '#Shorts #a #b #c #d #e'; c.push(x);
+  x = b(); x.meta.texto = ' '; c.push(x);
+  c.push(null);
+  return c;
+};
+test('revisaTextoPagina dice lo mismo que la regla de la compu', () => {
+  const p = pagina();
+  for (const t of casosTexto()) assert.deepEqual([...p.revisaTextoPagina(t)], EN.validaTexto(t), JSON.stringify(t)?.slice(0, 80));
+});
+test('siguienteEtapaPagina y faltanPublicar dicen lo mismo que Ultron', async () => {
+  const p = pagina(), U = await import('../ultron-worker/src/hub.js');
+  const casos = [null, { aprobado: {} }, { aprobado: { miniatura: { opcion: 'A' } } }, { aprobado: { texto: { version: 1 } } }, { aprobado: { miniatura: { opcion: 'A' }, texto: { version: 1 } }, texto: { srt: { archivo: 'x', lineas: 2 } } }];
+  for (const e of casos) {
+    assert.equal(p.siguienteEtapaPagina(e), U.siguienteEtapa(e));
+    for (const f of [true, false]) assert.deepEqual([...p.faltanPublicar(e, f)], U.listaParaPublicar(e, f));
+  }
+});
+test('trabajosEntrega: al empezar el render pide texto y miniaturas, sin repetir lo que ya hay o ya corre', () => {
+  const p = pagina();
+  assert.deepEqual([...p.trabajosEntrega(null, [], 15)], ['escribir_texto', 'hacer_miniaturas']);
+  assert.deepEqual([...p.trabajosEntrega({ aprobado: { miniatura: { opcion: 'A' } } }, [], 15)], ['escribir_texto']);
+  assert.deepEqual([...p.trabajosEntrega({ texto: { version: 1 }, aprobado: {} }, [], 15)], ['hacer_miniaturas']);
+  assert.deepEqual([...p.trabajosEntrega(null, [{ n: 15, tipo: 'hacer_miniaturas', estado: 'tomado' }, { n: 7, tipo: 'escribir_texto', estado: 'pendiente' }], 15)], ['escribir_texto']);
+  assert.deepEqual([...p.trabajosEntrega(null, [{ n: 15, tipo: 'hacer_miniaturas', estado: 'error' }], 15)], ['escribir_texto', 'hacer_miniaturas'], 'uno que falló se vuelve a pedir');
+});
+test('horaSanDiego: las 12:00 del centro de México son las 10:00 AM en San Diego', () => {
+  const p = pagina();
+  assert.equal(p.horaSanDiego('2026-12-01'), '10:00 AM');
+  assert.equal(p.horaSanDiego('2026-07-01'), '11:00 AM', 'en verano San Diego cambia de horario y México ya no');
+});
+test('textoTrabajo de la entrega lo dice claro', () => {
+  const p = pagina(), lat = { cuando: Date.now(), trabajo: null, ligero: 'x' }, ahora = Date.now();
+  assert.equal(p.textoTrabajo({ tipo: 'escribir_texto', estado: 'tomado' }, lat, ahora), 'Claude escribiendo el texto');
+  assert.equal(p.textoTrabajo({ tipo: 'hacer_miniaturas', estado: 'pendiente' }, lat, ahora), 'Miniaturas en fila');
+  assert.equal(p.textoTrabajo({ tipo: 'hacer_miniaturas', estado: 'tomado' }, lat, ahora), 'Claude haciendo las miniaturas');
+  assert.equal(p.textoTrabajo({ tipo: 'corregir_miniaturas', estado: 'tomado' }, lat, ahora), 'Claude corrigiendo la miniatura');
+  assert.equal(p.textoTrabajo({ tipo: 'guardar_texto', estado: 'tomado' }, lat, ahora), 'Guardando tu texto en la compu');
+});
+
+// ── La calificación del guion arriba, con su frase mejorada ──
+test('propuestaPrimera: la frase mejorada de la calificación o, si no trae, la sugerencia de palabras de la primera frase', () => {
+  const p = pagina();
+  const frases = [{ id: 'p1f1', num: 1, texto: 'Mientras tu olla tiene presión, no se abre.', original: 'Mientras tu olla tiene presión, no se abre.', edicion: null }, { id: 'p1f2', num: 2, texto: 'Otra.', original: 'Otra.', edicion: null }];
+  const sug = [{ id: 's1', version: 1, frase: 'p1f1', tipo: 'palabras', estado: 'nueva', propuesta: 'Con presión, tu olla no se abre.' }];
+  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x', propuesta: 'Tu olla no se abre con presión.' } }, sugerencias: sug }, frases, 1) }, { frase: 'p1f1', texto: 'Tu olla no se abre con presión.', id: null });
+  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { gancho: { nota: 9, porque: 'x', propuesta: 'Gancho nuevo.' } }, sugerencias: [] }, frases, 1) }, { frase: 'p1f1', texto: 'Gancho nuevo.', id: null });
+  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x' } }, sugerencias: sug }, frases, 1) }, { frase: 'p1f1', texto: 'Con presión, tu olla no se abre.', id: 's1' });
+  assert.equal(p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x' } }, sugerencias: [{ ...sug[0], estado: 'descartada' }] }, frases, 1), null);
+  const ya = [{ ...frases[0], texto: 'Tu olla no se abre con presión.', edicion: { despues: 'Tu olla no se abre con presión.' } }, frases[1]];
+  assert.equal(p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x', propuesta: 'Tu olla no se abre con presión.' } }, sugerencias: [] }, ya, 1), null, 'ya la usaste');
+});
+
+test('titulosDelGuion saca los títulos propuestos de la parte «Títulos» del guion', () => {
+  const p = pagina();
+  const md = 'Propuestos, todavía sin calificar con `/califica-titulo`:\n\n1. **El pernito de tu olla exprés NO te deja abrirla**\n2. La pesita de tu olla exprés NO baila por gusto\n3) «Tu olla empuja su tapa con 400 kilos»\n\nEn la descripción conviene poner «olla de presión».';
+  assert.deepEqual([...p.titulosDelGuion(md)], ['El pernito de tu olla exprés NO te deja abrirla', 'La pesita de tu olla exprés NO baila por gusto', 'Tu olla empuja su tapa con 400 kilos']);
+  assert.deepEqual([...p.titulosDelGuion('sin lista')], []);
+});
+
+// ── Rivales: qué hacer con lo que pega ──
+function paginaRivales() {
+  const ctx = vm.createContext({});
+  vm.runInContext(tramo('// ───────── Qué hacer con lo que pega ─────────', '// ───────── fin de qué hacer ─────────'), ctx);
+  return ctx;
+}
+const vidR = (id, o) => ({ id, titulo: 'Título ' + id + ' #tag', canal: 'Canal ' + id, vistas: 30000, horas: 40, idioma: 'es', tema: null, ...o });
+test('recomiendaRival: hazlo si es de tu banco; en camino o publicado si ya tienes tarjeta; agrégalo si no está', () => {
+  const p = paginaRivales();
+  // un video de hace 20 días: ya no cuenta como «llegar segundo» (regla F, 14 días)
+  assert.equal(p.recomiendaRival(vidR('a', { tema: 4, outlier: 67, horas: 480 }), {}).accion, 'hacer');
+  assert.match(p.recomiendaRival(vidR('a', { tema: 4, outlier: 67, horas: 480 }), {}).texto, /Hazlo ya: es el tema #4 de tu banco y a Canal a le está dando 67× lo normal/);
+  assert.equal(p.recomiendaRival(vidR('a', { tema: 4, outlier: 67 }), { tarjeta: { etapa: 'guion', publicado: false } }).accion, 'en_camino');
+  assert.equal(p.recomiendaRival(vidR('a', { tema: 4, outlier: 67 }), { tarjeta: { etapa: 'publicar', publicado: true } }).accion, 'publicado');
+  assert.equal(p.recomiendaRival(vidR('b', { outlier: 12 }), {}).accion, 'agregar');
+  assert.equal(p.recomiendaRival(vidR('b', { outlier: 12 }), { enBanco: true }).accion, 'en_banco');
+});
+test('quePegaHoy: los 3 más fuertes, primero los de tu banco sin hacer, sin repetir y sin lo ya hecho o agregado', () => {
+  const p = paginaRivales();
+  const rv = { virales: [vidR('v1', { outlier: 900 }), vidR('v2', { outlier: 4 }), vidR('v3', { outlier: 30, tema: 7 }), vidR('pub', { outlier: 500, tema: 9 })],
+    recientes: [vidR('v1', { outlier: 900 }), vidR('r1', { outlier: 60 }), vidR('ban', { outlier: 800 })] };
+  const global = { videos: [vidR('g1', { veces: 120, outlier: undefined }), vidR('g2', { veces: 6 })] };
+  const r = p.quePegaHoy(rv, global, { tarjetaDe: n => n === 9 ? { etapa: 'publicar', publicado: true } : null, idsEnBanco: new Set(['ban']) });
+  assert.deepEqual(JSON.parse(JSON.stringify(r.map(x => [x.video.id, x.rec.accion]))), [['v3', 'otra_pieza'], ['v1', 'agregar'], ['g1', 'agregar']]);
+  assert.equal(r[2].video.veces, 120);
+  assert.equal(p.quePegaHoy({ virales: [], recientes: [] }, null, {}).length, 0);
+});
+test('temaParecido: reconoce un tema que ya hiciste o descartaste por sus palabras (2 o más en común)', () => {
+  const p = paginaRivales();
+  const hechos = [{ tema: 'La máquina expendedora y la moneda falsa' }, { tema: 'El agujero de tu bocina' }, { tema: '¿Por qué chispea tu taladro?' }];
+  assert.equal(p.temaParecido('¿Cómo sabe una máquina si tu moneda es de verdad? 🪙', hechos), 'La máquina expendedora y la moneda falsa');
+  assert.equal(p.temaParecido('¿Para qué sirve el agujerito en el lateral de tu bolígrafo?', hechos), null);
+  assert.equal(p.temaParecido('How Does a GIANT Ship Anchor Actually Work?!', hechos), null);
+  const r = p.recomiendaRival(vidR('m', { outlier: 251 }), { hecho: 'La máquina expendedora y la moneda falsa' });
+  assert.equal(r.accion, 'publicado'); assert.match(r.texto, /Ya hiciste este tema \(«La máquina expendedora y la moneda falsa»\)/);
+  assert.equal(p.recomiendaRival(vidR('m', { outlier: 251 }), { descartado: 'La alarma de la ropa' }).accion, 'descartado');
+  const rv = { virales: [vidR('m', { outlier: 251, titulo: '¿Cómo sabe una máquina si tu moneda es de verdad?' }), vidR('ok', { outlier: 20 })], recientes: [] };
+  assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, null, { hechos }).map(x => x.video.id))), ['ok']);
+});
+
+// ── Negocio: la suma por mes ──
+function paginaNegocio() {
+  const ctx = vm.createContext({});
+  vm.runInContext(tramo('// ───────── Negocio ─────────', '// ───────── fin del negocio (lógica) ─────────'), ctx);
+  return ctx;
+}
+const jsonDe = x => JSON.parse(JSON.stringify(x));
+test('movimientosDinero: solo las claves dinero: sin borrar', () => {
+  const p = paginaNegocio(), reg = new Map([
+    ['dinero:a1a1a1', { valor: { tipo: 'ingreso', fecha: '2026-11-28', monto: 8000, red: 'tiktok' } }],
+    ['dinero:b2b2b2', { valor: { tipo: 'gasto', fecha: '2026-11-01', monto: 500, para: 'otro', borrado: true } }],
+    ['fecha:3:youtube', { valor: '2026-12-01' }]]);
+  assert.deepEqual(jsonDe(p.movimientosDinero(reg)), [{ id: 'a1a1a1', tipo: 'ingreso', fecha: '2026-11-28', monto: 8000, red: 'tiktok' }]);
+});
+test('resumenDinero: ingresos, invertido, neto y acumulado por mes; «cada mes» hasta su fin; centavos exactos', () => {
+  const p = paginaNegocio();
+  const movs = [
+    { id: 'a', tipo: 'ingreso', fecha: '2026-09-10', monto: 10, red: 'facebook' },
+    { id: 'b', tipo: 'ingreso', fecha: '2026-09-20', monto: 20, red: 'tiktok' },
+    { id: 'c', tipo: 'gasto', fecha: '2026-08-31', monto: 10000, para: 'suscripcion', cada_mes: true, hasta: '2026-10-15' },
+    { id: 'd', tipo: 'gasto', fecha: '2026-11-03', monto: 50000, para: 'equipo' },
+    { id: 'e', tipo: 'ingreso', fecha: '2026-11-28', monto: 21000, red: 'tiktok' }];
+  const r = jsonDe(p.resumenDinero(movs, '2026-11', 6));
+  assert.deepEqual(r.meses.map(m => m.mes), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
+  const m = Object.fromEntries(r.meses.map(x => [x.mes, x]));
+  assert.deepEqual([m['2026-08'].ingresos, m['2026-08'].invertido, m['2026-08'].neto], [0, 10000, -10000], 'empezó el 31 de agosto');
+  assert.deepEqual([m['2026-09'].ingresos, m['2026-09'].invertido], [30, 10000], '0.10 + 0.20 = 0.30 exacto');
+  assert.equal(m['2026-10'].invertido, 10000, 'su último mes es octubre');
+  assert.equal(m['2026-11'].invertido, 50000, 'en noviembre ya no cuenta la suscripción, solo el equipo');
+  assert.equal(m['2026-11'].acumulado, 30 + 21000 - 30000 - 50000);
+  assert.deepEqual(r.total, { ingresos: 21030, invertido: 80000, neto: -58970 });
+  assert.equal(r.mesActual.mes, '2026-11');
+  assert.equal(jsonDe(p.resumenDinero([], '2026-11', 6)).meses.length, 6);
+});
+test('dinero: dólares con centavos y signo', () => {
+  const p = paginaNegocio();
+  assert.equal(p.dinero(123450), '$1,234.50');
+  assert.equal(p.dinero(-1200), '−$12.00');
+  assert.equal(p.dinero(0), '$0.00');
+});
+test('movimientosDelMes: los de ese mes y los pagos de cada mes activos (marcados «repetido» fuera de su mes)', () => {
+  const p = paginaNegocio();
+  const movs = [
+    { id: 'claude', tipo: 'gasto', fecha: '2026-10-05', monto: 2000, para: 'suscripcion', cada_mes: true, hasta: '' },
+    { id: 'eleven', tipo: 'gasto', fecha: '2026-09-01', monto: 2200, para: 'suscripcion', cada_mes: true, hasta: '2026-11-30' },
+    { id: 'tt', tipo: 'ingreso', fecha: '2026-12-01', monto: 1500, red: 'tiktok' },
+    { id: 'gpu', tipo: 'gasto', fecha: '2026-11-15', monto: 90000, para: 'equipo' }];
+  assert.deepEqual(jsonDe(p.movimientosDelMes(movs, '2026-12')).map(x => [x.id, x.repetido]), [['tt', false], ['claude', true]]);
+  assert.deepEqual(jsonDe(p.movimientosDelMes(movs, '2026-11')).map(x => [x.id, x.repetido]), [['gpu', false], ['claude', true], ['eleven', true]]);
+  assert.deepEqual(jsonDe(p.movimientosDelMes(movs, '2026-10')).map(x => [x.id, x.repetido]), [['claude', false], ['eleven', true]]);
+  assert.deepEqual(jsonDe(p.pagosMensuales(movs, '2026-12')).map(x => x.id), ['claude']);
+  assert.deepEqual(jsonDe(p.pagosMensuales(movs, '2026-11')).map(x => x.id), ['eleven', 'claude']);
+  assert.equal(p.finDeMes('2026-12'), '2026-12-31');
+  assert.equal(p.finDeMes('2028-02'), '2028-02-29');
+});

@@ -1,0 +1,236 @@
+# Mide las cuatro redes de Atomic Castle cada 30 minutos, guarda los números en datos/ y publica el tablero
+# Atomic Master Studio. Corre en GitHub, gratis, sin la compu y sin Claude.
+# Las llaves están en Settings → Secrets and variables → Actions.
+name: Medir las cuatro redes
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # cada 30 minutos, a los minutos 7 y 37 (hora universal). GitHub a veces se atrasa unos minutos.
+                              # Cada 30 min son unas 1,440 corridas al mes: caben en los 2,000 minutos gratis de un repositorio privado.
+  workflow_dispatch:          # para correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write             # solo para guardar datos/ en este mismo repositorio
+
+concurrency:
+  group: medir
+  cancel-in-progress: false
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      # Que git use «main» al crear repositorios (calla el consejo de «master» que imprime en cada corrida)
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
+      # La llave de los datos cifrados (cifrado.js): con ella git descifra al sacar y cifra al guardar
+      CIFRADO_REPO_CLAVE: ${{ secrets.CIFRADO_REPO_CLAVE }}
+    steps:
+      # Piezas de GitHub fijadas por su huella (y no por su nombre), para que nadie pueda cambiarlas por otras.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1 (corre en Node 24)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1    # v7.1.0 (corre en Node 24)
+        with:
+          node-version: 24
+      # Los datos van cifrados en git (el repositorio es público): aquí se descifran para los programas
+      - name: Abrir los datos cifrados
+        run: node cifrado.js instalar
+      - name: Medir
+        run: node callar.js medir.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      # Rivales y virales del nicho: cada hora (el programa se salta las corridas de en medio). Si falla, no detiene nada.
+      - name: Rivales y virales
+        continue-on-error: true
+        run: node callar.js rivales.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # Para mandar el historial de cada Short a Ultron (el plugin compara a la misma edad con él)
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Comentarios de Facebook, Instagram y YouTube, y los borradores de respuesta de Ultron: cada 2 horas. Si falla, no detiene nada.
+      - name: Comentarios
+        continue-on-error: true
+        run: node callar.js comentarios.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Ultron junta las preguntas del público que piden lo mismo con otras palabras (cada 2 horas, si hay preguntas nuevas)
+      - name: Preguntas que se repiten
+        continue-on-error: true
+        run: node callar.js preguntas_repetidas.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Los números privados de YouTube (YouTube Studio): cada 3 horas. Si falla, no detiene nada.
+      - name: YouTube por dentro
+        continue-on-error: true
+        run: node callar.js youtube_privado.js
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      # El radar en todo YouTube (no solo la lista de rivales): cada 4 horas, unas 410 unidades de la llave. Si falla, no detiene nada.
+      - name: Radar en todo YouTube
+        continue-on-error: true
+        run: node callar.js radar_global.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      # Tendencias de hoy (cada 2 horas, 4 unidades de la llave): lo más visto en YouTube y lo que más se busca en Google, con la idea de Ultron
+      - name: Tendencias
+        continue-on-error: true
+        run: node callar.js tendencias.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Canales nuevos, solos: los que el radar vio con un Short muy por encima de lo normal de su canal (sin gastar la llave)
+      - name: Canales nuevos del radar
+        continue-on-error: true
+        run: node callar.js descubre_canales.js
+      # Instagram del nicho: los reels de otras cuentas (cada 2 horas) y, cada 7 días, la cuenta de Instagram de cada rival
+      - name: Instagram del nicho
+        continue-on-error: true
+        run: node callar.js nicho_instagram.js
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      # Tu público de Instagram (edades, países, ciudades, quién interactúa y a qué hora están en línea): cada 6 horas
+      - name: Tu público de Instagram
+        continue-on-error: true
+        run: node callar.js publico_instagram.js
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_ID: ${{ secrets.META_IG_ID }}
+      # Tu público de Facebook (países y ciudades de los seguidores, y 28 días de la página): cada 6 horas
+      - name: Tu público de Facebook
+        continue-on-error: true
+        run: node callar.js publico_facebook.js
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      # TikTok por dentro (público, días de la cuenta y cada video), por el conector oficial de TikTok a través de Ultron: cada 3 horas
+      - name: TikTok por dentro
+        continue-on-error: true
+        run: node callar.js tiktok_negocio.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # ── Sin Claude (desde el 28-nov-2026). Si algo falla, no detiene nada. ──
+      # El banco de temas: pasa a rivales/banco.json lo que se tocó en el sitio (Escoger, Descartar, Agregar al banco).
+      - name: Banco de temas (botones del sitio)
+        continue-on-error: true
+        run: node callar.js banco_al_dia.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # El radar de temas: los lunes desde las 9 AM de San Diego (el programa se salta los demás días).
+      - name: Radar de temas (lunes)
+        continue-on-error: true
+        run: node callar.js radar_semanal.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # El motor de estadística: probabilidad de pegar de cada tema (Beta-Binomial con los Shorts del nicho) y cómo le va al canal.
+      - name: Estadística
+        continue-on-error: true
+        run: node callar.js estadistica.js
+      # ¿Qué tan seguido acierta?: los títulos calificados, la regla probada en los rivales y la foto semanal de los temas
+      - name: Aciertos
+        continue-on-error: true
+        run: node callar.js aciertos.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # Modo aprendiz: guarda para siempre las preguntas del chat con su calificación (ultron/aprendiz/) y los domingos prueba reglas nuevas.
+      - name: Ultron aprendiz
+        continue-on-error: true
+        run: node callar.js ultron_aprendiz.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      # El Ultron del día: una vez al día desde las 10 AM de San Diego (qué va bien, qué va mal y qué hacer hoy).
+      - name: Ultron del día
+        continue-on-error: true
+        run: node callar.js ultron_dia.js
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+      - name: Guardar los números
+        if: always()
+        run: |
+          git config user.name "medicion-atomic"
+          git config user.email "medicion-atomic@users.noreply.github.com"
+          git add datos ultron/dia.json ultron/aprendiz ideas rivales
+          git diff --cached --quiet || git commit -m "Medición $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash
+          git push
+      - name: Armar el tablero
+        id: armar
+        if: always() && hashFiles('datos/ultima.json') != ''
+        env:
+          TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+          # El chat de Ultron (Worker de Cloudflare): la dirección y la llave van dentro de la página cifrada
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+        run: node callar.js tablero.js
+      # Antes de publicar: que la contraseña abra los números, que cada red cuadre y que las reglas de seguridad estén.
+      # Si algo falla, NO se publica (se queda la página anterior) y GitHub manda un correo.
+      - name: Revisar el tablero antes de publicarlo
+        id: revisar
+        if: always() && steps.armar.outcome == 'success'
+        env:
+          TABLERO_CLAVE: ${{ secrets.TABLERO_CLAVE }}
+        run: node callar.js verificar.js --todo
+      # Deja la página en el repositorio público atomiccastle/tablero (GitHub Pages). Allá solo va la página cifrada.
+      - name: Publicar el tablero
+        if: always() && steps.revisar.outcome == 'success'
+        env:
+          LLAVE_PUBLICAR: ${{ secrets.TABLERO_LLAVE_PUBLICAR }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$LLAVE_PUBLICAR" > ~/.ssh/tablero
+          chmod 600 ~/.ssh/tablero
+          # La huella del servidor de GitHub, fija (sacada de api.github.com/meta), para no hablar con un impostor.
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+          cd publicar
+          rm -f abierto.html
+          git init -q -b main
+          git config user.name "medicion-atomic"
+          git config user.email "medicion-atomic@users.noreply.github.com"
+          git add -A
+          git commit -qm "Tablero $(date -u +%Y-%m-%dT%H:%MZ)"
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/tablero -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" git push -qf git@github.com:atomiccastle/tablero.git main
+          rm -f ~/.ssh/tablero
+      # Avisos al celular: un video que despega o una meta cumplida (el Worker de Ultron no repite el mismo aviso). Si falla, no detiene nada.
+      - name: Avisos al celular
+        if: always() && steps.armar.outcome == 'success'
+        continue-on-error: true
+        env:
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
+        run: node callar.js avisos.js
+      # Si una red no se pudo medir en las DOS últimas corridas (y en la de antes sí), la corrida se marca como fallida
+      # para que GitHub mande UN correo por cada vez que algo se cae (no uno cada 30 minutos). El motivo queda en el registro.
+      - name: Avisar si una red se cayó
+        if: always() && hashFiles('datos/historial.csv') != ''
+        run: |
+          node -e '
+            const f = require("fs").readFileSync("datos/historial.csv", "utf8").trim().split("\n").slice(1).map(l => Number(l.split(",").pop()) || 0);
+            const [a, b, c] = f.slice(-3).reverse();
+            const u = JSON.parse(require("fs").readFileSync("datos/ultima.json", "utf8"));
+            if (a > 0 && b > 0 && !(c > 0)) { console.log("Una red falla desde hace dos corridas:\n  " + u.errores.join("\n  ")); process.exit(1); }
+            console.log(a > 0 ? "Hay errores, pero ya se avisó antes o es la primera vez: " + u.errores.join(" · ") : "Las cuatro redes se midieron bien.");
+          '

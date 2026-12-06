@@ -1,0 +1,64 @@
+# Ultron: el chat del tablero Atomic Master Studio (Cloudflare Workers, plan gratis)
+name = "ultron"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# La habilidad escrita de Ultron (ultron/habilidad.md) se empaqueta como texto
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[ai]
+binding = "AI"
+
+# La cola de preguntas «a fondo» y el contador de uso del día
+[[kv_namespaces]]
+binding = "COLA"
+id = "f53c231322574d678f380d7eff80e0ba"
+
+[vars]
+MODELO = "@cf/google/gemma-4-26b-a4b-it"
+# El chat rápido usa Gemma 4 (sin pensar, contesta en un segundo); «a fondo», el resumen del día, el radar, las preguntas que se
+# repiten y el modo aprendiz usan DeepSeek V4.1 Flash (solo con el plan de paga de Workers), con Gemma de respaldo.
+# Escogidos el 28-nov-2026: primero se probaron Llama 3.1 8B, Gemma 4, GPT-OSS 120B y Qwen 3.8; ya con el plan de paga, DeepSeek
+# V4.1 Flash, GLM 5.3 e Inkling 2 Small contra GPT-OSS con las mismas 5 preguntas. DeepSeek ganó: fiel a los datos y a las reglas
+# del canal (GPT-OSS llamó «excelente» a un video pendiente y contestó mal lo del hilo); GLM no escribió nada; Inkling falló una de 5.
+MODELO_CHAT = "@cf/google/gemma-4-26b-a4b-it"
+MODELO_PIENSA = "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+ORIGENES = "https://atomiccastle.github.io"
+# Tope de preguntas al chat por día. Con el plan de paga ya no se detiene a las 10,000 «neuronas» gratis: lo que pase se cobra
+# ($0.011 por cada 1,000); cada pregunta gasta de 50 a 450. 300 al día alcanza de sobra y pone un techo al gasto.
+TOPE_DIA = "300"
+
+# El reloj: a los minutos 7 y 37 (hora universal) le pide a GitHub que mida (el horario de GitHub no corría)
+[triggers]
+crons = ["7,37 * * * *"]
+
+# Llaves (se guardan con «wrangler secret put», nunca aquí):
+#   GITHUB_DISPARO  llave de GitHub que solo lanza y ve las corridas de atomic-castle-medicion (vence el 28-nov-2027)
+#   SITIO_TOKEN   la que lleva el tablero cifrado para preguntar
+#   CLAUDE_TOKEN  la que usa la tarea de Claude para leer la cola y contestar
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "MemoriaHub"
+
+[[durable_objects.bindings]]
+name = "PRODUCCION"
+class_name = "MemoriaProduccion"
+
+[[migrations]]
+tag = "v1-produccion"
+new_sqlite_classes = ["MemoriaProduccion"]
+
+[[migrations]]
+tag = "v2-hub"
+new_sqlite_classes = ["MemoriaHub"]
+
+# Archivos del Video Hub (borradores, audio, fotos de notas, miniaturas): privados, se leen con enlace firmado
+[[r2_buckets]]
+binding = "HUB_R2"
+bucket_name = "atomic-hub"

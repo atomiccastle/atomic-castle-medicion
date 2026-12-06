@@ -1,0 +1,10 @@
+{
+  "name": "ultron-worker",
+  "private": true,
+  "scripts": {
+    "publicar": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

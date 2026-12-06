@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Datos privados: se guardan cifrados en git (cifrado.js; ver «Datos cifrados» en LEEME.md). En la compu y en la medición se ven normales.
+datos/** filter=cifrado diff=cifrado
+rivales/** filter=cifrado diff=cifrado
+ideas/** filter=cifrado diff=cifrado
+ultron/** filter=cifrado diff=cifrado
+hub/*.json filter=cifrado diff=cifrado
+hub/*.md filter=cifrado diff=cifrado
+docs/** filter=cifrado diff=cifrado
+nombres.json filter=cifrado diff=cifrado
+LEEME.md filter=cifrado diff=cifrado
