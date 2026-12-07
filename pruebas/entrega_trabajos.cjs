@@ -160,7 +160,7 @@ const ponMinis = (dir, letras = ['A', 'B', 'C'], { sinIngles = [] } = {}) => {
     if (!sinIngles.includes(l)) fs.writeFileSync(path.join(dir, 'miniaturas', 'miniatura ' + l + ' - ' + nombres[l] + ' (ingles).jpg'), 'jpg' + l + 'en');
   }
 };
-test('buscaMiniaturas encuentra A, B y C con su inglés y dice cuáles faltan', () => {
+test('buscaMiniaturas encuentra A, B y C (la de inglés ya no hace falta) y dice cuáles faltan', () => {
   const h = entregaFalsa();
   ponMinis(h.dir);
   const r = trabajos.buscaMiniaturas(h.dir);
@@ -168,7 +168,9 @@ test('buscaMiniaturas encuentra A, B y C con su inglés y dice cuáles faltan', 
   assert.deepEqual(r.opciones.map(o => [o.id, o.nombre]), [['A', 'por dentro'], ['B', 'el foco'], ['C', 'la chispa']]);
   assert.match(r.opciones[0].en, /miniatura A - por dentro \(ingles\)\.jpg$/);
   const h2 = entregaFalsa(); ponMinis(h2.dir, ['A', 'B', 'C'], { sinIngles: ['C'] });
-  assert.deepEqual(trabajos.buscaMiniaturas(h2.dir).faltan, ['C en inglés']);
+  const r2 = trabajos.buscaMiniaturas(h2.dir);
+  assert.deepEqual(r2.faltan, []);
+  assert.equal(r2.opciones[2].en, null);
   const h3 = entregaFalsa(); ponMinis(h3.dir, ['A']);
   assert.deepEqual(trabajos.buscaMiniaturas(h3.dir).faltan, ['B', 'C']);
 });
@@ -181,7 +183,8 @@ test('hacer_miniaturas: Claude las hace con el procesador desde una copia y la c
   const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas', datos: { nombre: 'La serie' } }, ayuda);
   assert.equal(r.estado, 'hecho', r.mensaje);
   assert.match(r.mensaje, /Tus miniaturas de La serie están listas/);
-  for (const regla of ['usar_cpu', 'copia', 'animacion_final.blend', 'frames_final', 'por dentro', '#EE8A0E', '(ingles)', 'revisar/mini']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
+  for (const regla of ['usar_cpu', 'copia', 'animacion_final.blend', 'frames_final', 'por dentro', '#EE8A0E', 'Solo en español', 'No hagas versiones en inglés', 'revisar/mini']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
+  assert.ok(!orden.includes('(ingles)'), 'la orden ya no pide las de inglés');
   assert.deepEqual(op.dirs, [h.dir]);
   assert.equal(h.subidas.length, 6);
   assert.ok(h.subidas.every(s => s[1] === 'miniatura'));
@@ -190,6 +193,17 @@ test('hacer_miniaturas: Claude las hace con el procesador desde una copia y la c
   assert.deepEqual(cuerpo.opciones[0].calif, { puntos: 4, de: 5 });
   assert.equal(h.envios.filter(e => e[0] === '/hub/califica-miniatura').length, 3);
   assert.match(h.envios.find(e => e[0] === '/hub/califica-miniatura')[1].imagen, /^data:image\/jpeg;base64,/);
+});
+
+test('hacer_miniaturas solo en español: sube 3, sin huella de inglés, y «en» lleva la misma de español', async () => {
+  const h = entregaFalsa();
+  fs.writeFileSync(path.join(h.dir, 'animacion_final.blend'), 'escena del render');
+  trabajos.configura({ reducir: async (f, salida) => fs.writeFileSync(salida, 'chica'), claude: async () => { ponMinis(h.dir, ['A', 'B', 'C'], { sinIngles: ['A', 'B', 'C'] }); return 'MINIATURAS: A=por dentro; B=el foco; C=la chispa'; } });
+  const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas', datos: { nombre: 'La serie' } }, ayuda);
+  assert.equal(r.estado, 'hecho', r.mensaje);
+  assert.equal(h.subidas.length, 3);
+  const [, cuerpo] = h.envios.find(e => e[0] === '/hub/entrega/miniaturas');
+  assert.ok(cuerpo.opciones.every(o => o.en === o.es && o.huellaEn === null && /^[0-9a-f]{16}$/.test(o.huella)));
 });
 
 test('hacer_miniaturas para con error si Claude tocó la escena del render o faltan miniaturas', async () => {

@@ -1108,7 +1108,8 @@ async function guardarTexto(trabajo, ayuda) {
   return { estado: 'hecho', mensaje: 'Tu texto quedó guardado en tu compu con ' + mias.length + (mias.length === 1 ? ' cambio' : ' cambios') + ' (versión ' + r.version + ').', resultado: { version: r.version } };
 }
 
-// Las miniaturas que dejó Claude: miniaturas/miniatura <A|B|C> - <nombre>.jpg y su «(ingles)»
+// Las miniaturas que dejó Claude: miniaturas/miniatura <A|B|C> - <nombre>.jpg. Desde el 7-dic-2026 solo en español (el
+// usuario lo pidió para no gastar en las de inglés); si hay una «(ingles)» de antes, se usa, pero ya no hace falta.
 const LETRAS = ['A', 'B', 'C'];
 function buscaMiniaturas(dir) {
   const d = path.join(dir, 'miniaturas'), hay = fs.existsSync(d) ? fs.readdirSync(d) : [], opciones = [], faltan = [];
@@ -1116,8 +1117,7 @@ function buscaMiniaturas(dir) {
     const es = hay.filter(f => new RegExp('^miniatura ' + l + ' - (.+?)\\.jpg$', 'i').test(f) && !/\(ingles\)\.jpg$/i.test(f)).sort()[0];
     if (!es) { faltan.push(l); continue; }
     const nombre = es.replace(/^miniatura . - /i, '').replace(/\.jpg$/i, ''), en = hay.find(f => f.toLowerCase() === ('miniatura ' + l + ' - ' + nombre + ' (ingles).jpg').toLowerCase());
-    if (!en) { faltan.push(l + ' en inglés'); continue; }
-    opciones.push({ id: l, nombre, es: path.join(d, es), en: path.join(d, en) });
+    opciones.push({ id: l, nombre, es: path.join(d, es), en: en ? path.join(d, en) : null });
   }
   return { opciones, faltan };
 }
@@ -1129,7 +1129,7 @@ function ordenMiniaturas(nombre, dir) {
     'Nunca abras para guardar ni cambies animacion_final.blend, frames_final/ ni render/: los usa el render. Copia animacion_final.blend a revisar/mini/escena_mini.blend y trabaja sobre esa copia. ' +
     'Saca los cuadros en tamaño final (1440x2560) con el procesador, no con la tarjeta de video: en tu script, después de configurar_render("final"), llama usar_cpu() de comun_render (biblioteca) y render_cuadros(cuadros, carpeta) hacia revisar/mini/. ' +
     'Luego escribe y corre miniaturas.py en la carpeta del video con el machote de C:/Users/ev3re/Documents/VideoHub/films/camion-basura/miniaturas.py: título grande en dos líneas (la segunda en el naranja del logo #EE8A0E), 4 palabras o menos, la pieza al centro. ' +
-    'Cada una en español y en inglés: miniaturas/miniatura A - <nombre corto>.jpg y miniaturas/miniatura A - <nombre corto> (ingles).jpg, igual con B y C. ' +
+    'Solo en español: miniaturas/miniatura A - <nombre corto>.jpg, igual con B y C. No hagas versiones en inglés. ' +
     'Lee guias/Lo que pides en los borradores.md. No uses internet, no publiques nada, no regeneres la voz y no cambies archivos fuera de la carpeta del video. ' +
     'Al final escribe, en una línea sola: MINIATURAS: A=<nombre>; B=<nombre>; C=<nombre>';
 }
@@ -1141,12 +1141,13 @@ function laGuardoElRender(dir, escena) {
 }
 // Una copia chica (720 px de ancho) para que Ultron la califique
 const reduce = (f, salida) => (CONFIG.reducir || ((a, b) => corre('ffmpeg', ['-y', '-loglevel', 'error', '-i', a, '-vf', 'scale=720:-2', '-q:v', '4', b], 120)))(f, salida);
-// Sube las opciones (cada una en español y en inglés) y le pide a Ultron su calificación; devuelve lo que se manda a la entrega
+// Sube las opciones (en español; la de inglés solo si existe) y le pide a Ultron su calificación; devuelve lo que se manda a la
+// entrega. Sin inglés, «en» lleva la misma de español (Ultron pide las dos claves) y sin huella aparte.
 async function subeOpciones(n, opciones, titulo) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mini-')), salida = [];
   try {
     for (const o of opciones) {
-      const es = await subirA(n, 'miniatura', o.es), en = await subirA(n, 'miniatura', o.en);
+      const es = await subirA(n, 'miniatura', o.es), en = o.en ? await subirA(n, 'miniatura', o.en) : es;
       let calif = null;
       try {
         const chica = path.join(tmp, o.id + '.jpg'); await reduce(o.es, chica);
@@ -1154,7 +1155,7 @@ async function subeOpciones(n, opciones, titulo) {
         if (r && Number.isFinite(r.puntos)) calif = r;
       } catch { /* sin calificación: la miniatura igual se sube */ }
       // La huella de cada archivo: al publicar, «paquete» revisa que sea la misma miniatura que aprobaste
-      salida.push({ id: o.id, nombre: o.nombre.slice(0, 80), es: es.clave, en: en.clave, calif, huella: huellaArchivo(o.es).slice(0, 16), huellaEn: huellaArchivo(o.en).slice(0, 16) });
+      salida.push({ id: o.id, nombre: o.nombre.slice(0, 80), es: es.clave, en: en.clave, calif, huella: huellaArchivo(o.es).slice(0, 16), huellaEn: o.en ? huellaArchivo(o.en).slice(0, 16) : null });
     }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   return salida;
@@ -1192,7 +1193,7 @@ async function hacerMiniaturas(trabajo, ayuda) {
 // lo que hizo en miniaturas/respuestas.json; la compu vuelve a subir solo esas opciones y regresa las notas hechas
 function ordenCorregirMiniaturas(nombre, dir, letras) {
   return 'Corrige las miniaturas del video «' + nombre + '» con las notas del usuario que están en miniaturas/NOTAS.md. La carpeta del video es ' + String(dir).replace(/\\/g, '/') + '. ' +
-    'Te abrió el Video Hub sin ventana y nadie te va a contestar. Rehaz solo ' + (letras.length === 1 ? 'la opción ' + letras[0] : 'las opciones ' + letras.join(' y ')) + ', con los mismos nombres de archivo (en español y su «(ingles)»); las demás no se tocan. ' +
+    'Te abrió el Video Hub sin ventana y nadie te va a contestar. Rehaz solo ' + (letras.length === 1 ? 'la opción ' + letras[0] : 'las opciones ' + letras.join(' y ')) + ', con el mismo nombre de archivo, solo en español (no hagas ni rehagas versiones en inglés); las demás no se tocan. ' +
     'Si hace falta otro cuadro, sácalo de la copia revisar/mini/escena_mini.blend con usar_cpu() y render_cuadros() de comun_render (el procesador, no la tarjeta de video). Nunca cambies animacion_final.blend, frames_final/ ni render/. ' +
     'Por cada nota que resuelvas, escribe en miniaturas/respuestas.json { "<id de la nota>": "lo que hiciste, en una línea" }. Si una nota no se puede, no la pongas. ' +
     'No uses internet, no publiques nada y no cambies archivos fuera de la carpeta del video.';
@@ -1213,7 +1214,7 @@ async function corregirMiniaturas(trabajo, ayuda) {
   await ayuda.avance(0.1, 'Claude está corrigiendo ' + (letras.length === 1 ? 'la miniatura ' + letras[0] : 'las miniaturas ' + letras.join(' y ')));
   const antes = huellas(), hEscena = huellaArchivo(escena);
   // Las miniaturas sin notas no deben cambiar: se toma la huella de sus archivos antes y después
-  const sinNotas = buscaMiniaturas(dir).opciones.filter(o => !letras.includes(o.id)), huellaDe = o => huellaArchivo(o.es) + huellaArchivo(o.en);
+  const sinNotas = buscaMiniaturas(dir).opciones.filter(o => !letras.includes(o.id)), huellaDe = o => huellaArchivo(o.es) + (o.en ? huellaArchivo(o.en) : '');
   const antesSin = new Map(sinNotas.map(o => [o.id, huellaDe(o)]));
   const dicho = await (CONFIG.claude || correClaude)(ordenCorregirMiniaturas(nombre, dir, letras), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 45 * 60, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [] });
   const tocados = cambiaron(antes);

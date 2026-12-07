@@ -7327,8 +7327,10 @@ function seccionEntrega(d, t, repinta, cual) {
       if (!trabajo("hacer_miniaturas")) sec.append(botonPedirEntrega("Hacer las miniaturas"));
       return sec;
     }
+    // El botón de inglés solo si alguna opción trae su versión en inglés (desde el 7-dic-2026 se hacen solo en español)
+    const hayIngles = ops.some(o => o.en && o.en !== o.es); if (!hayIngles) idioma = "es";
     const idiomas = el("div", "hub-botones");
-    for (const [k, txt] of [["es", "Español"], ["en", "Inglés"]]) { const b = el("button", "boton-accion" + (idioma === k ? " activo" : ""), txt); b.type = "button"; b.setAttribute("aria-pressed", String(idioma === k)); b.addEventListener("click", () => { idioma = k; pinta(); }); idiomas.append(b); }
+    for (const [k, txt] of hayIngles ? [["es", "Español"], ["en", "Inglés"]] : []) { const b = el("button", "boton-accion" + (idioma === k ? " activo" : ""), txt); b.type = "button"; b.setAttribute("aria-pressed", String(idioma === k)); b.addEventListener("click", () => { idioma = k; pinta(); }); idiomas.append(b); }
     const escogida = e.aprobado?.miniatura?.opcion || null, grid = el("div", "hed-mini-grid");
     for (const o of ops) {
       const caja = el("div", "hed-mini" + (escogida === o.id ? " escogida" : "")), img = el("img", "hed-mini-img");
@@ -7349,7 +7351,7 @@ function seccionEntrega(d, t, repinta, cual) {
       }
       grid.append(caja);
     }
-    sec.append(idiomas, grid);
+    sec.append(...(hayIngles ? [idiomas] : []), grid);
     const pend = notas.filter(x => x.estado === "pendiente");
     if (trabajo("corregir_miniaturas")) sec.append(aviso("corregir_miniaturas", ""));
     else if (pend.length) {

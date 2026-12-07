@@ -72,7 +72,8 @@ async function paquete(n, { api, dir, atomic, guion }) {
   const { opcion, idioma } = e.aprobado.miniatura, dm = path.join(dir, 'miniaturas');
   // La que aprobaste: por su nombre exacto y, si el hub tiene su huella, solo si es el mismo archivo que viste
   const op = (e.miniaturas?.opciones || []).find(o => o.id === opcion);
-  const minis = op ? ['miniatura ' + opcion + ' - ' + op.nombre + '.jpg', 'miniatura ' + opcion + ' - ' + op.nombre + ' (ingles).jpg']
+  // Desde el 7-dic-2026 la de inglés es opcional: solo se copia si existe
+  const minis = op ? ['miniatura ' + opcion + ' - ' + op.nombre + '.jpg', ...(op.huellaEn || fs.existsSync(path.join(dm, 'miniatura ' + opcion + ' - ' + op.nombre + ' (ingles).jpg')) ? ['miniatura ' + opcion + ' - ' + op.nombre + ' (ingles).jpg'] : [])]
     : fs.readdirSync(dm).filter(f => f.startsWith('miniatura ' + opcion + ' - ') && f.toLowerCase().endsWith('.jpg'));
   if (!minis.length || minis.some(f => !fs.existsSync(path.join(dm, f)))) throw new Error('No encontré la miniatura ' + opcion + ' en ' + dm);
   const huella = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(dm, f))).digest('hex').slice(0, 16);
