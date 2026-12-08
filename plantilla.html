@@ -5737,6 +5737,14 @@ function avisosRevision(datos, aprendido = null) {
     if (quietos.length) a.push({ tipo: "ojo", titulo: quietos.length + (quietos.length === 1 ? " plano casi quieto" : " planos casi quietos"), detalle: minimo > base ? "de " + segHub(minimo) + " s o más (sueles quitar los más cortos)" : "de " + segHub(base) + " s o más", tiempos: quietos, t: quietos[0][0], para: "Animación", texto: "Plano casi quieto: que se mueva algo (cámara o pieza)" });
     else a.push({ tipo: "ok", titulo: "Sin planos quietos" + (r.quietos.length ? " largos" : "") });
   }
+  // Los parpadeos (cuadros sueltos) y los cortes de cámara: los cuenta la compu al subir el borrador desde el 7-dic-2026 (el candado salió con 36 parpadeos)
+  if (r.parpadeos != null) {
+    const en = r.parpadeos_en || [];
+    if (r.parpadeos) a.push({ tipo: "ojo", titulo: r.parpadeos + (r.parpadeos === 1 ? " parpadeo" : " parpadeos"), detalle: "un cuadro que no es de su escena: sale como un brinco", t: en[0] || 0, para: "Animación",
+      notas: (en.length ? en : [0]).map(t => ({ t, para: "Animación", texto: "Parpadeo en el segundo " + segHub(t) + ": un cuadro suelto que no es de su escena" })) });
+    else a.push({ tipo: "ok", titulo: "Sin parpadeos" });
+  }
+  if (r.cortes != null) a.push({ tipo: "ok", titulo: r.cortes + (r.cortes === 1 ? " corte de cámara" : " cortes de cámara"), detalle: "uno por cada cambio de lugar, ninguno más" });
   if (r.gancho != null) {
     if (r.gancho > 3) a.push({ tipo: "ojo", titulo: "Gancho: la primera frase dura " + segHub(r.gancho) + " s", t: 0, para: "Guion", texto: "El gancho tarda " + segHub(r.gancho) + " s: que se entienda en menos de 3 s." });
     else a.push({ tipo: "ok", titulo: "Gancho de " + segHub(r.gancho) + " s" });
@@ -5751,7 +5759,7 @@ function avisosRevision(datos, aprendido = null) {
   }
   // Las notas de cada aviso: una por tramo, en el segundo donde empieza (así «+ Notas» las agrega solas y en su lugar)
   for (const x of a) {
-    if (x.tipo !== "ojo") continue;
+    if (x.tipo !== "ojo" || x.notas) continue;
     if (x.tiempos) {
       const pre = x.para === "Animación" ? "Plano casi quieto " : "Hueco en la voz ", fin = x.para === "Animación" ? ": que se mueva algo (cámara o pieza)" : ": que no se sienta vacío";
       x.notas = x.tiempos.map(q => ({ t: q[0], para: x.para, texto: pre + fmtTramo(q) + " (" + segHub(q[1] - q[0]) + " s)" + fin }));

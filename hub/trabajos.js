@@ -14,7 +14,9 @@ const CARPETA_NEUTRA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'Atomi
 const ORDENES = {
   prueba: 'Contesta solo con la palabra: listo',
   // Sin ventana nadie mira la vista previa ni contesta: el despertador sube el borrador al hub y avisa
-  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque.',
+  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque. ' +
+    // 7-dic-2026: el borrador del candado salió con parpadeos, manos que atravesaban piezas, 22 cortes y 2 «NO SE VE» (14 notas)
+    'Antes de renderizar revisa cuatro cosas y corrige lo que salga: los cortes (la cámara va como Stupy Doo: una sola toma por lugar, solo se corta al cambiar de lugar), revisar_que_se_vea sin ningún «NO SE VE», las manos con revisa_manos() de films/_biblioteca/manos.py sin ningún ATRAVIESA (si una mano está hecha a ojo, rehazla con nueva_mano() y agarra()), y que ninguna escena tenga el tiempo corrido ni cuadros prestados. Después de renderizar y antes de armar el borrador, corre films/_biblioteca/tools/buscar_parpadeos.py frames_borrador con C:/Users/ev3re/Documents/VideoHub/films/.venv/Scripts/python.exe (desde la carpeta del video): si encuentra algún parpadeo, corrígelo y vuelve a renderizar ese tramo.',
 };
 // La carpeta de Atomic: ahí están su CLAUDE.md (cómo se corrige un video) y su memoria; la del video se añade con --add-dir
 const CARPETA_ATOMIC = path.resolve(__dirname, '..', '..');
@@ -49,7 +51,22 @@ function carpetaDe(n) {
 // apuntan con vigila() y cancelaTrabajo(id) los detiene a todos, con sus hijos. Lo que intente lanzar después falla con «Lo cancelaste».
 const { AsyncLocalStorage } = require('async_hooks');
 const CONTEXTO = new AsyncLocalStorage(), HIJOS = new Map(), CANCELADOS = new Set();
-const enTrabajo = (id, fn) => CONTEXTO.run({ id }, fn);
+// Qué modelo atendió el trabajo (7-dic-2026: con el candado no se supo si fue Fable o su respaldo, Opus): cada Claude que se abre apunta los
+// modelos que usó (modelUsage de su respuesta) y al terminar van en resultado.modelos y al final del mensaje («Lo hizo Fable 5.2.»).
+const NOMBRE_MODELO = m => { const x = String(m).match(/(fable|opus|sonnet|haiku)-(\d+)-(\d+)/i); return x ? x[1][0].toUpperCase() + x[1].slice(1).toLowerCase() + ' ' + x[2] + '.' + x[3] : String(m); };
+function apuntaModelos(j, st = CONTEXTO.getStore()) {
+  const usados = Object.keys(j?.modelUsage || {}).filter(m => !/haiku/i.test(m));   // Haiku: los resúmenes internos de Claude Code
+  if (st && usados.length) st.modelos = [...new Set([...(st.modelos || []), ...usados])];
+}
+const enTrabajo = (id, fn) => { const st = { id }; return CONTEXTO.run(st, async () => {
+  const r = await fn();
+  if (st.modelos?.length && r && typeof r === 'object') {
+    const nombres = [...new Set(st.modelos.map(NOMBRE_MODELO))], cola = ' Lo hizo ' + nombres.join(' y ') + '.';
+    r.resultado = { ...(r.resultado || {}), modelos: st.modelos };
+    if (typeof r.mensaje === 'string') r.mensaje = r.mensaje.slice(0, 500 - cola.length) + cola;
+  }
+  return r;
+}); };
 function revisaCancelado() { const id = CONTEXTO.getStore()?.id; if (id && CANCELADOS.has(id)) throw Object.assign(new Error('Lo cancelaste.'), { cancelado: true }); }
 function vigila(hijo) {
   const id = CONTEXTO.getStore()?.id; if (!id || !hijo) return hijo;
@@ -100,7 +117,7 @@ function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas
         if (j && j.is_error) return mal(new Error(explicaError(j)));
         if (err) return mal(new Error(err.killed ? 'Claude tardó más de ' + segundos + ' s' : 'Claude no arrancó: ' + String(stderr || err.message).trim().slice(0, 200)));
         if (!j) return mal(new Error('Claude no devolvió JSON'));
-        ok(String(j.result || ''));
+        apuntaModelos(j); ok(String(j.result || ''));
       }));
     hijo.stdin.end();   // sin esto, Claude espera 3 s algo por la entrada y termina con error
   });
@@ -110,7 +127,7 @@ function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas
 // y el último, «result», trae su respuesta. Sirve para que el hub enseñe en qué paso va.
 function correClaudeVivo(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento, dificil = false }) {
   fs.mkdirSync(cwd, { recursive: true });
-  const idTrabajo = CONTEXTO.getStore()?.id;
+  const idTrabajo = CONTEXTO.getStore()?.id, almacen = CONTEXTO.getStore();
   return new Promise((ok, mal) => {
     let resto = '', err = '', fin = null, vencido = false, listo = false;
     const acaba = (f, v) => { if (!listo) { listo = true; clearTimeout(reloj); f(v); } };
@@ -127,7 +144,7 @@ function correClaudeVivo(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramie
       if (CANCELADOS.has(idTrabajo)) return acaba(mal, Object.assign(new Error('Lo cancelaste.'), { cancelado: true }));
       if (vencido) return acaba(mal, new Error('Claude tardó más de ' + segundos + ' s'));
       if (!fin) return acaba(mal, new Error('Claude no arrancó: ' + String(err || 'salió con ' + code).trim().slice(0, 200)));
-      acaba(ok, String(fin.result || ''));
+      apuntaModelos(fin, almacen); acaba(ok, String(fin.result || ''));
     });
     hijo.stdin.end();   // sin esto, Claude espera 3 s algo por la entrada y termina con error
   });
@@ -166,6 +183,12 @@ async function subirBorrador(trabajo, ayuda) {
   const f = path.join(dir, 'render', 'borrador.mp4');
   if (!fs.existsSync(f)) {
     if (!fs.existsSync(path.join(dir, 'animacion.blend'))) throw new Error('Todavía no se puede hacer el borrador de ' + nombre + ': falta armar su escena 3D (etapa Escenas).');
+    // 7-dic-2026: antes de horas de render, que el guion no deje escenas de menos de un segundo (en el candado fueron 32 y salieron como parpadeos)
+    const base = (leeJSON(path.join(CONFIG.dirHub, 'guiones.json')) || {})[String(trabajo.n)], words = leeJSON(path.join(dir, 'words.json'));
+    if (nombreGuionValido(base) && Array.isArray(words) && words.length && fs.existsSync(path.join(dirGuiones(), base))) {
+      const r = escenasDeGuion(fs.readFileSync(path.join(dirGuiones(), base), 'utf8'), words), cortas = r.escenas.filter(e => e.t1 - e.t0 < 0.8);
+      if (cortas.length) throw new Error('No empecé el borrador de ' + nombre + ': ' + cortas.length + (cortas.length === 1 ? ' escena dura' : ' escenas duran') + ' menos de un segundo (' + cortas.slice(0, 4).map(e => 'escena ' + e.n).join(', ') + (cortas.length > 4 ? '…' : '') + '). Revisa que la tabla «Para el video» diga lo mismo que la voz y vuelve a «Armar escenas».');
+    }
     await haceBorrador(dir, nombre, ayuda);
     if (!fs.existsSync(f)) throw new Error('No salió render/borrador.mp4 al armar el borrador');
   }
@@ -192,6 +215,13 @@ async function subirBorrador(trabajo, ayuda) {
     let q = { quietos: null, inicio_quieto: null };
     try { q = revisionQuietos(await corre('ffmpeg', argsQuietos(f), 900, true), duracion); } catch {}
     const revision = { ...q, ...revisionDeVoz(words, duracion), criterio: QUIETO };
+    // 7-dic-2026 (el candado salió con 36 parpadeos): si están los cuadros, se buscan cuadros sueltos y se cuentan los cortes
+    const cuadros = path.join(dir, 'frames_borrador'), buscador = path.join(CONFIG.films, '_biblioteca', 'tools', 'buscar_parpadeos.py');
+    if (!CONFIG.armaBorrador && fs.existsSync(cuadros) && fs.existsSync(buscador)) try {
+      const so = await corre(path.join(CONFIG.films, '.venv', 'Scripts', 'python.exe'), [buscador, cuadros, String(fps), '--siempre0'], 1800);
+      const m = so.match(/PARPADEOS (\d+)\D+CORTES (\d+)/);
+      if (m) Object.assign(revision, { parpadeos: Number(m[1]), cortes: Number(m[2]), parpadeos_en: [...so.matchAll(/PARPADEO en\s+([\d.]+) s/g)].map(x => Number(x[1])) });
+    } catch {}
     await ayuda.avance(0.96, 'Subiendo el borrador');
     const vb = await subirA(trabajo.n, 'borrador', aSubir);
     const datos = path.join(tmp, 'datos.json');
@@ -465,9 +495,10 @@ async function generarVoz(trabajo, ayuda) {
     await subirA(trabajo.n, 'audio', sube);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   const ppm = duracion ? Math.round(palabras / (duracion / 60)) : null;
+  let faltan = []; try { faltan = renglonesSinVoz(md, words); } catch {}
   const mmss = Math.floor(duracion / 60) + ':' + String(Math.round(duracion % 60)).padStart(2, '0');
-  return { estado: 'hecho', mensaje: 'La voz de ' + (trabajo.datos?.nombre || nombre) + ' (' + VOZ_ES.nombre + ') está lista en el hub (' + mmss + ', ' + (ppm ? ppm + ' palabras por minuto' + (factor > 1 ? ' (leyó a ' + ppmNatural + ' y la aceleré ' + Math.round((factor - 1) * 100) + ' %)' : '') + ', ' : '') + texto.length.toLocaleString('en-US') + ' créditos). Escúchala y dale tu visto bueno.' + (nueva ? ' Carpeta nueva: films/' + nombre + '.' : ''),
-    resultado: { voz, version: guion.version, duracion: Math.round(duracion * 10) / 10, palabras, ppm, ppmNatural, acelera: factor, creditos: texto.length, carpeta: nombre } };
+  return { estado: 'hecho', mensaje: 'La voz de ' + (trabajo.datos?.nombre || nombre) + ' (' + VOZ_ES.nombre + ') está lista en el hub (' + mmss + ', ' + (ppm ? ppm + ' palabras por minuto' + (factor > 1 ? ' (leyó a ' + ppmNatural + ' y la aceleré ' + Math.round((factor - 1) * 100) + ' %)' : '') + ', ' : '') + texto.length.toLocaleString('en-US') + ' créditos). Escúchala y dale tu visto bueno.' + (nueva ? ' Carpeta nueva: films/' + nombre + '.' : '') + avisoSinVoz(faltan),
+    resultado: { voz, version: guion.version, duracion: Math.round(duracion * 10) / 10, palabras, ppm, ppmNatural, acelera: factor, creditos: texto.length, carpeta: nombre, renglonesSinVoz: faltan.map(f => f.n) } };
 }
 // ───────── «Audio en inglés» (2-dic-2026): la pista en inglés para YouTube, desde el botón del hub (antes se pedía en el chat).
 // 1) Claude (solo leer) traduce cada frase del guion; 2) la voz del canal (Montero) la lee en inglés, una toma (créditos); 3) cada frase se
@@ -619,16 +650,44 @@ function escenasDeGuion(md, words) {
   // empieza frase: después de punto, o de «…» si la que sigue va con mayúscula («sin malla… y con tu gripa» es la misma frase)
   const empieza = w.map((x, j) => j === 0 || /[.?!]["»)]?$/.test(w[j - 1].texto) || (/…$/.test(w[j - 1].texto) && /^[A-ZÁÉÍÓÚÑ¿¡«]/.test(x.texto)));
   const alInicio = (j, min) => { let k = j, n = 0; while (k > min && !empieza[k] && n < 8) { k--; n++; } return empieza[k] ? k : j; };
-  let cursor = 0;
-  const idx = filas.map((f, k) => {
-    if (k === 0) return 0;   // la primera escena arranca en 0
-    const pista = pistaDe(f.frase);
-    let j = pista.length ? buscaEn(w, pista, cursor) : -1;
-    // si no está, la primera palabra larga de la pista en las 40 palabras que siguen
-    if (j < 0 && pista[0]?.length >= 4) { const hasta = Math.min(w.length, cursor + 40); for (let m = cursor; m < hasta; m++) if (w[m].p === pista[0]) { j = m; break; } }
-    if (j < 0) return null;
-    j = alInicio(j, cursor); cursor = j + 1; halladas.add(k); return j;
-  });
+  // Cada renglón se busca en TODA la voz, con todas sus palabras y en orden (7-dic-2026: antes bastaban sus 2 o 3 primeras palabras o una
+  // sola palabra larga, y «Así que…» o «Ese es el…» caían en la frase de otra escena: en el candado la escena 5 quedó de 56 s y de la 13 a
+  // la 40 de 5 cuadros cada una, y eso salió como parpadeos). Candidatos: cada inicio de frase o de cláusula (después de , ; :). Puntaje: las
+  // palabras de la pista que aparecen en orden a partir de ahí (la subsecuencia común más larga) entre las palabras de la pista. Luego se
+  // escoge, para todos los renglones juntos, la colocación en orden que más puntos suma; un renglón con menos de la mitad de sus palabras
+  // queda sin colocar y se reparte entre sus vecinos (abajo).
+  const cand = w.map((x, j) => j).filter(j => j > 0 && (empieza[j] || /[,;:]["»)]?$/.test(w[j - 1].texto)));
+  const lcs = (a, b) => { const m = Array(b.length + 1).fill(0); for (const x of a) { let prev = 0; for (let i = 1; i <= b.length; i++) { const tmp = m[i]; m[i] = x === b[i - 1] ? prev + 1 : Math.max(m[i], m[i - 1]); prev = tmp; } } return m[b.length]; };
+  const pistas = filas.map(f => pistaDe(f.frase));
+  // (si dos lugares empatan, gana el que empieza con la pista: se toma la primera palabra de 3 letras o más de la pista que esté, y cada
+  // palabra ajena antes de donde debería empezar quita un poquito; con las palabras cortas solas, «la seguridad» parecía «la fuerza»)
+  // (la frase de la voz puede traer palabras de más entre las de la pista: si no sale con su largo, se mira el doble, valiendo menos; y si la pista tiene palabras de 4 letras
+  // o más, al menos una tiene que estar: «la manguera» no se coloca en «la corriente» solo por el «la»)
+  const punto = (k, c) => {
+    const P = pistas[k]; if (!P.length) return 0;
+    const mira = n => w.slice(cand[c], cand[c] + n).map(x => x.p);
+    let V = mira(P.length + 4), v = lcs(P, V) / P.length;                    // primero, justo lo que mide la pista (y 4 de holgura)
+    if (v < 0.5) { V = mira(2 * P.length + 4); v = 0.9 * lcs(P, V) / P.length; if (v < 0.45) return 0; }   // luego el doble, valiendo menos
+    const largas = P.filter(x => x.length >= 4); if (largas.length && !largas.some(x => V.includes(x))) return 0;
+    const ancla = P.find(x => x.length >= 3 && V.includes(x)), antes = ancla ? V.indexOf(ancla) - P.indexOf(ancla) : V.findIndex(x => P.includes(x));
+    return v - 0.02 * Math.max(0, antes);
+  };
+  const K = filas.length, C = cand.length, NEG = -1e9;
+  let dp = Array(C + 1).fill(NEG); dp[0] = 0;          // dp[c + 1]: lo mejor con el último renglón colocado en el candidato c (dp[0]: ninguno aún)
+  const atras = [];
+  for (let k = 1; k < K; k++) {
+    const nd = dp.slice(), de = Array(C + 1).fill(-2);   // -2: el renglón k no se coloca
+    let mejor = dp[0], mejorDe = -1;                     // lo mejor con el último colocado antes de c
+    for (let c = 0; c < C; c++) {
+      const sc = punto(k, c);
+      if (sc > 0 && mejor > NEG && mejor + sc > nd[c + 1]) { nd[c + 1] = mejor + sc; de[c + 1] = mejorDe; }
+      if (dp[c + 1] > mejor) { mejor = dp[c + 1]; mejorDe = c; }
+    }
+    atras.push(de); dp = nd;
+  }
+  const idx = Array(K).fill(null); idx[0] = 0;
+  let c = dp.reduce((b, v, i) => v > dp[b] ? i : b, 0) - 1;
+  for (let k = K - 1; k >= 1; k--) { const d = atras[k - 1][c + 1]; if (c >= 0 && d !== -2) { idx[k] = cand[c]; halladas.add(k); c = d; } }
   // el «Cierre» (último renglón sin pista): la última frase de la voz
   if (idx.at(-1) == null && !pistaDe(filas.at(-1).frase).length) {
     let j = w.length - 1; while (j > 0 && !empieza[j]) j--;
@@ -653,8 +712,15 @@ function escenasDeGuion(md, words) {
     const dice = w.filter(x => x.t0 >= t0 - 0.01 && x.t0 < t1 - 0.01).map(x => x.texto).join(' ');
     return { n: k + 1, t0, t1, frase: f.frase, seVe: f.seVe, dice, aproximada: !halladas.has(k) };
   });
-  return { escenas, aproximadas: escenas.filter(e => e.aproximada).length, duracion: fin };
+  return { escenas, aproximadas: escenas.filter(e => e.aproximada).length, cortas: escenas.filter(e => e.t1 - e.t0 < 0.8).length, duracion: fin };
 }
+// Los renglones de la tabla «Para el video» que no están en la voz (7-dic-2026: en el candado la narración cambió y la tabla se quedó con el
+// texto viejo; de ahí salieron las escenas corridas). Se avisa al generar la voz y al armar escenas. Devuelve [{ n, frase }].
+function renglonesSinVoz(md, words) {
+  return escenasDeGuion(md, words).escenas.filter(e => e.aproximada).map(e => ({ n: e.n, frase: e.frase }));
+}
+const avisoSinVoz = faltan => !faltan.length ? '' : ' Ojo: ' + faltan.length + (faltan.length === 1 ? ' renglón' : ' renglones') + ' de la tabla «Para el video» no ' + (faltan.length === 1 ? 'está' : 'están') + ' en la voz (' +
+  faltan.slice(0, 3).map(f => 'escena ' + f.n + ': «' + String(f.frase).slice(0, 50) + '»').join('; ') + (faltan.length > 3 ? '…' : '') + '): cámbialos para que digan lo mismo que la voz antes de armar escenas.';
 // Dónde empieza la pista en la voz desde «desde»: primero sus 3 primeras palabras seguidas, luego 2; -1 si no está
 function buscaEn(w, pista, desde) {
   for (const k of [Math.min(3, pista.length), Math.min(2, pista.length)]) {
@@ -680,7 +746,7 @@ async function armarEscenas(trabajo, ayuda) {
   // Si salen iguales a las que ya había, se quedan con sus imágenes
   const antes = leeJSON(path.join(dir, 'escenas.json')), iguales = !!antes && JSON.stringify(antes.escenas) === JSON.stringify(r.escenas);
   if (!iguales && HACIENDO_CUADROS.has(trabajo.n)) return { estado: 'pregunta', mensaje: 'Tu compu está haciendo las imágenes de las escenas de antes. Espera a que acaben o cancélalas, y vuelve a armar.' };
-  const datos = { guion: base, creado: iguales && antes.creado || Date.now(), duracion: r.duracion, aproximadas: r.aproximadas, escenas: r.escenas, ...(iguales && antes.cuadros ? { cuadros: antes.cuadros } : {}) };
+  const datos = { guion: base, creado: iguales && antes.creado || Date.now(), duracion: r.duracion, aproximadas: r.aproximadas, cortas: r.cortas, escenas: r.escenas, ...(iguales && antes.cuadros ? { cuadros: antes.cuadros } : {}) };
   fs.writeFileSync(path.join(dir, 'escenas.json'), JSON.stringify(datos, null, 2) + '\n');
   // video.json: las escenas con su nombre corto (lo que se ve, hasta 60 letras), para la vista previa y el borrador
   const vj = path.join(dir, 'video.json'), v = leeJSON(vj);
@@ -688,7 +754,10 @@ async function armarEscenas(trabajo, ayuda) {
   if (v) fs.writeFileSync(vj, JSON.stringify({ ...v, escenas: r.escenas.map(e => ({ name: corto(e.seVe), t0: e.t0, t1: e.t1 })) }, null, 2) + '\n');
   await paso(0.8, 'Subiendo las escenas al hub');
   await subirA(trabajo.n, 'escenas', path.join(dir, 'escenas.json'));
-  const largas = r.escenas.filter(e => e.t1 - e.t0 > 8).length, aprox = r.aproximadas ? ' (' + r.aproximadas + ' con el tiempo aproximado)' : '';
+  // 7-dic-2026: una escena de menos de 0.8 s casi siempre es una frase de la tabla que no está en la voz; se avisa (en el candado salieron 32)
+  const largas = r.escenas.filter(e => e.t1 - e.t0 > 8).length, aprox = (r.aproximadas ? ' (' + r.aproximadas + ' con el tiempo aproximado)' : '') +
+    (r.cortas ? '. Ojo: ' + r.cortas + (r.cortas === 1 ? ' escena dura' : ' escenas duran') + ' menos de un segundo; revisa que esas frases de la tabla del guion digan lo mismo que la voz' : '') +
+    (r.aproximadas ? '.' + avisoSinVoz(r.escenas.filter(e => e.aproximada).map(e => ({ n: e.n, frase: e.frase }))).replace(/\.$/, '') : '');
   let mensaje = 'Tus ' + r.escenas.length + ' escenas están listas en el hub, con sus imágenes' + aprox + '. Revísalas y dales tu visto bueno.';
   if (!datos.cuadros) try {
     revisaCancelado();
@@ -699,7 +768,7 @@ async function armarEscenas(trabajo, ayuda) {
     mensaje = 'Ya está la lista de tus ' + r.escenas.length + ' escenas' + aprox + ', pero no pude pedir las imágenes. Toca «Cuadros de cada escena».';
   }
   return { estado: 'hecho', mensaje,
-    resultado: { escenas: r.escenas.length, aproximadas: r.aproximadas, largas, duracion: r.duracion } };
+    resultado: { escenas: r.escenas.length, aproximadas: r.aproximadas, cortas: r.cortas, largas, duracion: r.duracion } };
 }
 // ───────── «Corregir guion con mis notas» (2-dic-2026): el botón del hub es la orden. Claude sin ventana (permisos-guion.json:
 // internet y escribir solo guiones/*.md) aplica tus notas del hub al guion; la compu guarda antes la versión anterior, sube la nueva
@@ -924,7 +993,8 @@ function ordenEscenas(nombre, dir) {
     'Si la carpeta ya trae animar.py y piezas.py armados para este mismo video (cambió el guion o la voz), parte de ahí: conserva las piezas que sirven, quita los planos que ya no van y cambia solo lo necesario para las escenas nuevas. Si no, escribe animar.py en la carpeta del video desde el machote films/_biblioteca/ejemplo/animar.py, con las piezas de la biblioteca cuando existan; las que no, en piezas.py de la carpeta del video, calcadas de fotos reales con CALCAR_REFERENCIA.md hasta el nivel 2 (silueta y profundidad; el detalle fino puede esperar al borrador). ' +
     'Las fotos de referencia guárdalas en ref/<objeto>/ con la página de donde salió cada una (para bajarlas puedes usar node). ' +
     'El gancho sigue la sección «El gancho» de estilo/Estilo del canal.md: desde el cuadro 1, una sola acción completa con su resultado, en un solo lugar, que se entienda sin sonido. ' +
-    'Pon un plano de cámara por escena con planos() de la biblioteca, que empiece en el t0 de su escena y enseñe lo que dice «Lo que se ve», con la pieza en su lugar real y nada cortado en el aire. ' +
+    'Si alguna mano agarra algo, hazla con nueva_mano() y agarra() de films/_biblioteca/manos.py (no a ojo) y apunta sus cuadros en MANOS para revisa_manos(). ' +
+    'La cámara va como Stupy Doo (sección «Movimiento» de films/_biblioteca/LEEME.md; ejemplo: films/prueba-camara-llave/animar.py): una sola toma por lugar con recorrido(), no un plano por escena. En cada escena la cámara viaja a la pieza que nombra la voz (parada en el segundo de la palabra) y se detiene ahí enseñando lo que dice «Lo que se ve», con la pieza en su lugar real y nada cortado en el aire; solo se corta al cambiar de lugar (el gancho puede ir con cámara viva). Antes de guardar, cuenta los cortes (uno por cada cambio de lugar, ninguno más) y corre revisar_que_se_vea hasta que no quede ningún «NO SE VE». ' +
     'Guarda animacion.blend corriendo animar.py en modo borrador sin cuadros ("C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python animar.py -- borrador). ' +
     'Para revisar puedes sacar cuadros de prueba sueltos (15 como máximo, a 25 % y con el procesador si la tarjeta está ocupada), pero no renderices el video ni el cuadro de cada escena: eso lo hace el despertador después. ' +
     'No generes voz, no publiques nada, no leas films/.env, usa internet solo para buscar fotos y medidas de las piezas, y no cambies archivos fuera de la carpeta del video (ni la biblioteca, ni el hub, ni CLAUDE.md). ' +
@@ -1257,4 +1327,4 @@ const MANEJADORES = {
   },
 };
 
-module.exports = { buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };
+module.exports = { buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };

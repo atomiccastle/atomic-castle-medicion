@@ -697,6 +697,25 @@ test('escenasDeGuion: cada renglón empieza al inicio de su frase en la voz; el 
   assert.equal(r.escenas[0].dice, 'Tu foco se funde.'); assert.equal(r.escenas[0].seVe, 'Golpe: el foco revienta.');
   assert.deepEqual(trabajos.escenasDeGuion('sin tabla', W_ESC).escenas, []);
 });
+// 7-dic-2026, el caso del candado: la narración cambió («Por dentro lleva una horquilla») y la tabla se quedó con «Así que, por dentro, le
+// pones una horquilla…». Antes bastaban dos palabras («así que») y el renglón caía en la frase de otra escena: las siguientes quedaban de
+// 5 cuadros cada una y salieron como parpadeos. Ahora cada renglón se coloca con su frase completa y en orden.
+const VOZ_CANDADO = 'Un agente abre tu candado. Pero así, cualquiera lo jala. Por dentro lleva una horquilla que no lo deja subir. Ese es el pestillo. Así que en un eje le pones tres ruedas. Ese es el cilindro TSA. Y uno de ellos nunca necesitó tus números.';
+const W_CANDADO = VOZ_CANDADO.split(' ').map((p, i) => [Math.round(i * 0.4 * 100) / 100, Math.round((i * 0.4 + 0.3) * 100) / 100, p]);
+const MD_CANDADO = '# Candado\n\n## Para el video\n\n| Frase | Lo que se ve |\n|---|---|\n' + ['Gancho (0–2 s): «Un agente abre tu candado»', 'Pero así, cualquiera lo jala', 'Así que, por dentro, le pones una horquilla…',
+  'Ese es el pestillo', 'Así que en un eje le pones tres ruedas…', 'Ese es el cilindro TSA', 'Y uno de ellos nunca necesitó tus números'].map(f => '| ' + f + ' | algo |').join('\n') + '\n';
+test('escenasDeGuion: un renglón que cambió de palabras no cae en la frase de otra escena (el caso del candado)', () => {
+  const r = trabajos.escenasDeGuion(MD_CANDADO, W_CANDADO), t = p => W_CANDADO.find(w => w[2] === p)[0];
+  assert.equal(r.escenas.length, 7); assert.equal(r.aproximadas, 0); assert.equal(r.cortas, 0);
+  assert.equal(r.escenas[2].t0, t('Por'), 'la horquilla empieza en «Por dentro», no en «Así que en un eje»');
+  assert.equal(r.escenas[3].t0, W_CANDADO.findIndex(w => w[2] === 'Ese') * 0.4, 'el pestillo, en el primer «Ese es el»');
+  assert.equal(r.escenas[4].t0, t('Así'));
+  assert.equal(r.escenas[5].t0, Math.round(W_CANDADO.findLastIndex(w => w[2] === 'Ese') * 0.4 * 100) / 100, 'el cilindro, en el segundo «Ese es el»');
+  for (const e of r.escenas) assert.ok(e.t1 - e.t0 >= 0.8, 'la escena ' + e.n + ' dura ' + (e.t1 - e.t0));
+  assert.deepEqual(trabajos.renglonesSinVoz(MD_CANDADO, W_CANDADO), []);
+  const conOtro = MD_CANDADO.replace('| Ese es el pestillo | algo |', '| Ese es el pestillo | algo |\n| Una frase que nunca se grabó | nada |');
+  assert.deepEqual(trabajos.renglonesSinVoz(conOtro, W_CANDADO).map(f => f.n), [5]);
+});
 test('armar_escenas: escribe escenas.json y video.json, las sube al hub, y sin voz pide generarla primero', async () => {
   const { dirHub, films } = hubFalso({ carpetas: { 21: 'foco' } });
   const dirGuiones = fs.mkdtempSync(path.join(os.tmpdir(), 'guiones-')); fs.writeFileSync(path.join(dirGuiones, 'foco.md'), MD_ESC);
@@ -760,7 +779,7 @@ test('cuadros_escenas: Claude arma la escena, se saca un cuadro por escena, la h
   const r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas', datos: { nombre: 'El foco' } }, c.ayuda);
   assert.equal(r.estado, 'hecho', r.mensaje); assert.equal(r.resultado.escenas, 2);
   const [orden, op] = c.llamadas[0];
-  assert.match(orden, /El foco/); assert.match(orden, /no leas films\/\.env/); assert.match(orden, /CALCAR_REFERENCIA\.md/); assert.match(orden, /un plano de cámara por escena/i);
+  assert.match(orden, /El foco/); assert.match(orden, /no leas films\/\.env/); assert.match(orden, /CALCAR_REFERENCIA\.md/); assert.match(orden, /una sola toma por lugar/i);
   assert.deepEqual(op.dirs, [c.dir]); assert.equal(op.segundos, 3 * 3600); assert.equal(typeof op.alEvento, 'function');
   assert.deepEqual(c.subidos, [[21, 'cuadros'], [21, 'escenas']]);
   const esc = JSON.parse(fs.readFileSync(path.join(c.dir, 'escenas.json'), 'utf8'));
@@ -923,4 +942,22 @@ test('cuadros_escenas: con el Python de los videos roto no empieza nada', async 
   const r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
   assert.equal(r.estado, 'error'); assert.match(r.mensaje, /No empecé nada/); assert.equal(c.llamadas.length, 0);
   trabajos.configura({ revisaPython: async () => {} });
+});
+test('Crear borrador no empieza el render si el guion deja escenas de menos de un segundo', async () => {
+  const { dirHub, films } = hubFalso({ carpetas: { 7: 'candado' } }), dir = path.join(films, 'candado'), dirG = fs.mkdtempSync(path.join(os.tmpdir(), 'guiones-'));
+  fs.writeFileSync(path.join(dir, 'animacion.blend'), 'b'); fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ duracion: 1, fps: 4 }));
+  fs.writeFileSync(path.join(dirG, 'candado.md'), MD_CANDADO); fs.writeFileSync(path.join(dirHub, 'guiones.json'), JSON.stringify({ 7: 'candado.md' }));
+  let t = 0; const rapida = VOZ_CANDADO.split(' ').map((p, i) => { const d = i >= 20 && i <= 23 ? 0.1 : 0.4, w = [Math.round(t * 100) / 100, Math.round((t + d * 0.75) * 100) / 100, p]; t += d; return w; });
+  fs.writeFileSync(path.join(dir, 'words.json'), JSON.stringify(rapida));
+  let render = 0;
+  const pone = () => { render++; for (let i = 1; i <= 4; i++) fs.writeFileSync(path.join(dir, 'frames_borrador', 'f_000' + i + '.png'), 'x'); };
+  trabajos.configura({ dirGuiones: dirG, noDormir: () => () => {}, revisaPython: async () => {}, renderBorrador: async () => pone(), armaBorrador: async () => {} });
+  const tr = { id: 'x', n: 7, tipo: 'subir_borrador' };
+  try {
+    await assert.rejects(trabajos.MANEJADORES.subir_borrador(tr, ayuda), /No empecé el borrador de candado: 1 escena dura menos de un segundo \(escena 4\)/);
+    assert.equal(render, 0, 'no gasta horas de render');
+    fs.writeFileSync(path.join(dir, 'words.json'), JSON.stringify(W_CANDADO));
+    await assert.rejects(trabajos.MANEJADORES.subir_borrador(tr, ayuda), /No salió render\/borrador\.mp4/);
+    assert.equal(render, 1, 'con la voz bien repartida sí renderiza');
+  } finally { trabajos.configura({ dirGuiones: null, renderBorrador: null, armaBorrador: null, noDormir: null, revisaPython: null }); }
 });
