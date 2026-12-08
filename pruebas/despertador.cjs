@@ -961,3 +961,7 @@ test('Crear borrador no empieza el render si el guion deja escenas de menos de u
     assert.equal(render, 1, 'con la voz bien repartida sí renderiza');
   } finally { trabajos.configura({ dirGuiones: null, renderBorrador: null, armaBorrador: null, noDormir: null, revisaPython: null }); }
 });
+test('la orden de miniaturas pide dejar el texto en la zona que YouTube no recorta', () => {
+  const o = trabajos.ordenMiniaturas('x', 'C:/x');
+  assert.match(o, /se recorta a 2:3/); assert.match(o, /entre y=380 y y=2050/);
+});
