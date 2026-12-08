@@ -5,7 +5,7 @@
 const { execFile, spawn } = require('child_process');
 const VP = require(require('path').join(__dirname, '..', '..', 'vista-previa', 'notas.js'));
 const { aNotaDeCarpeta, juntaNotas, hechasDeCarpeta, necesitaBajar } = require('./notas_carpeta.js');
-const { QUIETO, revisionQuietos, revisionDeVoz, argsQuietos } = require('./revision.js');
+const { QUIETO, revisionQuietos, revisionDeVoz, argsQuietos, revisionDelInicio, avisoInicio } = require('./revision.js');
 const fs = require('fs'), os = require('os'), path = require('path');
 const CLAUDE = process.env.CLAUDE_BIN || 'claude';
 // Una carpeta sin CLAUDE.md del proyecto, para la prueba (barata y sin contexto de más)
@@ -214,13 +214,14 @@ async function subirBorrador(trabajo, ayuda) {
     await ayuda.avance(0.93, 'Revisando el borrador');
     let q = { quietos: null, inicio_quieto: null };
     try { q = revisionQuietos(await corre('ffmpeg', argsQuietos(f), 900, true), duracion); } catch {}
-    const revision = { ...q, ...revisionDeVoz(words, duracion), criterio: QUIETO };
+    const revision = { ...q, ...revisionDeVoz(words, duracion), ...revisionDelInicio(words), criterio: QUIETO };
     // 7-dic-2026 (el candado salió con 36 parpadeos): si están los cuadros, se buscan cuadros sueltos y se cuentan los cortes
     const cuadros = path.join(dir, 'frames_borrador'), buscador = path.join(CONFIG.films, '_biblioteca', 'tools', 'buscar_parpadeos.py');
     if (!CONFIG.armaBorrador && fs.existsSync(cuadros) && fs.existsSync(buscador)) try {
       const so = await corre(path.join(CONFIG.films, '.venv', 'Scripts', 'python.exe'), [buscador, cuadros, String(fps), '--siempre0'], 1800);
       const m = so.match(/PARPADEOS (\d+)\D+CORTES (\d+)/);
-      if (m) Object.assign(revision, { parpadeos: Number(m[1]), cortes: Number(m[2]), parpadeos_en: [...so.matchAll(/PARPADEO en\s+([\d.]+) s/g)].map(x => Number(x[1])) });
+      if (m) Object.assign(revision, { parpadeos: Number(m[1]), cortes: Number(m[2]), parpadeos_en: [...so.matchAll(/PARPADEO en\s+([\d.]+) s/g)].map(x => Number(x[1])),
+        cortes_inicio: [...so.matchAll(/corte en\s+([\d.]+) s/g)].filter(x => Number(x[1]) < 8).length });
     } catch {}
     await ayuda.avance(0.96, 'Subiendo el borrador');
     const vb = await subirA(trabajo.n, 'borrador', aSubir);
@@ -851,6 +852,7 @@ function ordenGuion(n, nombre, tema) {
   return 'Escribe el guion del video «' + nombre + '» (tema ' + n + ' del banco de temas, medicion-nube/rivales/banco.json' + (extra ? '; del banco: ' + extra : '') + '). ' +
     'Te abrió el Video Hub sin ventana y nadie te va a contestar. Antes de escribir, lee guias/Guia de guiones.md y guias/Lo que pides en los guiones.md, y revisa cómo empezaron los últimos guiones en guiones/ para no repetir el gancho. ' +
     'Investiga cada dato en internet y anota su fuente tal cual (datos verificados, sin simplificar). ' +
+    'La primera frase dice la acción que se ve en el gancho: no niega ni abre con una cifra (regla H). La última frase empalma con la primera para que el video vuelva a empezar sin que se note (regla J). ' +
     'Para que salga rápido: primero haz la lista de los datos que va a llevar el guion y luego investígalos al mismo tiempo con la herramienta Agent: lanza varios ayudantes en un solo mensaje, cada uno con 2 a 4 datos, que solo busquen en internet y te regresen cada dato con su fuente tal cual (ellos no escriben archivos). Mientras regresan, arma la narración. ' +
     'Escríbelo completo en guiones/<nombre-corto-con-guiones>.md con el formato de los demás guiones: Por qué este tema, Arquetipo, Títulos, «## Narración seguida (para ElevenLabs)» con la narración entre <!-- narración --> y <!-- fin -->, Para el video, Lista de revisión y Datos del guion y sus fuentes. ' +
     'No generes la voz, no publiques nada, no uses herramientas de vidIQ y no cambies ningún otro archivo. ' +
@@ -917,7 +919,8 @@ async function escribirGuion(trabajo, ayuda) {
   await ayuda.avance(0.9, 'Subiendo el guion al hub');
   const r = await subeGuion(trabajo.n, base);
   const minutos = Math.round((Date.now() - t0) / 6000) / 10;   // lo que tardó Claude en investigar y escribir, para medirlo
-  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.', resultado: { archivo: base, version: r.version, minutos } };
+  let inicio = ''; try { inicio = avisoInicio(G.leeGuion(fs.readFileSync(f, 'utf8')).parrafos[0][0].texto); } catch {}
+  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.' + inicio, resultado: { archivo: base, version: r.version, minutos } };
 }
 // Las notas del hub, en la carpeta del video con el formato de la vista previa (notas/notas.json, NOTAS.md y la foto de cada una)
 async function escribeNotas(dir, notas) {
@@ -995,6 +998,7 @@ function ordenEscenas(nombre, dir) {
     'El gancho sigue la sección «El gancho» de estilo/Estilo del canal.md: desde el cuadro 1, una sola acción completa con su resultado, en un solo lugar, que se entienda sin sonido. ' +
     'Si alguna mano agarra algo, hazla con nueva_mano() y agarra() de films/_biblioteca/manos.py (no a ojo) y apunta sus cuadros en MANOS para revisa_manos(). ' +
     'La cámara va como Stupy Doo (sección «Movimiento» de films/_biblioteca/LEEME.md; ejemplo: films/prueba-camara-llave/animar.py): una sola toma por lugar con recorrido(), no un plano por escena. En cada escena la cámara viaja a la pieza que nombra la voz (parada en el segundo de la palabra) y se detiene ahí enseñando lo que dice «Lo que se ve», con la pieza en su lugar real y nada cortado en el aire; solo se corta al cambiar de lugar (el gancho puede ir con cámara viva). Antes de guardar, cuenta los cortes (uno por cada cambio de lugar, ninguno más) y corre revisar_que_se_vea hasta que no quede ningún «NO SE VE». ' +
+    'En los primeros 8 s la cámara cambia de lugar una vez como máximo. El último plano acaba en el mismo lugar y encuadre que el primer cuadro del gancho, para que al repetirse el video no se note el salto (regla J de guias/Guia de guiones.md). ' +
     'Guarda animacion.blend corriendo animar.py en modo borrador sin cuadros ("C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python animar.py -- borrador). ' +
     'Para revisar puedes sacar cuadros de prueba sueltos (15 como máximo, a 25 % y con el procesador si la tarjeta está ocupada), pero no renderices el video ni el cuadro de cada escena: eso lo hace el despertador después. ' +
     'No generes voz, no publiques nada, no leas films/.env, usa internet solo para buscar fotos y medidas de las piezas, y no cambies archivos fuera de la carpeta del video (ni la biblioteca, ni el hub, ni CLAUDE.md). ' +

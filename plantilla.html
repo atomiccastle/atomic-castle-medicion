@@ -5745,6 +5745,11 @@ function avisosRevision(datos, aprendido = null) {
     else a.push({ tipo: "ok", titulo: "Sin parpadeos" });
   }
   if (r.cortes != null) a.push({ tipo: "ok", titulo: r.cortes + (r.cortes === 1 ? " corte de cámara" : " cortes de cámara"), detalle: "uno por cada cambio de lugar, ninguno más" });
+  // El inicio (7-dic-2026): la cámara se queda en un lugar en los primeros 8 s y la primera frase no niega ni abre con una cifra
+  if (r.cortes_inicio > 1) a.push({ tipo: "ojo", titulo: "La cámara cambia de lugar " + r.cortes_inicio + " veces en los primeros 8 s", detalle: "en el antibiótico fueron 5 y fue de los peores inicios: que se quede en un solo lugar", t: 0, para: "Animación", texto: "En los primeros 8 s la cámara cambia " + r.cortes_inicio + " veces de lugar: que se quede en un solo lugar" });
+  if (r.primera_frase && (r.niega || r.cifra)) { const que = r.niega && r.cifra ? "niega y abre con una cifra" : r.niega ? "niega" : "abre con una cifra";
+    a.push({ tipo: "ojo", titulo: "La primera frase " + que, detalle: "«" + r.primera_frase + "»: que diga la acción que se ve", t: 0, para: "Guion", texto: "La primera frase " + que + ": que diga la acción que se ve (regla H)" }); }
+  else if (r.primera_frase) a.push({ tipo: "ok", titulo: "La primera frase no niega ni abre con una cifra" });
   if (r.gancho != null) {
     if (r.gancho > 3) a.push({ tipo: "ojo", titulo: "Gancho: la primera frase dura " + segHub(r.gancho) + " s", t: 0, para: "Guion", texto: "El gancho tarda " + segHub(r.gancho) + " s: que se entienda en menos de 3 s." });
     else a.push({ tipo: "ok", titulo: "Gancho de " + segHub(r.gancho) + " s" });

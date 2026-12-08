@@ -671,3 +671,14 @@ test('movimientosDelMes: los de ese mes y los pagos de cada mes activos (marcado
   assert.equal(p.finDeMes('2026-12'), '2026-12-31');
   assert.equal(p.finDeMes('2028-02'), '2028-02-29');
 });
+test('avisosRevision: el inicio con la cámara brincando y la primera frase que niega (7-dic-2026)', () => {
+  const p = pagina();
+  const a = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 150, revision: { cortes: 9, cortes_inicio: 5, primera_frase: 'Tu amoxicilina no cura tu gripa.', niega: true, cifra: false, gancho: 2 } })));
+  const t = a.map(x => [x.tipo, x.titulo]);
+  assert.ok(t.some(x => x[0] === 'ojo' && x[1] === 'La cámara cambia de lugar 5 veces en los primeros 8 s'));
+  assert.ok(t.some(x => x[0] === 'ojo' && x[1] === 'La primera frase niega'));
+  assert.equal(a.find(x => x.titulo === 'La primera frase niega').notas[0].para, 'Guion');
+  const bien = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 150, revision: { cortes: 4, cortes_inicio: 1, primera_frase: 'Tu última fila de loseta salió en cuña.', niega: false, cifra: false } })));
+  assert.ok(!bien.some(x => x.tipo === 'ojo'));
+  assert.ok(bien.some(x => x.titulo === 'La primera frase no niega ni abre con una cifra'));
+});

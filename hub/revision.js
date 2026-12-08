@@ -45,4 +45,26 @@ function revisionDeVoz(words, duracion) {
 // Los argumentos de ffmpeg para buscar los planos casi quietos (en chiquito, sin audio: es rápido)
 const argsQuietos = archivo => ['-v', 'info', '-i', archivo, '-an', '-vf', 'scale=180:-2,freezedetect=n=' + QUIETO.tolerancia + ':d=' + QUIETO.deteccion, '-f', 'null', '-'];
 
-module.exports = { QUIETO, leeQuietos, juntaQuietos, revisionQuietos, revisionDeVoz, argsQuietos };
+// El inicio (7-dic-2026, regla H): la primera frase dice la acción que se ve; no niega ni abre con una cifra. Los que abrieron así
+// (la lata, la gasolina, el antibiótico) fueron los peores inicios del canal en tres redes.
+const NIEGA = /(^|[\s,¿¡«(])(no|nunca|jamás|ni)(?=[\s,.;:!?»)]|$)/i;
+const CIFRA = /\d|(^|[\s,¿¡«(])(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|ciento|cientos|mil|millón|millones|por ciento)(?=[\s,.;:!?»)]|$)|%/i;
+function revisaInicio(frase) {
+  const t = String(frase || '').replace(/\s+/g, ' ').trim();
+  return { primera_frase: t || null, niega: !!t && NIEGA.test(t), cifra: !!t && CIFRA.test(t) };
+}
+// La primera frase de la voz (words.json: hasta la primera palabra que acaba en . ? ! …)
+function primeraFrase(words) {
+  const out = [];
+  for (const w of words || []) { out.push(String(w[2])); if (/[.?!…]["»)]?$/.test(String(w[2]))) break; }
+  return out.join(' ');
+}
+const revisionDelInicio = words => revisaInicio(primeraFrase(words));
+// Una línea para el mensaje de un trabajo (vacía si el inicio está bien)
+function avisoInicio(frase) {
+  const r = revisaInicio(frase);
+  if (!r.niega && !r.cifra) return '';
+  return ' Ojo: la primera frase ' + (r.niega && r.cifra ? 'niega y abre con una cifra' : r.niega ? 'niega' : 'abre con una cifra') + ' («' + r.primera_frase.slice(0, 120) + '»). Los inicios así fueron los peores del canal: que diga la acción que se ve (regla H).';
+}
+
+module.exports = { QUIETO, leeQuietos, juntaQuietos, revisionQuietos, revisionDeVoz, argsQuietos, revisaInicio, primeraFrase, revisionDelInicio, avisoInicio };

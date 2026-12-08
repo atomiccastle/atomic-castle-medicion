@@ -965,3 +965,20 @@ test('la orden de miniaturas pide dejar el texto en la zona que YouTube no recor
   const o = trabajos.ordenMiniaturas('x', 'C:/x');
   assert.match(o, /se recorta a 2:3/); assert.match(o, /entre y=380 y y=2050/);
 });
+test('revisaInicio marca las primeras frases que niegan o abren con una cifra (las de los peores inicios del canal)', () => {
+  const R = require('../hub/revision.js');
+  assert.deepEqual([R.revisaInicio('Tu amoxicilina no cura tu gripa.'), R.revisaInicio('El hoyito de la lengüeta de tu lata no es para meter el popote.')].map(r => r.niega), [true, true]);
+  assert.equal(R.revisaInicio('De cada 10 litros de gasolina de tu carro, unos siete se pierden en el motor.').cifra, true);
+  for (const f of ['A la moneda con hilo, la máquina de refrescos le corta el hilo.', 'Tu última fila de loseta salió en cuña.', 'Tu llave suelta aire, y tu medidor lo cobra como agua.']) {
+    const r = R.revisaInicio(f); assert.ok(!r.niega && !r.cifra, f);
+  }
+  assert.equal(R.primeraFrase([[0, 1, 'Tu'], [1, 2, 'amoxicilina'], [2, 3, 'no'], [3, 4, 'cura.'], [4, 5, 'Otra']]), 'Tu amoxicilina no cura.');
+  assert.equal(R.avisoInicio('Tu llave suelta aire.'), '');
+  assert.match(R.avisoInicio('Tu amoxicilina no cura tu gripa.'), /la primera frase niega/);
+});
+test('las órdenes de guion y de escenas piden el final que empalma con el inicio y la cámara quieta al empezar', () => {
+
+  const g = require('../hub/trabajos.js');
+  assert.match(g.ordenEscenas('x', 'C:/x'), /mismo lugar y encuadre que el primer cuadro/);
+  assert.match(g.ordenEscenas('x', 'C:/x'), /primeros 8 s la cámara cambia de lugar una vez como máximo/);
+});
