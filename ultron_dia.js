@@ -102,18 +102,21 @@ for (const [num, x] of [...ya].filter(([num, x]) => Date.now() - Date.parse(x.pu
   hoy.push('Ojo: ' + x.canal + ' sacó tu tema #' + num + (t ? ' (' + t.tema + ')' : '') + '. Su video «' + String(x.titulo).replace(/(^|\s)#\S+/g, '').trim().slice(0, 80) + '» lleva ' + deVistas(x.vistas) + ': si lo haces, busca una pieza que no enseñó.');
 }
 const est = d.estadistica, probDe = t => est && est.temas.find(x => x.n === t.n);
+// Desde el 9-dic-2026 el siguiente es el de más probabilidad de pegar (estadistica.js, «viral»: tu canal según el filtro y los rivales)
+const viralDe = t => est && est.viral && (est.viral.temas || []).find(x => x.n === t.n), puestoDe = t => (viralDe(t) || {}).puesto ?? null;
 // El filtro de 4 preguntas (reglas E y F de la guía; filtro.js): no se propone uno que reprueba ni uno que un rival acaba de sacar;
 // primero los que pasan, luego los que pasan a medias, al final los que todavía no se pasan por el filtro.
 const rango = t => ({ pasa: 0, medias: 1 })[t.filtro_res && t.filtro_res.veredicto] ?? (t.filtro_res ? 9 : 2);
 const libres = temas.filter(t => (!t.estado || t.estado === 'propuesto') && !ya.has(t.n) && rango(t) < 9)
-  .sort((a, b) => rango(a) - rango(b) || ((probDe(b) || {}).p10 ?? -1) - ((probDe(a) || {}).p10 ?? -1));
+  .sort((a, b) => (puestoDe(a) ?? 999) - (puestoDe(b) ?? 999) || rango(a) - rango(b) || ((probDe(b) || {}).p10 ?? -1) - ((probDe(a) || {}).p10 ?? -1));
 const siguiente = temas.find(t => t.estado === 'escogido' && !ya.has(t.n)) || libres[0];
 const filtroTxt = t => !t.filtro_res ? '. Todavía no pasa por el filtro de 4 preguntas' : t.filtro_res.veredicto === 'pasa' ? '. Pasa el filtro de 4 preguntas'
   : t.filtro_res.veredicto === 'medias' ? '. Pasa el filtro a medias (' + t.filtro_res.medias.join(', ') + ')'
   : t.filtro_res.veredicto === 'otra_pieza' ? '. Un rival ya sacó esta pieza: hazlo con otra' : '. Reprueba el filtro (' + t.filtro_res.reprueba.join(', ') + ')';
-if (siguiente) { const e = probDe(siguiente);
+if (siguiente) { const e = probDe(siguiente), vi = viralDe(siguiente);
   acciones[hoy.length] = { boton: siguiente.estado === 'escogido' ? 'Abrir' : 'Empezar', enlace: '#hub' };
-  hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') + filtroTxt(siguiente) +
+  hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') +
+    (vi && vi.p != null ? ' (puesto ' + vi.puesto + ' del banco: ' + vi.p + ' % de probabilidad de pegar)' : '') + filtroTxt(siguiente) +
     (e ? '. En el nicho, ' + e.p + ' % de probabilidad de pegar (entre ' + e.p10 + ' y ' + e.p90 + ' %, de ' + e.videos + ' videos; ' + e.seguro + ')' : '') +
     (siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
 // Lo que falta subir: un video que está en 2 redes o más y falta en alguna (el cargador estuvo 10 días sin TikTok).

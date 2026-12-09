@@ -309,7 +309,7 @@ let tendencias = null;
 try { const t = JSON.parse(fs.readFileSync(path.join(DATOS, 'tendencias.json'), 'utf8')); tendencias = { leido: t.leido, fuentes: t.fuentes, youtube: (t.youtube || []).slice(0, 40), busquedas: (t.busquedas || []).slice(0, 30) }; } catch { /* todavía no se miden */ }
 // El motor de estadística (estadistica.js): probabilidades por tema en el nicho y cómo le va al canal a la misma edad
 let estadistica = null;
-try { const e = JSON.parse(fs.readFileSync(path.join(DATOS, 'estadistica.json'), 'utf8')); estadistica = { calculado: e.calculado, metodo: e.metodo, nicho: e.nicho, canal: e.canal, temas: e.temas.map(({ palabras, ...t }) => t) }; } catch { /* todavía no hay estadística */ }
+try { const e = JSON.parse(fs.readFileSync(path.join(DATOS, 'estadistica.json'), 'utf8')); estadistica = { calculado: e.calculado, metodo: e.metodo, nicho: e.nicho, canal: e.canal, viral: e.viral || null, temas: e.temas.map(({ palabras, ...t }) => t) }; } catch { /* todavía no hay estadística */ }
 // Preguntas que se repiten (preguntas_repetidas.js): solo los grupos con sus id; el texto original sale de los comentarios
 let preguntasRepetidas = null;
 try { const p = JSON.parse(fs.readFileSync(path.join(DATOS, 'preguntas_repetidas.json'), 'utf8')); preguntasRepetidas = { hecho: p.hecho, revisadas: p.revisadas, grupos: p.grupos }; } catch { /* todavía no se agrupan */ }
@@ -510,7 +510,7 @@ const aciertos = (() => {
 // La usan la revisión diaria y «Ultron a fondo» para calificar con la misma regla que el tablero.
 if (process.argv.includes('--evaluacion')) {
   console.log(JSON.stringify({ leido: ultima.leido, regla: "Siempre a la misma edad (" + EDADES_EVAL.map(etiquetaEdad).join(", ") + ") contra " + MIN_COMPARABLES + "+ videos con ese dato; si no hay, pendiente. Nunca vistas acumuladas.",
-    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion,
+    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion, filtro: v.filtro_res ? v.filtro_res.veredicto : null,
       redes: Object.fromEntries(REDES.filter(r => v.redes[r]).map(r => [r, { vistas: v.redes[r].vistas, ...v.redes[r].evaluacion }])) })) }, null, 1));
   process.exit(0);
 }

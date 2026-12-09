@@ -68,9 +68,9 @@ for (const t of radar.temas || []) if (!t.en_banco && !temas.some(x => norm(x.te
 temas.sort((a, b) => b.p10 - a.p10 || b.p - a.p);
 
 // ── Tu canal: videos calificados a las 24 horas (a la misma edad) ──
-let canal = null;
+let canal = null, ev = null;
 try {
-  const ev = JSON.parse(execFileSync(process.execPath, [path.join(AQUI, 'tablero.js'), '--evaluacion'], { cwd: AQUI, maxBuffer: 32 * 1024 * 1024 }).toString('utf8'));
+  ev = JSON.parse(execFileSync(process.execPath, [path.join(AQUI, 'tablero.js'), '--evaluacion'], { cwd: AQUI, maxBuffer: 32 * 1024 * 1024 }).toString('utf8'));
   const porRed = {};
   for (const v of ev.videos) for (const [r, x] of Object.entries(v.redes || {})) if (x.estado === 'evaluado') (porRed[r] ||= []).push({ video: v.nombre, veces: x.veces, edad: x.edad });
   canal = { redes: Object.fromEntries(Object.entries(porRed).map(([r, l]) => { const g = l.filter(x => x.veces >= 1).length, rr = betaRango(1 + g, 1 + l.length - g);
@@ -78,9 +78,42 @@ try {
     pendientes: ev.videos.filter(v => v.total && v.total.estado === 'pendiente').length, videos: ev.videos.length };
 } catch (e) { canal = { error: String(e.message).slice(0, 120) }; }
 
+// ── 3. ¿Cuál video tiene más probabilidad de pegar? (9-dic-2026, lo pidió el usuario: «los números deberían ser cuál video
+//    tiene más probabilidades de ser viral») Junta dos cosas que ya se miden:
+//    a) Tu canal: de tus videos con el filtro de 4 preguntas, cuántos le ganaron a lo normal a los 3 días, según lo que dijo el
+//       filtro (pasa, a medias, no). Beta(1,1). «Otra pieza» (un rival ya la sacó) cuenta como «no»: así salió la regla F.
+//    b) El nicho: si los Shorts de los rivales de ese aparato pegan más o menos que el nicho (la probabilidad de arriba, que con
+//       pocos videos se queda en lo normal y no mueve nada), como un multiplicador de las posibilidades (momios).
+//    Con la misma probabilidad, primero el que tiene menos respuestas a medias, luego el viral más fuerte que lo apoya
+//    («N×» de su «Por qué») y luego el que le interesa a Facebook (tu red más grande). Los que no tienen filtro van al final.
+const { resultadoFiltro, pegoA3Dias } = require('./filtro.js');
+let viral = null;
+try {
+  const casos = (ev ? ev.videos : []).filter(v => v.filtro).map(v => ({ veredicto: v.filtro === 'otra_pieza' ? 'no' : v.filtro,
+    pego: (pegoA3Dias(Object.values(v.redes || {})) || {}).pego })).filter(c => c.pego != null);
+  const porFiltro = Object.fromEntries(['pasa', 'medias', 'no'].map(k => { const l = casos.filter(c => c.veredicto === k), g = l.filter(c => c.pego).length;
+    const r = betaRango(1 + g, 1 + l.length - g); return [k, { videos: l.length, pegaron: g, p: r.p, p10: r.p10, p90: r.p90 }]; }));
+  const momios = p => p / (1 - p), deMomios = o => o / (1 + o);
+  const vecesDe = s => Math.max(0, ...[...String(s || '').matchAll(/(\d[\d.,]*)\s*×/g)].map(m => Number(m[1].replace(/,(?=\d{3})/g, '').replace(',', '.')) || 0));
+  const lista = (banco.temas || []).filter(t => !['hecho', 'descartado'].includes(t.estado)).map(t => {
+    const f = resultadoFiltro(t.filtro), nicho = temas.find(x => x.n === t.n);
+    const multi = nicho ? momios(nicho.p / 100) / momios(p0) : 1;
+    const base = f ? porFiltro[f.veredicto === 'otra_pieza' ? 'no' : f.veredicto] : null;
+    const prob = base ? deMomios(momios(base.p) * multi) : null;
+    return { n: t.n, tema: t.tema, p: prob == null ? null : pct(prob), veredicto: f ? f.veredicto : null, medias: f ? f.medias.length : null,
+      nicho_multiplica: Math.round(multi * 100) / 100, veces_apoyo: vecesDe(t.numero) || null, facebook: f ? f.facebook : null };
+  });
+  lista.sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || (a.medias ?? 9) - (b.medias ?? 9) || (b.veces_apoyo || 0) - (a.veces_apoyo || 0) ||
+    ((b.facebook === 'si') - (a.facebook === 'si')) || a.n - b.n);
+  lista.forEach((x, i) => { x.puesto = i + 1; });
+  viral = { metodo: 'Tu canal según el filtro (a los 3 días, contra lo normal) por lo que pegan los rivales con ese aparato; empates: menos respuestas a medias, viral más fuerte que lo apoya, Facebook.',
+    por_filtro: Object.fromEntries(Object.entries(porFiltro).map(([k, x]) => [k, { videos: x.videos, pegaron: x.pegaron, p: pct(x.p), p10: pct(x.p10), p90: pct(x.p90) }])),
+    seguro: casos.length >= 20 ? 'medio' : 'por probar', temas: lista };
+} catch (e) { viral = { error: String(e.message).slice(0, 120) }; }
+
 const salida = { calculado: new Date(ahora).toISOString(), con_rivales_de: rv.leido || null,
   metodo: 'Beta-Binomial: «pegó» = ' + PEGA + '× o más lo normal de su canal; solo Shorts de ' + MADURO_D + ' días o más; el nicho pesa como ' + FUERZA + ' videos; rango del 80 %.',
-  nicho: { videos: maduros.length, pegaron: hitsNicho, p: pct(p0), canales: (rv.canales || []).length }, temas, canal };
+  nicho: { videos: maduros.length, pegaron: hitsNicho, p: pct(p0), canales: (rv.canales || []).length }, temas, canal, viral };
 if (PROBAR) { console.log(JSON.stringify({ ...salida, temas: temas.map(({ ejemplos, palabras, ...t }) => t) }, null, 1)); process.exit(0); }
 fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
 fs.writeFileSync(SALIDA, JSON.stringify(salida, null, 1) + '\n');
