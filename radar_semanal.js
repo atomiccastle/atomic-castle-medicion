@@ -11,6 +11,7 @@
 // YouTube (datos/radar_global.json). La IA de Cloudflare (Ultron, /redactar) solo agrupa los títulos por aparato y dice si
 // tienen un mecanismo escondido; los números, los canales y los enlaces los pone este programa. Se quitan los temas que ya hiciste
 // o descartaste (rivales/banco.json). Primero van los aparatos con mecanismo escondido, que es lo que más jala en el canal.
+// Desde el 9-dic-2026 los nuevos con mecanismo escondido entran solos al banco (alBanco, abajo); con --probar no entra nada.
 const fs = require('fs');
 const path = require('path');
 
@@ -47,6 +48,27 @@ const candidatos = [...vistos.values()].filter(x => x.veces != null).sort((a, b)
 // ¿Ya lo hiciste, lo descartaste o está en tu banco? (por las palabras del nombre)
 const palabrasDe = s => norm(s).split(' ').filter(w => w.length > 3 && !['como', 'para', 'porque', 'cuando', 'tiene', 'tienen'].includes(w));
 const parecido = (a, b) => { const A = new Set(palabrasDe(a)), B = palabrasDe(b); return B.filter(w => A.has(w)).length; };
+// Desde el 9-dic-2026 (lo pidió el usuario: «que entren solos»): los temas nuevos con mecanismo escondido entran solos al banco
+// como «propuestos», por la misma entrada que el botón «Agregar al banco» del sitio (Ultron /banco, que les da número al instante
+// y lanza la medición para que banco_al_dia.js los pase a rivales/banco.json). Llegan sin el filtro de 4 preguntas: se lo pone
+// Claude en la revisión diaria (banco_tema.js filtro). Hasta AL_BANCO por semana, los primeros de la lista.
+const AL_BANCO = 4;
+const topeBanco = () => Math.max(0, banco.ultimo_n || 0, ...(banco.temas || []).map(t => t.n || 0), ...(banco.descartados || []).map(t => t.n || 0));
+async function alBanco(temas, U, T, hoy) {
+  const entran = temas.filter(t => t.mecanismo && !t.en_banco).slice(0, AL_BANCO);
+  for (const t of entran) {
+    try {
+      const r = await fetch(U.replace(/\/+$/, '') + '/banco', { method: 'POST', signal: AbortSignal.timeout(20000),
+        headers: { authorization: 'Bearer ' + T, 'content-type': 'application/json' },
+        body: JSON.stringify({ desde: topeBanco(), nuevo: { tema: t.aparato, de_donde: 'Radar del lunes ' + hoy + ' (entró solo)',
+          numero: deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ' y ' + (t.canales - 1) + ' canal(es) más' : '') } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { t.entro_solo = true; if (Number.isInteger(j.n)) t.en_banco = j.n; }
+      else console.error('radar semanal: «' + t.aparato + '» no entró al banco (' + (j.error || 'HTTP ' + r.status) + ')');
+    } catch (e) { console.error('radar semanal: «' + t.aparato + '» no entró al banco (' + e.message + ')'); }
+  }
+  return entran.filter(t => t.entro_solo);
+}
 const hechoO = aparato => [...(banco.hechos || []), ...(banco.descartados || [])].find(h => parecido(h.tema, aparato) >= 1 && palabrasDe(aparato).length <= 3 || parecido(h.tema, aparato) >= 2);
 const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.tema, aparato) >= 1 || (t.palabras || []).some(p => titulos.some(x => (' ' + norm(x) + ' ').includes(' ' + norm(p) + ' '))));
 
@@ -72,22 +94,25 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   temas = temas.slice(0, 12);
 
   const hoy = new Date(ahora).toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
+  const entraron = PROBAR ? [] : await alBanco(temas, U, T, hoy);
   const linea = v => v.canal + ': «' + v.t.slice(0, 90) + '», ' + deVistas(v.vistas) + ', ' + veces(v.veces) + ' lo normal de su canal' + (v.idioma === 'en' ? ' (en inglés)' : '') + ' — https://youtu.be/' + v.id;
   let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen.\n\n';
   md += '## Lo más importante\n\n' + temas.slice(0, 3).map((t, i) => (i + 1) + '. **' + t.aparato + '**: ' + deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ', y ' + (t.canales - 1) + ' canal' + (t.canales > 2 ? 'es' : '') + ' más' : '') + '.').join('\n') + '\n\n';
   md += '## Los temas, para escoger\n\n';
   temas.forEach((t, i) => {
-    md += (i + 1) + '. **' + t.aparato + '**' + (t.mecanismo ? ' — tiene un mecanismo escondido' : '') + (t.en_banco ? ' — ya está en tu banco como #' + t.en_banco : ' — nuevo') + '\n';
+    md += (i + 1) + '. **' + t.aparato + '**' + (t.mecanismo ? ' — tiene un mecanismo escondido' : '') +
+      (t.entro_solo ? ' — entró solo a tu banco' + (t.en_banco ? ' como #' + t.en_banco : '') : t.en_banco ? ' — ya está en tu banco como #' + t.en_banco : ' — nuevo') + '\n';
     for (const v of t.videos.slice(0, 3)) md += '   - ' + linea(v) + '\n';
   });
-  md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Con «Agregar al banco» lo pasas a tu banco de temas.\n';
+  md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Los que tienen mecanismo escondido entran solos a tu banco (hasta ' + AL_BANCO + ' por semana) y Claude les pone el filtro en la revisión diaria; los demás los pasas con «Agregar al banco».\n';
 
   const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron',
-    temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco,
+    temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco, entro_solo: !!t.entro_solo,
       numero: deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ' y ' + (t.canales - 1) + ' canal(es) más' : ''),
       videos: t.videos.slice(0, 3).map(v => ({ id: v.id, titulo: v.t.slice(0, 120), canal: v.canal, vistas: v.vistas, veces: v.veces, idioma: v.idioma })) })) };
   if (PROBAR) { console.log(md); return; }
   fs.mkdirSync(path.dirname(F_MD), { recursive: true });
   fs.writeFileSync(F_MD, md); fs.writeFileSync(F_JSON, JSON.stringify(info, null, 1) + '\n');
-  console.log('radar semanal: ' + temas.length + ' temas (' + temas.filter(t => t.mecanismo).length + ' con mecanismo escondido)');
+  console.log('radar semanal: ' + temas.length + ' temas (' + temas.filter(t => t.mecanismo).length + ' con mecanismo escondido); al banco: ' +
+    (entraron.length ? entraron.map(t => (t.en_banco ? '#' + t.en_banco + ' ' : '') + t.aparato).join(', ') : 'ninguno'));
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });

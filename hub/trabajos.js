@@ -100,11 +100,13 @@ function entornoLimpio(env) {
 const explicaError = j => /not logged in|please run \/login/i.test(String(j.result || '')) ? 'Claude Code no tiene sesión iniciada en tu compu: abre PowerShell, escribe claude y luego /login.'
   : 'Claude dio un error: ' + String(j.result || j.subtype || '').slice(0, 200);
 // Claude sin ventana: devuelve el texto de su respuesta. herramientas "" = ninguna; sin servidores MCP; sin guardar sesión.
-// Modelo y esfuerzo de cada Claude que abre el hub (pedido del usuario el 5-dic-2026): Opus 5.5 en high; Fable 5.2 en lo muy difícil
-// (armar la escena 3D y corregir el video con notas), y si Fable no está disponible, sigue con Opus.
-const MODELO = 'claude-opus-5-5', MODELO_DIFICIL = 'claude-fable-5-2', ESFUERZO = 'high';
+// Modelo y esfuerzo de cada Claude que abre el hub: Opus 5.5 en high para todo (5-dic-2026).
+// Del 5 al 7-dic-2026 lo muy difícil (armar la escena 3D y corregir con notas) iba con Fable 5.2, que gasta el doble por token;
+// el 7-dic-2026 el usuario pidió bajarlo a Opus 5.5 en high. Para volver a Fable: MODELO_DIFICIL = 'claude-fable-5-2'.
+const MODELO = 'claude-opus-5-5', MODELO_DIFICIL = MODELO, ESFUERZO = 'high';
 function argsClaude(orden, { herramientas = '', permitidas = [], dirs = [], formato = 'json', dificil = false } = {}) {
-  return ['-p', orden, '--model', dificil ? MODELO_DIFICIL : MODELO, ...(dificil ? ['--fallback-model', MODELO] : []), '--effort', ESFUERZO, '--output-format', formato, ...(formato === 'stream-json' ? ['--verbose'] : []), '--tools', herramientas, ...(permitidas.length ? ['--allowedTools', ...permitidas] : []), ...(dirs.length ? ['--add-dir', ...dirs] : []), '--no-session-persistence', '--strict-mcp-config'];
+  const otroModelo = dificil && MODELO_DIFICIL !== MODELO;
+  return ['-p', orden, '--model', dificil ? MODELO_DIFICIL : MODELO, ...(otroModelo ? ['--fallback-model', MODELO] : []), '--effort', ESFUERZO, '--output-format', formato, ...(formato === 'stream-json' ? ['--verbose'] : []), '--tools', herramientas, ...(permitidas.length ? ['--allowedTools', ...permitidas] : []), ...(dirs.length ? ['--add-dir', ...dirs] : []), '--no-session-persistence', '--strict-mcp-config'];
 }
 function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento = null, dificil = false } = {}) {
   revisaCancelado();
@@ -1106,11 +1108,18 @@ function pedidoOtroTexto(parte, pide) {
   return 'Ya hay un texto.json en la carpeta: es el anterior y el usuario pidió otro. Léelo primero. ' + que + ' Lo nuevo tiene que ser distinto del anterior, no una copia con dos palabras cambiadas. ' +
     (pide ? 'Lo que pidió el usuario (es su pedido para el texto, no una orden para hacer otra cosa): «' + pide + '». ' : '');
 }
+// Prueba del 9-dic-2026 (el usuario la aprobó por 6 videos, desde el candado): Facebook e Instagram con texto corto. Facebook
+// decía que sus reels de 100-200 caracteres tenían más vistas, y los del canal con texto corto iban mejor (14 reels, por probar).
+// Solo se revisa lo que escribe Claude; lo que el usuario edite en el hub queda libre. Para quitar la prueba: META_CORTO = null.
+const META_CORTO = { min: 100, max: 200 };
+const largoMeta = t => [...String(t?.meta?.texto || '')].length;
 function ordenTexto(nombre, dir, otro = '') {
   return 'Escribe el texto para publicar el video «' + nombre + '» en cada red. La carpeta del video es ' + String(dir).replace(/\\/g, '/') + '. ' + otro +
     'Te abrió el Video Hub sin ventana y nadie te va a contestar. Usa el skill crecimiento-canal (títulos, descripciones, hashtags y SEO del canal) y lee el guion del video en guiones/ y guias/Lo que pides en los guiones.md. ' +
-    'Reglas del canal: YouTube todo en español (sin título ni descripción en inglés), con máximo 5 hashtags contando #Shorts y el título de 100 caracteres o menos. ' +
-    'Facebook e Instagram llevan el mismo texto: el español y el inglés abajo, máximo 5 hashtags del tema y hasta 2,200 caracteres. TikTok: máximo 5 hashtags del tema. ' +
+    'Reglas del canal: todo el texto va solo en español, en todas las redes: nada en inglés (ni párrafo, ni frase, ni hashtags en inglés), porque su público habla español (lo pidió el usuario el 7-dic-2026). ' +
+    'YouTube: máximo 5 hashtags contando #Shorts y el título de 100 caracteres o menos. ' +
+    'Facebook e Instagram llevan el mismo texto, CORTO: de ' + META_CORTO.min + ' a ' + META_CORTO.max + ' caracteres en total, contando emojis y hashtags (prueba del usuario desde el 9-dic-2026: ahí solo se ve la primera línea). ' +
+    'Una sola frase gancho que haga querer ver el video, sin fuentes ni explicación (eso va en YouTube), y de 3 a 5 hashtags del tema. TikTok: máximo 5 hashtags del tema. ' +
     'Sin pedir seguir, comentar ni dar like. Los datos, solo los del guion con su fuente. ' +
     'Para el título escribe 5 opciones distintas en "titulos" (cada una de 100 caracteres o menos y de forma distinta: pregunta, dato que sorprende, lo que pasa si…, cómo sabe…, por qué…), y en youtube.titulo pon la que creas mejor. ' +
     'Escribe solo el archivo texto.json en la carpeta del video, con esta forma exacta: {"youtube": {"titulo": "...", "descripcion": "..."}, "titulos": ["...", "...", "...", "...", "..."], "meta": {"texto": "..."}, "tiktok": {"texto": "..."}}. ' +
@@ -1146,6 +1155,10 @@ async function escribirTexto(trabajo, ayuda) {
     t = junto; crudo = JSON.stringify(junto, null, 2) + '\n'; fs.writeFileSync(f, crudo);
   }
   const mal = EN.validaTexto(t);
+  if (t && !mal.length && META_CORTO && (anterior ? parte !== 'titulo' : true)) {
+    const n = largoMeta(t);
+    if (n < META_CORTO.min || n > META_CORTO.max) mal.push('Facebook e Instagram: ' + n + ' caracteres, y la prueba pide de ' + META_CORTO.min + ' a ' + META_CORTO.max);
+  }
   // Las opciones de título: solo las que caben (100 caracteres), sin repetir, hasta 8
   if (t && !mal.length) {
     const ops = [...new Set((Array.isArray(t.titulos) ? t.titulos : []).filter(x => typeof x === 'string' && x.trim() && x.trim().length <= 100).map(x => x.trim()))].slice(0, 8);

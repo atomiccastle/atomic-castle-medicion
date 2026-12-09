@@ -12,7 +12,7 @@ const ayuda = { avance: async () => {} };
 const SRT = '1\n00:00:00,000 --> 00:00:01,000\nHola\n\n2\n00:00:01,000 --> 00:00:02,000\nmundo\n';
 const textoBueno = () => ({
   youtube: { titulo: '¿Qué pasa si se funde una luz?', descripcion: 'Por dentro. #Shorts #navidad' },
-  meta: { texto: 'Cada foco esconde un alambrito.\n\nEach bulb hides a tiny wire.\n\n#navidad #focos' },
+  meta: { texto: 'Cada foco de tu serie de Navidad esconde un alambrito que salva a los demás cuando uno se funde 🎄 #navidad #focos #seriedeluces' },
   tiktok: { texto: 'Cada foco esconde un alambrito #navidad' },
 });
 // Un hub y una carpeta de video de mentiras; envios: lo que la compu le manda a Ultron
@@ -49,7 +49,7 @@ test('escribir_texto: Claude escribe texto.json con las reglas del canal y la co
   const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { nombre: 'La serie' } }, ayuda);
   assert.equal(r.estado, 'hecho', r.mensaje);
   assert.match(r.mensaje, /Tu texto de La serie está listo en el hub/);
-  for (const regla of ['texto.json', 'crecimiento-canal', 'máximo 5 hashtags', '2,200', 'todo en español', 'inglés abajo', 'No publiques']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
+  for (const regla of ['texto.json', 'crecimiento-canal', 'máximo 5 hashtags', 'de 100 a 200 caracteres', 'solo en español', 'nada en inglés', 'No publiques']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
   assert.equal(op.cwd, trabajos.CARPETA_ATOMIC);
   assert.deepEqual(op.dirs, [h.dir]);
   const [ruta, cuerpo] = h.envios.find(e => e[0] === '/hub/entrega/texto');
@@ -57,6 +57,17 @@ test('escribir_texto: Claude escribe texto.json con las reglas del canal y la co
   assert.equal(cuerpo.huella, E.huellaTexto(fs.readFileSync(path.join(h.dir, 'texto.json'), 'utf8')));
   assert.deepEqual(cuerpo.srt, { archivo: 'serie.es.srt', lineas: 2 });
   assert.deepEqual(cuerpo.datos, textoBueno());
+});
+
+test('escribir_texto: prueba de texto corto en Facebook e Instagram (9-dic-2026): fuera de 100 a 200 caracteres no se sube', async () => {
+  for (const largo of [99, 201]) {
+    const h = entregaFalsa();
+    trabajos.configura({ claude: async () => { const t = textoBueno(); t.meta.texto = 'a'.repeat(largo - 9) + ' #navidad'; escribe(h.dir, t); return 'Listo'; } });
+    const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { nombre: 'La serie' } }, ayuda);
+    assert.equal(r.estado, 'error', 'con ' + largo + ' caracteres');
+    assert.match(r.mensaje, new RegExp(largo + ' caracteres, y la prueba pide de 100 a 200'));
+    assert.ok(!h.envios.some(e => e[0] === '/hub/entrega/texto'), 'no se subió');
+  }
 });
 
 test('otro texto, solo el título: guarda copia, le pasa el pedido a Claude y deja igual las descripciones', async () => {
