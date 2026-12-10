@@ -900,6 +900,10 @@
   .f-respuesta .md .tabla-md { border: 1px solid var(--borde); border-radius: 10px; }
   @media (prefers-reduced-motion: reduce) { .f-item.cola .f-estado i { animation: none; } }
   .legible { display: grid; gap: 10px; }
+  .estudio > summary { cursor: pointer; list-style: none; font-size: 16px; line-height: 1.35; padding: 2px 0; }
+  .estudio > summary::-webkit-details-marker { display: none; }
+  .estudio > summary small { color: var(--texto3); font-weight: 400; }
+  .estudio[open] > summary { margin-bottom: 12px; }
   .en-corto { display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; background: #2A2016; border: 1px solid #5A3F17; }
   .en-corto-et { font-size: 12.5px; font-weight: 700; color: #FFB24A; }
   .en-corto .md { padding: 0; background: none; border: 0; font: 600 16.5px/1.6 var(--lectura); color: #FFF4E6; }
@@ -8623,7 +8627,7 @@ function dibujaIdeas(d) {
   const delBanco = id.temas.filter(t => !t.llegando);
   const llegando = esperandoBanco(delBanco, bancoLocal(), BANCO_ESPERA, id.actualizado || "");
   if (BANCO_ESPERA === null && d.chat) pideEsperaBanco(d);
-  f.append(pestanasH([["banco", "Banco", delBanco.length + llegando.length], ["radar", "Radar"], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
+  f.append(pestanasH([["banco", "Banco", delBanco.length + llegando.length], ["radar", "Radar"], ["estudios", "Estudios", (id.estudios || []).length], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
 
   if (IDEAS_TAB === "banco") {
     // lo que se tocó aquí y todavía no llega al banco: descartados fuera, estados al día
@@ -8718,6 +8722,18 @@ function dibujaIdeas(d) {
       s.append(caja, el("p", "nota", "Lo que agregues entra al Banco al instante, con su número.")); f.append(s);
     }
     f.append(respuestaLegible(id.radar, { tituloComoIntro: true, abiertos: /lo más importante|qué hacer/i }));
+  } else if (IDEAS_TAB === "estudios") {
+    // Los estudios a fondo (ideas/estudios/*.md, 9-dic-2026): el más nuevo abierto, los demás cerrados
+    const es = id.estudios || [];
+    if (!es.length) { f.append(el("p", "nota", "Todavía no hay estudios.")); return; }
+    f.append(el("p", "nota", "Investigaciones a fondo que pediste (canales, formatos, estrategia). El más nuevo va primero."));
+    es.forEach((x, i) => {
+      const d = el("details", "u-bloque estudio"), s = el("summary", null);
+      s.append(el("b", null, x.titulo), el("small", null, x.fecha ? " · " + x.fecha : ""));
+      if (i === 0) d.open = true;
+      d.append(s, respuestaLegible(x.texto, { tituloComoIntro: true, abiertos: /respuesta corta|qué hacer/i }));
+      f.append(d);
+    });
   } else {
     const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "Ya hechos"));
     const l1 = el("div", "ideas-lista");

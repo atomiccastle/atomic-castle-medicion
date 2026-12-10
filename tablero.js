@@ -323,6 +323,15 @@ try {
   ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => ({ ...t, filtro_res: resultadoFiltro(t.filtro) })), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo,
     preguntas_filtro: [...PREGUNTAS_FILTRO, EXTRA_FILTRO].map(([k, pregunta, corto]) => ({ k, pregunta, corto })) };
 } catch { /* sin ideas */ }
+// Los estudios a fondo (9-dic-2026): cada .md de ideas/estudios/ (por ejemplo, canales de videos largos), el más nuevo primero.
+// El nombre del archivo empieza con la fecha («2026-12-09 - …»); el título sale del primer «# …».
+if (ideas) try {
+  const dir = path.join(AQUI, 'ideas', 'estudios');
+  ideas.estudios = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => /\.md$/i.test(f)).sort().reverse().map(f => {
+    const texto = fs.readFileSync(path.join(dir, f), 'utf8');
+    return { archivo: f, fecha: (f.match(/^\d{4}-\d{2}-\d{2}/) || [null])[0], titulo: ((texto.match(/^#\s+(.+)$/m) || [])[1] || f.replace(/\.md$/i, '')).trim(), texto };
+  });
+} catch { ideas.estudios = []; }
 
 // ───────── comentarios de Instagram y YouTube (los lee comentarios.js cada 2 horas) ─────────
 let comentarios = null;
