@@ -14,7 +14,7 @@ const CARPETA_NEUTRA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'Atomi
 const ORDENES = {
   prueba: 'Contesta solo con la palabra: listo',
   // Sin ventana nadie mira la vista previa ni contesta: el despertador sube el borrador al hub y avisa
-  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque. ' +
+  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. Para renderizar usa la PC al máximo (el usuario lo pidió): tres films/_biblioteca/tools/render_planos.py a la vez en la tarjeta, cada uno con su parte de los cuadros (rangos=), y un cuarto con cpu=18 en la última parte; cada uno salta los cuadros que ya existen. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque. ' +
     // 7-dic-2026: el borrador del candado salió con parpadeos, manos que atravesaban piezas, 22 cortes y 2 «NO SE VE» (14 notas)
     'Antes de renderizar revisa cuatro cosas y corrige lo que salga: los cortes (la cámara va como Stupy Doo: una sola toma por lugar, solo se corta al cambiar de lugar; adentro y afuera del mismo aparato son el mismo lugar), revisar_que_se_vea sin ningún «NO SE VE», revisar_camara() sin ningún «CAMARA ATRAVIESA» y con su línea «COMO STUPY» en BIEN (si dice JUNTA PARADAS, junta en un encuadre las piezas que se nombran seguidas y vuelve a armar), las manos con revisa_manos() de films/_biblioteca/manos.py sin ningún ATRAVIESA (si una mano está hecha a ojo, rehazla con nueva_mano() y agarra()), y que ninguna escena tenga el tiempo corrido ni cuadros prestados. Después de renderizar y antes de armar el borrador, corre films/_biblioteca/tools/buscar_parpadeos.py frames_borrador con C:/Users/ev3re/Documents/VideoHub/films/.venv/Scripts/python.exe (desde la carpeta del video): si encuentra algún parpadeo o cuadro LISO (negro o de un solo tono), corrígelo y vuelve a renderizar ese tramo. Al final mide la cámara con films/_biblioteca/tools/medir_camara.py render/borrador.mp4: debe quedar fluida como «La lámina del encendedor» (18 a 30 viajes por minuto, el encendedor 27, y 1.0 s quieta o más en cada pieza).',
 };
@@ -155,6 +155,29 @@ function correClaudeVivo(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramie
 // Sube el borrador de la carpeta (en 720p si pasa de 95 MB), su tira de fotogramas y sus datos (escenas, fps, voz)
 // Si todavía no hay borrador pero la escena 3D ya está armada, lo renderiza (3-dic-2026: «Pedir borrador» fallaba en silencio).
 // Cuadro por cuadro con _biblioteca/tools/render_planos.py (solo carga lo que sale en cada plano); si se corta, sigue donde iba.
+// 9-dic-2026: el usuario pidió usar la PC al máximo. Con un solo Blender la RTX 5080 pasaba la mitad del tiempo parada entre
+// cuadros (3.2 cuadros por segundo, procesador al 10 %); con 3 Blender en la tarjeta, cada uno con su tramo, y 1 en el procesador
+// con el último tramo, salen 4.5 (tarjeta al 90 %, procesador al 66 %). Cada uno salta los cuadros que ya existen: si se corta, sigue.
+function rangosDe(cuadros) {
+  const r = []; let a = null, b = null;
+  for (const f of cuadros) { if (a !== null && f === b + 1) b = f; else { if (a !== null) r.push(a === b ? a + '-' + a : a + '-' + b); a = b = f; } }
+  if (a !== null) r.push(a + '-' + b);
+  return r.join(',');
+}
+function partesDelRender(pendientes, hilos = os.cpus().length) {
+  const nCpu = pendientes.length > 400 && hilos >= 8 ? Math.round(pendientes.length * 0.08) : 0;
+  const gpu = pendientes.slice(0, pendientes.length - nCpu), cpu = pendientes.slice(pendientes.length - nCpu), N = gpu.length > 300 ? 3 : 1, partes = [];
+  for (let i = 0; i < N; i++) { const t = gpu.slice(Math.floor(i * gpu.length / N), Math.floor((i + 1) * gpu.length / N)); if (t.length) partes.push({ rangos: rangosDe(t) }); }
+  if (cpu.length) partes.push({ rangos: rangosDe(cpu), cpu: Math.max(4, hilos - 6) });
+  return partes;
+}
+async function renderParalelo(d, total) {
+  const carpeta = path.join(d, 'frames_borrador'), falta = f => { const q = path.join(carpeta, 'f_' + String(f).padStart(4, '0') + '.png'); return !(fs.existsSync(q) && fs.statSync(q).size > 0); };
+  const pendientes = []; for (let f = 1; f <= total; f++) if (falta(f)) pendientes.push(f);
+  if (!pendientes.length) return;
+  const r = await Promise.allSettled(partesDelRender(pendientes).map(p => corre(BLENDER(), ['-b', '--factory-startup', '--python', path.join(CONFIG.films, '_biblioteca', 'tools', 'render_planos.py'), '--', path.join(d, 'animacion.blend'), carpeta, 'pct=37', 'rangos=' + p.rangos].concat(p.cpu ? ['cpu=' + p.cpu] : []), 20 * 3600)));
+  const malo = r.find(x => x.status === 'rejected'); if (malo) throw malo.reason;
+}
 async function haceBorrador(dir, nombre, ayuda) {
   const video = leeJSON(path.join(dir, 'video.json')) || {}, total = Math.round((Number(video.duracion) || 0) * (Number(video.fps) || 30));
   if (!total) throw new Error('No sé cuánto dura ' + nombre + ': falta la duración en video.json.');
@@ -168,7 +191,7 @@ async function haceBorrador(dir, nombre, ayuda) {
     await informa();
     const reloj = setInterval(() => { Promise.resolve(informa()).catch(() => {}); }, CONFIG.cadaCuadrosMs || 30000);
     let fallo = null;
-    try { if (ya < total) await (CONFIG.renderBorrador || (d => corre(BLENDER(), ['-b', '--factory-startup', '--python', path.join(CONFIG.films, '_biblioteca', 'tools', 'render_planos.py'), '--', path.join(d, 'animacion.blend'), path.join(d, 'frames_borrador'), 'pct=37'], 20 * 3600)))(dir); }
+    try { if (ya < total) await (CONFIG.renderBorrador || (d => renderParalelo(d, total)))(dir); }
     catch (e) { if (e.cancelado) throw e; fallo = e; }
     finally { clearInterval(reloj); }
     revisaCancelado();
