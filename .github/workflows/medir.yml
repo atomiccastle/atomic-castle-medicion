@@ -30,6 +30,8 @@ jobs:
     steps:
       # Piezas de GitHub fijadas por su huella (y no por su nombre), para que nadie pueda cambiarlas por otras.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1      # v7.0.1 (corre en Node 24)
+        with:
+          ref: main   # lo último de main, no el estado de cuando se pidió la corrida: si dos quedan en fila, la segunda ya trae lo que guardó la primera (el 10-dic-2026 chocaron al juntarse)
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1    # v7.1.0 (corre en Node 24)
         with:
           node-version: 24
