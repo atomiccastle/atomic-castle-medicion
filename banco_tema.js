@@ -6,15 +6,15 @@
 //   node banco_tema.js agregar "<tema>" --de "<de dónde salió>" --numero "<el número que lo apoya>"
 //        entra como «propuesto» por la misma entrada que el botón «Agregar al banco» (Ultron /banco): número al instante y
 //        GitHub lo pasa a rivales/banco.json en un par de minutos. No agrega lo que ya está, ya se hizo o se descartó.
-//   node banco_tema.js filtro <n> mano=si pieza=si trampa=medias inicio=si segundo=si facebook=si --nota "<una línea>"
-//        pone el filtro de 4 preguntas (filtro.js) al tema #n en rivales/banco.json y lo sube a GitHub (solo ese archivo).
+//   node banco_tema.js filtro <n> mano=si pieza=si trampa=medias inicio=si seve=si segundo=si facebook=si ingles=si --nota "<una línea>"
+//        pone el filtro de temas (filtro.js, versión 2 del 10-dic-2026; facebook e ingles son opcionales) al tema #n en rivales/banco.json y lo sube a GitHub (solo ese archivo).
 //        Cada respuesta: si, medias o no. Si el tema acaba de entrar, espera hasta 6 min a que GitHub lo pase al banco.
 //   node banco_tema.js sin-filtro
 //        los temas propuestos o escogidos que todavía no tienen filtro (sin él no salen en «Ideas para el siguiente»).
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { PREGUNTAS, resultadoFiltro } = require('./filtro.js');
+const { PREGUNTAS, EXTRAS, resultadoFiltro } = require('./filtro.js');
 
 const AQUI = __dirname, F_BANCO = path.join(AQUI, 'rivales', 'banco.json'), REL = 'rivales/banco.json';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync('C:/Users/ev3re/Documents/VideoHub/films/.env', 'utf8'); } catch {}
@@ -47,17 +47,17 @@ async function agregar(args) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'Ultron contestó ' + r.status);
   console.log('Agregado al banco del sitio' + (Number.isInteger(j.n) ? ' como #' + j.n : '') + ': ' + tema + (j.lanzada ? ' (GitHub lo pasa a banco.json en un par de minutos)' : ' (entra a banco.json en la siguiente medición)'));
-  if (Number.isInteger(j.n)) console.log('Siguiente paso: node banco_tema.js filtro ' + j.n + ' mano=… pieza=… trampa=… inicio=… segundo=… facebook=… --nota "…"');
+  if (Number.isInteger(j.n)) console.log('Siguiente paso: node banco_tema.js filtro ' + j.n + ' mano=… pieza=… trampa=… inicio=… seve=… segundo=… facebook=… ingles=… --nota "…"');
 }
 
 async function filtro(args) {
   const n = Number(args[0]);
-  if (!Number.isInteger(n) || n < 1) throw new Error('Usa: filtro <n> mano=si pieza=si trampa=medias inicio=si segundo=si facebook=si --nota "<una línea>"');
+  if (!Number.isInteger(n) || n < 1) throw new Error('Usa: filtro <n> mano=si pieza=si trampa=medias inicio=si seve=si segundo=si facebook=si ingles=si --nota "<una línea>"');
   const f = {};
   for (const a of args.slice(1)) { const m = /^(\w+)=(si|medias|no)$/.exec(a); if (m) f[m[1]] = m[2]; }
   f.nota = opcion(args, 'nota').slice(0, 240); f.fecha = hoyTxt();
   const r = resultadoFiltro(f);
-  if (!r) throw new Error('Faltan respuestas: ' + PREGUNTAS.map(([k]) => k).filter(k => !f[k]).join(', ') + ' (cada una: si, medias o no)');
+  if (!r || r.incompleto) throw new Error('Faltan respuestas: ' + PREGUNTAS.map(([k]) => k).filter(k => !f[k]).join(', ') + ' (cada una: si, medias o no)');
   for (let intento = 1; intento <= 4; intento++) {
     // Si el tema acaba de entrar por Ultron, GitHub tarda un par de minutos en pasarlo a banco.json
     let t = null;
@@ -70,7 +70,7 @@ async function filtro(args) {
     }
     if (!t) throw new Error('El tema #' + n + ' no está en el banco (¿ya se hizo, se descartó o todavía no lo pasa GitHub?). No cambié nada.');
     const b = leeBanco(), tema = b.temas.find(x => x.n === n);
-    tema.filtro = { ...Object.fromEntries(PREGUNTAS.map(([k]) => [k, f[k]])), ...(f.facebook ? { facebook: f.facebook } : {}), nota: f.nota, fecha: f.fecha };
+    tema.filtro = { ...Object.fromEntries(PREGUNTAS.map(([k]) => [k, f[k]])), ...Object.fromEntries(EXTRAS.filter(([k]) => f[k]).map(([k]) => [k, f[k]])), nota: f.nota, fecha: f.fecha };
     fs.writeFileSync(F_BANCO, JSON.stringify(b, null, 1) + '\n');
     git('add', REL);
     git('commit', '-q', '-m', 'Filtro del tema #' + n + ' (' + tema.tema + '): ' + r.veredicto, '--', REL);

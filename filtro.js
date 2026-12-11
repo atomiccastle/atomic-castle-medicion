@@ -1,29 +1,45 @@
-// El filtro de 4 preguntas para escoger temas (reglas E y F de Atomic/guias/Guia de guiones.md, 2-dic-2026).
-// Las respuestas las pone Claude a mano en cada tema de rivales/banco.json y en cada video de nombres.json (campo «filtro»):
-//   { "mano": "si", "pieza": "si", "trampa": "medias", "inicio": "si", "segundo": "si", "facebook": "si",
-//     "nota": "una línea", "fecha": "2-dic-2026" }
-// Cada respuesta es «si», «medias» o «no». «facebook» (¿le interesa al público de Facebook?) solo informa: no cuenta en el veredicto.
-// Lo usan tablero.js (la página y la medición de aciertos) y ultron_dia.js (el siguiente video).
+// El filtro para escoger temas (reglas E y F de Atomic/guias/Guia de guiones.md). Versión 2, 10-dic-2026 (la aprobó el usuario):
+// la trampa o el dinero ya no descarta (53 de los 60 mejores de los rivales no la tenían), la pieza puede ser también un problema
+// que la gente ya vio en su casa (la loseta), el inicio es la prueba sin sonido (regla H) y entra «¿se ve por dentro?» (el
+// antibiótico, la gasolina y la serie de Navidad explicaban algo que no se ve). Por probar: se armó viendo 12 resultados.
+// Las respuestas las pone Claude a mano en cada tema de rivales/banco.json y en cada video de ideas/filtro_videos.json (campo «filtro»):
+//   { "mano": "si", "pieza": "si", "trampa": "medias", "inicio": "si", "seve": "si", "segundo": "si",
+//     "facebook": "si", "ingles": "si", "nota": "una línea", "fecha": "10-dic-2026" }
+// Cada respuesta es «si», «medias» o «no». «facebook» e «ingles» solo informan: no cuentan en el veredicto.
+// Lo usan tablero.js (la página y la medición de aciertos), estadistica.js y banco_tema.js.
 
 const PREGUNTAS = [
   ['mano', '¿La gente lo ha tenido en la mano o lo ve seguido?', 'en la mano'],
-  ['pieza', '¿Hay una pieza que se ve por fuera y que la gente ya se preguntó para qué es?', 'pieza que intriga'],
-  ['trampa', '¿La máquina te hace trampa, juega con tu dinero, desmiente algo que tú hiciste o pasa algo inesperado en los primeros 2 s?', 'trampa o dinero'],
-  ['inicio', '¿El primer cuadro causa un «¿qué es eso?» en 1.5 s y en 3 s se ve la pieza haciendo algo?', 'algo pasa en 3 s'],
+  ['pieza', '¿Hay algo que la gente ya vio con sus ojos y se preguntó, o que le molestó (una pieza, un ruido, un problema en su casa)?', 'algo que ya vio'],
+  ['trampa', '¿Te hace trampa, juega con tu dinero o desmiente algo que hiciste? Si es «sí», el tema sube; si es «no», cuenta como a medias (no descarta).', 'trampa o dinero'],
+  ['inicio', 'Sin sonido, en 3 s, ¿a algo conocido le pasa algo inesperado? (regla H: los 3 renglones escritos, no de palabra)', 'sin sonido en 3 s'],
+  ['seve', '¿Lo que pasa adentro se puede ver, con piezas que se mueven? (bacterias, electricidad u ondas no cuentan)', 'se ve por dentro'],
   ['segundo', '¿Ningún rival sacó la misma pieza en las últimas 2 semanas?', 'nadie lo sacó'],
 ];
-const EXTRA = ['facebook', '¿Le interesa al público de Facebook (hombres de la tecnología y los carros)?', 'público de Facebook'];
+const EXTRAS = [
+  ['facebook', '¿Le interesa al público de Facebook (hombres de la tecnología y los carros)?', 'público de Facebook'],
+  ['ingles', '¿Pegó en inglés (un canal chico a 10 veces lo suyo o más) y nadie lo ha hecho en español? (por probar)', 'pegó en inglés'],
+];
+const EXTRA = EXTRAS[0];
 const VALORES = new Set(['si', 'medias', 'no']);
+const DESCARTAN = ['mano', 'pieza', 'inicio', 'seve'];
+// «seve» entró el 10-dic-2026: a un filtro anterior sin ella no se le exige (se califica con las demás)
+const NUEVAS = ['seve'];
 
-// El veredicto: «no» si reprueba una de las 4 preguntas; «otra_pieza» si solo reprueba la de no llegar segundo;
-// «pasa» con una respuesta a medias o ninguna; «medias» con dos o más. null si no hay filtro o le falta alguna respuesta.
+// El veredicto: «no» si reprueba una de las que descartan (en la mano, algo que ya vio, sin sonido en 3 s, se ve por dentro);
+// «otra_pieza» si solo reprueba la de no llegar segundo; «pasa» con una respuesta a medias o ninguna; «medias» con dos o más.
+// La trampa en «no» cuenta como una respuesta a medias. null si no hay filtro o le falta alguna respuesta.
+// «fuerte»: tiene trampa o dinero (en los rivales, 7 de los 60 mejores y 1 de los 70 peores).
 function resultadoFiltro(f) {
   if (!f || typeof f !== 'object') return null;
-  if (!PREGUNTAS.every(([k]) => VALORES.has(f[k]))) return null;
-  const con = valor => PREGUNTAS.filter(([k]) => f[k] === valor).map(([, , corto]) => corto);
-  const cuatro = PREGUNTAS.slice(0, 4).map(([k]) => k);
-  const veredicto = cuatro.some(k => f[k] === 'no') ? 'no' : f.segundo === 'no' ? 'otra_pieza' : con('medias').length <= 1 ? 'pasa' : 'medias';
-  return { veredicto, reprueba: con('no'), medias: con('medias'), facebook: VALORES.has(f.facebook) ? f.facebook : null,
+  const usadas = PREGUNTAS.filter(([k]) => !(NUEVAS.includes(k) && f[k] == null));
+  if (!usadas.every(([k]) => VALORES.has(f[k]))) return null;
+  const con = valor => usadas.filter(([k]) => f[k] === valor).map(([, , corto]) => corto);
+  const reprueba = usadas.filter(([k]) => f[k] === 'no' && k !== 'trampa').map(([, , corto]) => corto);
+  const medias = usadas.filter(([k]) => f[k] === 'medias' || (k === 'trampa' && f[k] === 'no')).map(([, , corto]) => corto);
+  const veredicto = DESCARTAN.some(k => f[k] === 'no') ? 'no' : f.segundo === 'no' ? 'otra_pieza' : medias.length <= 1 ? 'pasa' : 'medias';
+  return { veredicto, reprueba, medias, fuerte: f.trampa === 'si', facebook: VALORES.has(f.facebook) ? f.facebook : null,
+    ingles: VALORES.has(f.ingles) ? f.ingles : null, incompleto: usadas.length < PREGUNTAS.length,
     nota: typeof f.nota === 'string' ? f.nota.slice(0, 240) : '', fecha: typeof f.fecha === 'string' ? f.fecha : '' };
 }
 
@@ -44,4 +60,4 @@ function aciertoFiltro(veredicto, pego) {
   return veredicto === 'pasa' ? pego : !pego;
 }
 
-module.exports = { PREGUNTAS, EXTRA, resultadoFiltro, pegoA3Dias, aciertoFiltro };
+module.exports = { PREGUNTAS, EXTRA, EXTRAS, resultadoFiltro, pegoA3Dias, aciertoFiltro };

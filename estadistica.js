@@ -80,11 +80,11 @@ try {
 
 // ── 3. ¿Cuál video tiene más probabilidad de pegar? (9-dic-2026, lo pidió el usuario: «los números deberían ser cuál video
 //    tiene más probabilidades de ser viral») Junta dos cosas que ya se miden:
-//    a) Tu canal: de tus videos con el filtro de 4 preguntas, cuántos le ganaron a lo normal a los 3 días, según lo que dijo el
+//    a) Tu canal: de tus videos con el filtro de temas (versión 2, 10-dic-2026), cuántos le ganaron a lo normal a los 3 días, según lo que dijo el
 //       filtro (pasa, a medias, no). Beta(1,1). «Otra pieza» (un rival ya la sacó) cuenta como «no»: así salió la regla F.
 //    b) El nicho: si los Shorts de los rivales de ese aparato pegan más o menos que el nicho (la probabilidad de arriba, que con
 //       pocos videos se queda en lo normal y no mueve nada), como un multiplicador de las posibilidades (momios).
-//    Con la misma probabilidad, primero el que tiene menos respuestas a medias, luego el viral más fuerte que lo apoya
+//    Con la misma probabilidad, primero el que tiene menos respuestas a medias, luego el que tiene trampa o dinero, luego el viral más fuerte que lo apoya
 //    («N×» de su «Por qué») y luego el que le interesa a Facebook (tu red más grande). Los que no tienen filtro van al final.
 const { resultadoFiltro, pegoA3Dias } = require('./filtro.js');
 let viral = null;
@@ -100,13 +100,13 @@ try {
     const multi = nicho ? momios(nicho.p / 100) / momios(p0) : 1;
     const base = f ? porFiltro[f.veredicto === 'otra_pieza' ? 'no' : f.veredicto] : null;
     const prob = base ? deMomios(momios(base.p) * multi) : null;
-    return { n: t.n, tema: t.tema, p: prob == null ? null : pct(prob), veredicto: f ? f.veredicto : null, medias: f ? f.medias.length : null,
+    return { n: t.n, tema: t.tema, p: prob == null ? null : pct(prob), veredicto: f ? f.veredicto : null, medias: f ? f.medias.length : null, fuerte: f ? f.fuerte : false,
       nicho_multiplica: Math.round(multi * 100) / 100, veces_apoyo: vecesDe(t.numero) || null, facebook: f ? f.facebook : null };
   });
-  lista.sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || (a.medias ?? 9) - (b.medias ?? 9) || (b.veces_apoyo || 0) - (a.veces_apoyo || 0) ||
+  lista.sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || (a.medias ?? 9) - (b.medias ?? 9) || ((b.fuerte === true) - (a.fuerte === true)) || (b.veces_apoyo || 0) - (a.veces_apoyo || 0) ||
     ((b.facebook === 'si') - (a.facebook === 'si')) || a.n - b.n);
   lista.forEach((x, i) => { x.puesto = i + 1; });
-  viral = { metodo: 'Tu canal según el filtro (a los 3 días, contra lo normal) por lo que pegan los rivales con ese aparato; empates: menos respuestas a medias, viral más fuerte que lo apoya, Facebook.',
+  viral = { metodo: 'Tu canal según el filtro (a los 3 días, contra lo normal) por lo que pegan los rivales con ese aparato; empates: menos respuestas a medias, trampa o dinero, viral más fuerte que lo apoya, Facebook.',
     por_filtro: Object.fromEntries(Object.entries(porFiltro).map(([k, x]) => [k, { videos: x.videos, pegaron: x.pegaron, p: pct(x.p), p10: pct(x.p10), p90: pct(x.p90) }])),
     seguro: casos.length >= 20 ? 'medio' : 'por probar', temas: lista };
 } catch (e) { viral = { error: String(e.message).slice(0, 120) }; }

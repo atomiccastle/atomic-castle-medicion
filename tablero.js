@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { PREGUNTAS: PREGUNTAS_FILTRO, EXTRA: EXTRA_FILTRO, resultadoFiltro, pegoA3Dias, aciertoFiltro } = require('./filtro.js');
+const { PREGUNTAS: PREGUNTAS_FILTRO, EXTRAS: EXTRAS_FILTRO, resultadoFiltro, pegoA3Dias, aciertoFiltro } = require('./filtro.js');
 
 const AQUI = __dirname, DATOS = path.join(AQUI, 'datos'), SALIDA = path.join(AQUI, 'publicar');
 const REDES = ['facebook', 'instagram', 'tiktok', 'youtube'];
@@ -321,7 +321,7 @@ try {
   const radarInfo = fs.existsSync(path.join(AQUI, 'ideas', 'radar.json')) ? JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'radar.json'), 'utf8')) : null;
   // filtro_res: el veredicto del filtro de 4 preguntas de cada tema (filtro.js), para Rivales, Ideas y Ultron
   ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => ({ ...t, filtro_res: resultadoFiltro(t.filtro) })), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo,
-    preguntas_filtro: [...PREGUNTAS_FILTRO, EXTRA_FILTRO].map(([k, pregunta, corto]) => ({ k, pregunta, corto })) };
+    preguntas_filtro: [...PREGUNTAS_FILTRO, ...EXTRAS_FILTRO].map(([k, pregunta, corto]) => ({ k, pregunta, corto })) };
 } catch { /* sin ideas */ }
 // Los estudios a fondo (9-dic-2026): cada .md de ideas/estudios/ (por ejemplo, canales de videos largos), el más nuevo primero.
 // El nombre del archivo empieza con la fecha («2026-12-09 - …»); el título sale del primer «# …».
