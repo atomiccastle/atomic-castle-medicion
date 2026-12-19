@@ -472,30 +472,6 @@ test('textoTrabajo de guardar el guion lo dice claro', () => {
   const p = pagina(), ahora = Date.parse('2026-11-29T21:00:00Z'), vivo = { cuando: ahora - 60000, trabajo: 'g' };
   assert.equal(p.textoTrabajo({ tipo: 'guardar_guion', estado: 'tomado', avance: 0 }, vivo, ahora), 'Guardando tu guion en la compu');
 });
-test('revisaGuion: gancho lento, duración, duda en los primeros 10 s, CTA, gancho repetido y frase larga', () => {
-  const p = pagina();
-  const F = textos => textos.map((texto, i) => ({ id: 'p1f' + (i + 1), texto }));
-  const reglas = (fr, op) => JSON.parse(JSON.stringify(p.revisaGuion(fr, op))).map(x => x.regla + ':' + x.frase);
-  // gancho de 4 s (12 palabras): con 5 s está bien, con 3 s avisa
-  const g = F(['Uno dos tres cuatro cinco seis siete ocho nueve diez once doce.', ...Array(40).fill('Frase de relleno con siete palabras aquí mismo.')]);
-  assert.ok(!reglas(g, { minGancho: 5 }).some(r => r.startsWith('gancho')));
-  assert.ok(reglas(g, { minGancho: 3 }).includes('gancho:p1f1'));
-  // muy corto (menos de 1:26)
-  assert.ok(reglas(F(['Hola tú.', 'Adiós.']), {}).some(r => r.startsWith('duracion')));
-  // duda en los primeros 10 s y CTA
-  const d = reglas(F(['Tu lavadora suena.', 'Aunque nadie sabe por qué.', ...Array(40).fill('Frase de relleno con siete palabras aquí mismo.'), 'Sígueme para más.']), {});
-  assert.ok(d.includes('duda:p1f2'));
-  assert.ok(d.includes('cta:p1f43'));
-  // gancho repetido: mismas 3 primeras palabras que un guion de antes, o la fórmula «Si conectas…, ya tienes…»
-  assert.ok(reglas(F(['Si conectas tu tele, ya tienes un monitor.']), {}).includes('repetido:p1f1'));
-  assert.ok(reglas(F(['Tu lavadora tiene una alarma.']), { ultimosGanchos: ['Tu lavadora tiene un secreto.'] }).includes('repetido:p1f1'));
-  // frase de más de 20 palabras
-  assert.ok(reglas(F(['Corta.', 'Una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuna.']), {}).includes('larga:p1f2'));
-  // una regla que quitas mucho (3 o más y más del doble de las que aceptas) se calla
-  assert.ok(!reglas(F(['Corta.', 'Una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuna.']), { quitadas: { larga: { quitadas: 3, aceptadas: 1 } } }).some(r => r.startsWith('larga')));
-  // las frases borradas no cuentan
-  assert.ok(!reglas([{ id: 'p1f1', texto: '' }, { id: 'p1f2', texto: 'Hola.' }], { minGancho: 0.1 }).includes('gancho:p1f1'));
-});
 test('dos filas en la página: la compu trabaja si corre cualquiera, el guion dice que Claude lo escribe y la hora del render dice «mañana»', () => {
   const p = pagina(), ahora = Date.parse('2026-11-30T02:45:00Z');
   assert.equal(p.estadoCompu({ cuando: ahora - 60000, trabajo: null, ligero: 'g1' }, ahora).tono, 'trabaja');
@@ -557,17 +533,6 @@ test('textoTrabajo de la entrega lo dice claro', () => {
 });
 
 // ── La calificación del guion arriba, con su frase mejorada ──
-test('propuestaPrimera: la frase mejorada de la calificación o, si no trae, la sugerencia de palabras de la primera frase', () => {
-  const p = pagina();
-  const frases = [{ id: 'p1f1', num: 1, texto: 'Mientras tu olla tiene presión, no se abre.', original: 'Mientras tu olla tiene presión, no se abre.', edicion: null }, { id: 'p1f2', num: 2, texto: 'Otra.', original: 'Otra.', edicion: null }];
-  const sug = [{ id: 's1', version: 1, frase: 'p1f1', tipo: 'palabras', estado: 'nueva', propuesta: 'Con presión, tu olla no se abre.' }];
-  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x', propuesta: 'Tu olla no se abre con presión.' } }, sugerencias: sug }, frases, 1) }, { frase: 'p1f1', texto: 'Tu olla no se abre con presión.', id: null });
-  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { gancho: { nota: 9, porque: 'x', propuesta: 'Gancho nuevo.' } }, sugerencias: [] }, frases, 1) }, { frase: 'p1f1', texto: 'Gancho nuevo.', id: null });
-  assert.deepEqual({ ...p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x' } }, sugerencias: sug }, frases, 1) }, { frase: 'p1f1', texto: 'Con presión, tu olla no se abre.', id: 's1' });
-  assert.equal(p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x' } }, sugerencias: [{ ...sug[0], estado: 'descartada' }] }, frases, 1), null);
-  const ya = [{ ...frases[0], texto: 'Tu olla no se abre con presión.', edicion: { despues: 'Tu olla no se abre con presión.' } }, frases[1]];
-  assert.equal(p.propuestaPrimera({ opinion: { primera: { nota: 8, porque: 'x', propuesta: 'Tu olla no se abre con presión.' } }, sugerencias: [] }, ya, 1), null, 'ya la usaste');
-});
 
 test('titulosDelGuion saca los títulos propuestos de la parte «Títulos» del guion', () => {
   const p = pagina();

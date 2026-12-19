@@ -14,3 +14,6 @@ test('sin datos la orden sigue saliendo', () => { assert.equal(T.contexto('', { 
 test('la página ya no pide títulos a Ultron', () => {
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'plantilla.html'), 'utf8'), /califica-titulo|calificaTituloHub|Que Ultron lo califique/);
 });
+test('la página ya no pide a Ultron que opine ni sugiera cambios en el guion', () => {
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'plantilla.html'), 'utf8'), /hub\/guion\/(opina|sugerencia)|Lo que revisa Ultron|Calificación de Ultron|pideOpinion|revisaGuion|propuestaPrimera|APRENDIDO_HUB/);
+});

@@ -1646,7 +1646,6 @@
   .boton-accion.activo { outline: 2px solid var(--naranja, #EE8A0E); }
   .hed-entrega .boton-accion:disabled { opacity: .45; cursor: not-allowed; }
   .hed-guion-cab { display: grid; gap: 2px; margin-bottom: 8px; }
-  .hed-guion-cal { display: grid; gap: 6px; margin-bottom: 10px; } .hed-guion-cal:empty { display: none; }
   .hed-tit, .hed-tit-alt { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .hed-tit span, .hed-tit-alt span { flex: 1; } .hed-tit-res { display: grid; gap: 4px; } .hed-tit-res:empty { display: none; }
   .hed-guion-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -1668,13 +1667,7 @@
   .hed-guion-o summary { font: 700 14px var(--lectura); color: var(--texto2); cursor: pointer; }
   .hed-guion-md { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 13px/1.5 var(--lectura); color: var(--texto2); padding: 6px 0; overflow-x: auto; }
   .hed-guion-plegado > summary { cursor: pointer; }
-  .hed-gfr-u { grid-column: 2 / -1; font: 700 12px var(--lectura); color: #8FB4FF; }
-  .hed-guion-rev { display: grid; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 12px; background: #1B2030; border: 1px solid #2E3650; }
   .hed-guion-rev-t { margin: 0; font: 800 15px var(--lectura); color: var(--texto); }
-  .hed-guion-op { margin: 0; font: 600 14px/1.45 var(--lectura); color: var(--texto2); }
-  .hed-gsug { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid #2E3650; }
-  .hed-gsug p { margin: 0; font: 600 14px/1.4 var(--lectura); color: var(--texto); }
-  .hed-gsug .hed-gsug-p { color: #F2B35A; }
   .hed-herr .hed-b { flex-direction: column; min-height: 62px; padding: 6px 4px; font-size: 11.5px; white-space: normal; text-align: center; line-height: 1.15; }
   .hed-herr .hed-b::before { width: 20px; height: 20px; }
   .hed-herr .prin { background: #2A2116; border-color: var(--amarillo); color: var(--amarillo); }
@@ -5539,46 +5532,10 @@ function titulosDelGuion(md) {
   return String(md || "").split("\n").map(l => l.match(/^\s*\d+[.)]\s+(.+?)\s*$/)).filter(Boolean)
     .map(m => m[1].replace(/\*\*/g, "").replace(/^[«"“]|[»"”]$/g, "").trim()).filter(Boolean).slice(0, 8);
 }
-// La frase mejorada que va junto a la calificación de Ultron: la de su calificación (primera frase o gancho) o, si no trae,
-// su sugerencia de palabras de la primera frase. null si no hay, si la quitaste o si ya la usaste.
-function propuestaPrimera(g, frases, version) {
-  const f0 = (frases || []).find(f => String(f.texto || "").trim()); if (!f0) return null;
-  const o = g?.opinion || {}, deOpinion = o.primera?.propuesta || o.gancho?.propuesta || null;
-  if (deOpinion) return deOpinion.trim() === String(f0.texto).trim() ? null : { frase: f0.id, texto: deOpinion, id: null };
-  const s = (g?.sugerencias || []).find(x => x.version === version && x.frase === f0.id && x.tipo === "palabras" && x.estado === "nueva" && x.propuesta);
-  if (!s || s.propuesta.trim() === String(f0.texto).trim()) return null;
-  return { frase: f0.id, texto: s.propuesta, id: s.id };
-}
 // Palabras, segundos de todo y cuánto tarda el gancho (la primera frase que no está borrada)
 function resumenGuion(frases) {
   const vivas = (frases || []).filter(f => String(f.texto || "").trim());
   return { palabras: vivas.reduce((s, f) => s + (String(f.texto).match(/[\p{L}\p{N}]+/gu) || []).length, 0), segundos: Math.round(vivas.reduce((s, f) => s + segundosDe(f.texto), 0)), gancho: vivas.length ? segundosDe(vivas[0].texto) : 0 };
-}
-// Las reglas de la guía que Ultron cuenta sin adivinar. minGancho: 5 s (guía) o 3 s si aprendió que los quieres más rápidos.
-// quitadas: { regla: { quitadas, aceptadas } } → una regla que quitas mucho (3 o más y más del doble de las que aceptas) se calla
-function revisaGuion(frases, { minGancho = 5, ultimosGanchos = [], quitadas = {} } = {}) {
-  const vivas = (frases || []).filter(f => String(f.texto || "").trim()), out = [];
-  if (!vivas.length) return out;
-  const palabras = t => (String(t).match(/[\p{L}\p{N}]+/gu) || []);
-  const norma = t => palabras(t).slice(0, 3).join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const mmss = x => Math.floor(x / 60) + ":" + String(Math.round(x % 60)).padStart(2, "0");
-  const g = vivas[0], sg = segundosDe(g.texto);
-  if (sg > minGancho) out.push({ frase: g.id, regla: "gancho", texto: "El gancho tarda " + sg + " s: que se entienda en menos de " + minGancho + " s." });
-  const total = vivas.reduce((s, f) => s + segundosDe(f.texto), 0);
-  if (total < 86 || total > 177) out.push({ frase: vivas.at(-1).id, regla: "duracion", texto: "Dura " + mmss(total) + ": los que más pegan duran entre 1:26 y 2:57." });
-  let antes = 0;
-  for (const f of vivas) {
-    if (antes >= 10) break;
-    const m = String(f.texto).match(/\b(aunque|en muchos casos|todav[ií]a no se sabe|otros dicen)\b/i);
-    if (m) out.push({ frase: f.id, regla: "duda", texto: "«" + m[1].toLowerCase() + "» en los primeros 10 s le quita fuerza a lo que prometes." });
-    antes += segundosDe(f.texto);
-  }
-  for (const f of vivas) if (/suscr[ií]bete|s[ií]gueme|com[eé]nta(lo|me)?\b|dale like/i.test(f.texto)) out.push({ frase: f.id, regla: "cta", texto: "Pide seguir o comentar: el canal cierra sin pedir nada." });
-  const igual = (ultimosGanchos || []).find(x => norma(x) && norma(x) === norma(g.texto));
-  if (igual || /^si conectas\b.*\bya tienes\b/i.test(g.texto)) out.push({ frase: g.id, regla: "repetido", texto: "Empieza igual que otro guion" + (igual ? " («" + igual + "»)" : " («Si conectas…, ya tienes…»)") + ": cambia el gancho." });
-  for (const f of vivas) { const n = palabras(f.texto).length; if (n > 20) out.push({ frase: f.id, regla: "larga", texto: "Frase de " + n + " palabras (unos " + segundosDe(f.texto) + " s): pártela en dos." }); }
-  const callada = r => { const q = quitadas?.[r]; return q && q.quitadas >= 3 && q.quitadas > 2 * (q.aceptadas || 0); };
-  return out.filter(x => !callada(x.regla));
 }
 // El render final de una tarjeta, según el trabajo más nuevo de ese tipo (los trabajos vienen del más nuevo al más viejo)
 function estadoRender(trabajos, n) {
@@ -6858,19 +6815,7 @@ async function llenaPanelRender(d, t, caja, avanzar, repinta) {
   caja.append(dos);
 }
 // ── El guion en la tarjeta: la narración frase por frase (tocar una frase la edita, la borra o le deja nota a Claude) ──
-const GUION_HUB = new Map();   // tarjeta → lo último que dijo Ultron del guion (versión, ediciones, notas, opinión y sugerencias)
-const OPINION_PEDIDA = new Map();   // "tarjeta:versión" → null (pidiendo) o el error de la última vez
-let APRENDIDO_HUB = null;   // lo que Ultron aprendió de tus notas y tus guiones (para las reglas)
-// Con qué tan estrictas van las reglas: lo que aprendió Ultron (gancho, ganchos de antes) y las reglas que ya aceptaste o quitaste
-function opcionesRevision(g, ap) {
-  const gs = ap?.resumen?.sugeridas?.gancho, quitadas = {};
-  for (const s of g?.sugerencias || []) if (s.tipo === "regla") { const q = quitadas[s.regla] ||= { quitadas: 0, aceptadas: 0 }; q[s.estado === "descartada" ? "quitadas" : "aceptadas"]++; }
-  for (const [r, q] of Object.entries(ap?.guiones?.reglas || {})) { const x = quitadas[r] ||= { quitadas: 0, aceptadas: 0 }; x.quitadas = Math.max(x.quitadas, q.quitadas || 0); x.aceptadas = Math.max(x.aceptadas, q.aceptadas || 0); }
-  // Los ganchos de los últimos guiones, sin el de este mismo guion (si no, se encontraba a sí mismo: «Empieza igual que otro guion»)
-  const de = ap?.guiones?.ultimosDe, propio = g?.guion?.archivo;
-  const ultimosGanchos = Array.isArray(de) && de.length ? de.filter(x => x && x.guion !== propio).map(x => x.gancho).slice(0, 5) : ap?.guiones?.ultimos || [];
-  return { minGancho: ap?.guiones?.minGancho || (gs && gs.agregadas > 0 && gs.agregadas >= gs.quitadas ? 3 : 5), ultimosGanchos, quitadas };
-}
+const GUION_HUB = new Map();   // tarjeta → lo último que dijo Ultron del guion (versión, ediciones y notas). Ultron ya no opina ni sugiere (18-dic-2026, lo pidió el usuario)
 function seccionGuion(d, t, editable) {
   const s = el("section", "hed-sec hed-guion"), cuerpo = el("div", "hed-guion-c");
   s.append(cuerpo);
@@ -6882,21 +6827,9 @@ function seccionGuion(d, t, editable) {
   const avisa = () => dispatchEvent(new CustomEvent("guion-hub", { detail: t.n }));
   const recarga = async () => {
     try {
-      const [g, ap] = await Promise.all([llamaUltron(d, "/hub/guion?n=" + t.n, null), APRENDIDO_HUB ? Promise.resolve(APRENDIDO_HUB) : llamaUltron(d, "/hub/aprendizaje", null, null, 15000).catch(() => null)]);
-      GUION_HUB.set(t.n, g); if (ap) APRENDIDO_HUB = ap;
+      GUION_HUB.set(t.n, await llamaUltron(d, "/hub/guion?n=" + t.n, null));
     }
     catch (e) { cuerpo.replaceChildren(el("p", "nota", "No se pudo leer el guion: " + e.message)); return; }
-    avisa();
-    pideOpinion(false);
-  };
-  // La primera vez que abres una versión, Ultron la lee y opina (se guarda: no se vuelve a pedir); «otra» la vuelve a revisar
-  const pideOpinion = async otra => {
-    const g = GUION_HUB.get(t.n); if (!editable || !g?.guion || (g.opinion && !otra)) return;
-    const k = t.n + ":" + g.guion.version; if (!otra && OPINION_PEDIDA.has(k)) return;
-    OPINION_PEDIDA.set(k, null); avisa();
-    try { await llamaUltron(d, "/hub/guion/opina", { n: t.n, version: g.guion.version, otra: !!otra }, null, 70000); OPINION_PEDIDA.delete(k); }
-    catch (e) { OPINION_PEDIDA.set(k, e.message); }
-    try { GUION_HUB.set(t.n, await llamaUltron(d, "/hub/guion?n=" + t.n, null)); } catch {}
     avisa();
   };
   const pide = async (ruta, cuerpoJ, boton) => {
@@ -6912,11 +6845,6 @@ function seccionGuion(d, t, editable) {
     }
     const { guion, ediciones, notas } = g, v = guion.version;
     const frases = frasesConEdiciones(guion.datos.parrafos, ediciones, v), r = resumenGuion(frases), cambios = frases.filter(f => f.edicion).length;
-    // Lo que revisa Ultron: las reglas que no has decidido y sus sugerencias nuevas de esta versión
-    const decididas = new Set((g.sugerencias || []).filter(x => x.tipo === "regla" && x.version === v).map(x => x.frase + ":" + x.regla));
-    const reglas = editable ? revisaGuion(frases, opcionesRevision(g, APRENDIDO_HUB)).filter(x => !decididas.has(x.frase + ":" + x.regla)) : [];
-    const deIA = editable ? (g.sugerencias || []).filter(x => x.version === v && x.tipo !== "regla" && x.estado === "nueva") : [];
-    const conAviso = new Set([...reglas, ...deIA].map(x => x.frase));
     const mmss = x => Math.floor(x / 60) + ":" + String(Math.round(x % 60)).padStart(2, "0");
     const cab = el("div", "hed-guion-cab");
     cab.append(el("h3", "hed-h3", "Guion"), el("span", "pub-sub", "v" + v + " · " + mmss(r.segundos) + " · " + r.palabras.toLocaleString("es-MX") + " palabras · gancho " + r.gancho + " s" + (cambios ? " · " + cambios + (cambios === 1 ? " cambio sin guardar" : " cambios sin guardar") : "")));
@@ -6929,7 +6857,6 @@ function seccionGuion(d, t, editable) {
       if (f.edicion) { txt.append(el("s", null, f.original)); if (String(f.texto).trim()) txt.append(document.createTextNode(" "), el("b", null, f.texto)); else txt.append(el("em", null, " (borrada)")); }
       else txt.textContent = f.texto;
       li.append(txt, el("span", "hed-gfr-s", segundosDe(f.texto) + " s"));
-      if (conAviso.has(f.id)) li.append(el("span", "hed-gfr-u", "● Ultron"));
       const misNotas = (notas || []).filter(x => x.frase === f.id && x.estado === "pendiente");
       if (misNotas.length) li.append(el("span", "hed-gfr-nota", "✎ " + misNotas.map(x => x.texto).join(" · ")));
       if (editable) {
@@ -6976,54 +6903,7 @@ function seccionGuion(d, t, editable) {
       }
       otras.append(det);
     }
-    // «Lo que revisa Ultron»: su calificación y cada sugerencia con Aceptar y Quitar
-    const rev = el("div", "hed-guion-rev");
-    if (editable) {
-      rev.append(el("h4", "hed-guion-rev-t", "Lo que revisa Ultron" + (reglas.length + deIA.length ? " (" + (reglas.length + deIA.length) + ")" : "")));
-      const k = t.n + ":" + v;
-      if (g.opinion) rev.append(el("p", "pub-sub", "La calificación del gancho y de la primera frase está arriba del guion."));
-      else if (OPINION_PEDIDA.has(k) && OPINION_PEDIDA.get(k) === null) rev.append(el("p", "pub-sub", "Ultron está leyendo tu guion…"));
-      else if (OPINION_PEDIDA.get(k)) rev.append(el("p", "nota", OPINION_PEDIDA.get(k)));
-      const num = id => frases.find(f => f.id === id)?.num;
-      const item = (x, acciones) => { const fila = el("div", "hed-gsug"); fila.append(el("p", null, "Frase " + num(x.frase) + " · " + x.texto)); if (x.propuesta) fila.append(el("p", "hed-gsug-p", "→ «" + x.propuesta + "»")); fila.append(acciones); return fila; };
-      const dos = (acepta, quita) => { const b = el("div", "hub-botones"), si = botonHub("Aceptar", () => acepta(si), true), no = botonHub("Quitar", () => quita(no)); b.append(si, no); return b; };
-      for (const x of reglas) rev.append(item(x, dos(
-        async b => { await pide("/hub/guion/nota", { n: t.n, version: v, frase: x.frase, texto: "Ultron: " + x.texto }, b); await pide("/hub/guion/sugerencia", { n: t.n, version: v, frase: x.frase, regla: x.regla, texto: x.texto, estado: "aceptada" }); },
-        b => pide("/hub/guion/sugerencia", { n: t.n, version: v, frase: x.frase, regla: x.regla, texto: x.texto, estado: "descartada" }, b))));
-      for (const x of deIA) {
-        const f = frases.find(z => z.id === x.frase);
-        rev.append(item(x, dos(
-          async b => {
-            if (x.tipo === "palabras" && x.propuesta && f) await pide("/hub/guion/editar", { n: t.n, version: v, frase: x.frase, antes: f.original, despues: x.propuesta, quien: "ultron" }, b);
-            else await pide("/hub/guion/nota", { n: t.n, version: v, frase: x.frase, texto: "Ultron: " + x.texto }, b);
-            await pide("/hub/guion/sugerencia", { id: x.id, estado: "aceptada" });
-          },
-          b => pide("/hub/guion/sugerencia", { id: x.id, estado: "descartada" }, b))));
-      }
-      if (!reglas.length && !deIA.length && g.opinion) rev.append(el("p", "pub-sub", "Nada pendiente. Si cambias frases, pídele que lo vuelva a leer."));
-      if (g.opinion || OPINION_PEDIDA.get(k)) { const otra = botonHub(g.opinion ? "Que Ultron lo vuelva a revisar" : "Que Ultron lo revise", () => { otra.disabled = true; pideOpinion(true); }); rev.append(otra); }
-    }
-    // La calificación de Ultron arriba, con la frase mejorada al lado (antes salía hasta abajo, después de todas las frases)
-    const cal = el("div", "hed-guion-cal");
-    if (editable && g.opinion) {
-      const o = g.opinion;
-      cal.append(el("h4", "hed-guion-rev-t", "Calificación de Ultron"));
-      if (o.gancho) cal.append(el("p", "hed-guion-op", "Gancho " + o.gancho.nota + "/10 — " + o.gancho.porque));
-      if (o.primera) cal.append(el("p", "hed-guion-op", "Primera frase " + o.primera.nota + "/10 — " + o.primera.porque));
-      const mejor = propuestaPrimera(g, frases, v), f0 = frases.find(f => f.id === mejor?.frase);
-      if (mejor && f0) {
-        cal.append(el("p", "hed-gsug-p", "Así quedaría la frase " + f0.num + ": «" + mejor.texto + "»"));
-        const bots = el("div", "hub-botones");
-        const usa = botonHub("Usar esta", async () => {
-          await pide("/hub/guion/editar", { n: t.n, version: v, frase: f0.id, antes: f0.original, despues: mejor.texto, quien: "ultron" }, usa);
-          if (mejor.id) await pide("/hub/guion/sugerencia", { id: mejor.id, estado: "aceptada" });
-        }, true);
-        bots.append(usa); cal.append(bots);
-      } else if ((o.gancho?.nota ?? 10) < 10 || (o.primera?.nota ?? 10) < 10) cal.append(el("p", "u-ayuda", "Esta calificación no trajo frase mejorada: toca «Que Ultron lo vuelva a revisar» abajo para pedirla."));
-      const pendientes = reglas.length + deIA.length;
-      if (pendientes) { const ir = botonHub("Ver las " + pendientes + (pendientes === 1 ? " sugerencia" : " sugerencias") + " ↓", () => rev.scrollIntoView({ behavior: "smooth", block: "start" })); cal.append(ir); }
-    }
-    cuerpo.replaceChildren(cab, cal, lista, rev, caja, otras);
+    cuerpo.replaceChildren(cab, lista, caja, otras);
     if (editable) cuerpo.append(el("p", "u-ayuda", "Toca una frase para cambiarla, borrarla o dejarle una nota a Claude. Tus cambios se guardan en el archivo de tu compu con «Guion listo»."));
   };
   // El cuadro para editar una frase
