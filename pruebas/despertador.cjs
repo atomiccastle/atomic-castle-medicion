@@ -174,13 +174,13 @@ test('Claude arranca con la carpeta del video añadida, sin MCP, sin guardar ses
   assert.ok(!a.some(x => /dangerously|bypass/i.test(x)));
   assert.ok(!trabajos.argsClaude('hola', {}).includes('--add-dir'));
 });
-test('cada Claude del hub va con Opus 5.5 en high; lo muy difícil con Fable 5.2 y, si no está, Opus', () => {
+test('cada Claude del hub va con Opus 5.5 en high, también la escena 3D y las correcciones', () => {
   const v = (a, k) => a[a.indexOf(k) + 1];
-  const n = trabajos.argsClaude('x'), d = trabajos.argsClaude('x', { dificil: true, formato: 'stream-json' });
-  assert.equal(v(n, '--model'), 'claude-opus-5-5'); assert.equal(v(n, '--effort'), 'high'); assert.ok(!n.includes('--fallback-model'));
-  assert.equal(v(d, '--model'), 'claude-fable-5-2'); assert.equal(v(d, '--effort'), 'high'); assert.equal(v(d, '--fallback-model'), 'claude-opus-5-5');
+  for (const a of [trabajos.argsClaude('x'), trabajos.argsClaude('x', { formato: 'stream-json' })]) {
+    assert.equal(v(a, '--model'), 'claude-opus-5-5'); assert.equal(v(a, '--effort'), 'high'); assert.ok(!a.includes('--fallback-model'));
+  }
   const src = fs.readFileSync(path.join(__dirname, '..', 'hub', 'trabajos.js'), 'utf8');
-  assert.equal((src.match(/dificil: true/g) || []).length, 2);   // escena 3D y corregir con notas
+  assert.deepEqual([...new Set(src.match(/claude-(?:opus|sonnet|haiku|[a-z]+)-\d+-\d+/g))], ['claude-opus-5-5']);   // ningún otro modelo en el hub
 });
 test('corregir abre a Claude en la carpeta de Atomic (su CLAUDE.md y su memoria), no en la del video', () => {
   assert.equal(path.basename(trabajos.CARPETA_ATOMIC), 'Atomic');

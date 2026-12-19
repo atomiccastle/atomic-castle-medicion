@@ -51,9 +51,9 @@ function carpetaDe(n) {
 // apuntan con vigila() y cancelaTrabajo(id) los detiene a todos, con sus hijos. Lo que intente lanzar después falla con «Lo cancelaste».
 const { AsyncLocalStorage } = require('async_hooks');
 const CONTEXTO = new AsyncLocalStorage(), HIJOS = new Map(), CANCELADOS = new Set();
-// Qué modelo atendió el trabajo (7-dic-2026: con el candado no se supo si fue Fable o su respaldo, Opus): cada Claude que se abre apunta los
-// modelos que usó (modelUsage de su respuesta) y al terminar van en resultado.modelos y al final del mensaje («Lo hizo Fable 5.2.»).
-const NOMBRE_MODELO = m => { const x = String(m).match(/(fable|opus|sonnet|haiku)-(\d+)-(\d+)/i); return x ? x[1][0].toUpperCase() + x[1].slice(1).toLowerCase() + ' ' + x[2] + '.' + x[3] : String(m); };
+// Qué modelo atendió el trabajo (7-dic-2026): cada Claude que se abre apunta los
+// modelos que usó (modelUsage de su respuesta) y al terminar van en resultado.modelos y al final del mensaje («Lo hizo Opus 5.5.»).
+const NOMBRE_MODELO = m => { const x = String(m).match(/(opus|sonnet|haiku)-(\d+)-(\d+)/i); return x ? x[1][0].toUpperCase() + x[1].slice(1).toLowerCase() + ' ' + x[2] + '.' + x[3] : String(m); };
 function apuntaModelos(j, st = CONTEXTO.getStore()) {
   const usados = Object.keys(j?.modelUsage || {}).filter(m => !/haiku/i.test(m));   // Haiku: los resúmenes internos de Claude Code
   if (st && usados.length) st.modelos = [...new Set([...(st.modelos || []), ...usados])];
@@ -100,20 +100,18 @@ function entornoLimpio(env) {
 const explicaError = j => /not logged in|please run \/login/i.test(String(j.result || '')) ? 'Claude Code no tiene sesión iniciada en tu compu: abre PowerShell, escribe claude y luego /login.'
   : 'Claude dio un error: ' + String(j.result || j.subtype || '').slice(0, 200);
 // Claude sin ventana: devuelve el texto de su respuesta. herramientas "" = ninguna; sin servidores MCP; sin guardar sesión.
-// Modelo y esfuerzo de cada Claude que abre el hub: Opus 5.5 en high para todo (5-dic-2026).
-// Del 5 al 7-dic-2026 lo muy difícil (armar la escena 3D y corregir con notas) iba con Fable 5.2, que gasta el doble por token;
-// el 7-dic-2026 el usuario pidió bajarlo a Opus 5.5 en high. Para volver a Fable: MODELO_DIFICIL = 'claude-fable-5-2'.
-const MODELO = 'claude-opus-5-5', MODELO_DIFICIL = MODELO, ESFUERZO = 'high';
-function argsClaude(orden, { herramientas = '', permitidas = [], dirs = [], formato = 'json', dificil = false } = {}) {
-  const otroModelo = dificil && MODELO_DIFICIL !== MODELO;
-  return ['-p', orden, '--model', dificil ? MODELO_DIFICIL : MODELO, ...(otroModelo ? ['--fallback-model', MODELO] : []), '--effort', ESFUERZO, '--output-format', formato, ...(formato === 'stream-json' ? ['--verbose'] : []), '--tools', herramientas, ...(permitidas.length ? ['--allowedTools', ...permitidas] : []), ...(dirs.length ? ['--add-dir', ...dirs] : []), '--no-session-persistence', '--strict-mcp-config'];
+// Modelo y esfuerzo de cada Claude que abre el hub: Opus 5.5 en high para todo, también la escena 3D y las correcciones
+// con notas (lo pidió el usuario; el 18-dic-2026 se quitó del todo el otro modelo que se usaba para lo difícil).
+const MODELO = 'claude-opus-5-5', ESFUERZO = 'high';
+function argsClaude(orden, { herramientas = '', permitidas = [], dirs = [], formato = 'json' } = {}) {
+  return ['-p', orden, '--model', MODELO, '--effort', ESFUERZO, '--output-format', formato, ...(formato === 'stream-json' ? ['--verbose'] : []), '--tools', herramientas, ...(permitidas.length ? ['--allowedTools', ...permitidas] : []), ...(dirs.length ? ['--add-dir', ...dirs] : []), '--no-session-persistence', '--strict-mcp-config'];
 }
-function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento = null, dificil = false } = {}) {
+function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento = null } = {}) {
   revisaCancelado();
-  if (alEvento) return correClaudeVivo(orden, { cwd, segundos, herramientas, permitidas, dirs, alEvento, dificil });
+  if (alEvento) return correClaudeVivo(orden, { cwd, segundos, herramientas, permitidas, dirs, alEvento });
   fs.mkdirSync(cwd, { recursive: true });
   return new Promise((ok, mal) => {
-    const hijo = vigila(execFile(CLAUDE, argsClaude(orden, { herramientas, permitidas, dirs, dificil }),
+    const hijo = vigila(execFile(CLAUDE, argsClaude(orden, { herramientas, permitidas, dirs }),
       { cwd, env: entornoLimpio(process.env), timeout: segundos * 1000, windowsHide: true, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
         let j = null; try { j = JSON.parse(stdout); } catch {}
         if (j && j.is_error) return mal(new Error(explicaError(j)));
@@ -127,13 +125,13 @@ function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas
 
 // Claude sin ventana contando lo que hace (stream-json): cada línea es un evento (sus herramientas, también las de sus ayudantes)
 // y el último, «result», trae su respuesta. Sirve para que el hub enseñe en qué paso va.
-function correClaudeVivo(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento, dificil = false }) {
+function correClaudeVivo(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento }) {
   fs.mkdirSync(cwd, { recursive: true });
   const idTrabajo = CONTEXTO.getStore()?.id, almacen = CONTEXTO.getStore();
   return new Promise((ok, mal) => {
     let resto = '', err = '', fin = null, vencido = false, listo = false;
     const acaba = (f, v) => { if (!listo) { listo = true; clearTimeout(reloj); f(v); } };
-    const hijo = vigila(spawn(CLAUDE, argsClaude(orden, { herramientas, permitidas, dirs, formato: 'stream-json', dificil }), { cwd, env: entornoLimpio(process.env), windowsHide: true }));
+    const hijo = vigila(spawn(CLAUDE, argsClaude(orden, { herramientas, permitidas, dirs, formato: 'stream-json' }), { cwd, env: entornoLimpio(process.env), windowsHide: true }));
     const reloj = setTimeout(() => { vencido = true; try { hijo.kill(); } catch {} }, segundos * 1000);
     const linea = l => { if (!l.trim()) return; let ev; try { ev = JSON.parse(l); } catch { return; } if (ev && ev.type === 'result') fin = ev; try { alEvento(ev); } catch {} };
     hijo.stdout.setEncoding('utf8');
@@ -1003,7 +1001,7 @@ async function corregirBorrador(trabajo, ayuda) {
   const borradorF = path.join(dir, 'render', 'borrador.mp4'), borradorAntes = fs.existsSync(borradorF) ? fs.statSync(borradorF).mtimeMs : 0;
   const antes = huellas();
   const orden = ordenCorregir(dir) + (vozNueva ? ' Además, la voz es nueva (assets/vo/voz.wav y words.json cambiaron por las notas de Guion, que ya quedaron hechas): ajusta los tiempos de todas las escenas a la voz nueva y vuelve a renderizar el borrador completo.' : '');
-  const dicho = String(await (CONFIG.claude || correClaude)(orden, { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [], dificil: true }) || '').trim();
+  const dicho = String(await (CONFIG.claude || correClaude)(orden, { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [] }) || '').trim();
   // Lo que contestó Claude se guarda en la carpeta del video (para saber por qué no hizo algo)
   try { fs.writeFileSync(path.join(dir, 'notas', 'respuesta-claude.txt'), new Date().toISOString() + '\n' + dicho + '\n'); } catch {}
   const tocados = cambiaron(antes);
@@ -1093,7 +1091,7 @@ async function cuadrosEscenas(trabajo, ayuda) {
     const informa = () => { const l = av.lectura(Date.now()); if (l.mensaje === ultimo) return; ultimo = l.mensaje; paso(l.avance, l.mensaje); };
     const reloj = setInterval(informa, CONFIG.cadaAvanceMs || 5000);
     let dicho = '';
-    try { dicho = String(await (CONFIG.claude || correClaude)(ordenEscenas(trabajo.datos?.nombre || nombre, dir), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [], alEvento: ev => { if (av.evento(ev)) informa(); } , dificil: true }) || '').trim(); }
+    try { dicho = String(await (CONFIG.claude || correClaude)(ordenEscenas(trabajo.datos?.nombre || nombre, dir), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [], alEvento: ev => { if (av.evento(ev)) informa(); } }) || '').trim(); }
     finally { clearInterval(reloj); }
     try { fs.mkdirSync(path.join(dir, 'revisar'), { recursive: true }); fs.writeFileSync(path.join(dir, 'revisar', 'respuesta-escenas.txt'), new Date().toISOString() + '\n' + dicho + '\n'); } catch {}
     const tocados = cambiaron(antes);
