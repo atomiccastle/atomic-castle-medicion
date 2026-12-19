@@ -682,3 +682,23 @@ test('avisosRevision: el inicio con la cámara brincando y la primera frase que 
   assert.ok(!bien.some(x => x.tipo === 'ojo'));
   assert.ok(bien.some(x => x.titulo === 'La primera frase no niega ni abre con una cifra'));
 });
+
+// ── Render final esta noche y la medición del propio video (18-dic-2026) ──
+test('segPorCuadroMedido prefiere lo medido en esta misma tarjeta', () => {
+  const p = pagina(), tr = [{ n: 50, tipo: 'cuadros_escenas', estado: 'hecho', resultado: { finalSeg: 1.93 } }, { n: 48, tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 3.1 } }];
+  assert.equal(p.segPorCuadroMedido(tr, 50), 1.93); assert.equal(p.segPorCuadroMedido(tr, 51), 3.1); assert.equal(p.segPorCuadroMedido(tr), 3.1);
+});
+test('empiezaDeNoche: de día, hoy a las 10 p.m.; de noche, ya', () => {
+  const p = pagina(), t = iso => Date.parse(iso);
+  assert.equal(p.empiezaDeNoche(t('2026-12-18T15:43:00-08:00')), t('2026-12-18T22:00:00-08:00'));
+  assert.equal(p.empiezaDeNoche(t('2026-12-18T21:59:00-08:00')), t('2026-12-18T22:00:00-08:00'));
+  assert.equal(p.empiezaDeNoche(t('2026-12-18T23:10:00-08:00')), t('2026-12-18T23:10:00-08:00'));
+  assert.equal(p.empiezaDeNoche(t('2026-12-19T06:00:00-08:00')), t('2026-12-19T22:00:00-08:00'));
+});
+test('un render que espera la noche lo dice; de noche ya solo está en fila', () => {
+  const p = pagina(), dia = Date.parse('2026-12-18T15:43:00-08:00'), noche = Date.parse('2026-12-18T22:00:30-08:00');
+  const tr = { id: 'r', n: 45, tipo: 'render_final', estado: 'pendiente', avance: 0, creado: dia, datos: { noche: true } };
+  assert.match(p.textoTrabajo(tr, { cuando: dia }, dia), /esta noche, desde las 10 p\.m\./);
+  assert.equal(p.textoTrabajo(tr, { cuando: noche }, noche), 'Render final en fila');
+  assert.match(p.procesoTrabajo(tr, { cuando: dia }, dia, [tr]).pasos[0].detalle, /Empieza esta noche/);
+});

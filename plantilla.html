@@ -5449,7 +5449,7 @@ function textoTrabajo(tr, latido, ahoraMs) {
   if (tr.estado === "cancelando") return "Cancelando: tu compu lo detiene";
   const e = estadoCompu(latido, ahoraMs);
   if (e.tono === "mal" || e.tono === "nada") return "En pausa: tu compu no responde";
-  if (tr.tipo === "render_final") return tr.estado === "tomado" ? "Renderizando" + (tr.mensaje ? " · " + tr.mensaje : " · " + Math.round((tr.avance || 0) * 100) + " %") : "Render final en fila";
+  if (tr.tipo === "render_final") return tr.estado === "tomado" ? "Renderizando" + (tr.mensaje ? " · " + tr.mensaje : " · " + Math.round((tr.avance || 0) * 100) + " %") : esperaNoche(tr, ahoraMs) ? "Render final esta noche, desde las 10 p.m." : "Render final en fila";
   if (tr.tipo === "guardar_guion") return "Guardando tu guion en la compu";
   if (tr.tipo === "escribir_guion") return tr.estado === "tomado" ? "Claude escribiendo el guion · " + Math.round((tr.avance || 0) * 100) + " %" + (tr.mensaje ? " · " + tr.mensaje : "") : "Guion en fila";
   if (tr.tipo === "escribir_texto") return tr.estado === "tomado" ? "Claude escribiendo el texto" : "Texto en fila";
@@ -5500,7 +5500,7 @@ function procesoTrabajo(tr, latido, ahoraMs, trabajos = []) {
   let espera = null;
   if (!tomado) {
     const otro = (trabajos || []).find(x => x.estado === "tomado" && x.id !== tr.id && FILA_LIGERA.has(x.tipo) === FILA_LIGERA.has(tr.tipo));
-    espera = pausa ? compu.texto + ": lo hace en cuanto vuelva" : otro ? "Antes termina otro trabajo: " + (PASOS_TRABAJO[otro.tipo]?.que || "Claude trabaja en tu compu") : "Tu compu lo toma en menos de un minuto";
+    espera = pausa ? compu.texto + ": lo hace en cuanto vuelva" : esperaNoche(tr, ahoraMs) ? "Empieza esta noche, desde las 10 p.m." : otro ? "Antes termina otro trabajo: " + (PASOS_TRABAJO[otro.tipo]?.que || "Claude trabaja en tu compu") : "Tu compu lo toma en menos de un minuto";
   }
   const norma = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const estadoDe = (hecho, ahora) => hecho ? "hecho" : ahora ? (pausa ? "pausa" : "ahora") : "falta";
@@ -5541,10 +5541,21 @@ function recorteCuadro(c, n) {
 }
 // ── Render final ──
 // Segundos por cuadro: los del render final más nuevo que se midió; si no hay, 6.2 (medido el 19-nov-2026 a 1440x2560)
-function segPorCuadroMedido(trabajos) {
+// Desde el 18-dic-2026 la compu lo mide en este mismo video antes de renderizar (finalSeg); si la tarjeta lo trae, manda ese
+function segPorCuadroMedido(trabajos, n = null) {
+  const m = n == null ? null : (trabajos || []).find(x => x.n === n && x.estado === "hecho" && Number(x.resultado?.finalSeg) > 0);
+  if (m) return Number(m.resultado.finalSeg);
   const r = (trabajos || []).find(x => x.tipo === "render_final" && x.estado === "hecho" && Number(x.resultado?.segPorCuadro) > 0);
   return r ? Number(r.resultado.segPorCuadro) : 6.2;
 }
+// «Render esta noche»: el final espera a las 10 p.m. (hora del Pacífico) para no estorbar a los borradores del día. Cuándo empezaría:
+// ya mismo si es de noche (10 p.m. a 6 a.m.); si no, hoy a las 10 p.m. La misma regla que ultron-worker/src/hub.js (esDeNoche)
+function horaPacifico(ms) { return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms))); }
+function empiezaDeNoche(ahoraMs) {
+  const h = horaPacifico(ahoraMs); if (h >= 22 || h < 6) return ahoraMs;
+  let t = Math.ceil(ahoraMs / 36e5) * 36e5; while (horaPacifico(t) !== 22) t += 36e5; return t;
+}
+const esperaNoche = (tr, ahoraMs) => tr.tipo === "render_final" && tr.estado === "pendiente" && tr.datos?.noche === true && empiezaDeNoche(ahoraMs) > ahoraMs;
 // Cuánto tarda: cuadros = duración × fps; minutos = cuadros × segundos + 5 (preparar la escena y armar el video); y a qué hora acaba
 function estimaRender(duracion, fps, segPorCuadro, ahoraMs) {
   const cuadros = Math.round(duracion * fps), minutos = Math.ceil(cuadros * segPorCuadro / 60) + 5;
@@ -6871,23 +6882,26 @@ async function llenaPanelRender(d, t, caja, avanzar, repinta) {
   const arch = ESTADO_HUB_REMOTO?.archivos || [], ver = ultimoArchivo(ESTADO_HUB_REMOTO, t.n, "borrador");
   let datos = null;
   if (ver) { try { datos = await datosDe(d, arch, ver); } catch {} }
-  const est = datos?.duracion ? estimaRender(datos.duracion, datos.fps || 30, segPorCuadroMedido(ESTADO_HUB_REMOTO?.trabajos), Date.now()) : null;
+  const est = datos?.duracion ? estimaRender(datos.duracion, datos.fps || 30, segPorCuadroMedido(ESTADO_HUB_REMOTO?.trabajos, t.n), Date.now()) : null;
+  const deDia = empiezaDeNoche(Date.now()) > Date.now(), estN = est && deDia ? estimaRender(datos.duracion, datos.fps || 30, segPorCuadroMedido(ESTADO_HUB_REMOTO?.trabajos, t.n), empiezaDeNoche(Date.now())) : null;
   const dura = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
-  caja.replaceChildren(el("p", "hed-render-t", est ? "Render final a 1440×2560 en tu compu: unas " + dura(est.minutos) + " (" + est.cuadros.toLocaleString("es-MX") + " cuadros), termina " + est.dia + "hacia las " + est.termina + (/\.$/.test(est.termina) ? "" : ".")
+  caja.replaceChildren(el("p", "hed-render-t", est ? "Render final a 1440×2560 en tu compu: unas " + dura(est.minutos) + " (" + est.cuadros.toLocaleString("es-MX") + " cuadros). Si empieza ahora, termina " + est.dia + "hacia las " + est.termina + (/\.$/.test(est.termina) ? "" : ".")
     : "Render final a 1440×2560 en tu compu. No encontré la duración del borrador: calcula unos 6 segundos por cuadro."));
+  if (deDia) caja.append(el("p", "u-ayuda", "Si lo dejas para la noche, empieza a las 10 p.m." + (estN ? " y termina " + estN.dia + "hacia las " + estN.termina + (/\.$/.test(estN.termina) ? "" : ".") : "") + " Mientras, tu compu queda libre para borradores y correcciones."));
   // El inicio de este borrador sin aprobar: se avisa antes del render final (regla E, pregunta 4), sin impedirlo
   const inicio = ver ? estadoInicio(valorProduccion("inicio:" + t.n, null), ver.version) : "aprobado";
   if (inicio !== "aprobado") caja.append(el("p", "error-busca", inicio === "cambios" ? "Pediste cambiar el inicio de este borrador y todavía no hay versión nueva: el render final saldría con ese inicio."
     : "Todavía no apruebas los primeros " + SEG_INICIO + " segundos de este borrador (arriba, en el borrador). Revísalos antes: el render final tarda horas."));
   caja.append(el("p", "u-ayuda", "Mientras renderiza, Claude prepara la miniatura y el texto en tu compu (con el procesador) para que al terminar ya puedas publicar. Tu compu no se duerme ni toma otros videos; si se corta, sigue donde se quedó."));
   const dos = el("div", "hub-botones");
-  const si = botonHub("Empezar render", async () => {
-    si.disabled = true;
-    try { await llamaUltron(d, "/hub/trabajo", { n: t.n, tipo: "render_final", datos: { nombre: t.nombre } }); await pideEntrega(d, t).catch(() => {}); if (avanzar) avanzaEtapa(t.n); await cargaHubRemoto(d); repinta(); }
-    catch (e) { si.disabled = false; si.textContent = "No se pudo: " + e.message; }
-  }, true);
+  const pide = (texto, noche, principal) => { const b = botonHub(texto, async () => {
+    b.disabled = true;
+    try { await llamaUltron(d, "/hub/trabajo", { n: t.n, tipo: "render_final", datos: { nombre: t.nombre, ...(noche ? { noche: true } : {}) } }); await pideEntrega(d, t).catch(() => {}); if (avanzar) avanzaEtapa(t.n); await cargaHubRemoto(d); repinta(); }
+    catch (e) { b.disabled = false; b.textContent = "No se pudo: " + e.message; }
+  }, principal); return b; };
   const no = el("button", "boton-accion", "Todavía no"); no.type = "button"; no.addEventListener("click", () => { caja.hidden = true; });
-  dos.append(si, no); caja.append(dos);
+  if (deDia) dos.append(pide("Render esta noche", true, true), pide("Empezar ahora", false, false), no); else dos.append(pide("Empezar render", false, true), no);
+  caja.append(dos);
 }
 // ── El guion en la tarjeta: la narración frase por frase (tocar una frase la edita, la borra o le deja nota a Claude) ──
 const GUION_HUB = new Map();   // tarjeta → lo último que dijo Ultron del guion (versión, ediciones, notas, opinión y sugerencias)
@@ -7604,7 +7618,16 @@ function dibujaTarjetaHub(d, f, t) {
     const no = el("button", "boton-accion", "Todavía no"); no.type = "button"; no.addEventListener("click", () => { panelRender.hidden = true; });
     dos.append(si, no); panelRender.append(dos);
   });
-  else if (etapa === "render" && botonRender(er, !!finalA) === "renderizando") { prin = botonHub("Renderizando…", () => {}); prin.disabled = true; }
+  else if (etapa === "render" && botonRender(er, !!finalA) === "renderizando") {
+    // Espera la noche: el mismo botón lo adelanta
+    const deNoche = trabajosDe(ESTADO_HUB_REMOTO, t.n).find(x => esperaNoche(x, Date.now()));
+    if (!deNoche) { prin = botonHub("Renderizando…", () => {}); prin.disabled = true; }
+    else prin = botonHub("Empezar ahora", async () => {
+      prin.disabled = true;
+      try { await llamaUltron(d, "/hub/trabajo", { n: t.n, tipo: "render_final", datos: { nombre: t.nombre } }); await cargaHubRemoto(d); repinta(); }
+      catch (e) { prin.disabled = false; prin.textContent = "No se pudo: " + e.message; }
+    });
+  }
   else if (etapa === "render" && botonRender(er, !!finalA) === "aceptar") {
     // Aceptar el video final: la tarjeta pasa a la primera etapa que falte aprobar (Miniatura, Texto o Publicar)
     prin = botonHub("Aceptar video final", async () => {

@@ -32,6 +32,8 @@ const suma = (l, k = 'vistas') => l.reduce((a, v) => a + (v[k] || 0), 0);
 // Números por día de Meta: desde antes del primer video del canal de ahora (18-nov-2026). Meta deja pedir hasta 93 días.
 const DESDE_DIARIO = Math.max(Math.floor(Date.parse('2026-11-15') / 1000), Math.floor(Date.now() / 1000) - 90 * 86400);
 const hastaDiario = () => Math.floor(Date.now() / 1000) + 86400;
+// Instagram no acepta más de 30 días por consulta (Facebook sí, hasta 93): se parte en tramos. Desde mediados de dic-2026 el canal ya los pasa.
+const tramos = (desde, hasta, dias = 30) => { const r = []; for (let a = desde; a < hasta; a += dias * 86400) r.push([a, Math.min(a + dias * 86400, hasta)]); return r; };
 // Fecha de hoy en la hora del Pacífico (así cuentan los días Meta y YouTube).
 const hoyPacifico = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
 // Meta marca los días de Facebook con la hora en que TERMINAN (08:00 UTC del día siguiente): el día es la fecha de un día antes.
@@ -82,7 +84,12 @@ async function meta() {
     }
     out.instagram = { seguidores: p.followers_count, vistas: suma(videos), videos };
     // Instagram no da vistas por día: da las cuentas alcanzadas por día (otra cosa; el tablero lo dice así).
-    try { out.instagram.diario = porDia(await json(G + IG + '/insights?metric=reach&period=day&metric_type=time_series&since=' + DESDE_DIARIO + '&until=' + hastaDiario(), H), 'alcance', false); }
+    try {
+      const dias = new Map();   // un día que salga en dos tramos cuenta una sola vez
+      for (const [a, b] of tramos(DESDE_DIARIO, hastaDiario()))
+        for (const x of porDia(await json(G + IG + '/insights?metric=reach&period=day&metric_type=time_series&since=' + a + '&until=' + b, H), 'alcance', false)) dias.set(x.dia, x);
+      out.instagram.diario = [...dias.values()];
+    }
     catch (e) { out.errores.push('Instagram por día: ' + e.message); }
   } catch (e) { out.errores.push('Instagram: ' + e.message); }
   return out;
