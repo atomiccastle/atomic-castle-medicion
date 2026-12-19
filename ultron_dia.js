@@ -110,15 +110,15 @@ const rango = t => ({ pasa: 0, medias: 1 })[t.filtro_res && t.filtro_res.veredic
 const libres = temas.filter(t => (!t.estado || t.estado === 'propuesto') && !ya.has(t.n) && rango(t) < 9)
   .sort((a, b) => (puestoDe(a) ?? 999) - (puestoDe(b) ?? 999) || rango(a) - rango(b) || ((probDe(b) || {}).p10 ?? -1) - ((probDe(a) || {}).p10 ?? -1));
 const siguiente = temas.find(t => t.estado === 'escogido' && !ya.has(t.n)) || libres[0];
-const filtroTxt = t => !t.filtro_res ? '. Todavía no pasa por el filtro de 4 preguntas' : t.filtro_res.veredicto === 'pasa' ? '. Pasa el filtro de 4 preguntas'
+const filtroTxt = t => !t.filtro_res ? '. Todavía no pasa por el filtro de temas' : t.filtro_res.veredicto === 'pasa' ? '. Pasa el filtro de temas'
   : t.filtro_res.veredicto === 'medias' ? '. Pasa el filtro a medias (' + t.filtro_res.medias.join(', ') + ')'
   : t.filtro_res.veredicto === 'otra_pieza' ? '. Un rival ya sacó esta pieza: hazlo con otra' : '. Reprueba el filtro (' + t.filtro_res.reprueba.join(', ') + ')';
 if (siguiente) { const e = probDe(siguiente), vi = viralDe(siguiente);
   acciones[hoy.length] = { boton: siguiente.estado === 'escogido' ? 'Abrir' : 'Empezar', enlace: '#hub' };
   hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') +
-    (vi && vi.p != null ? ' (puesto ' + vi.puesto + ' del banco: ' + vi.p + ' % de probabilidad de pegar)' : '') + filtroTxt(siguiente) +
+    (vi && vi.veredicto ? ' (puesto ' + vi.puesto + ' del banco)' : '') + filtroTxt(siguiente) +
     (e ? '. En el nicho, ' + e.p + ' % de probabilidad de pegar (entre ' + e.p10 + ' y ' + e.p90 + ' %, de ' + e.videos + ' videos; ' + e.seguro + ')' : '') +
-    (siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
+    (vi && vi.prueba ? '. Prueba de interés: ' + vi.prueba.slice(0, 160) : siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
 // Lo que falta subir: un video que está en 2 redes o más y falta en alguna (el cargador estuvo 10 días sin TikTok).
 // Primero el que más vistas junta en las redes donde sí está.
 const faltan = d.videos.map(v => ({ v, en: REDES.filter(r => v.redes[r]), total: REDES.reduce((s, r) => s + ((v.redes[r] && v.redes[r].vistas) || 0), 0) }))

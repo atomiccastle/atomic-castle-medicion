@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { PREGUNTAS: PREGUNTAS_FILTRO, EXTRAS: EXTRAS_FILTRO, resultadoFiltro, pegoA3Dias, aciertoFiltro } = require('./filtro.js');
+const { PREGUNTAS: PREGUNTAS_FILTRO, EXTRAS: EXTRAS_FILTRO, resultadoFiltro, pegoA3Dias, aciertoFiltro, veredictoAntes } = require('./filtro.js');
 
 const AQUI = __dirname, DATOS = path.join(AQUI, 'datos'), SALIDA = path.join(AQUI, 'publicar');
 const REDES = ['facebook', 'instagram', 'tiktok', 'youtube'];
@@ -447,7 +447,7 @@ for (const v of videos) {
 const filtroVideos = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'filtro_videos.json'), 'utf8')).videos || []; } catch { return []; } })();
 for (const v of videos) {
   const f = v.redes.youtube && filtroVideos.find(x => x.youtube === String(v.redes.youtube.id));
-  if (f) { v.filtro = f.filtro; v.filtro_res = resultadoFiltro(f.filtro); v.filtro_base = !!f.base; }
+  if (f) { v.filtro = f.filtro; v.filtro_res = resultadoFiltro(f.filtro); v.filtro_base = !!f.base; v.filtro_antes = veredictoAntes(f); }
 }
 // Lo que repetir y corregir de cada video (ideas/lecciones.json, lo escribe Claude en cada revisión) y lo que se lleva al siguiente guion
 const lecciones = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'lecciones.json'), 'utf8')); } catch { return { para_el_siguiente: [], videos: [] }; } })();
@@ -503,11 +503,11 @@ const aciertos = (() => {
   let enRivales = null;
   try { enRivales = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_rivales.json'), 'utf8')); } catch {}
   // 4. El filtro de 4 preguntas: lo que dijo antes de publicar contra si el video le ganó a lo normal a los 3 días.
-  //    Los «base» son los 10 videos con los que se armó (2-dic-2026): se enseñan aparte y no cuentan.
+  //    Los «base» son los videos con los que se armó: solo cuentan si tenían un filtro puesto antes de publicarse («antes», 18-dic-2026).
   const casosFiltro = videos.filter(v => v.filtro_res).map(v => {
     const p = pegoA3Dias(REDES.map(r => v.redes[r] && v.redes[r].evaluacion));
-    return { video: v.nombre, veredicto: v.filtro_res.veredicto, base: v.filtro_base, pego: p ? p.pego : null, arriba: p ? p.arriba : null, redes: p ? p.redes : null,
-      ok: p ? aciertoFiltro(v.filtro_res.veredicto, p.pego) : null };
+    return { video: v.nombre, veredicto: v.filtro_antes || v.filtro_res.veredicto, base: !v.filtro_antes, pego: p ? p.pego : null, arriba: p ? p.arriba : null, redes: p ? p.redes : null,
+      ok: p ? aciertoFiltro(v.filtro_antes || v.filtro_res.veredicto, p.pego) : null };
   });
   const nuevosF = casosFiltro.filter(c => !c.base), juzgados = nuevosF.filter(c => c.ok != null);
   const filtro = { n: juzgados.length, aciertos: juzgados.filter(c => c.ok).length, esperando: nuevosF.filter(c => c.pego == null).length,
@@ -519,7 +519,7 @@ const aciertos = (() => {
 // La usan la revisión diaria y «Ultron a fondo» para calificar con la misma regla que el tablero.
 if (process.argv.includes('--evaluacion')) {
   console.log(JSON.stringify({ leido: ultima.leido, regla: "Siempre a la misma edad (" + EDADES_EVAL.map(etiquetaEdad).join(", ") + ") contra " + MIN_COMPARABLES + "+ videos con ese dato; si no hay, pendiente. Nunca vistas acumuladas.",
-    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion, filtro: v.filtro_res ? v.filtro_res.veredicto : null,
+    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion, filtro: v.filtro_res ? v.filtro_res.veredicto : null, filtro_antes: v.filtro_antes || null,
       redes: Object.fromEntries(REDES.filter(r => v.redes[r]).map(r => [r, { vistas: v.redes[r].vistas, ...v.redes[r].evaluacion }])) })) }, null, 1));
   process.exit(0);
 }

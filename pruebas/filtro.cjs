@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const raiz = path.join(__dirname, '..');
-const { resultadoFiltro, pegoA3Dias, aciertoFiltro } = require(path.join(raiz, 'filtro.js'));
+const { resultadoFiltro, pegoA3Dias, aciertoFiltro, veredictoAntes } = require(path.join(raiz, 'filtro.js'));
 
 const F = (mano, pieza, trampa, inicio, segundo, extra = {}) => ({ mano, pieza, trampa, inicio, segundo, ...extra });
 
@@ -15,11 +15,30 @@ test('veredicto: pasa, medias, otra pieza o no', () => {
   assert.equal(resultadoFiltro(F('si', 'si', 'medias', 'si', 'si')).veredicto, 'pasa');           // una a medias todavía pasa
   assert.equal(resultadoFiltro(F('si', 'medias', 'medias', 'si', 'si')).veredicto, 'medias');     // dos ya no
   assert.equal(resultadoFiltro(F('si', 'si', 'si', 'si', 'no')).veredicto, 'otra_pieza');         // solo llegó segundo
-  assert.equal(resultadoFiltro(F('si', 'si', 'no', 'si', 'no')).veredicto, 'no');                 // reprobar una de las 4 manda
+  assert.equal(resultadoFiltro(F('si', 'si', 'no', 'si', 'no')).veredicto, 'otra_pieza');         // la trampa ya no descarta (versión 2)
+  assert.equal(resultadoFiltro(F('si', 'no', 'si', 'si', 'no')).veredicto, 'no');                 // reprobar una de las que descartan manda
   const r = resultadoFiltro(F('medias', 'si', 'no', 'si', 'si', { facebook: 'no', nota: 'x' }));
-  assert.deepEqual([...r.reprueba], ['trampa o dinero']);
-  assert.deepEqual([...r.medias], ['en la mano']);
+  assert.deepEqual([...r.reprueba], []);
+  assert.deepEqual([...r.medias], ['en la mano', 'trampa o dinero']);
   assert.equal(r.facebook, 'no');
+});
+
+test('prueba de interés (versión 3): sin ella no pasa; a medias, queda a medias; a un filtro viejo no se le exige', () => {
+  const f = interes => resultadoFiltro(F('si', 'si', 'si', 'si', 'si', { seve: 'si', interes }));
+  assert.equal(f('si').veredicto, 'pasa');
+  assert.equal(f('medias').veredicto, 'medias');
+  assert.equal(f('no').veredicto, 'no');
+  assert.deepEqual([...f('no').reprueba], ['prueba de interés']);
+  assert.equal(f(undefined).veredicto, 'pasa');
+  assert.equal(f(undefined).incompleto, true);
+});
+
+test('para medir si acierta solo cuenta lo que dijo antes de publicar', () => {
+  const filtro = F('si', 'si', 'si', 'si', 'si');
+  assert.equal(veredictoAntes({ filtro, base: true }), null);
+  assert.equal(veredictoAntes({ filtro, base: true, antes: { veredicto: 'medias' } }), 'medias');
+  assert.equal(veredictoAntes({ filtro }), 'pasa');
+  assert.equal(veredictoAntes(null), null);
 });
 
 test('sin filtro o con respuestas incompletas no hay veredicto', () => {
@@ -47,7 +66,7 @@ test('acierto del filtro: «pasa» y pegó, o «no» / «otra pieza» y no pegó
 
 test('el banco y los videos publicados tienen un filtro válido', () => {
   const banco = JSON.parse(fs.readFileSync(path.join(raiz, 'rivales', 'banco.json'), 'utf8'));
-  for (const t of banco.temas) if (t.filtro) assert.ok(resultadoFiltro(t.filtro), 'tema #' + t.n);
+  for (const t of banco.temas) if (t.filtro) { const r = resultadoFiltro(t.filtro); assert.ok(r, 'tema #' + t.n); if (r.interes && r.interes !== 'no') assert.match(r.prueba, /\d/, 'falta la prueba del #' + t.n); }
   const vids = JSON.parse(fs.readFileSync(path.join(raiz, 'ideas', 'filtro_videos.json'), 'utf8')).videos;
   for (const v of vids) { assert.match(v.youtube, /^[\w-]{11}$/); assert.ok(resultadoFiltro(v.filtro), v.youtube); }
 });
@@ -74,11 +93,11 @@ test('un tema de tu banco que un rival sacó hace menos de 2 semanas: hazlo con 
 test('un tema que reprueba el filtro no se recomienda y dice qué reprueba', () => {
   const r = p.recomiendaRival(vid('a', { tema: 4, outlier: 67, horas: 600 }), { filtro: { veredicto: 'no', reprueba: ['trampa o dinero'], medias: [] }, ahora: AHORA });
   assert.equal(r.accion, 'no_pasa');
-  assert.match(r.texto, /reprueba el filtro de 4 preguntas \(trampa o dinero\)/);
+  assert.match(r.texto, /reprueba el filtro de temas \(trampa o dinero\)/);
 });
 
 test('sin filtro o a medias, lo dice', () => {
-  assert.match(p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { ahora: AHORA }).texto, /Antes, pásalo por el filtro de 4 preguntas/);
+  assert.match(p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { ahora: AHORA }).texto, /Antes, pásalo por el filtro de temas/);
   assert.match(p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { filtro: { veredicto: 'medias', reprueba: [], medias: ['en la mano', 'pieza que intriga'] }, ahora: AHORA }).texto,
     /pasa el filtro solo a medias \(en la mano, pieza que intriga\)/);
 });

@@ -79,34 +79,31 @@ try {
 } catch (e) { canal = { error: String(e.message).slice(0, 120) }; }
 
 // ── 3. ¿Cuál video tiene más probabilidad de pegar? (9-dic-2026, lo pidió el usuario: «los números deberían ser cuál video
-//    tiene más probabilidades de ser viral») Junta dos cosas que ya se miden:
-//    a) Tu canal: de tus videos con el filtro de temas (versión 2, 10-dic-2026), cuántos le ganaron a lo normal a los 3 días, según lo que dijo el
-//       filtro (pasa, a medias, no). Beta(1,1). «Otra pieza» (un rival ya la sacó) cuenta como «no»: así salió la regla F.
-//    b) El nicho: si los Shorts de los rivales de ese aparato pegan más o menos que el nicho (la probabilidad de arriba, que con
-//       pocos videos se queda en lo normal y no mueve nada), como un multiplicador de las posibilidades (momios).
-//    Con la misma probabilidad, primero el que tiene menos respuestas a medias, luego el que tiene trampa o dinero, luego el viral más fuerte que lo apoya
-//    («N×» de su «Por qué») y luego el que le interesa a Facebook (tu red más grande). Los que no tienen filtro van al final.
+//    tiene más probabilidades de ser viral») Desde el 18-dic-2026 es un orden, sin porcentaje: el «80 %» salía de los videos con los
+//    que se armó el filtro. Primero los que pasan (filtro.js, versión 3), luego la mejor prueba de interés, menos respuestas a medias,
+//    trampa o dinero, y más vistas en su prueba. «por_filtro» cuenta solo lo que el filtro dijo antes de publicar; el porcentaje
+//    vuelve cuando haya 10 videos así. Los que no tienen filtro van después de los «a medias».
 const { resultadoFiltro, pegoA3Dias } = require('./filtro.js');
 let viral = null;
 try {
-  const casos = (ev ? ev.videos : []).filter(v => v.filtro).map(v => ({ veredicto: v.filtro === 'otra_pieza' ? 'no' : v.filtro,
+  // Solo cuenta lo que el filtro dijo antes de publicar (18-dic-2026): antes contaba los videos con los que se armó y salía «80 %»
+  const casos = (ev ? ev.videos : []).filter(v => v.filtro_antes).map(v => ({ veredicto: v.filtro_antes === 'otra_pieza' ? 'no' : v.filtro_antes,
     pego: (pegoA3Dias(Object.values(v.redes || {})) || {}).pego })).filter(c => c.pego != null);
   const porFiltro = Object.fromEntries(['pasa', 'medias', 'no'].map(k => { const l = casos.filter(c => c.veredicto === k), g = l.filter(c => c.pego).length;
     const r = betaRango(1 + g, 1 + l.length - g); return [k, { videos: l.length, pegaron: g, p: r.p, p10: r.p10, p90: r.p90 }]; }));
-  const momios = p => p / (1 - p), deMomios = o => o / (1 + o);
-  const vecesDe = s => Math.max(0, ...[...String(s || '').matchAll(/(\d[\d.,]*)\s*×/g)].map(m => Number(m[1].replace(/,(?=\d{3})/g, '').replace(',', '.')) || 0));
+  const numero = s => Number(s.replace(/,(?=\d{3})/g, '').replace(',', '.')) || 0;
+  const vecesDe = s => Math.max(0, ...[...String(s || '').matchAll(/(\d[\d.,]*)\s*×/g)].map(m => numero(m[1])));
+  const vistasDe = s => Math.max(0, ...[...String(s || '').matchAll(/(\d[\d.,]*)\s*(mil(?!l)|mill[oó]n(?:es)?)/g)].map(m => numero(m[1]) * (m[2] === 'mil' ? 1e3 : 1e6)));
+  const ORDEN = { pasa: 0, medias: 1, otra_pieza: 3, no: 4 }, INTERES = { si: 0, medias: 1 };
   const lista = (banco.temas || []).filter(t => !['hecho', 'descartado'].includes(t.estado)).map(t => {
-    const f = resultadoFiltro(t.filtro), nicho = temas.find(x => x.n === t.n);
-    const multi = nicho ? momios(nicho.p / 100) / momios(p0) : 1;
-    const base = f ? porFiltro[f.veredicto === 'otra_pieza' ? 'no' : f.veredicto] : null;
-    const prob = base ? deMomios(momios(base.p) * multi) : null;
-    return { n: t.n, tema: t.tema, p: prob == null ? null : pct(prob), veredicto: f ? f.veredicto : null, medias: f ? f.medias.length : null, fuerte: f ? f.fuerte : false,
-      nicho_multiplica: Math.round(multi * 100) / 100, veces_apoyo: vecesDe(t.numero) || null, facebook: f ? f.facebook : null };
+    const f = resultadoFiltro(t.filtro), base = f ? porFiltro[f.veredicto === 'otra_pieza' ? 'no' : f.veredicto] : null;
+    return { n: t.n, tema: t.tema, p: base && base.videos >= 10 ? pct(base.p) : null, veredicto: f ? f.veredicto : null, medias: f ? f.medias.length : null, fuerte: f ? f.fuerte : false,
+      interes: f ? f.interes : null, prueba: f ? f.prueba : '', prueba_vistas: f ? vistasDe(f.prueba) : 0, prueba_veces: f ? vecesDe(f.prueba) : 0, facebook: f ? f.facebook : null };
   });
-  lista.sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || (a.medias ?? 9) - (b.medias ?? 9) || ((b.fuerte === true) - (a.fuerte === true)) || (b.veces_apoyo || 0) - (a.veces_apoyo || 0) ||
-    ((b.facebook === 'si') - (a.facebook === 'si')) || a.n - b.n);
+  lista.sort((a, b) => (ORDEN[a.veredicto] ?? 2) - (ORDEN[b.veredicto] ?? 2) || (INTERES[a.interes] ?? 2) - (INTERES[b.interes] ?? 2) || (a.medias ?? 9) - (b.medias ?? 9) ||
+    ((b.fuerte === true) - (a.fuerte === true)) || b.prueba_vistas - a.prueba_vistas || ((b.facebook === 'si') - (a.facebook === 'si')) || a.n - b.n);
   lista.forEach((x, i) => { x.puesto = i + 1; });
-  viral = { metodo: 'Tu canal según el filtro (a los 3 días, contra lo normal) por lo que pegan los rivales con ese aparato; empates: menos respuestas a medias, trampa o dinero, viral más fuerte que lo apoya, Facebook.',
+  viral = { metodo: 'El puesto: primero los que pasan el filtro, luego los que tienen mejor prueba de interés, menos respuestas a medias, trampa o dinero y más vistas en su prueba. Sin porcentaje hasta tener 10 videos con el filtro puesto antes de publicar.',
     por_filtro: Object.fromEntries(Object.entries(porFiltro).map(([k, x]) => [k, { videos: x.videos, pegaron: x.pegaron, p: pct(x.p), p10: pct(x.p10), p90: pct(x.p90) }])),
     seguro: casos.length >= 20 ? 'medio' : 'por probar', temas: lista };
 } catch (e) { viral = { error: String(e.message).slice(0, 120) }; }
