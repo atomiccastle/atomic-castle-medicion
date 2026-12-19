@@ -1761,7 +1761,7 @@
   a.yt-tfila:hover { background: var(--panel2); }
   .yt-tfila .arriba { color: var(--led-verde); } .yt-tfila .abajo { color: var(--led-rojo); }
   .pill.nuevo { background: rgba(238, 138, 14, .14); color: var(--amarillo); }
-  /* Calificar un título */
+  /* Calificar una miniatura */
   .titulo-forma { display: grid; gap: 10px; max-width: 640px; }
   .titulo-forma textarea { font: 600 16px/1.45 var(--lectura); color: var(--texto); background: #141518; border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; resize: vertical; }
   .titulo-forma textarea:focus { outline: 2px solid var(--amarillo); outline-offset: 1px; }
@@ -2417,7 +2417,6 @@
   <div class="vista" data-vista="buscar" id="vista-buscar" hidden></div>
   <div class="vista" data-vista="red" id="vista-red" hidden></div>
   <div class="vista" data-vista="hub" id="vista-hub" hidden></div>
-  <div class="vista" data-vista="titulo" id="vista-titulo" hidden></div>
   <div class="vista" data-vista="palabras" id="vista-palabras" hidden></div>
   <div class="vista" data-vista="aciertos" id="vista-aciertos" hidden></div>
   <div class="vista" data-vista="miniatura" id="vista-miniatura" hidden></div>
@@ -3046,7 +3045,6 @@ function dibuja(d) {
   dibujaIdeas(d);
   dibujaComentarios(d);
   dibujaBuscar(d);
-  dibujaTitulo(d);
   dibujaPalabras(d);
   dibujaAciertos(d);
   dibujaMiniatura(d);
@@ -3445,10 +3443,10 @@ function abreFichaAl(elemento, v) {
 }
 // ───────── Herramientas juntas: un grupo, varias pestañas ─────────
 // Cada grupo junta herramientas que son pasos del mismo trabajo. Arriba va la cabeza del grupo (regreso, título y pestañas)
-// y abajo la herramienta de la pestaña escogida, sin su propio título. Cada pestaña sigue teniendo su dirección (#titulo…).
+// y abajo la herramienta de la pestaña escogida, sin su propio título. Cada pestaña sigue teniendo su dirección (#miniatura…).
 const GRUPOS = {
   ideas: { titulo: "Ideas y temas", vuelve: "#hub", vuelveTxt: "Video Hub", tabs: [["ideas", "Banco y radar"], ["buscar", "¿Ya está hecho?"], ["aciertos", "¿Acierta?"]] },
-  publicar: { titulo: "Antes de publicar", vuelve: "#hub", vuelveTxt: "Video Hub", tabs: [["titulo", "Título"], ["miniatura", "Miniatura"], ["palabras", "Cómo nombrarlo"]] },
+  publicar: { titulo: "Antes de publicar", vuelve: "#hub", vuelveTxt: "Video Hub", tabs: [["miniatura", "Miniatura"], ["palabras", "Cómo nombrarlo"]] },
   calendario: { titulo: "Calendario", vuelve: "#hub", vuelveTxt: "Video Hub", tabs: [["calendario", "Fechas"], ["horas", "Mejor hora"]] },
   // Desde el 2-dic-2026 el Video Hub no tiene pestañas: «Comparar» y «Qué repetir» viven en la ficha de cada video y arriba del guion
   hub: { titulo: "Video Hub", tabs: [["hub", "En camino"]], sinTabs: true },
@@ -3472,12 +3470,13 @@ function pintaGrupo(vista) {
   if (!G.sinTabs) g.append(tabs);
 }
 let VISTA = null, RED_VISTA = null;
-const SUBMAS = ["calendario", "grabacion", "mas", "metas", "negocio", "ultron", "ideas", "comentarios", "horas", "buscar", "titulo", "palabras", "miniatura", "aciertos"];
+const SUBMAS = ["calendario", "grabacion", "mas", "metas", "negocio", "ultron", "ideas", "comentarios", "horas", "buscar", "palabras", "miniatura", "aciertos"];
 function ruta() {
   if (!window.DATOS) return;
   const h = location.hash.replace(/^#/, "");
   let [vista, arg] = h.split("/");
   // Las herramientas que se fueron a la página de cada red: sus enlaces viejos llevan ahí
+  if (vista === "titulo") { location.replace("#miniatura"); return; }   // «Calificar un título» se quitó el 18-dic-2026: los títulos los escribe Claude
   if (vista === "youtube" || vista === "publico") { location.replace("#red/" + (vista === "youtube" ? "youtube" : "instagram")); return; }
   if (!["inicio", "hub", "videos", "video", "red", "comparar", "pruebas", "rivales", ...SUBMAS].includes(vista)) vista = "inicio";
   if (vista === "red" && !REDES.includes(arg)) vista = "inicio";
@@ -4836,51 +4835,6 @@ async function buscaEnYouTube(d, q, caja, boton) {
   boton.disabled = false; boton.textContent = "Buscar en todo YouTube";
 }
 
-// ───────── Calificar un título (las 6 preguntas del canal; Ultron juzga 4 y 2 son reglas fijas) ─────────
-let ULTIMO_TITULO = "";
-function dibujaTitulo(d) {
-  const f = $("vista-titulo");
-  if (d.chat && f.querySelector("form")) return;
-  f.replaceChildren();
-  f.append(el("h2", "titulo-vista", "Calificar un título"));
-  f.append(el("p", "bajada", "Escribe el título como lo vas a publicar. Se califica con las 6 preguntas del canal, contra los virales del nicho y tus últimos títulos. Hasta 100 al día."));
-  if (!d.chat) { f.append(el("p", "nota", "Se enciende cuando GitHub tenga la llave de Ultron.")); return; }
-  const forma = el("form", "titulo-forma"), ta = el("textarea"); ta.rows = 2; ta.maxLength = 160; ta.placeholder = "Por ejemplo: ¿Cómo sabe la máquina que tu moneda es de verdad?"; ta.value = ULTIMO_TITULO; ta.setAttribute("aria-label", "Título a calificar");
-  ta.addEventListener("input", () => { ULTIMO_TITULO = ta.value; });
-  const bt = el("button", "boton-accion", "Calificar"); bt.type = "submit";
-  forma.append(ta, bt);
-  const res = el("div", "titulo-res"); res.setAttribute("aria-live", "polite");
-  f.append(forma, res);
-  const virales = d => [...((d.rivales && d.rivales.virales) || []).map(x => x.titulo), ...((d.radar_global && d.radar_global.videos) || []).filter(x => x.idioma === "es").map(x => x.titulo)].map(sinHashtags).slice(0, 20);
-  const ultimos = d => d.videos.filter(v => v.redes.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 2).map(v => sinHashtags(v.redes.youtube.titulo));
-  async function califica(titulo) {
-    ULTIMO_TITULO = titulo; bt.disabled = true; bt.textContent = "Calificando…"; res.replaceChildren(el("p", "nota", "Ultron está calificando tu título y buscando títulos de 6 de 6 (puede tardar hasta un minuto)…"));
-    try {
-      const actual = window.DATOS || d;
-      const r = await llamaUltron(actual, "/califica-titulo", { titulo, virales: virales(actual), ultimos: ultimos(actual) }, null, 120000);
-      res.replaceChildren();
-      const cab = el("div", "titulo-puntos"); cab.append(el("b", "num", r.puntos + " de " + r.de), medidorH(Math.round(r.puntos / r.de * 12), r.puntos + " de " + r.de + " puntos"));
-      res.append(cab);
-      const ul = el("ul", "titulo-preguntas");
-      for (const p of r.preguntas) { const li = el("li", p.si ? "si" : "no"); li.append(el("span", "marca", p.si ? "Sí" : "No"), el("b", null, p.p), p.por_que ? el("small", null, p.por_que) : el("span")); ul.append(li); }
-      res.append(ul);
-      if (r.forma_ganadora) res.append(el("p", "chip-h fuerte", "Usa «¿Cómo sabe…?», la forma que más está ganando en el nicho"));
-      if (r.repite_forma) res.append(el("p", "error-busca", "Se parece en forma a uno de tus dos últimos títulos: mejor cambiarle la forma."));
-      if (r.alternativas && r.alternativas.length) {
-        res.append(el("h3", null, r.alternativas_perfectas === false ? "Otras opciones (ninguna llegó a " + r.de + " de " + r.de + ", pero sacan más que el tuyo)" : "Otras opciones de " + r.de + " de " + r.de));
-        const l = el("div", "titulo-alt");
-        for (const a of r.alternativas) { const c = (r.alternativas_calif || []).find(x => x.titulo === a), fila = el("div", "titulo-alt-f"), b = el("button", "boton-accion", "Calificar esta"); b.type = "button";
-          b.addEventListener("click", () => { ta.value = a; califica(a); }); fila.append(el("span", null, a + (c ? " · " + c.puntos + " de " + c.de : "")), b); l.append(fila); }
-        res.append(l);
-      }
-      res.append(el("p", "nota", "La forma del título no salva un aparato que no interesa: primero el aparato, luego el título. La IA puede equivocarse."));
-    } catch (e) { res.replaceChildren(el("p", "error-busca", e.message)); }
-    bt.disabled = false; bt.textContent = "Calificar";
-  }
-  forma.addEventListener("submit", e => { e.preventDefault(); const t = ta.value.trim(); if (t.length < 8) { res.replaceChildren(el("p", "error-busca", "Escribe el título completo.")); return; } califica(t); });
-}
-
-
 // ───────── ¿Qué tan seguido acierta? Lo que predice la página, contra lo que de verdad pasó ─────────
 // Las cuentas las hacen tablero.js (tus videos y tus títulos) y aciertos.js (los rivales y los temas). Con menos de 10 casos,
 // «por probar»: un acierto de 3 no dice nada todavía.
@@ -4922,8 +4876,8 @@ function dibujaAciertos(d) {
 
   // 2. Los títulos
   const t = ac.titulos, s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Los títulos que calificaste"));
-  s2.append(el("p", "u-ayuda", "Cada título que calificas en «Calificar un título» se guarda. Cuando publicas ese video y ya tiene su calificación a la misma edad, se revisa: acertó si con 5 o 6 puntos el video terminó arriba de lo normal, o con 4 o menos terminó abajo."));
-  s2.append(marcador(t.aciertos, t.n, { lleno: "acertó {ok} de {n} títulos", vacio: t.calificados ? "llevas " + t.calificados + " títulos calificados; ninguno publicado con su calificación todavía" : "todavía no calificas títulos antes de publicarlos" }));
+  s2.append(el("p", "u-ayuda", "Son los que calificó Ultron hasta el 18-dic-2026; desde entonces los títulos los escribe Claude. Cuando ese video ya tiene su calificación a la misma edad, se revisa: acertó si con 5 o 6 puntos el video terminó arriba de lo normal, o con 4 o menos terminó abajo."));
+  s2.append(marcador(t.aciertos, t.n, { lleno: "acertó {ok} de {n} títulos", vacio: t.calificados ? "llevas " + t.calificados + " títulos calificados; ninguno publicado con su calificación todavía" : "Ultron no alcanzó a calificar ninguno" }));
   for (const c of t.casos.slice().reverse().slice(0, 8)) {
     const r = el("div", "ac-caso"); r.append(el("b", null, "«" + sinHashtags(c.titulo) + "»"),
       el("small", null, c.puntos + " de " + c.de + " puntos · " + (c.veces == null ? "todavía sin calificación a la misma edad" : "×" + c.veces + " lo normal a las " + c.edad + " · " + (c.ok ? "acertó" : "falló"))));
@@ -6330,7 +6284,7 @@ function atajosHub(d) {
   const items = [["#videos", "videos", "Tus videos", n ? n + " publicados" : "Lo publicado"],
     ["#ideas", "ideas", "Banco y radar", temas ? temas + " temas" : "Temas e ideas"],
     ["#calendario", "calendario", "Calendario", "Qué sale y cuándo"],
-    ["#titulo", "titulo", "Antes de publicar", "Título y miniatura"]];
+    ["#miniatura", "titulo", "Antes de publicar", "Miniatura y cómo nombrarlo"]];
   const rejilla = el("div", "hub-atajos");
   for (const [h, ico, nombre, sub] of items) {
     const a = el("a"); a.href = h;
@@ -7014,12 +6968,11 @@ function seccionGuion(d, t, editable) {
     for (const o of guion.datos.otras || []) {
       if (!/t[ií]tulo|por qu[eé]|arquetipo|lo que se ve|para el video|datos|fuentes/i.test(o.titulo)) continue;
       const det = el("details", "hed-guion-o"); det.append(el("summary", null, o.titulo), el("div", "hed-guion-md", o.md));
-      // Los títulos propuestos, cada uno con «Calificar»: los puntos, en qué falla y 3 títulos mejores para copiar
+      // Los títulos que propone Claude, cada uno con «Copiar» (18-dic-2026: Ultron ya no califica ni recomienda títulos, lo pidió el usuario)
       const tits = /t[ií]tulos/i.test(o.titulo) ? titulosDelGuion(o.md) : [];
       if (tits.length) for (const tt of tits) {
-        const fila = el("div", "hed-tit"), res = el("div", "hed-tit-res");
-        const b = botonHub("Calificar", async () => { b.disabled = true; await calificaTituloHub(d, tt, res); b.disabled = false; b.textContent = "Calificar otra vez"; });
-        fila.append(el("span", null, tt), b); det.append(fila, res);
+        const fila = el("div", "hed-tit"), b = botonHub("Copiar", async () => { try { await navigator.clipboard.writeText(tt); b.textContent = "Copiado"; } catch { b.textContent = "No se pudo copiar"; } });
+        fila.append(el("span", null, tt), b); det.append(fila);
       }
       otras.append(det);
     }
@@ -7276,32 +7229,6 @@ function seccionFinal(d, a) {
   return s;
 }
 
-// ── Calificar un título dentro del hub (el guion y el texto): lo mismo que «Calificar un título», con 3 títulos mejores ──
-function contextoTitulo(d) {
-  return { virales: [...((d?.rivales && d.rivales.virales) || []).map(x => x.titulo), ...((d?.radar_global && d.radar_global.videos) || []).filter(x => x.idioma === "es").map(x => x.titulo)].map(sinHashtags).slice(0, 20),
-    ultimos: (d?.videos || []).filter(v => v.redes?.youtube).sort((a, b) => Date.parse(b.publicado) - Date.parse(a.publicado)).slice(0, 2).map(v => sinHashtags(v.redes.youtube.titulo)) };
-}
-// alUsar(título): si se puede poner en su lugar (el texto de la tarjeta); sin él, cada título se copia
-async function calificaTituloHub(d, titulo, res, alUsar) {
-  res.replaceChildren(el("p", "nota", "Ultron está calificando tu título y buscando títulos de 6 de 6 (puede tardar hasta un minuto)…"));
-  let r;
-  try { r = await llamaUltron(window.DATOS || d, "/califica-titulo", { titulo, ...contextoTitulo(window.DATOS || d) }, null, 120000); }
-  catch (e) { res.replaceChildren(el("p", "error-busca", e.message)); return; }
-  res.replaceChildren(el("p", "hed-render-t", "Ultron: " + r.puntos + " de " + r.de));
-  for (const p of (r.preguntas || []).filter(p => !p.si)) res.append(el("p", "pub-sub", "✗ " + p.p + (p.por_que ? " — " + p.por_que : "")));
-  if (r.forma_ganadora) res.append(el("p", "pub-sub", "Usa «¿Cómo sabe…?», la forma que más está ganando en el nicho."));
-  if (r.repite_forma) res.append(el("p", "error-busca", "Se parece en forma a uno de tus dos últimos títulos: mejor cambiarle la forma."));
-  const alt = (r.alternativas || []).filter(Boolean);
-  if (!alt.length) { res.append(el("p", "u-ayuda", r.puntos >= r.de ? "Tu título ya saca la calificación más alta." : "Ultron no encontró títulos que saquen más que el tuyo: vuelve a calificarlo.")); return; }
-  // Cada propuesto ya viene calificado con las mismas 6 preguntas: los de 6 de 6 o, si ninguno llegó, los que superan al tuyo
-  res.append(el("p", "hed-guion-rev-t", r.alternativas_perfectas === false ? "Ninguno llegó a " + r.de + " de " + r.de + ": estos sacan más que el tuyo" : "Títulos de " + r.de + " de " + r.de + " que sugiere Ultron"));
-  for (const a of alt) {
-    const c = (r.alternativas_calif || []).find(x => x.titulo === a);
-    const fila = el("div", "hed-tit-alt"), b = alUsar ? botonHub("Usar este", () => { b.disabled = true; alUsar(a); }) : botonHub("Copiar", async () => { try { await navigator.clipboard.writeText(a); b.textContent = "Copiado"; } catch { b.textContent = "No se pudo copiar"; } });
-    fila.append(el("span", null, a + (c ? " · " + c.puntos + " de " + c.de : "")), b); res.append(fila);
-  }
-}
-
 // ── La entrega en la tarjeta: miniatura, texto y publicar (se preparan mientras corre el render final) ──
 const ENTREGA_HUB = new Map();   // tarjeta → { entrega, notas } de Ultron
 const TIPOS_ENTREGA = ["escribir_texto", "guardar_texto", "hacer_miniaturas", "corregir_miniaturas"];
@@ -7429,13 +7356,7 @@ function seccionEntrega(d, t, repinta, cual) {
           }
           caja.append(lista);
         }
-        const res = el("div", "hed-tit-res");
-        const cal = botonHub("Que Ultron lo califique", async () => {
-          cal.disabled = true;
-          await calificaTituloHub(d, campoTextoHub(textoConEdiciones(ENTREGA_HUB.get(t.n)?.entrega), "youtube.titulo"), res, nuevo => pide("/hub/entrega/editar", { n: t.n, campo: "youtube.titulo", despues: nuevo }));
-          cal.disabled = false;
-        });
-        caja.append(cal, res);
+        caja.append(el("p", "u-ayuda", "¿Ninguno te convence? Abajo, en «Otro texto», Claude te escribe 5 títulos nuevos."));
       }
       sec.append(caja);
     }
