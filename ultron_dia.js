@@ -94,31 +94,22 @@ if (top) hoy.push('Contesta primero la pregunta de ' + RED[top.red] + ' en «' +
 const ya = new Map();
 for (const x of [...((d.rivales || {}).recientes || []), ...((d.rivales || {}).virales || [])]) if (x.tema != null && !ya.has(x.tema)) ya.set(x.tema, x);
 const temas = (d.ideas && d.ideas.temas) || [];
-// Solo de temas que pasan tu filtro (o que no lo tienen todavía): nunca se avisa de uno que reprueba (2-dic-2026)
-for (const [num, x] of [...ya].filter(([num, x]) => Date.now() - Date.parse(x.publicado) < 72 * 36e5 && !(temas.find(t => t.n === num)?.filtro_res?.veredicto === 'no')).slice(0, 1)) {
+for (const [num, x] of [...ya].filter(([num, x]) => Date.now() - Date.parse(x.publicado) < 72 * 36e5).slice(0, 1)) {
   const t = temas.find(t => t.n === num);
   acciones[hoy.length] = { boton: 'Ver rivales', enlace: '#rivales' };
   // Primero lo que hay que saber (corto: la página lo pone en negritas) y luego el detalle
   hoy.push('Ojo: ' + x.canal + ' sacó tu tema #' + num + (t ? ' (' + t.tema + ')' : '') + '. Su video «' + String(x.titulo).replace(/(^|\s)#\S+/g, '').trim().slice(0, 80) + '» lleva ' + deVistas(x.vistas) + ': si lo haces, busca una pieza que no enseñó.');
 }
 const est = d.estadistica, probDe = t => est && est.temas.find(x => x.n === t.n);
-// Desde el 9-dic-2026 el siguiente es el de más probabilidad de pegar (estadistica.js, «viral»: tu canal según el filtro y los rivales)
-const viralDe = t => est && est.viral && (est.viral.temas || []).find(x => x.n === t.n), puestoDe = t => (viralDe(t) || {}).puesto ?? null;
-// El filtro de 4 preguntas (reglas E y F de la guía; filtro.js): no se propone uno que reprueba ni uno que un rival acaba de sacar;
-// primero los que pasan, luego los que pasan a medias, al final los que todavía no se pasan por el filtro.
-const rango = t => ({ pasa: 0, medias: 1 })[t.filtro_res && t.filtro_res.veredicto] ?? (t.filtro_res ? 9 : 2);
-const libres = temas.filter(t => (!t.estado || t.estado === 'propuesto') && !ya.has(t.n) && rango(t) < 9)
-  .sort((a, b) => (puestoDe(a) ?? 999) - (puestoDe(b) ?? 999) || rango(a) - rango(b) || ((probDe(b) || {}).p10 ?? -1) - ((probDe(a) || {}).p10 ?? -1));
-const siguiente = temas.find(t => t.estado === 'escogido' && !ya.has(t.n)) || libres[0];
-const filtroTxt = t => !t.filtro_res ? '. Todavía no pasa por el filtro de temas' : t.filtro_res.veredicto === 'pasa' ? '. Pasa el filtro de temas'
-  : t.filtro_res.veredicto === 'medias' ? '. Pasa el filtro a medias (' + t.filtro_res.medias.join(', ') + ')'
-  : t.filtro_res.veredicto === 'otra_pieza' ? '. Un rival ya sacó esta pieza: hazlo con otra' : '. Reprueba el filtro (' + t.filtro_res.reprueba.join(', ') + ')';
-if (siguiente) { const e = probDe(siguiente), vi = viralDe(siguiente);
-  acciones[hoy.length] = { boton: siguiente.estado === 'escogido' ? 'Abrir' : 'Empezar', enlace: '#hub' };
-  hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + (siguiente.estado === 'escogido' ? ' (ya lo escogiste)' : '') +
-    (vi && vi.veredicto ? ' (puesto ' + vi.puesto + ' del banco)' : '') + filtroTxt(siguiente) +
+// Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario): el siguiente es el que él escogió; si no hay, se le pide que escoja.
+const siguiente = temas.find(t => t.estado === 'escogido' && !ya.has(t.n));
+if (!siguiente && temas.some(t => !t.estado || t.estado === 'propuesto')) { acciones[hoy.length] = { boton: 'Ver banco', enlace: '#ideas' };
+  hoy.push('Escoge el siguiente video en tu banco de temas: no hay ninguno escogido.'); }
+if (siguiente) { const e = probDe(siguiente);
+  acciones[hoy.length] = { boton: 'Abrir', enlace: '#hub' };
+  hoy.push('Siguiente video: #' + siguiente.n + ' ' + siguiente.tema + ' (ya lo escogiste)' +
     (e ? '. En el nicho, ' + e.p + ' % de probabilidad de pegar (entre ' + e.p10 + ' y ' + e.p90 + ' %, de ' + e.videos + ' videos; ' + e.seguro + ')' : '') +
-    (vi && vi.prueba ? '. Prueba de interés: ' + vi.prueba.slice(0, 160) : siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
+    (siguiente.numero ? '. Por qué: ' + String(siguiente.numero).slice(0, 140) : '') + '.'); }
 // Lo que falta subir: un video que está en 2 redes o más y falta en alguna (el cargador estuvo 10 días sin TikTok).
 // Primero el que más vistas junta en las redes donde sí está.
 const faltan = d.videos.map(v => ({ v, en: REDES.filter(r => v.redes[r]), total: REDES.reduce((s, r) => s + ((v.redes[r] && v.redes[r].vistas) || 0), 0) }))

@@ -3756,23 +3756,6 @@ function contraOtros(d, v) {
   const mas = el("a", "ficha-mas", "Comparar más videos"); mas.href = "#comparar"; s.append(mas);
   return s;
 }
-// Tus reglas antes de publicar: lo que dijo el filtro de temas y si le atinó a los 3 días (tablero.js, aciertos.filtro)
-function reglasDelVideo(d, v) {
-  const s = el("section", "ficha-bloque"); s.append(el("h3", null, "Tus reglas antes de publicar"));
-  if (!v.filtro_res) { s.append(el("p", "nota", "Este video todavía no tiene sus respuestas del filtro de temas.")); return s; }
-  const c = [...(d.aciertos?.filtro?.casos || []), ...(d.aciertos?.filtro?.base || [])].find(x => x.video === v.nombre);
-  const dijo = "El filtro dijo «" + ({ pasa: "pasa", medias: "pasa a medias", otra_pieza: "otra pieza", no: "no pasa" })[v.filtro_antes || v.filtro_res.veredicto] + "»";
-  const p = el("p", "ficha-regla");
-  if (!c || c.pego == null) p.append(document.createTextNode(dijo + ". Todavía no cumple sus 3 días para ver si le atinó."));
-  else {
-    p.append(document.createTextNode(dijo + " y " + (c.pego ? "le ganó" : "no le ganó") + " a lo normal en " + c.arriba + " de " + c.redes + " redes: "));
-    p.append(el("b", c.ok == null ? null : c.ok ? "ok" : "mal", c.ok == null ? "no se juzga (pasa a medias)" : c.ok ? "acertó" : "falló"));
-  }
-  s.append(p);
-  if (v.filtro_res.reprueba.length) s.append(el("p", "nota", "Reprobó: " + v.filtro_res.reprueba.join(", ") + "."));
-  if (v.filtro_base && !v.filtro_antes) s.append(el("p", "nota", "Es uno de los videos con los que se armó el filtro: no cuenta para medir si sirve."));
-  return s;
-}
 // Qué repetir de este video (y qué corregir en el siguiente): lo escribe Claude en cada revisión (ideas/lecciones.json)
 function queRepetirDelVideo(v) {
   const s = el("section", "ficha-bloque"); s.append(el("h3", null, "Qué repetir de este video"));
@@ -3825,7 +3808,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, contraOtros(d, v), reglasDelVideo(d, v), queRepetirDelVideo(v), redes, historialCambios(d, v), mismaEdad(d, v), ytPorDentro(d, v), ttPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
+  f.append(volver, cab, contraOtros(d, v), queRepetirDelVideo(v), redes, historialCambios(d, v), mismaEdad(d, v), ytPorDentro(d, v), ttPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────
@@ -4050,8 +4033,6 @@ function temaParecido(titulo, temas) {
   for (const t of temas || []) { const b = palabrasClave(t.tema); let comunes = 0; for (const w of b) if (a.has(w)) comunes++; if (comunes >= 2) return t.tema; }
   return null;
 }
-// El filtro de temas (reglas E y F de la guía de guiones, 2-dic-2026). tablero.js pone en cada tema del banco su
-// «filtro_res»: { veredicto: "pasa" | "medias" | "otra_pieza" | "no", reprueba: [...], medias: [...] } (o null si no se ha pasado).
 // Regla F: si el video del rival es de las últimas 2 semanas, no se hace el mismo ángulo: se toma otra pieza.
 const DIAS_SEGUNDO = 14;
 function diasDelVideo(x, ahora = Date.now()) {
@@ -4059,8 +4040,8 @@ function diasDelVideo(x, ahora = Date.now()) {
   const t = Date.parse(x.publicado || x.p || ""); return Number.isFinite(t) ? (ahora - t) / 864e5 : null;
 }
 // opciones: { tarjeta: la tarjeta del hub de ese tema ({ etapa, publicado }) o null, enBanco: ya lo agregaste al banco desde aquí,
-//   hecho / descartado: el tema tuyo que ya hiciste o descartaste y se le parece, filtro: el filtro_res del tema, ahora: para probar }
-function recomiendaRival(x, { tarjeta = null, enBanco = false, hecho = null, descartado = null, filtro = null, ahora = Date.now() } = {}) {
+//   hecho / descartado: el tema tuyo que ya hiciste o descartaste y se le parece, ahora: para probar }
+function recomiendaRival(x, { tarjeta = null, enBanco = false, hecho = null, descartado = null, ahora = Date.now() } = {}) {
   const veces = x.outlier ?? x.veces, cuanto = veces != null ? (veces >= 100 ? Math.round(veces) : veces) + "× lo normal" : "muchas vistas";
   const dias = diasDelVideo(x, ahora), reciente = dias != null && dias <= DIAS_SEGUNDO;
   const hace = dias == null ? "" : dias < 1 ? "hoy" : "hace " + Math.round(dias) + (Math.round(dias) === 1 ? " día" : " días");
@@ -4070,26 +4051,23 @@ function recomiendaRival(x, { tarjeta = null, enBanco = false, hecho = null, des
   if (x.tema != null && tarjeta) return { accion: "en_camino", n: x.tema, etapa: tarjeta.etapa, texto: "Ya lo tienes en camino (" + (tarjeta.etapa || "en el hub") + "). " +
     (reciente ? x.canal + " ya sacó este tema " + hace + " (" + cuanto + "): revisa que tu pieza no sea la misma, que llegar segundo con lo mismo no pega." : "A " + x.canal + " le está dando " + cuanto + ".") };
   if (x.tema != null) {
-    const v = filtro?.veredicto;
-    if (v === "no") return { accion: "no_pasa", n: x.tema, texto: "Es el tema #" + x.tema + " de tu banco, pero reprueba el filtro de temas (" + filtro.reprueba.join(", ") + "). A " + x.canal + " le está dando " + cuanto + ": si lo haces, que sea con una pieza que sí pase." };
-    const extra = !filtro ? " Antes, pásalo por el filtro de temas." : v === "medias" ? " Ojo: pasa el filtro solo a medias (" + filtro.medias.join(", ") + ")." : "";
-    if (reciente) return { accion: "otra_pieza", n: x.tema, texto: "Hazlo, pero con otra pieza: " + x.canal + " ya sacó este ángulo " + hace + " (" + cuanto + "). Llegar segundo con lo mismo no pega." + extra };
-    return { accion: "hacer", n: x.tema, texto: "Hazlo ya: es el tema #" + x.tema + " de tu banco y a " + x.canal + " le está dando " + cuanto + "." + extra };
+    if (reciente) return { accion: "otra_pieza", n: x.tema, texto: "Hazlo, pero con otra pieza: " + x.canal + " ya sacó este ángulo " + hace + " (" + cuanto + "). Llegar segundo con lo mismo no pega." };
+    return { accion: "hacer", n: x.tema, texto: "Hazlo ya: es el tema #" + x.tema + " de tu banco y a " + x.canal + " le está dando " + cuanto + "." };
   }
   if (enBanco) return { accion: "en_banco", texto: "Ya lo agregaste a tu banco." };
   return { accion: "agregar", texto: "No está en tu banco y le está dando " + cuanto + " a " + x.canal + ": agrégalo si lo puedes explicar por dentro." };
 }
 // Los más fuertes de hoy (virales del mes, últimas 72 h y todo YouTube): primero los de tu banco sin hacer, luego por veces lo
-// normal; sin repetir y sin lo que ya publicaste, ya agregaste o reprueba el filtro.
-// opciones: { tarjetaDe(n), filtroDe(n): el filtro_res del tema, idsEnBanco: Set de ids, max, ahora }
-function quePegaHoy(rv, global, { tarjetaDe = () => null, filtroDe = () => null, idsEnBanco = new Set(), hechos = [], descartados = [], max = 3, ahora = Date.now() } = {}) {
+// normal; sin repetir y sin lo que ya publicaste o ya agregaste.
+// opciones: { tarjetaDe(n), idsEnBanco: Set de ids, max, ahora }
+function quePegaHoy(rv, global, { tarjetaDe = () => null, idsEnBanco = new Set(), hechos = [], descartados = [], max = 3, ahora = Date.now() } = {}) {
   const vistos = new Set(), out = [];
   const mete = (x, veces) => {
     if (!x || vistos.has(x.id) || !(veces >= 5)) return;
     vistos.add(x.id);
-    const video = { ...x, veces }, rec = recomiendaRival(video, { tarjeta: x.tema != null ? tarjetaDe(x.tema) : null, filtro: x.tema != null ? filtroDe(x.tema) : null, ahora,
+    const video = { ...x, veces }, rec = recomiendaRival(video, { tarjeta: x.tema != null ? tarjetaDe(x.tema) : null, ahora,
       enBanco: idsEnBanco.has(x.id), hecho: temaParecido(x.titulo, hechos), descartado: temaParecido(x.titulo, descartados) });
-    if (!["publicado", "en_banco", "descartado", "no_pasa"].includes(rec.accion)) out.push({ video, rec });
+    if (!["publicado", "en_banco", "descartado"].includes(rec.accion)) out.push({ video, rec });
   };
   for (const x of [...(rv?.virales || []), ...(rv?.recientes || [])]) mete(x, x.outlier);
   for (const x of global?.videos || []) mete(x, x.veces >= 10 ? x.veces : null);
@@ -4098,8 +4076,6 @@ function quePegaHoy(rv, global, { tarjetaDe = () => null, filtroDe = () => null,
 }
 // ───────── fin de qué hacer ─────────
 // La tarjeta del hub de un tema, para recomendar (en camino o publicado)
-// El veredicto del filtro de temas de un tema del banco (lo pone tablero.js con filtro.js)
-function filtroDeTema(d, n) { return (d?.ideas?.temas || []).find(t => t.n === n)?.filtro_res || null; }
 function tarjetaParaRival(n) { const v = tarjetaHub(n); if (!v) return null; const e = ETAPAS.find(x => x[0] === v.etapa); return { etapa: e ? e[1] : v.etapa, publicado: !!v.publicado }; }
 // Los videos que ya agregaste al banco desde Rivales (su id va en «de dónde»), los ya pasados al banco y los que esperan
 function idsEnBancoRival(d) {
@@ -4113,7 +4089,6 @@ const CONSEJOS_RIVAL = new Map();   // id del video → lo que dijo Ultron («Co
 function etiquetaRec(rec) {
   if (rec.accion === "hacer") return { txt: "Tu banco #" + rec.n, clase: "fuerte" };
   if (rec.accion === "otra_pieza") return { txt: "#" + rec.n + " · otra pieza", clase: "fuerte" };
-  if (rec.accion === "no_pasa") return { txt: "No pasa el filtro", clase: "hecho" };
   if (rec.accion === "en_camino") return { txt: rec.etapa || "En camino", clase: "camino" };
   if (rec.accion === "publicado") return { txt: "Ya hecho", clase: "hecho" };
   if (rec.accion === "descartado") return { txt: "Descartado", clase: "hecho" };
@@ -4168,7 +4143,7 @@ function accionesRival(d, x, rv, rec) {
 }
 // «Qué hacer hoy»: los 3 videos de rivales que más conviene atender, en filas compactas con su medidor de veces
 function seccionQueHacer(d, rv) {
-  const lista = quePegaHoy(rv, d.radar_global, { tarjetaDe: tarjetaParaRival, filtroDe: n => filtroDeTema(d, n), idsEnBanco: idsEnBancoRival(d), hechos: d.ideas?.hechos, descartados: d.ideas?.descartados });
+  const lista = quePegaHoy(rv, d.radar_global, { tarjetaDe: tarjetaParaRival, idsEnBanco: idsEnBancoRival(d), hechos: d.ideas?.hechos, descartados: d.ideas?.descartados });
   if (!lista.length) return null;
   const s = el("section", "rh"), cab = el("div", "rh-cab");
   cab.append(el("h3", null, "Qué hacer hoy"), el("span", "rh-n", String(lista.length)));
@@ -4232,7 +4207,7 @@ function sonarRivales(d, rv) {
     const a = el("a", null, sinHashtags(x.titulo)); a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
     lectura.append(veces, a, el("span", "son-dato", x.canal + ", " + compacto(x.vistas) + " vistas, " + (x.horas < 1 ? "hace menos de una hora" : "hace " + Math.round(x.horas) + " h") + (x.por_hora ? ", " + compacto(x.por_hora) + " por hora" : "")),
       el("span", "son-dato", e.presa ? "Es tu tema #" + x.tema + (rv.temas?.[x.tema] ? " (" + rv.temas[x.tema] + ")" : "") + "." : (x.idioma === "en" ? "En inglés." : "En español.")));
-    if ((v || 0) >= 5 && window.DATOS) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, filtro: x.tema != null ? filtroDeTema(window.DATOS, x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); lectura.append(acc); }
+    if ((v || 0) >= 5 && window.DATOS) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); lectura.append(acc); }
   };
   // Una tendencia: lo que es (video o búsqueda), cuánto se ve o se busca, la idea de Ultron y «+ Banco»
   const leeTendencia = e => {
@@ -4382,7 +4357,7 @@ function tarjetaRival(x, rv) {
   if (x.tema != null) c.append(el("div", "tema", "Es el tema #" + x.tema + " de tu banco: " + (rv.temas[x.tema] || "")));
   // Qué conviene hacer con este video (solo los que pegan: 5 veces lo normal o más)
   const vecesRec = x.outlier ?? x.veces;
-  if (vecesRec >= 5 && window.DATOS) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, filtro: x.tema != null ? filtroDeTema(window.DATOS, x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); c.append(acc); }
+  if (vecesRec >= 5 && window.DATOS) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); c.append(acc); }
   return c;
 }
 
@@ -4898,22 +4873,6 @@ function dibujaAciertos(d) {
   if (tm && tm.hacia_atras) for (const x of tm.hacia_atras) s3.append(bloqueTemas(x, "Prueba hacia atrás: lo que habría dicho el " + dia(x.desde + "T12:00:00Z") + " con los " + x.nicho_antes + " Shorts que ya existían"));
   f.append(s3);
 
-  // 4. El filtro de temas (reglas E y F de la guía): lo que dijo antes de publicar contra cómo le fue a los 3 días
-  const fl = ac.filtro;
-  if (fl) {
-    const s4 = el("section", "u-bloque"); s4.append(el("h3", null, "El filtro de temas"));
-    s4.append(el("p", "u-ayuda", "Antes de publicar, cada video pasa por el filtro de temas (versión del 10-dic-2026): en la mano, algo que la gente ya vio, sin sonido en 3 s y se ve por dentro (cualquiera en «no» lo descarta), trampa o dinero (suma, pero ya no descarta) y la de no llegar segundo. A los 3 días se revisa: acierta si dijo «pasa» y el video le ganó a lo normal en la mitad o más de sus redes, o si dijo «no pasa» y no le ganó. Los que pasan «a medias» no se juzgan."));
-    s4.append(marcador(fl.aciertos, fl.n, { lleno: "acertó {ok} de {n} videos", vacio: fl.casos.length ? "llevas " + fl.casos.length + (fl.casos.length === 1 ? " video" : " videos") + " con filtro; " + (fl.esperando ? fl.esperando + " todavía sin sus 3 días" : "ninguno se puede juzgar todavía") : "todavía no hay videos con el filtro nuevo: se llena con los que salgan desde el 10 de diciembre" }));
-    for (const c of fl.casos.slice().reverse().slice(0, 8)) {
-      const r = el("div", "ac-caso"); r.append(el("b", null, c.video), el("small", null, textoVeredicto(c.veredicto) + " · " + (c.pego == null ? "todavía sin sus 3 días" : (c.pego ? "le ganó a lo normal" : "no le ganó") + " en " + c.arriba + " de " + c.redes + " redes · " + (c.ok == null ? "no se juzga" : c.ok ? "acertó" : "falló"))));
-      s4.append(r);
-    }
-    if (fl.base && fl.base.length) {
-      const ok = fl.base.filter(c => c.ok).length, juz = fl.base.filter(c => c.ok != null).length;
-      s4.append(el("p", "nota", "El filtro se armó el 2 de diciembre con " + fl.base.length + " videos tuyos" + (juz ? " (con ellos cuadra en " + ok + " de " + juz + " que ya tienen sus 3 días)" : "") + ". Esos no cuentan: lo que dice si sirve son los videos de después."));
-    }
-    f.append(s4);
-  }
 }
 
 // ───────── Cuánto se busca una palabra (por Ultron: sugerencias de YouTube + vistas de los Shorts de 90 días) ─────────
@@ -5721,14 +5680,12 @@ function zonasSeguras(red) {
 }
 // «Ideas para el siguiente»: hasta 3 temas del banco sin tarjeta (primero tus ideas, luego las escogidas) y tus ideas escritas
 // que todavía no llegan al banco (GitHub les da su número en la siguiente medición).
-// Desde el 2-dic-2026 (lo pidió el usuario) solo salen los temas que pasan el filtro de temas (reglas E y F de la guía);
-// una idea tuya que todavía no se pasa por el filtro sí sale, marcada, hasta que Claude la revise.
+// Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario): sale cualquier tema del banco que no esté descartado.
 const esIdeaTuya = t => String(t.de_donde || "").startsWith("Idea tuya");
-const cuentaConReglas = t => t.filtro_res ? t.filtro_res.veredicto === "pasa" : esIdeaTuya(t);
 function ideasDelHub(temas, conTarjeta, tuyas, quitadas = new Set()) {
   const norma = s => String(s || "").toLowerCase().trim();
   const rango = t => (esIdeaTuya(t) ? 2 : 0) + (t.estado === "escogido" ? 1 : 0);
-  const libres = (temas || []).filter(t => !conTarjeta.has(t.n) && !quitadas.has(t.n) && t.estado !== "descartado" && cuentaConReglas(t)).sort((a, b) => rango(b) - rango(a)).slice(0, 3);
+  const libres = (temas || []).filter(t => !conTarjeta.has(t.n) && !quitadas.has(t.n) && t.estado !== "descartado").sort((a, b) => rango(b) - rango(a)).slice(0, 3);
   const ya = new Set((temas || []).map(t => norma(t.tema)));
   const pendientes = [...new Set((tuyas || []).map(x => String(x.tema || "").trim()).filter(x => x && !ya.has(norma(x))))];
   return { libres, pendientes };
@@ -5805,14 +5762,6 @@ function recientesHub(videos, ahoraMs, dias = 4) {
 // Cómo va cada red de un video contra tus otros a la misma edad: { red, veces } (veces null = pendiente)
 function vecesPorRed(v, redes) {
   return redes.filter(r => v.redes?.[r]).map(r => { const ev = v.redes[r].evaluacion; return { red: r, veces: ev && ev.estado === "evaluado" ? ev.veces : null }; });
-}
-// El aviso del filtro de temas de un tema (reglas E y F de la guía), para la tarjeta y la lista. null si pasa o no tiene filtro
-function avisoFiltroHub(res) {
-  if (!res) return null;
-  if (res.veredicto === "no") return { tono: "mal", texto: "No pasa el filtro: " + res.reprueba.join(", ") };
-  if (res.veredicto === "otra_pieza") return { tono: "ojo", texto: "Un rival ya sacó esta pieza: hazlo con otra" };
-  if (res.veredicto === "medias") return { tono: "ojo", texto: "Pasa el filtro a medias: " + res.medias.join(", ") };
-  return null;
 }
 // ───────── fin del Video Hub (lógica) ─────────
 // La pantalla del Video Hub: «En camino» (cada video con su barra de etapas) y la tarjeta abierta (#hub/<n>)
@@ -6153,8 +6102,7 @@ function dibujaHub(d, n) {
     const cab = el("div", "hub-cab"), nom = el("b", null, t.nombre), ins = insigniaHub(t); if (ins) nom.append(ins);
     cab.append(nom, el("small", null, t.publica ? "Publica el " + diaCorto(t.publica) : "Sin fecha"));
     a.append(cab, barraEtapas(t), lineaEstado(t));
-    // El filtro de temas del tema y lo que sigue (toda la tarjeta abre el video; el botón dice qué vas a hacer ahí)
-    const avL = avisoFiltroHub(filtroDeTema(d, t.n)); if (avL) a.append(el("p", "hub-filtro " + avL.tono, avL.texto));
+    // Lo que sigue (toda la tarjeta abre el video; el botón dice qué vas a hacer ahí)
     const ps = pasoHub(t, trabajoVisible(ESTADO_HUB_REMOTO, t.n), ESTADO_HUB_REMOTO?.latido || null, Date.now());
     if (ps.avance != null) a.append(barraAvanceHub(ps.avance));
     a.append(ps.boton ? el("span", "hub-sigue", ps.boton) : el("span", "hub-sigue-espera", "Te aviso cuando esté listo"));
@@ -6188,8 +6136,8 @@ function dibujaHub(d, n) {
   const s = el("section", "hub-ideas");
   for (const t of libres) {
     const fila = el("div", "hub-idea"), nom = el("span", null, t.tema);
-    if (esIdeaTuya(t)) nom.append(el("small", null, t.filtro_res ? "Tu idea · pasa el filtro" : "Tu idea · falta pasarla por el filtro"));
-    else nom.append(el("small", "hub-idea-ok", "Pasa el filtro"));
+    if (esIdeaTuya(t)) nom.append(el("small", null, "Tu idea"));
+    else if (t.estado === "escogido") nom.append(el("small", "hub-idea-ok", "Escogido"));
     // Quitar: dos toques (el primero pregunta); se descarta en el banco y la lista se rellena con la siguiente idea
     const quitar = el("button", "hub-quitar", "×"); quitar.type = "button"; quitar.setAttribute("aria-label", "Quitar «" + t.tema + "» de las ideas");
     let armado = null;
@@ -6203,7 +6151,7 @@ function dibujaHub(d, n) {
     fila.append(nom, botonHub("Hacer este video", () => { creaVideoHub(t); location.hash = "#hub/" + t.n; }), quitar);
     s.append(fila);
   }
-  if (!libres.length && !pendientes.length) s.append(el("p", "nota", "Ningún tema libre del banco pasa el filtro de temas. Busca uno nuevo en «Banco y radar» o escribe tu idea arriba."));
+  if (!libres.length && !pendientes.length) s.append(el("p", "nota", "No hay temas libres en el banco. Busca uno nuevo en «Banco y radar» o escribe tu idea arriba."));
   for (const tema of pendientes) {
     const fila = el("div", "hub-idea pendiente"), nom = el("span", null, tema);
     nom.append(el("small", null, "Tu idea · se agrega al banco en unos minutos"));
@@ -7030,7 +6978,7 @@ function seccionEscenas(d, t) {
   }
   return s;
 }
-// La etapa Idea (2-dic-2026): la ficha del tema del banco (de dónde salió, sus números, el filtro de temas) y
+// La etapa Idea (2-dic-2026): la ficha del tema del banco (de dónde salió y sus números) y
 // «¿Ya está hecho?» en todo YouTube, para decidir si lo haces. Los botones (escribir el guion, ya tengo guion) van en la barra.
 function seccionIdea(d, t) {
   const s = el("section", "hed-sec hed-idea"), tema = (d.ideas?.temas || []).find(x => x.n === t.n) || null;
@@ -7043,12 +6991,6 @@ function seccionIdea(d, t) {
   }
   if (tema?.numero) ficha.append(linea("Cómo le fue", tema.numero));
   if (tema?.ojo) ficha.append(linea("Ojo", tema.ojo));
-  // El filtro de temas (reglas E y F): si ya lo tiene, cómo salió; si no, quién se lo pone
-  const f = tema?.filtro_res;
-  if (f) {
-    const v = f.veredicto === "pasa" ? ["Pasa el filtro de temas", "ok"] : f.veredicto === "no" ? ["No pasa el filtro: " + f.reprueba.join(", "), "mal"] : f.veredicto === "otra_pieza" ? ["Un rival ya sacó esta pieza: hazlo con otra", "ojo"] : ["Pasa a medias: " + f.medias.join(", "), "ojo"];
-    ficha.append(el("p", "hed-filtro " + v[1], v[0] + (f.nota ? ". " + f.nota : "")));
-  } else ficha.append(el("p", "u-ayuda", "Todavía no pasa por el filtro de temas: Claude lo revisa al escribir el guion y te lo dice en «Por qué este tema»."));
   s.append(ficha);
   // ¿Ya está hecho? (busca en todo YouTube con la llave del canal; 25 al día)
   if (conUltron()) {
@@ -7358,8 +7300,6 @@ function dibujaTarjetaHub(d, f, t) {
   estado.append(el("b", null, (t.i + 1) + "/9 " + ETAPAS[t.i][1]), estadoT);
   linea.append(estado, slotVer);
   cabeza.append(fila1, barra, linea);
-  // El filtro de temas de este tema: si no pasa (o pasa a medias), se dice aquí arriba
-  const avF = avisoFiltroHub(filtroDeTema(d, t.n)); if (avF) cabeza.append(el("p", "hed-filtro " + avF.tono, avF.texto));
   const finalA = ultimoArchivo(ESTADO_HUB_REMOTO, t.n, "final");
   f.append(cabeza);
   // Miniatura, texto y publicar se abren desde Render final, porque se preparan mientras renderiza
@@ -7811,8 +7751,8 @@ function contextoUltron(d, redes = REDES) {
     const cr = est.canal && est.canal.redes ? Object.entries(est.canal.redes) : [];
     L.push("Tu canal (a la misma edad, a las 24 h): " + (cr.length ? cr.map(([r, x]) => NOMBRE[r] + ": " + x.ganaron + " de " + x.calificados + " videos le ganaron a lo normal (" + x.p + " %, entre " + x.p10 + " y " + x.p90 + " %; " + x.seguro + ")").join("; ") : "todavía no hay videos calificados (" + ((est.canal || {}).pendientes ?? "?") + " pendientes)") + ".");
   }
-  if (d.ideas && (d.ideas.temas || []).length) L.push("\nBANCO DE TEMAS (en orden: primero los que pasan el filtro y tienen mejor prueba de interés; no des porcentajes de pegar; solo recomienda los que pasan): " + [...d.ideas.temas].sort((a, b) => (puestoViral(d, a.n) ?? 999) - (puestoViral(d, b.n) ?? 999)).slice(0, 25).map(t => (viralDe(d, t.n)?.veredicto ? "[puesto " + viralDe(d, t.n).puesto + ", " + textoInteres(viralDe(d, t.n).interes).toLowerCase() + "] " : "") + "#" + t.n + " " + t.tema +
-    (t.estado === "escogido" ? " [escogido]" : "") + (t.filtro_res ? " [" + textoVeredicto(t.filtro_res.veredicto).toLowerCase() + (t.filtro_res.reprueba.length ? ": reprueba " + t.filtro_res.reprueba.join(", ") : "") + "]" : " [sin filtro]")).join("; "));
+  if (d.ideas && (d.ideas.temas || []).length) L.push("\nBANCO DE TEMAS (sin filtro de temas desde el 20-dic-2026: no los califiques con preguntas ni les des puesto; primero el escogido, luego los más nuevos): " +
+    [...d.ideas.temas].sort((a, b) => (b.estado === "escogido") - (a.estado === "escogido") || b.n - a.n).slice(0, 25).map(t => "#" + t.n + " " + t.tema + (t.estado === "escogido" ? " [escogido]" : "")).join("; "));
   if (d.ultron) { L.push("\nANÁLISIS DEL DÍA (" + (d.ultron.autor === "ultron" ? "de Ultron" : "de Claude") + ", " + hora(d.ultron.fecha) + "): " + (d.ultron.resumen || ""));
     for (const x of d.ultron.bien || []) L.push("- Bien: " + x.titulo); for (const x of d.ultron.mal || []) L.push("- Mal: " + x.titulo); }
   return L.join("\n").slice(0, 29000);
@@ -8391,13 +8331,6 @@ function pestanasH(opciones, actual, alCambiar, etiqueta) {
 // ───────── 4. Ideas y radar ─────────
 let IDEAS_TAB = "banco", IDEAS_FILTRO = "todos";
 // La probabilidad de un tema (del motor de estadística): «40 %, entre 19 y 62 %, de 2 videos · por probar»
-// El puesto de cada tema por su probabilidad de pegar (estadistica.js, «viral», 9-dic-2026)
-const viralDe = (d, n) => (d.estadistica?.viral?.temas || []).find(x => x.n === n) || null;
-const puestoViral = (d, n) => viralDe(d, n)?.puesto ?? null;
-const textoViral = (d, x) => { const pf = d.estadistica.viral.por_filtro || {}, k = x.veredicto === "otra_pieza" ? "no" : x.veredicto, b = pf[k];
-  const dijo = ({ pasa: "pasa", medias: "a medias", no: "no pasa", otra_pieza: "otra pieza" })[x.veredicto];
-  return (x.p != null ? x.p + " %. " : "") + (b && b.videos ? "De tus videos en que el filtro dijo «" + dijo + "» antes de publicar, " + b.pegaron + " de " + b.videos + " le ganaron a lo normal a los 3 días" : "Todavía no hay videos tuyos en que el filtro dijera «" + dijo + "» antes de publicar") + "." + (d.estadistica.viral.seguro === "por probar" ? " Por probar: tu canal todavía tiene pocos videos." : ""); };
-const textoInteres = i => i === "si" ? "Con prueba de interés" : i === "medias" ? "Prueba de interés a medias" : i === "no" ? "Sin prueba de interés" : "Falta buscar su prueba de interés";
 const probTema = (d, n, nombre) => { const e = d.estadistica; if (!e) return null; return e.temas.find(x => (n != null && x.n === n) || x.tema.toLowerCase() === String(nombre).toLowerCase()) || null; };
 const textoProb = x => x.p + " %, entre " + x.p10 + " y " + x.p90 + " %, de " + x.videos + (x.videos === 1 ? " video" : " videos") + " de rivales (" + x.pegaron + (x.pegaron === 1 ? " pegó)" : " pegaron)") + (x.canales_30d ? "; " + x.canales_30d + (x.canales_30d === 1 ? " canal lo sacó" : " canales lo sacaron") + " en 30 días" : "") + " · " + x.seguro;
 // Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
@@ -8428,15 +8361,6 @@ async function cambiaBanco(d, cuerpo, clave) {
 }
 // Lo guardado en este aparato que GitHub todavía no pasa al banco (más nuevo que la última vez que cambió el banco)
 const pendienteBanco = (id, clave) => { const x = bancoLocal()[clave]; return x && (!id.actualizado || x.cuando > id.actualizado) ? x : null; };
-// El filtro de temas de un tema, en palabras (filtro.js; tablero.js pone «filtro_res» y las preguntas en d.ideas)
-function textoVeredicto(v) { return v === "pasa" ? "Pasa el filtro" : v === "medias" ? "Filtro a medias" : v === "otra_pieza" ? "Filtro: otra pieza" : "No pasa el filtro"; }
-function lineaFiltro(f, res, preguntas) {
-  if (!f || !res) return "";
-  const marca = x => x === "si" ? "✅" : x === "medias" ? "⚠️" : x === "no" ? "❌" : "·";
-  const partes = (preguntas || []).filter(q => f[q.k]).map(q => marca(f[q.k]) + " " + q.corto);
-  const que = res.veredicto === "otra_pieza" ? "Un rival ya sacó esta pieza: si lo haces, que sea con otra." : res.veredicto === "no" ? "Reprueba: " + res.reprueba.join(", ") + "." : "";
-  return textoVeredicto(res.veredicto) + ". " + partes.join(" · ") + (que ? ". " + que : "") + (res.nota ? " " + res.nota : "") + (res.fecha ? " (" + res.fecha + ")" : "");
-}
 function dibujaIdeas(d) {
   const f = $("vista-ideas"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "Ideas y radar"));
@@ -8476,34 +8400,26 @@ function dibujaIdeas(d) {
     const libres = id.temas.filter(t => !ya[t.n]).length;
     f.append(pestanasH([["todos", "Todos"], ["libres", "Libres", libres], ["sacados", "Ya sacados", id.temas.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
     const lista = el("div", "ideas-lista");
-    // Desde el 18-dic-2026 el puesto sale del filtro y de la prueba de interés, sin porcentaje. (9-dic-2026, lo pidió el usuario: «los números deberían ser cuál video
-    // tiene más probabilidades de ser viral»). El número grande es el puesto (estadistica.js, «viral»); el #n queda chico porque
-    // el Video Hub y el calendario guardan las cosas con él. Lo recién agregado, sin puesto todavía, va arriba para que no se pierda.
+    // Sin filtro de temas ni puesto desde el 20-dic-2026 (lo quitó el usuario): primero el escogido, luego los más nuevos.
     const temas = id.temas.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !ya[t.n] : !!ya[t.n]))
-      .sort((a, b) => (puestoViral(d, a.n) ?? 0) - (puestoViral(d, b.n) ?? 0) || b.n - a.n);
+      .sort((a, b) => (b.estado === "escogido") - (a.estado === "escogido") || b.n - a.n);
     for (const t of temas) {
       const det = el("details", "idea-fila" + (ya[t.n] ? " sacado" : "")), sum = el("summary");
-      const vi = viralDe(d, t.n);
-      const num = el("span", "idea-n", vi ? String(vi.puesto) : "•"); num.title = vi ? "Puesto " + vi.puesto + (vi.veredicto ? ": " + textoInteres(vi.interes).toLowerCase() : ": falta el filtro") : "Recién agregado";
+      const num = el("span", "idea-n", String(t.n)); num.title = "Tema #" + t.n;
       sum.append(num);
       const tx = el("span", "idea-tx"); tx.append(el("b", null, t.tema));
-      tx.append(el("small", "idea-prob", (vi && vi.veredicto ? textoInteres(vi.interes) : vi ? "Falta el filtro para darle su puesto" : "Calculando su puesto") + " · tema #" + t.n));
       const sub = t.completo && t.completo !== t.tema ? t.completo.replace(t.tema, "").replace(/^[:\s—-]+/, "") : "";
       if (sub) tx.append(el("small", null, sub));
       sum.append(tx);
       const marcas = el("span", "idea-marcas");
       if (t.llegando) marcas.append(el("span", "chip-h fuerte", "Recién agregado"));
       if (t.estado && !/^(pendiente|propuesto)$/i.test(t.estado)) marcas.append(el("span", "chip-h" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
-      if (t.filtro_res) { const v = t.filtro_res.veredicto; marcas.append(el("span", "chip-h" + (v === "pasa" ? " libre" : v === "medias" ? "" : " aviso"), textoVeredicto(v))); }
       if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode("Ya lo sacaron")); marcas.append(c); }
       else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Libre")); marcas.append(c); }
       sum.append(marcas); det.append(sum);
       const cuerpo = el("div", "idea-cuerpo");
       const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
       dato("Por qué", t.numero); dato("Ojo", t.ojo); dato("De dónde salió", t.de_donde);
-      dato("Filtro de temas", lineaFiltro(t.filtro, t.filtro_res, id.preguntas_filtro) || "Todavía no se pasa por el filtro (reglas E y F de la guía de guiones).");
-      if (vi && vi.prueba) dato("Prueba de interés", vi.prueba);
-      if (vi && vi.veredicto) dato("Qué tanto atina el filtro", textoViral(d, vi));
       const es = probTema(d, t.n, t.tema); if (es) dato("Probabilidad de pegar en el nicho", textoProb(es));
       if (d.chat) {
         const bot = el("div", "idea-botones"), aviso = el("small"); aviso.setAttribute("role", "status");
@@ -8519,7 +8435,7 @@ function dibujaIdeas(d) {
       }
       if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }
       for (const fuente of t.fuentes || []) cuerpo.append(citaPublico(fuente));
-      if (t.llegando) cuerpo.append(el("p", "nota", "Ya tiene su número y está guardado. GitHub termina de pasarlo al banco en un par de minutos. El filtro de temas se le pone cuando lo revisemos."));
+      if (t.llegando) cuerpo.append(el("p", "nota", "Ya tiene su número y está guardado. GitHub termina de pasarlo al banco en un par de minutos."));
       else { const ficha = el("a", "boton-accion", "Prepara la grabación"); ficha.href = "#grabacion/" + t.n; cuerpo.append(ficha); }
       det.append(cuerpo); lista.append(det);
     }

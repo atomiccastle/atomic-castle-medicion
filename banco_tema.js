@@ -6,15 +6,10 @@
 //   node banco_tema.js agregar "<tema>" --de "<de dónde salió>" --numero "<el número que lo apoya>"
 //        entra como «propuesto» por la misma entrada que el botón «Agregar al banco» (Ultron /banco): número al instante y
 //        GitHub lo pasa a rivales/banco.json en un par de minutos. No agrega lo que ya está, ya se hizo o se descartó.
-//   node banco_tema.js filtro <n> mano=si pieza=si trampa=medias inicio=si seve=si segundo=si interes=si facebook=si ingles=si --prueba "<canal, «título», vistas, N× lo normal, duración, fecha>" --nota "<una línea>"
-//        pone el filtro de temas (filtro.js, versión 3 del 18-dic-2026: «interes» sale de «prueba_de_interes» de yt.js tema, revisada a ojo; facebook e ingles son opcionales) al tema #n en rivales/banco.json y lo sube a GitHub (solo ese archivo).
-//        Cada respuesta: si, medias o no. Si el tema acaba de entrar, espera hasta 6 min a que GitHub lo pase al banco.
-//   node banco_tema.js sin-filtro
-//        los temas propuestos o escogidos que todavía no tienen filtro (sin él no salen en «Ideas para el siguiente»).
+//   (El comando «filtro» y «sin-filtro» se quitaron el 20-dic-2026: el usuario quitó el filtro de temas.)
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { PREGUNTAS, EXTRAS, resultadoFiltro } = require('./filtro.js');
 
 const AQUI = __dirname, F_BANCO = path.join(AQUI, 'rivales', 'banco.json'), REL = 'rivales/banco.json';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync('C:/Users/ev3re/Documents/VideoHub/films/.env', 'utf8'); } catch {}
@@ -47,56 +42,9 @@ async function agregar(args) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'Ultron contestó ' + r.status);
   console.log('Agregado al banco del sitio' + (Number.isInteger(j.n) ? ' como #' + j.n : '') + ': ' + tema + (j.lanzada ? ' (GitHub lo pasa a banco.json en un par de minutos)' : ' (entra a banco.json en la siguiente medición)'));
-  if (Number.isInteger(j.n)) console.log('Siguiente paso: node banco_tema.js filtro ' + j.n + ' mano=… pieza=… trampa=… inicio=… seve=… segundo=… interes=… facebook=… ingles=… --prueba "…" --nota "…"');
-}
-
-async function filtro(args) {
-  const n = Number(args[0]);
-  if (!Number.isInteger(n) || n < 1) throw new Error('Usa: filtro <n> mano=si pieza=si trampa=medias inicio=si seve=si segundo=si interes=si facebook=si ingles=si --prueba "<el video que lo prueba>" --nota "<una línea>"');
-  const f = {};
-  for (const a of args.slice(1)) { const m = /^(\w+)=(si|medias|no)$/.exec(a); if (m) f[m[1]] = m[2]; }
-  f.nota = opcion(args, 'nota').slice(0, 240); f.fecha = hoyTxt(); f.prueba = opcion(args, 'prueba').slice(0, 240);
-  const r = resultadoFiltro(f);
-  if (!r || r.incompleto) throw new Error('Faltan respuestas: ' + PREGUNTAS.map(([k]) => k).filter(k => !f[k]).join(', ') + ' (cada una: si, medias o no)');
-  if (f.interes !== 'no' && !/\d/.test(f.prueba)) throw new Error('Falta --prueba con el video y sus números (o pon interes=no)');
-  for (let intento = 1; intento <= 4; intento++) {
-    // Si el tema acaba de entrar por Ultron, GitHub tarda un par de minutos en pasarlo a banco.json
-    let t = null;
-    for (let i = 0; i < 13; i++) {
-      alDia();
-      t = (leeBanco().temas || []).find(x => x.n === n);
-      if (t) break;
-      if (i === 0) console.log('El tema #' + n + ' todavía no está en banco.json; espero a que GitHub lo pase (hasta 6 min)…');
-      await espera(30000);
-    }
-    if (!t) throw new Error('El tema #' + n + ' no está en el banco (¿ya se hizo, se descartó o todavía no lo pasa GitHub?). No cambié nada.');
-    const b = leeBanco(), tema = b.temas.find(x => x.n === n);
-    tema.filtro = { ...Object.fromEntries(PREGUNTAS.map(([k]) => [k, f[k]])), ...Object.fromEntries(EXTRAS.filter(([k]) => f[k]).map(([k]) => [k, f[k]])), ...(f.prueba ? { prueba: f.prueba } : {}), nota: f.nota, fecha: f.fecha };
-    fs.writeFileSync(F_BANCO, JSON.stringify(b, null, 1) + '\n');
-    git('add', REL);
-    git('commit', '-q', '-m', 'Filtro del tema #' + n + ' (' + tema.tema + '): ' + r.veredicto, '--', REL);
-    try {
-      git('push', '-q');
-      console.log('Filtro puesto al #' + n + ' (' + tema.tema + '): ' + { pasa: 'pasa', medias: 'a medias', otra_pieza: 'otra pieza (un rival ya lo sacó)', no: 'no pasa' }[r.veredicto] +
-        (r.reprueba.length ? ' · reprueba: ' + r.reprueba.join(', ') : '') + (r.medias.length ? ' · a medias: ' + r.medias.join(', ') : '') + '. Subido a GitHub.');
-      return;
-    } catch (e) {
-      // GitHub subió una medición mientras tanto: se deshace solo este cambio y se vuelve a intentar sobre lo más nuevo
-      git('reset', '-q', 'HEAD~1'); git('checkout', '-q', '--', REL);
-      if (intento === 4) throw new Error('GitHub no aceptó el cambio después de 4 intentos: ' + e.message.split('\n')[0]);
-      await espera(5000 * intento);
-    }
-  }
-}
-
-function sinFiltro() {
-  try { alDia(); } catch {}
-  const faltan = (leeBanco().temas || []).filter(t => ['propuesto', 'escogido'].includes(t.estado) && !resultadoFiltro(t.filtro));
-  if (!faltan.length) return console.log('Todos los temas del banco tienen su filtro.');
-  for (const t of faltan) console.log('#' + t.n + ' · ' + t.tema + ' · ' + t.estado + ' · de: ' + (t.de_donde || '—') + (t.numero ? ' · ' + t.numero : ''));
 }
 
 const [cmd, ...args] = process.argv.slice(2);
-(cmd === 'agregar' ? agregar(args) : cmd === 'filtro' ? filtro(args) : cmd === 'sin-filtro' ? Promise.resolve(sinFiltro())
-  : Promise.reject(new Error('Usa: agregar | filtro | sin-filtro (lee el encabezado de banco_tema.js)')))
+(cmd === 'agregar' ? agregar(args)
+  : Promise.reject(new Error('Usa: agregar (lee el encabezado de banco_tema.js). El filtro de temas se quitó el 20-dic-2026.')))
   .catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });

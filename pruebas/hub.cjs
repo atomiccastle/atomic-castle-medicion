@@ -325,24 +325,23 @@ test('versionAnterior da la versión de antes de la que se ve', () => {
 });
 test('ideasDelHub: tus ideas primero, luego las escogidas; las tuyas sin número aparte y sin repetir las que ya llegaron', () => {
   const p = pagina();
-  const temas = [{ n: 1, tema: 'El cajero automático', estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 2, tema: 'La alarma de la ropa', estado: 'escogido', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 5, tema: 'El gato hidráulico', estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } },
-    { n: 30, tema: 'El refrigerador', estado: 'propuesto', de_donde: 'Idea tuya' }, { n: 7, tema: 'La plancha', estado: 'descartado', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }, { n: 9, tema: 'La licuadora', estado: 'escogido', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }];
+  const temas = [{ n: 1, tema: 'El cajero automático', estado: 'propuesto' }, { n: 2, tema: 'La alarma de la ropa', estado: 'escogido' }, { n: 5, tema: 'El gato hidráulico', estado: 'propuesto' },
+    { n: 30, tema: 'El refrigerador', estado: 'propuesto', de_donde: 'Idea tuya' }, { n: 7, tema: 'La plancha', estado: 'descartado' }, { n: 9, tema: 'La licuadora', estado: 'escogido' }];
   const r = JSON.parse(JSON.stringify(p.ideasDelHub(temas, new Set([2]), [{ tema: 'el refrigerador ' }, { tema: 'La tostadora' }])));
   assert.deepEqual(r.libres.map(t => t.n), [30, 9, 1]);
   assert.deepEqual(r.pendientes, ['La tostadora']);
   assert.deepEqual(JSON.parse(JSON.stringify(p.ideasDelHub([], new Set(), []))), { libres: [], pendientes: [] });
 });
-test('ideasDelHub: solo los temas que pasan el filtro de 4 preguntas; tus ideas sin filtro todavía salen', () => {
-  const p = pagina(), F = v => ({ veredicto: v, reprueba: [], medias: [] });
-  const temas = [{ n: 4, tema: 'La revolvedora', estado: 'propuesto', filtro_res: F('no') }, { n: 6, tema: 'El flexómetro', estado: 'propuesto', filtro_res: F('pasa') },
-    { n: 7, tema: 'La olla exprés', estado: 'propuesto', filtro_res: F('otra_pieza') }, { n: 11, tema: 'La lavadora', estado: 'escogido', filtro_res: F('medias') },
-    { n: 12, tema: 'El torniquete', estado: 'propuesto', filtro_res: F('pasa') }, { n: 21, tema: 'El sacapuntas', estado: 'propuesto' }, { n: 31, tema: 'El reloj', estado: 'propuesto', de_donde: 'Idea tuya' }];
-  assert.deepEqual(p.ideasDelHub(temas, new Set(), []).libres.map(t => t.n), [31, 6, 12]);
-  assert.deepEqual(p.ideasDelHub(temas.filter(t => t.n !== 31), new Set([6]), []).libres.map(t => t.n), [12]);
+test('ideasDelHub: sin filtro de temas, sale cualquier tema del banco que no esté descartado', () => {
+  const p = pagina();
+  const temas = [{ n: 4, tema: 'La revolvedora', estado: 'propuesto' }, { n: 6, tema: 'El flexómetro', estado: 'propuesto' }, { n: 7, tema: 'La olla exprés', estado: 'descartado' },
+    { n: 11, tema: 'La lavadora', estado: 'escogido' }, { n: 31, tema: 'El reloj', estado: 'propuesto', de_donde: 'Idea tuya' }];
+  assert.deepEqual(p.ideasDelHub(temas, new Set(), []).libres.map(t => t.n), [31, 11, 4]);
+  assert.deepEqual(p.ideasDelHub(temas, new Set([11, 31]), []).libres.map(t => t.n), [4, 6]);
 });
 test('ideasDelHub: una idea que quitaste ya no sale y entra la siguiente del banco', () => {
   const p = pagina();
-  const temas = [1, 2, 3, 4].map((n, k) => ({ n, tema: ['El cajero', 'La alarma', 'El gato', 'La olla'][k], estado: 'propuesto', filtro_res: { veredicto: 'pasa', reprueba: [], medias: [] } }));
+  const temas = [1, 2, 3, 4].map((n, k) => ({ n, tema: ['El cajero', 'La alarma', 'El gato', 'La olla'][k], estado: 'propuesto' }));
   assert.deepEqual(p.ideasDelHub(temas, new Set(), [], new Set([2])).libres.map(t => t.n), [1, 3, 4]);
   assert.deepEqual(p.ideasDelHub(temas, new Set(), []).libres.map(t => t.n), [1, 2, 3]);
 });

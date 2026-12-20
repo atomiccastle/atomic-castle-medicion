@@ -50,8 +50,8 @@ const palabrasDe = s => norm(s).split(' ').filter(w => w.length > 3 && !['como',
 const parecido = (a, b) => { const A = new Set(palabrasDe(a)), B = palabrasDe(b); return B.filter(w => A.has(w)).length; };
 // Desde el 9-dic-2026 (lo pidió el usuario: «que entren solos»): los temas nuevos con mecanismo escondido entran solos al banco
 // como «propuestos», por la misma entrada que el botón «Agregar al banco» del sitio (Ultron /banco, que les da número al instante
-// y lanza la medición para que banco_al_dia.js los pase a rivales/banco.json). Llegan sin el filtro de 4 preguntas: se lo pone
-// Claude en la revisión diaria (banco_tema.js filtro). Hasta AL_BANCO por semana, los primeros de la lista.
+// y lanza la medición para que banco_al_dia.js los pase a rivales/banco.json). Sin filtro de temas desde el 20-dic-2026.
+// Hasta AL_BANCO por semana, los primeros de la lista.
 const AL_BANCO = 4;
 const topeBanco = () => Math.max(0, banco.ultimo_n || 0, ...(banco.temas || []).map(t => t.n || 0), ...(banco.descartados || []).map(t => t.n || 0));
 async function alBanco(temas, U, T, hoy) {
@@ -104,7 +104,7 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
       (t.entro_solo ? ' — entró solo a tu banco' + (t.en_banco ? ' como #' + t.en_banco : '') : t.en_banco ? ' — ya está en tu banco como #' + t.en_banco : ' — nuevo') + '\n';
     for (const v of t.videos.slice(0, 3)) md += '   - ' + linea(v) + '\n';
   });
-  md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Los que tienen mecanismo escondido entran solos a tu banco (hasta ' + AL_BANCO + ' por semana) y Claude les pone el filtro en la revisión diaria; los demás los pasas con «Agregar al banco».\n';
+  md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Los que tienen mecanismo escondido entran solos a tu banco (hasta ' + AL_BANCO + ' por semana); los demás los pasas con «Agregar al banco».\n';
 
   const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron',
     temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco, entro_solo: !!t.entro_solo,

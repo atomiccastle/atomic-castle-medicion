@@ -1,4 +1,4 @@
-// El filtro de 4 preguntas (filtro.js) y cómo lo usa Rivales en la página. Ejecutar con node --test pruebas/.
+// Rivales en la página (sin filtro de temas desde el 20-dic-2026), el inicio del borrador y el Video Hub. Ejecutar con node --test pruebas/.
 // Ninguna prueba usa servicios externos.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,70 +6,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const raiz = path.join(__dirname, '..');
-const { resultadoFiltro, pegoA3Dias, aciertoFiltro, veredictoAntes } = require(path.join(raiz, 'filtro.js'));
-
-const F = (mano, pieza, trampa, inicio, segundo, extra = {}) => ({ mano, pieza, trampa, inicio, segundo, ...extra });
-
-test('veredicto: pasa, medias, otra pieza o no', () => {
-  assert.equal(resultadoFiltro(F('si', 'si', 'si', 'si', 'si')).veredicto, 'pasa');
-  assert.equal(resultadoFiltro(F('si', 'si', 'medias', 'si', 'si')).veredicto, 'pasa');           // una a medias todavía pasa
-  assert.equal(resultadoFiltro(F('si', 'medias', 'medias', 'si', 'si')).veredicto, 'medias');     // dos ya no
-  assert.equal(resultadoFiltro(F('si', 'si', 'si', 'si', 'no')).veredicto, 'otra_pieza');         // solo llegó segundo
-  assert.equal(resultadoFiltro(F('si', 'si', 'no', 'si', 'no')).veredicto, 'otra_pieza');         // la trampa ya no descarta (versión 2)
-  assert.equal(resultadoFiltro(F('si', 'no', 'si', 'si', 'no')).veredicto, 'no');                 // reprobar una de las que descartan manda
-  const r = resultadoFiltro(F('medias', 'si', 'no', 'si', 'si', { facebook: 'no', nota: 'x' }));
-  assert.deepEqual([...r.reprueba], []);
-  assert.deepEqual([...r.medias], ['en la mano', 'trampa o dinero']);
-  assert.equal(r.facebook, 'no');
-});
-
-test('prueba de interés (versión 3): sin ella no pasa; a medias, queda a medias; a un filtro viejo no se le exige', () => {
-  const f = interes => resultadoFiltro(F('si', 'si', 'si', 'si', 'si', { seve: 'si', interes }));
-  assert.equal(f('si').veredicto, 'pasa');
-  assert.equal(f('medias').veredicto, 'medias');
-  assert.equal(f('no').veredicto, 'no');
-  assert.deepEqual([...f('no').reprueba], ['prueba de interés']);
-  assert.equal(f(undefined).veredicto, 'pasa');
-  assert.equal(f(undefined).incompleto, true);
-});
-
-test('para medir si acierta solo cuenta lo que dijo antes de publicar', () => {
-  const filtro = F('si', 'si', 'si', 'si', 'si');
-  assert.equal(veredictoAntes({ filtro, base: true }), null);
-  assert.equal(veredictoAntes({ filtro, base: true, antes: { veredicto: 'medias' } }), 'medias');
-  assert.equal(veredictoAntes({ filtro }), 'pasa');
-  assert.equal(veredictoAntes(null), null);
-});
-
-test('sin filtro o con respuestas incompletas no hay veredicto', () => {
-  assert.equal(resultadoFiltro(null), null);
-  assert.equal(resultadoFiltro({ mano: 'si' }), null);
-  assert.equal(resultadoFiltro(F('si', 'si', 'si', 'si', 'quizá')), null);
-});
-
-test('pegó a los 3 días: mitad o más de las redes calificadas a 1× o más, solo con calificaciones de 3 días o más', () => {
-  const ev = (veces, edad = 72) => ({ estado: 'evaluado', edad, veces });
-  assert.deepEqual(pegoA3Dias([ev(2), ev(0.5), ev(1.1), null]), { pego: true, arriba: 2, redes: 3 });
-  assert.deepEqual(pegoA3Dias([ev(0.4), ev(0.9)]), { pego: false, arriba: 0, redes: 2 });
-  assert.deepEqual(pegoA3Dias([ev(3), ev(0.2)]), { pego: true, arriba: 1, redes: 2 });
-  assert.equal(pegoA3Dias([ev(5, 24), { estado: 'pendiente' }]), null);                          // a las 24 h todavía no cuenta
-});
-
-test('acierto del filtro: «pasa» y pegó, o «no» / «otra pieza» y no pegó; «medias» no se juzga', () => {
-  assert.equal(aciertoFiltro('pasa', true), true);
-  assert.equal(aciertoFiltro('pasa', false), false);
-  assert.equal(aciertoFiltro('no', false), true);
-  assert.equal(aciertoFiltro('otra_pieza', true), false);
-  assert.equal(aciertoFiltro('medias', true), null);
-  assert.equal(aciertoFiltro('pasa', null), null);
-});
-
-test('el banco y los videos publicados tienen un filtro válido', () => {
-  const banco = JSON.parse(fs.readFileSync(path.join(raiz, 'rivales', 'banco.json'), 'utf8'));
-  for (const t of banco.temas) if (t.filtro) { const r = resultadoFiltro(t.filtro); assert.ok(r, 'tema #' + t.n); if (r.interes && r.interes !== 'no') assert.match(r.prueba, /\d/, 'falta la prueba del #' + t.n); }
-  const vids = JSON.parse(fs.readFileSync(path.join(raiz, 'ideas', 'filtro_videos.json'), 'utf8')).videos;
-  for (const v of vids) { assert.match(v.youtube, /^[\w-]{11}$/); assert.ok(resultadoFiltro(v.filtro), v.youtube); }
-});
 
 // ── Rivales en la página ──
 const html = fs.readFileSync(path.join(raiz, 'plantilla.html'), 'utf8');
@@ -79,41 +15,29 @@ const p = vm.createContext({});
 vm.runInContext(tramo('// ───────── Qué hacer con lo que pega ─────────', '// ───────── fin de qué hacer ─────────'), p);
 const AHORA = Date.parse('2026-12-02T12:00:00Z');
 const vid = (id, o) => ({ id, titulo: 'Título ' + id, canal: 'Canal ' + id, vistas: 30000, idioma: 'es', tema: null, ...o });
-const pasa = { veredicto: 'pasa', reprueba: [], medias: [] };
 
 test('un tema de tu banco que un rival sacó hace menos de 2 semanas: hazlo con otra pieza', () => {
-  const r = p.recomiendaRival(vid('a', { tema: 6, outlier: 20, horas: 50 }), { filtro: pasa, ahora: AHORA });
+  const r = p.recomiendaRival(vid('a', { tema: 6, outlier: 20, horas: 50 }), { ahora: AHORA });
   assert.equal(r.accion, 'otra_pieza');
   assert.match(r.texto, /Hazlo, pero con otra pieza: Canal a ya sacó este ángulo hace 2 días \(20× lo normal\)/);
   // con la fecha en vez de las horas
-  assert.equal(p.recomiendaRival(vid('b', { tema: 6, outlier: 20, publicado: '2026-11-30T12:00:00Z' }), { filtro: pasa, ahora: AHORA }).accion, 'otra_pieza');
-  assert.equal(p.recomiendaRival(vid('c', { tema: 6, outlier: 20, publicado: '2026-11-01T12:00:00Z' }), { filtro: pasa, ahora: AHORA }).accion, 'hacer');
-});
-
-test('un tema que reprueba el filtro no se recomienda y dice qué reprueba', () => {
-  const r = p.recomiendaRival(vid('a', { tema: 4, outlier: 67, horas: 600 }), { filtro: { veredicto: 'no', reprueba: ['trampa o dinero'], medias: [] }, ahora: AHORA });
-  assert.equal(r.accion, 'no_pasa');
-  assert.match(r.texto, /reprueba el filtro de temas \(trampa o dinero\)/);
-});
-
-test('sin filtro o a medias, lo dice', () => {
-  assert.match(p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { ahora: AHORA }).texto, /Antes, pásalo por el filtro de temas/);
-  assert.match(p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { filtro: { veredicto: 'medias', reprueba: [], medias: ['en la mano', 'pieza que intriga'] }, ahora: AHORA }).texto,
-    /pasa el filtro solo a medias \(en la mano, pieza que intriga\)/);
+  assert.equal(p.recomiendaRival(vid('b', { tema: 6, outlier: 20, publicado: '2026-11-30T12:00:00Z' }), { ahora: AHORA }).accion, 'otra_pieza');
+  assert.equal(p.recomiendaRival(vid('c', { tema: 6, outlier: 20, publicado: '2026-11-01T12:00:00Z' }), { ahora: AHORA }).accion, 'hacer');
 });
 
 test('en camino con un rival reciente: revisa que tu pieza no sea la misma (ya no «apúrate»)', () => {
-  const r = p.recomiendaRival(vid('a', { tema: 11, outlier: 30, horas: 30 }), { tarjeta: { etapa: 'Guion', publicado: false }, filtro: pasa, ahora: AHORA });
+  const r = p.recomiendaRival(vid('a', { tema: 11, outlier: 30, horas: 30 }), { tarjeta: { etapa: 'Guion', publicado: false }, ahora: AHORA });
   assert.equal(r.accion, 'en_camino');
   assert.match(r.texto, /revisa que tu pieza no sea la misma/);
   assert.doesNotMatch(r.texto, /apúrate/);
 });
 
-test('«Qué hacer hoy» no enseña los que reprueban el filtro', () => {
-  const rv = { virales: [vid('malo', { tema: 4, outlier: 900, horas: 600 }), vid('bueno', { tema: 6, outlier: 30, horas: 600 }), vid('nuevo', { outlier: 50, horas: 10 })], recientes: [] };
-  const filtroDe = n => n === 4 ? { veredicto: 'no', reprueba: ['trampa o dinero'], medias: [] } : pasa;
-  const r = p.quePegaHoy(rv, null, { filtroDe, ahora: AHORA });
-  assert.deepEqual(JSON.parse(JSON.stringify(r.map(x => [x.video.id, x.rec.accion]))), [['bueno', 'hacer'], ['nuevo', 'agregar']]);
+test('sin filtro de temas: un tema de tu banco que pega se recomienda sin avisos del filtro', () => {
+  const r = p.recomiendaRival(vid('a', { tema: 4, outlier: 9, horas: 600 }), { ahora: AHORA });
+  assert.equal(r.accion, 'hacer');
+  assert.doesNotMatch(r.texto, /filtro/);
+  const rv = { virales: [vid('viejo', { tema: 4, outlier: 900, horas: 600 }), vid('nuevo', { outlier: 50, horas: 10 })], recientes: [] };
+  assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, null, { ahora: AHORA }).map(x => [x.video.id, x.rec.accion]))), [['viejo', 'hacer'], ['nuevo', 'agregar']]);
 });
 
 // ── El inicio del borrador (regla E, pregunta 4) ──
@@ -147,7 +71,7 @@ test('los cuadros y la voz de los primeros 3 segundos', () => {
   assert.equal(hub.fraseInicio([[0.1, 0.4, 'Tu'], [0.4, 0.9, 'lavadora'], [1, 2.6, 'camina.'], [3.2, 3.6, 'Pero']]), 'Tu lavadora camina.');
 });
 
-// ── Video Hub: lo que toca ahora y el aviso del filtro ──
+// ── Video Hub: lo que toca ahora ──
 test('pasoHub: qué dice la barra y el botón de la lista en cada etapa', () => {
   const t = i => ({ i, n: 1, estado: 'espera' });
   assert.deepEqual({ ...hub.pasoHub(t(1), false) }, { ahora: 'Ahora: tu visto bueno al guion', boton: 'Revisar guion', trabaja: false });
@@ -171,13 +95,6 @@ test('el guion que se escribe dice su paso y su avance, y la barra solo carga mi
   assert.equal(hub.trabajoVisible(estado, 6).id, 'g');
   assert.equal(hub.trabajoVisible({ trabajos: [estado.trabajos[0]] }, 6).id, 'a');
   assert.equal(hub.trabajoVisible(estado, 9), null);
-});
-test('avisoFiltroHub: avisa si no pasa, si toca otra pieza o si pasa a medias; nada si pasa', () => {
-  assert.deepEqual({ ...hub.avisoFiltroHub({ veredicto: 'no', reprueba: ['trampa o dinero'], medias: [] }) }, { tono: 'mal', texto: 'No pasa el filtro: trampa o dinero' });
-  assert.equal(hub.avisoFiltroHub({ veredicto: 'otra_pieza', reprueba: ['nadie lo sacó'], medias: [] }).tono, 'ojo');
-  assert.match(hub.avisoFiltroHub({ veredicto: 'medias', reprueba: [], medias: ['pieza que intriga', 'trampa o dinero'] }).texto, /a medias: pieza que intriga, trampa o dinero/);
-  assert.equal(hub.avisoFiltroHub({ veredicto: 'pasa', reprueba: [], medias: [] }), null);
-  assert.equal(hub.avisoFiltroHub(null), null);
 });
 
 // ── Video Hub: recién publicados y cómo va cada red ──

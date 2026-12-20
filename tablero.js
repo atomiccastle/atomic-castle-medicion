@@ -13,7 +13,6 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { PREGUNTAS: PREGUNTAS_FILTRO, EXTRAS: EXTRAS_FILTRO, resultadoFiltro, pegoA3Dias, aciertoFiltro, veredictoAntes } = require('./filtro.js');
 
 const AQUI = __dirname, DATOS = path.join(AQUI, 'datos'), SALIDA = path.join(AQUI, 'publicar');
 const REDES = ['facebook', 'instagram', 'tiktok', 'youtube'];
@@ -319,9 +318,8 @@ let ideas = null;
 try {
   const radar = fs.existsSync(path.join(AQUI, 'ideas', 'radar.md')) ? fs.readFileSync(path.join(AQUI, 'ideas', 'radar.md'), 'utf8') : null;
   const radarInfo = fs.existsSync(path.join(AQUI, 'ideas', 'radar.json')) ? JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'radar.json'), 'utf8')) : null;
-  // filtro_res: el veredicto del filtro de 4 preguntas de cada tema (filtro.js), para Rivales, Ideas y Ultron
-  ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => ({ ...t, filtro_res: resultadoFiltro(t.filtro) })), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo,
-    preguntas_filtro: [...PREGUNTAS_FILTRO, ...EXTRAS_FILTRO].map(([k, pregunta, corto]) => ({ k, pregunta, corto })) };
+  // Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario: de 7 temas que «pasaban», ninguno pegó)
+  ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => t), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
 } catch { /* sin ideas */ }
 // Los estudios a fondo (9-dic-2026): cada .md de ideas/estudios/ (por ejemplo, canales de videos largos), el más nuevo primero.
 // El nombre del archivo empieza con la fecha («2026-12-09 - …»); el título sale del primer «# …».
@@ -443,12 +441,6 @@ for (const v of videos) {
   const yo = o => ({ edadH: o.edad_h, vistas: totalDe(o), enEdad: e => enEdadTotal(o, e) });
   v.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v).map(yo) });
 }
-// El filtro de 4 preguntas de cada video publicado (ideas/filtro_videos.json, por su número de YouTube; filtro.js)
-const filtroVideos = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'filtro_videos.json'), 'utf8')).videos || []; } catch { return []; } })();
-for (const v of videos) {
-  const f = v.redes.youtube && filtroVideos.find(x => x.youtube === String(v.redes.youtube.id));
-  if (f) { v.filtro = f.filtro; v.filtro_res = resultadoFiltro(f.filtro); v.filtro_base = !!f.base; v.filtro_antes = veredictoAntes(f); }
-}
 // Lo que repetir y corregir de cada video (ideas/lecciones.json, lo escribe Claude en cada revisión) y lo que se lleva al siguiente guion
 const lecciones = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'lecciones.json'), 'utf8')); } catch { return { para_el_siguiente: [], videos: [] }; } })();
 for (const v of videos) {
@@ -502,24 +494,14 @@ const aciertos = (() => {
   try { temas = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_temas.json'), 'utf8')); temas.revisiones = (temas.revisiones || []).slice(-6); } catch {}
   let enRivales = null;
   try { enRivales = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_rivales.json'), 'utf8')); } catch {}
-  // 4. El filtro de 4 preguntas: lo que dijo antes de publicar contra si el video le ganó a lo normal a los 3 días.
-  //    Los «base» son los videos con los que se armó: solo cuentan si tenían un filtro puesto antes de publicarse («antes», 18-dic-2026).
-  const casosFiltro = videos.filter(v => v.filtro_res).map(v => {
-    const p = pegoA3Dias(REDES.map(r => v.redes[r] && v.redes[r].evaluacion));
-    return { video: v.nombre, veredicto: v.filtro_antes || v.filtro_res.veredicto, base: !v.filtro_antes, pego: p ? p.pego : null, arriba: p ? p.arriba : null, redes: p ? p.redes : null,
-      ok: p ? aciertoFiltro(v.filtro_antes || v.filtro_res.veredicto, p.pego) : null };
-  });
-  const nuevosF = casosFiltro.filter(c => !c.base), juzgados = nuevosF.filter(c => c.ok != null);
-  const filtro = { n: juzgados.length, aciertos: juzgados.filter(c => c.ok).length, esperando: nuevosF.filter(c => c.pego == null).length,
-    medias: nuevosF.filter(c => c.veredicto === 'medias' && c.pego != null).length, casos: nuevosF, base: casosFiltro.filter(c => c.base) };
-  return { primeras, titulos, temas, rivales: enRivales, filtro };
+  return { primeras, titulos, temas, rivales: enRivales };
 })();
 
 // node tablero.js --evaluacion → solo enseña la calificación de cada video (no arma nada ni pide contraseña).
 // La usan la revisión diaria y «Ultron a fondo» para calificar con la misma regla que el tablero.
 if (process.argv.includes('--evaluacion')) {
   console.log(JSON.stringify({ leido: ultima.leido, regla: "Siempre a la misma edad (" + EDADES_EVAL.map(etiquetaEdad).join(", ") + ") contra " + MIN_COMPARABLES + "+ videos con ese dato; si no hay, pendiente. Nunca vistas acumuladas.",
-    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion, filtro: v.filtro_res ? v.filtro_res.veredicto : null, filtro_antes: v.filtro_antes || null,
+    videos: videos.map(v => ({ nombre: v.nombre, edad_h: v.edad_h, total: v.evaluacion,
       redes: Object.fromEntries(REDES.filter(r => v.redes[r]).map(r => [r, { vistas: v.redes[r].vistas, ...v.redes[r].evaluacion }])) })) }, null, 1));
   process.exit(0);
 }
