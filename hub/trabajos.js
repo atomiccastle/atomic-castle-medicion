@@ -5,7 +5,7 @@
 const { execFile, spawn } = require('child_process');
 const VP = require(require('path').join(__dirname, '..', '..', 'vista-previa', 'notas.js'));
 const { aNotaDeCarpeta, juntaNotas, hechasDeCarpeta, necesitaBajar } = require('./notas_carpeta.js');
-const { QUIETO, revisionQuietos, revisionDeVoz, argsQuietos, revisionDelInicio, avisoInicio } = require('./revision.js');
+const { QUIETO, revisionQuietos, revisionDeVoz, argsMovimiento, movimientoPorZonas, revisionDelInicio, avisoInicio } = require('./revision.js');
 const fs = require('fs'), os = require('os'), path = require('path');
 const CLAUDE = process.env.CLAUDE_BIN || 'claude';
 // Una carpeta sin CLAUDE.md del proyecto, para la prueba (barata y sin contexto de más)
@@ -14,7 +14,7 @@ const CARPETA_NEUTRA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'Atomi
 const ORDENES = {
   prueba: 'Contesta solo con la palabra: listo',
   // Sin ventana nadie mira la vista previa ni contesta: el despertador sube el borrador al hub y avisa
-  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. Para renderizar usa la PC al máximo (el usuario lo pidió): tres films/_biblioteca/tools/render_planos.py a la vez en la tarjeta, cada uno con su parte de los cuadros (rangos=), y un cuarto con cpu=18 en la última parte; cada uno salta los cuadros que ya existen. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque. ' +
+  corregir_borrador: 'Corrige el video con las notas que dejé. Te abrió el Video Hub sin ventana y nadie te va a contestar: no abras la vista previa ni hagas el render final; vuelve a renderizar solo las escenas que cambiaron y deja el borrador completo en render/borrador.mp4. Para saber cuáles cambiaron, después de tu última corrida de animar.py corre films/.venv/Scripts/python.exe films/_biblioteca/tramos.py <carpeta del video> --borra: compara la escena nueva con la del borrador anterior cuadro por cuadro, borra de frames_borrador/ solo los cuadros que cambiaron y te da sus rangos= para render_planos.py (que salta los que ya existen). Antes de renderizar corre también films/_biblioteca/puntas.py (cables, barras y mangueras con una punta suelta a la vista; se corrige todo «SUELTA» de las piezas que tocaste) y skills/motion-video-director/scripts/numeros_voz.py (cada cifra de los letreros contra lo que dice la voz; nada de «NO COINCIDE»). Para renderizar usa la PC al máximo (el usuario lo pidió): tres films/_biblioteca/tools/render_planos.py a la vez en la tarjeta, cada uno con su parte de los cuadros (rangos=), y un cuarto con cpu=18 en la última parte; cada uno salta los cuadros que ya existen. En cada nota que marques "hecha" escribe también "respuesta" con lo que hiciste, en una línea; si una nota no se puede, déjala pendiente. Además: no uses internet, no regeneres la voz, no publiques nada y no cambies archivos fuera de la carpeta del video. Lee también guias/Lo que pides en los borradores.md (lo que el usuario suele pedir) y aplícalo donde toque. Nunca uses volumen para humo, niebla, vapor o polvo (hacía tardar casi el triple): usa humo_ligero() de films/_biblioteca/humo.py. ' +
     // 7-dic-2026: el borrador del candado salió con parpadeos, manos que atravesaban piezas, 22 cortes y 2 «NO SE VE» (14 notas)
     'Antes de renderizar revisa cuatro cosas y corrige lo que salga: los cortes (la cámara va como Stupy Doo: una sola toma por lugar, solo se corta al cambiar de lugar; adentro y afuera del mismo aparato son el mismo lugar), revisar_que_se_vea sin ningún «NO SE VE», revisar_camara() sin ningún «CAMARA ATRAVIESA» y con su línea «COMO STUPY» en BIEN (si dice JUNTA PARADAS, junta en un encuadre las piezas que se nombran seguidas y vuelve a armar), las manos con revisa_manos() de films/_biblioteca/manos.py sin ningún ATRAVIESA (si una mano está hecha a ojo, rehazla con nueva_mano() y agarra()), y que ninguna escena tenga el tiempo corrido ni cuadros prestados. Después de renderizar y antes de armar el borrador, corre films/_biblioteca/tools/buscar_parpadeos.py frames_borrador con C:/Users/ev3re/Documents/VideoHub/films/.venv/Scripts/python.exe (desde la carpeta del video): si encuentra algún parpadeo o cuadro LISO (negro o de un solo tono), corrígelo y vuelve a renderizar ese tramo. Al final mide la cámara con films/_biblioteca/tools/medir_camara.py render/borrador.mp4: debe quedar fluida como «La lámina del encendedor» (18 a 30 viajes por minuto, el encendedor 27, y 1.0 s quieta o más en cada pieza).',
 };
@@ -33,8 +33,23 @@ function protegidos() {
     path.join(CARPETA_ATOMIC, 'vista-previa', 'notas.js'), path.join(CARPETA_ATOMIC, 'vista-previa', 'server.js'),
     path.join(casa, '.claude', 'CLAUDE.md'), path.join(casa, '.claude', 'settings.json')];
 }
-const huellas = () => new Map(protegidos().map(f => { try { return [f, require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex')]; } catch { return [f, null]; } }));
-const cambiaron = antes => [...huellas()].filter(([f, h]) => antes.get(f) !== h).map(([f]) => path.basename(path.dirname(f)) + '/' + path.basename(f));
+// 10-dic-2026: carpetas.json y guiones.json los escriben también los trabajos de OTRAS tarjetas que corren a la vez (ligar
+// carpeta, subir guion). Su huella completa frenó el borrador del elevador (tarjeta 45) sin que Claude los tocara. En estos dos
+// solo cuenta que las tarjetas que ya estaban sigan igual: agregar una tarjeta nueva no es tocar el video.
+const MAPAS = new Set(['carpetas.json', 'guiones.json']);
+const esMapa = f => MAPAS.has(path.basename(f)) && path.dirname(f) === path.resolve(CONFIG.dirHub);
+const huellas = () => new Map(protegidos().map(f => {
+  try {
+    const datos = fs.readFileSync(f);
+    if (esMapa(f)) { try { const m = JSON.parse(datos); if (m && typeof m === 'object' && !Array.isArray(m)) return [f, { mapa: m }]; } catch {} }
+    return [f, require('crypto').createHash('sha256').update(datos).digest('hex')];
+  } catch { return [f, esMapa(f) ? { mapa: {} } : null]; }   // un mapa que aún no existe cuenta como vacío
+}));
+const mismaHuella = (a, b) => {
+  if (a && typeof a === 'object' && b && typeof b === 'object') return Object.keys(a.mapa).every(k => Object.prototype.hasOwnProperty.call(b.mapa, k) && b.mapa[k] === a.mapa[k]);
+  return a === b;
+};
+const cambiaron = antes => [...huellas()].filter(([f, h]) => !mismaHuella(antes.get(f), h)).map(([f]) => path.basename(path.dirname(f)) + '/' + path.basename(f));
 const api = (...a) => (CONFIG.api || require('./hub.js').ultronHub)(...a);
 const subirA = (...a) => (CONFIG.subir || require('./hub.js').subir)(...a);
 const pideA = (...a) => (CONFIG.pide || require('./hub.js').pideTrabajo)(...a);
@@ -52,13 +67,21 @@ function carpetaDe(n) {
 const { AsyncLocalStorage } = require('async_hooks');
 const CONTEXTO = new AsyncLocalStorage(), HIJOS = new Map(), CANCELADOS = new Set();
 // Qué modelo atendió el trabajo (7-dic-2026): cada Claude que se abre apunta los
-// modelos que usó (modelUsage de su respuesta) y al terminar van en resultado.modelos y al final del mensaje («Lo hizo Opus 5.5.»).
+// modelos que usó (modelUsage de su respuesta) y al terminar van en resultado.modelos y al final del mensaje («Lo hizo Opus 5.6.»).
 const NOMBRE_MODELO = m => { const x = String(m).match(/(opus|sonnet|haiku)-(\d+)-(\d+)/i); return x ? x[1][0].toUpperCase() + x[1].slice(1).toLowerCase() + ' ' + x[2] + '.' + x[3] : String(m); };
 function apuntaModelos(j, st = CONTEXTO.getStore()) {
   const usados = Object.keys(j?.modelUsage || {}).filter(m => !/haiku/i.test(m));   // Haiku: los resúmenes internos de Claude Code
   if (st && usados.length) st.modelos = [...new Set([...(st.modelos || []), ...usados])];
 }
-const enTrabajo = (id, fn) => { const st = { id }; return CONTEXTO.run(st, async () => {
+// ayuda (21-dic-2026): el avance del trabajo pasa por aquí para que, mientras espera a que se reinicie el límite de Claude, el
+// aviso de la espera no lo tape el avance normal (que en la escena 3D se repite cada minuto)
+const enTrabajo = (id, fn, ayuda) => { const st = { id };
+  if (ayuda && typeof ayuda.avance === 'function') {
+    const original = ayuda.avance;
+    ayuda.avance = (a, m) => { if (typeof a === 'number') st.avance = a; return st.esperando ? Promise.resolve() : original(a, m); };
+    st.avisa = m => Promise.resolve(original(st.avance ?? 0, m)).catch(() => {});
+  }
+  return CONTEXTO.run(st, async () => {
   const r = await fn();
   if (st.modelos?.length && r && typeof r === 'object') {
     const nombres = [...new Set(st.modelos.map(NOMBRE_MODELO))], cola = ' Lo hizo ' + nombres.join(' y ') + '.';
@@ -100,13 +123,62 @@ function entornoLimpio(env) {
 const explicaError = j => /not logged in|please run \/login/i.test(String(j.result || '')) ? 'Claude Code no tiene sesión iniciada en tu compu: abre PowerShell, escribe claude y luego /login.'
   : 'Claude dio un error: ' + String(j.result || j.subtype || '').slice(0, 200);
 // Claude sin ventana: devuelve el texto de su respuesta. herramientas "" = ninguna; sin servidores MCP; sin guardar sesión.
-// Modelo y esfuerzo de cada Claude que abre el hub: Opus 5.5 en high para todo, también la escena 3D y las correcciones
+// Modelo y esfuerzo de cada Claude que abre el hub: Opus 5.6 en high para todo (desde el 21-dic-2026; antes 5.5), también la escena 3D y las correcciones
 // con notas (lo pidió el usuario; el 18-dic-2026 se quitó del todo el otro modelo que se usaba para lo difícil).
-const MODELO = 'claude-opus-5-5', ESFUERZO = 'high';
+const MODELO = 'claude-opus-5-6', ESFUERZO = 'high';
 function argsClaude(orden, { herramientas = '', permitidas = [], dirs = [], formato = 'json' } = {}) {
   return ['-p', orden, '--model', MODELO, '--effort', ESFUERZO, '--output-format', formato, ...(formato === 'stream-json' ? ['--verbose'] : []), '--tools', herramientas, ...(permitidas.length ? ['--allowedTools', ...permitidas] : []), ...(dirs.length ? ['--add-dir', ...dirs] : []), '--no-session-persistence', '--strict-mcp-config'];
 }
-function correClaude(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento = null } = {}) {
+// ── Límite del plan (21-dic-2026): el 20-dic la escena del clutch se cortó a las 11:24 p. m. con «You've hit your 5-hour limit ·
+// resets 3:50am (America/Los_Angeles)», y el despertador la volvió a intentar a la 1:58 a. m. y falló en 2 s. Ahora el trabajo no
+// termina en error: avisa en la tarjeta, espera a la hora del reinicio (más 2 min) y vuelve a abrir a Claude con la misma orden.
+// La escena 3D sigue desde lo que ya guardó (piezas.py, animar.py). Si se cancela mientras espera, se detiene.
+const ES_LIMITE = /hit your [^.]*limit|usage limit reached|limit reached/i, MAX_ESPERAS = 20;
+const MESES = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function msHastaReinicio(mensaje, ahora = Date.now()) {
+  const MEDIA_HORA = 30 * 60000;
+  const x = String(mensaje).match(/resets\s+(?:at\s+)?(?:([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(?:at\s+)?)?(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)?\s*(?:\(([^)]+)\))?/i);
+  if (!x) return MEDIA_HORA;
+  let p;
+  try {
+    p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: x[6] || 'America/Los_Angeles', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(new Date(ahora)).map(q => [q.type, q.value]));
+  } catch { return MEDIA_HORA; }
+  const ahoraLocal = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+  let h = +x[3]; const ap = (x[5] || '').replace(/\./g, '').toLowerCase();
+  if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+  const mes = x[1] ? MESES[x[1].toLowerCase()] : undefined;
+  if (x[1] && mes === undefined) return MEDIA_HORA;
+  let meta = Date.UTC(+p.year, mes ?? +p.month - 1, x[1] ? +x[2] : +p.day, h, +(x[4] || 0));
+  if (meta <= ahoraLocal) {
+    if (ahoraLocal - meta < 60 * 60000) return 5 * 60000;   // la hora ya pasó hace poco: se reintenta en 5 min (no al otro día)
+    meta = x[1] ? Date.UTC(+p.year + 1, mes, +x[2], h, +(x[4] || 0)) : meta + 24 * 3600000;
+  }
+  return Math.min(Math.max(meta - ahoraLocal + 2 * 60000, 60000), 8 * 24 * 3600000);
+}
+const horaPacifico = ms => new Date(ms).toLocaleString('es-MX', { timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+async function esperaLimite(mensaje) {
+  const ms = msHastaReinicio(mensaje), st = CONTEXTO.getStore(), fin = Date.now() + ms;
+  await st?.avisa?.('Se acabó el límite de Claude: espero a que se reinicie (' + horaPacifico(fin) + ') y sigo solo.');
+  if (st) st.esperando = true;
+  try {
+    const dormir = CONFIG.dormir || (t => new Promise(r => setTimeout(r, t)));
+    while (Date.now() < fin) { revisaCancelado(); await dormir(Math.min(30000, fin - Date.now())); }
+    revisaCancelado();
+  } finally { if (st) st.esperando = false; }
+  await st?.avisa?.('Ya se reinició el límite de Claude: sigo con el trabajo.');
+}
+async function conEsperaDeLimite(fn) {
+  for (let espera = 1; ; espera++) {
+    try { return await fn(); }
+    catch (e) {
+      if (e?.cancelado || !ES_LIMITE.test(String(e?.message)) || espera > MAX_ESPERAS) throw e;
+      await esperaLimite(String(e.message));
+    }
+  }
+}
+function correClaude(orden, opciones = {}) { return conEsperaDeLimite(() => correClaudeUnaVez(orden, opciones)); }
+function correClaudeUnaVez(orden, { cwd = CARPETA_NEUTRA, segundos = 120, herramientas = '', permitidas = [], dirs = [], alEvento = null } = {}) {
   revisaCancelado();
   if (alEvento) return correClaudeVivo(orden, { cwd, segundos, herramientas, permitidas, dirs, alEvento });
   fs.mkdirSync(cwd, { recursive: true });
@@ -203,17 +275,21 @@ async function haceBorrador(dir, nombre, ayuda) {
 }
 // 9-dic-2026: la impresora (tarjeta 43) salió con piezas de boceto (cajas) porque nada lo frenaba antes del render.
 // Si el video trae piezas propias (piezas.py), cada una debe estar calcada de su foto y calificada en revisar/*_vs_ref.md, sin nada «Lejos».
+// 18-dic-2026: el detalle fino solo se pide en lo que se ve de cerca; en una hoja con la línea «De fondo:» no cuenta la fila Detalle.
 function revisaPiezasCalcadas(dir, nombre) {
   if (!fs.existsSync(path.join(dir, 'piezas.py'))) return;
   const rev = path.join(dir, 'revisar'), hojas = fs.existsSync(rev) ? fs.readdirSync(rev).filter(x => /_vs_ref\.md$/i.test(x)) : [];
-  if (!hojas.length) throw new Error('No empecé el borrador de ' + nombre + ': sus piezas no están comparadas con sus fotos (falta revisar/<objeto>_vs_ref.md). Hay que calcarlas hasta el detalle (CALCAR_REFERENCIA.md) antes de renderizar.');
+  if (!hojas.length) throw new Error('No empecé el borrador de ' + nombre + ': sus piezas no están comparadas con sus fotos (falta revisar/<objeto>_vs_ref.md). Hay que calcarlas (CALCAR_REFERENCIA.md; el detalle fino, solo en las que se ven de cerca) antes de renderizar.');
   const ultima = t => { const k = t.search(/^##\s*Pasada[^\n]*$(?![\s\S]*^##\s*Pasada)/im); return k >= 0 ? t.slice(k) : t; };   // cuenta la última pasada
-  const lejos = hojas.filter(x => /^\|[^|\n]*\|\s*Lejos\s*\|/im.test(ultima(fs.readFileSync(path.join(rev, x), 'utf8'))));
+  const cuenta = t => /^\W*De fondo\W*:/im.test(t) ? ultima(t).replace(/^\|\s*Detalle[^|\n]*\|.*$/gim, '') : ultima(t);
+  const lejos = hojas.filter(x => /^\|[^|\n]*\|\s*Lejos\s*\|/im.test(cuenta(fs.readFileSync(path.join(rev, x), 'utf8'))));
   if (lejos.length) throw new Error('No empecé el borrador de ' + nombre + ': ' + lejos.map(x => x.replace(/_vs_ref\.md$/i, '')).join(', ') + ' todavía sale «Lejos» de su foto (revisar/). Hay que corregir esas piezas antes de renderizar.');
 }
 async function subirBorrador(trabajo, ayuda) {
   const { nombre, dir } = carpetaDe(trabajo.n);
   const f = path.join(dir, 'render', 'borrador.mp4');
+  // 11-dic-2026: «listo» = el video ya estaba armado al pedirlo y corre en la fila ligera, junto a un render: aquí nunca se renderiza
+  if (!fs.existsSync(f) && trabajo.datos?.listo === true) throw new Error('No encontré el borrador armado de ' + nombre + ' (render/borrador.mp4). Toca «El borrador» en el hub para que lo renderice.');
   if (!fs.existsSync(f)) {
     if (!fs.existsSync(path.join(dir, 'animacion.blend'))) throw new Error('Todavía no se puede hacer el borrador de ' + nombre + ': falta armar su escena 3D (etapa Escenas).');
     revisaPiezasCalcadas(dir, nombre);
@@ -247,7 +323,12 @@ async function subirBorrador(trabajo, ayuda) {
     // La revisión: planos casi quietos y la voz. Si ffmpeg falla aquí, el borrador se sube igual (sin esa parte)
     await ayuda.avance(0.93, 'Revisando el borrador');
     let q = { quietos: null, inicio_quieto: null };
-    try { q = revisionQuietos(await corre('ffmpeg', argsQuietos(f), 900, true), duracion); } catch {}
+    try {
+      const [an, al] = (await corre('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f], 60)).trim().split(',').map(Number);
+      const crudo = path.join(tmp, 'movimiento.gray');
+      await corre('ffmpeg', argsMovimiento(f, crudo, an > al), 900);
+      q = revisionQuietos(movimientoPorZonas(fs.readFileSync(crudo), an > al));
+    } catch {}
     const revision = { ...q, ...revisionDeVoz(words, duracion), ...revisionDelInicio(words), criterio: QUIETO };
     // 7-dic-2026 (el candado salió con 36 parpadeos): si están los cuadros, se buscan cuadros sueltos y se cuentan los cortes
     const cuadros = path.join(dir, 'frames_borrador'), buscador = path.join(CONFIG.films, '_biblioteca', 'tools', 'buscar_parpadeos.py');
@@ -296,6 +377,19 @@ const ordenesFinal = dir => [
   ['-b', '--factory-startup', '--python-exit-code', '1', '--python', 'animar.py', '--', 'final'],
   ['-b', '--factory-startup', '--python-exit-code', '1', '--python', path.join(CONFIG.films, '_biblioteca', 'tools', 'render_planos.py'), '--', path.join(dir, 'animacion_final.blend'), path.join(dir, 'frames_final'), 'pct=100', 'final=1'],
 ];
+// 10-dic-2026: el render final también usa la tarjeta al máximo, como el borrador. Medido con chip-del-cartucho a 1440x2560
+// (32 muestras, desenfoque de movimiento): 1 Blender, 1.4–1.6 s por cuadro (la RTX 5080 ocupada, pero a 120 W de 360);
+// 2 Blender, cada uno con su mitad de los cuadros que faltan, 1.0–1.3 s; 3 Blender, 1.47 s (cada uno a 4.4 s: se estorban).
+// Devuelve los rangos= de cada Blender; con pocos cuadros pendientes, uno solo.
+const PROCESOS_FINAL = 2;
+function partesDelFinal(dir, total, n = PROCESOS_FINAL) {
+  const carpeta = path.join(dir, 'frames_final'), pendientes = [];
+  for (let f = 1; f <= total; f++) { const q = path.join(carpeta, 'f_' + String(f).padStart(4, '0') + '.png'); if (!(fs.existsSync(q) && fs.statSync(q).size > 0)) pendientes.push(f); }
+  if (!pendientes.length) return [];
+  const N = pendientes.length >= 60 ? n : 1, partes = [];
+  for (let i = 0; i < N; i++) { const t = pendientes.slice(Math.floor(i * pendientes.length / N), Math.floor((i + 1) * pendientes.length / N)); if (t.length) partes.push(rangosDe(t)); }
+  return partes;
+}
 function abreBlender(dir, orden) {
   return new Promise((ok, mal) => {
     revisaCancelado();
@@ -318,7 +412,11 @@ async function renderBlender(dir, total, alAvanzar) {
   revisaCancelado();
   if (!fs.existsSync(escena) || fs.statSync(escena).mtimeMs < t0 - 2000) throw fallo || new Error('animar.py no guardó animacion_final.blend');
   const reloj = setInterval(() => { alAvanzar(cuentaCuadros(dir)).catch(() => {}); }, 30000);
-  try { await (CONFIG.abreBlender || abreBlender)(dir, render); } finally { clearInterval(reloj); }
+  const ordenes = partesDelFinal(dir, total).map(r => render.concat('rangos=' + r));
+  try {
+    const r = await Promise.allSettled((ordenes.length ? ordenes : [render]).map(o => (CONFIG.abreBlender || abreBlender)(dir, o)));
+    const malo = r.find(x => x.status === 'rejected'); if (malo) throw malo.reason;
+  } finally { clearInterval(reloj); }
 }
 const componerFinal = dir => corre(path.join(CONFIG.films, '.venv', 'Scripts', 'python.exe'), [path.join(dir, 'componer.py'), 'final'], 7200);
 const copia720 = (de, a) => corre('ffmpeg', ['-y', '-i', de, '-vf', 'scale=-2:1280', '-c:v', 'libx264', '-crf', '26', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '128k', a], 1800);
@@ -333,6 +431,41 @@ async function renderFinal(trabajo, ayuda) {
   const video = leeJSON(path.join(dir, 'video.json')) || {}, salida = video.salida || 'final.mp4';
   const total = Math.round((Number(video.duracion) || 0) * (Number(video.fps) || 30));
   if (!total) return { estado: 'error', mensaje: 'No sé cuánto dura ' + nombre + ': falta la duración en video.json.' };
+  // Candado (21-dic-2026, #52 auto eléctrico): el final salió con 2 notas del borrador sin corregir y se tiraron 1 h 20 min de render.
+  // Con notas pendientes (del hub o de la vista previa) no se empieza el final.
+  try {
+    const { notas } = await api('/hub/notas-de?n=' + trabajo.n);
+    const ids = new Set((notas || []).filter(x => x.estado !== 'hecha').map(x => x.id));
+    try { for (const x of VP.load(dir).notes) if (x.status !== 'hecha') ids.add(x.id); } catch {}
+    if (ids.size) return { estado: 'error', mensaje: 'No empiezo el render final de ' + nombre + ': tiene ' + ids.size + (ids.size === 1 ? ' nota pendiente' : ' notas pendientes') +
+      ' del borrador. Primero se corrigen («Mandar a Claude») y luego se pide el final.' };
+  } catch (e) { return { estado: 'error', mensaje: 'No pude revisar las notas de ' + nombre + ' antes del render final (' + e.message + '): no lo empiezo a ciegas.' }; }
+  // Cuadros viejos (21-dic-2026, #52): «sigue donde se quedó» habría armado el final con cuadros de antes de corregir. Si la escena
+  // cambió desde el último final, _biblioteca/tramos.py --final compara animacion.blend con la escena de ese final cuadro por cuadro
+  // y borra de frames_final/ solo los que cambiaron (se rehacen; los demás se quedan). Si no se puede comparar (no hay firma del final
+  // anterior o animacion.blend es más viejo que sus .py), se apartan todos (no se borran) y se empieza de cero.
+  const tramos = args => (CONFIG.tramos || (a => corre(path.join(CONFIG.films, '.venv', 'Scripts', 'python.exe'), [path.join(CONFIG.films, '_biblioteca', 'tramos.py'), dir, '--final', ...a], 1800)))(args);
+  const hechosAntes = cuadrosDe(dir), escena = path.join(dir, 'animacion.blend');
+  const mtime = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const pys = fs.readdirSync(dir).filter(f => f.endsWith('.py')).map(f => mtime(path.join(dir, f)));
+  const escenaAlDia = mtime(escena) && pys.every(m => m <= mtime(escena));
+  if (hechosAntes.length) {
+    const primero = Math.min(...hechosAntes.map(f => mtime(path.join(dir, 'frames_final', f))));
+    if (Math.max(mtime(escena), ...pys) > primero) {
+      let r = null;
+      if (escenaAlDia) {
+        await ayuda.avance(0.003, 'La escena cambió desde el último final: busco qué cuadros cambiaron');
+        try { const m = String(await tramos(['--borra'])).match(/TRAMOS_JSON (\{.*\})/); r = m && JSON.parse(m[1]); } catch { r = null; }
+      }
+      if (r && r.comparado) await ayuda.avance(0.005, 'Cambiaron ' + r.cambiados + ' de ' + r.total + ' cuadros: rehago solo esos');
+      else {
+        const aparte = path.join(dir, 'frames_final_antes_' + new Date().toLocaleString('sv-SE', { timeZone: 'America/Los_Angeles' }).slice(0, 16).replace(/[-: ]/g, ''));
+        fs.renameSync(path.join(dir, 'frames_final'), aparte);
+        await ayuda.avance(0.005, 'La escena cambió y no la pude comparar con el final anterior: aparté sus ' + hechosAntes.length + ' cuadros y empiezo de cero');
+        if (escenaAlDia) try { await tramos(['--guarda']); } catch {}
+      }
+    }
+  } else if (escenaAlDia) { try { await tramos(['--guarda']); } catch {} }   // apunta con qué escena se hace este final
   const suelta = (CONFIG.noDormir || noDormir)();
   try {
     fs.mkdirSync(path.join(dir, 'frames_final'), { recursive: true });
@@ -881,14 +1014,18 @@ const tramo = (ayuda, a0, a1) => ({ avance: (a, m) => ayuda?.avance?.(Math.round
 // «Escribir guion» desde el hub: Claude sin ventana, con la guía y buscando fuentes en internet, escribe guiones/<archivo>.md.
 // Solo puede buscar, leer y escribir (permisos-guion.json, sin correr programas); la subida al hub la hace el despertador después.
 const BANCO = () => CONFIG.banco || path.join(__dirname, '..', 'rivales', 'banco.json');
+// Los títulos los escribe Claude con los números del nicho y del canal (hub/titulos.js); Ultron ya no los califica (18-dic-2026)
+function titulosParaOrden(nombre) { try { return require('./titulos.js').paraOrden(nombre); } catch { return ''; } }
 function ordenGuion(n, nombre, tema) {
   const extra = tema ? Object.entries(tema).filter(([k, v]) => !['n', 'tema'].includes(k) && typeof v === 'string' && v.length < 300).map(([k, v]) => k + ': ' + v).join('; ') : '';
   return 'Escribe el guion del video «' + nombre + '» (tema ' + n + ' del banco de temas, medicion-nube/rivales/banco.json' + (extra ? '; del banco: ' + extra : '') + '). ' +
     'Te abrió el Video Hub sin ventana y nadie te va a contestar. Antes de escribir, lee guias/Guia de guiones.md y guias/Lo que pides en los guiones.md, y revisa cómo empezaron los últimos guiones en guiones/ para no repetir el gancho. ' +
     'Investiga cada dato en internet y anota su fuente tal cual (datos verificados, sin simplificar). ' +
-    'La primera frase dice la acción que se ve en el gancho: no niega ni abre con una cifra (regla H). La última frase empalma con la primera para que el video vuelva a empezar sin que se note (regla J). ' +
+    // 20-dic-2026: la guía volvió a la versión 1.6 a pedido del usuario; aquí solo va lo que ella dice
+    'La guía es la versión 1.6: las reglas D a K de los guiones de diciembre ya no se usan, aunque las veas citadas en ellos. La primera frase dura 5 segundos o menos, no es pregunta y no repite el gancho de los últimos guiones. El primer problema («Pero…») llega antes del segundo 8 (unas 24 palabras), sin explicar antes el porqué; enseguida va el arreglo y «Ese es el…» (reglas 5 a 8). La última frase empalma con la primera (regla 19). ' +
     'Para que salga rápido: primero haz la lista de los datos que va a llevar el guion y luego investígalos al mismo tiempo con la herramienta Agent: lanza varios ayudantes en un solo mensaje, cada uno con 2 a 4 datos, que solo busquen en internet y te regresen cada dato con su fuente tal cual (ellos no escriben archivos). Mientras regresan, arma la narración. ' +
     'Escríbelo completo en guiones/<nombre-corto-con-guiones>.md con el formato de los demás guiones: Por qué este tema, Arquetipo, Títulos, «## Narración seguida (para ElevenLabs)» con la narración entre <!-- narración --> y <!-- fin -->, Para el video, Lista de revisión y Datos del guion y sus fuentes. ' +
+    'TÍTULOS. ' + titulosParaOrden(nombre) + 'Van en su sección, en lista numerada, con el que recomiendas primero y en negritas. ' +
     'No generes la voz, no publiques nada, no uses herramientas de vidIQ y no cambies ningún otro archivo. ' +
     'Si no puedes escribirlo (el tema no se entiende o no hay fuentes confiables), no escribas el archivo y explica por qué en una línea. ' +
     'Al final escribe, en una línea sola: ARCHIVO: <nombre>.md';
@@ -953,7 +1090,7 @@ async function escribirGuion(trabajo, ayuda) {
   await ayuda.avance(0.9, 'Subiendo el guion al hub');
   const r = await subeGuion(trabajo.n, base);
   const minutos = Math.round((Date.now() - t0) / 6000) / 10;   // lo que tardó Claude en investigar y escribir, para medirlo
-  let inicio = ''; try { inicio = avisoInicio(G.leeGuion(fs.readFileSync(f, 'utf8')).parrafos[0][0].texto); } catch {}
+  let inicio = ''; try { const fr = G.leeGuion(fs.readFileSync(f, 'utf8')).parrafos.flat().map(x => x.texto); inicio = avisoInicio(fr[0]); } catch {}
   return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.' + inicio, resultado: { archivo: base, version: r.version, minutos } };
 }
 // Las notas del hub, en la carpeta del video con el formato de la vista previa (notas/notas.json, NOTAS.md y la foto de cada una)
@@ -999,7 +1136,7 @@ async function corregirBorrador(trabajo, ayuda) {
   }
   await ayuda.avance(vozNueva ? 0.5 : 0.15, vozNueva ? 'Claude ajusta el video a la voz nueva' : 'Claude está corrigiendo');
   const borradorF = path.join(dir, 'render', 'borrador.mp4'), borradorAntes = fs.existsSync(borradorF) ? fs.statSync(borradorF).mtimeMs : 0;
-  const antes = huellas();
+  const antes = huellas(), blendF = path.join(dir, 'animacion.blend'), blendAntes = fs.existsSync(blendF) ? fs.statSync(blendF).mtimeMs : 0;
   const orden = ordenCorregir(dir) + (vozNueva ? ' Además, la voz es nueva (assets/vo/voz.wav y words.json cambiaron por las notas de Guion, que ya quedaron hechas): ajusta los tiempos de todas las escenas a la voz nueva y vuelve a renderizar el borrador completo.' : '');
   const dicho = String(await (CONFIG.claude || correClaude)(orden, { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [] }) || '').trim();
   // Lo que contestó Claude se guarda en la carpeta del video (para saber por qué no hizo algo)
@@ -1014,12 +1151,33 @@ async function corregirBorrador(trabajo, ayuda) {
   const hechas = await devuelveHechas(trabajo.n, dir, new Set(notas.filter(x => idsPendientes.has(x.id)).map(x => x.id)));
   await ayuda.avance(0.85, 'Subiendo el borrador nuevo');
   const r = await (CONFIG.subirBorrador || subirBorrador)(trabajo, { avance: async () => {} });
-  return { estado: 'hecho', mensaje: 'Claude corrigió ' + hechasTodas + ' de ' + pendientes.length + ' notas' + (hechas.length < hechasTodas ? ' (' + hechas.length + ' del hub)' : '') + '. ' + r.mensaje };
+  // Una corrección puede volver pesada la escena (el humo del elevador): se mide otra vez si la escena cambió
+  let medida = null;
+  if (fs.existsSync(blendF) && fs.statSync(blendF).mtimeMs > blendAntes) { await ayuda.avance(0.95, 'Midiendo cuánto tardará el render final'); medida = await mideFinal(dir); }
+  return { estado: 'hecho', mensaje: 'Claude corrigió ' + hechasTodas + ' de ' + pendientes.length + ' notas' + (hechas.length < hechasTodas ? ' (' + hechas.length + ' del hub)' : '') + '. ' + r.mensaje + textoMedicion(medida), ...(medida ? { resultado: { finalSeg: medida.segPorCuadro } } : {}) };
 }
 
 // ───────── «Cuadros de cada escena» (2-dic-2026): Claude sin ventana arma en Blender la escena 3D del video con las escenas de
 // escenas.json (un plano por escena, piezas de la biblioteca o calcadas de fotos reales); luego el despertador saca un cuadro a la
 // mitad de cada escena (tools/cuadros_escenas.py), los junta en una hoja (tools/hoja_escenas.py) y la sube al hub. Sin créditos.
+// 18-dic-2026: el final del elevador se calculó en 1 h 30 min y tardó 2 h 47 min, porque nadie midió la escena a tamaño final.
+// tools/medir_final.py renderiza a tamaño final un cuadro de cada escena (1 a 3 min) y dice cuánto va a tardar y qué escena pesa.
+// Si no se puede medir, el trabajo sigue igual: la medición nunca lo tumba.
+async function mideFinal(dir) {
+  try {
+    const py = path.join(CONFIG.films, '.venv', 'Scripts', 'python.exe');
+    const s = await (CONFIG.midePesadas || (d => corre(py, [path.join(BIBLIOTECA(), 'tools', 'medir_final.py'), d], 900)))(dir);
+    const m = JSON.parse(String(s).trim().split('\n').pop());
+    return Number(m.segPorCuadro) > 0 && Number(m.minutos) > 0 ? m : null;
+  } catch (e) { if (e && e.cancelado) throw e; return null; }
+}
+const enHoras = min => min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '') : min + ' min';
+function textoMedicion(m) {
+  if (!m) return '';
+  const p = (m.pesadas || []).slice(0, 3);
+  return ' El render final tardaría unas ' + enHoras(m.minutos + 5) + '.' + (p.length ? ' Lo que más pesa: ' + p.map(x => 'escena ' + x.n + ' (' + x.seg + ' s por cuadro)').join(', ') + '; lo normal de este video es ' + m.normal + ' s.' : '');
+}
+const HORAS_ESCENAS = 4;   // lo más que puede tardar Claude armando la escena 3D (antes 3)
 const BIBLIOTECA = () => CONFIG.biblioteca || path.join(CONFIG.films, '_biblioteca');
 function ordenEscenas(nombre, dir) {
   const d = String(dir).replace(/\\/g, '/');
@@ -1027,14 +1185,23 @@ function ordenEscenas(nombre, dir) {
     'Te abrió el Video Hub sin ventana y nadie te va a contestar. La carpeta del video es ' + d + '. ' +
     'Antes de empezar lee guias/Lo que pides en los borradores.md y, en films/_biblioteca, LEEME.md, CATALOGO.md y CALCAR_REFERENCIA.md; carga los skills motion-video-director y anymachine. ' +
     'Las escenas están en escenas.json (cada una con t0, t1, lo que se ve y lo que dice la voz), los tiempos de la voz en words.json y el guion en guiones/ (su tabla «Para el video»). ' +
-    'Si la carpeta ya trae animar.py y piezas.py armados para este mismo video (cambió el guion o la voz), parte de ahí: conserva las piezas que sirven, quita los planos que ya no van y cambia solo lo necesario para las escenas nuevas. Si no, escribe animar.py en la carpeta del video desde el machote films/_biblioteca/ejemplo/animar.py, con las piezas de la biblioteca cuando existan; las que no, en piezas.py de la carpeta del video, calcadas de fotos reales con CALCAR_REFERENCIA.md hasta el nivel 3 (silueta, profundidad y detalle: tornillos, costillas, palancas, etiquetas, componentes; como «La lámina del encendedor», no cajas de boceto). Por cada pieza calcada compara su foto con la foto real (calcar.foto_ref con cpu=True y tools/comparar_ref.py) y escribe revisar/<objeto>_vs_ref.md con la calificación de cada categoría (Igual, Cerca o Lejos); arma también revisar/piezas_vs_fotos.jpg con cada pieza junto a su foto. Sin esos archivos, o con algo «Lejos», el despertador no renderiza el borrador. ' +
+    'Primero escribe tabla.md en la carpeta del video: la tabla frase por frase (palabra de la voz · pieza · acción · encuadre · az · el · letrero «ES / en»; formato y acciones en films/_biblioteca/tabla.py y films/_plantilla-blender/tabla.EJEMPLO.md), y deja que TB.armar(piezas={...}) de films/_biblioteca/tabla.py arme tiempos, movimiento, cámara, resaltes, letreros, sonidos y revisiones; a mano escribe solo las piezas y lo que sea nuevo de este aparato, con los tiempos de R[\'T\']. ' +
+    'Si la carpeta ya trae animar.py y piezas.py armados para este mismo video (cambió el guion o la voz), parte de ahí: conserva las piezas que sirven, quita los planos que ya no van y cambia solo lo necesario para las escenas nuevas. Si no, escribe animar.py en la carpeta del video desde el machote films/_biblioteca/ejemplo/animar.py, con las piezas de la biblioteca cuando existan; las que no, en piezas.py de la carpeta del video, calcadas de fotos reales con CALCAR_REFERENCIA.md. El detalle va solo en lo que se ve de cerca (lo decidió el usuario el 18-dic-2026): antes de calcar haz la tabla de paradas de la cámara y escribe revisar/piezas_cerca.md con cada objeto, la parada donde sale más grande y qué parte del cuadro ocupa ahí. De cerca = en alguna parada llega a un tercio del ancho o del alto del cuadro: va hasta el nivel 3 (silueta, profundidad y detalle: tornillos, costillas, palancas, etiquetas, componentes; como «La lámina del encendedor», no cajas de boceto), con tres pasadas como máximo. Todo lo demás es de fondo: solo niveles 1 y 2 (forma, proporciones, materiales y biseles correctos; tampoco cajas de boceto), una pasada, y otra solo si algo salió «Lejos»; su hoja lleva una línea que empieza con «De fondo:» y dice qué parte del cuadro ocupa, y en Detalle pone «No aplica». Si al final la cámara acabó acercándose a una pieza de fondo, súbela al nivel 3. Baja y compara todas las fotos que puedas en la misma tanda, no una por una. Por cada pieza calcada compara su foto con la foto real (calcar.foto_ref con cpu=True y tools/comparar_ref.py) y escribe revisar/<objeto>_vs_ref.md con la calificación de cada categoría (Igual, Cerca o Lejos); arma también revisar/piezas_vs_fotos.jpg con cada pieza junto a su foto. Sin esos archivos, o con algo «Lejos», el despertador no renderiza el borrador. ' +
     'Las fotos de referencia guárdalas en ref/<objeto>/ con la página de donde salió cada una (para bajarlas puedes usar node). ' +
     'El gancho sigue la sección «El gancho» de estilo/Estilo del canal.md: desde el cuadro 1, una sola acción completa con su resultado, en un solo lugar, que se entienda sin sonido. ' +
     'Si alguna mano agarra algo, hazla con nueva_mano() y agarra() de films/_biblioteca/manos.py (no a ojo) y apunta sus cuadros en MANOS para revisa_manos(). ' +
     'La cámara va fluida como en «La lámina del encendedor» (films/lamina-del-encendedor/animar.py: unos 25 viajes por minuto, quieta 1 a 1.5 s, el ángulo casi igual entre paradas y pasos cortos al mismo objetivo en las esperas largas) y como Stupy Doo (sección «Movimiento» de films/_biblioteca/LEEME.md; ejemplo: films/prueba-camara-llave/animar.py): una sola toma por lugar con recorrido(), no un plano por escena. En cada escena la cámara viaja a la pieza que nombra la voz (parada en el segundo de la palabra que nombra la pieza, «horquilla» y no «una», sin sumarle nada: recorrido() ya llega 0.1 s antes, para que la imagen nunca vaya atrasada respecto a la voz) y se detiene ahí enseñando lo que dice «Lo que se ve», con la pieza en su lugar real y nada cortado en el aire; solo se corta al cambiar de lugar (el gancho puede ir con cámara viva). Adentro y afuera del mismo aparato (un carro, una caja) son el mismo lugar: la cámara vuela de uno al otro sin cortar, con lente por parada (adentro 16 a 24, afuera 50). Cada parada a 1.8 s o más de la anterior (la cámara se queda quieta al menos 1 s; recorrido() avisa las PARADAS QUITADAS). Para que de verdad quede como Stupy (sección «Cómo se planea para que quede como Stupy» del LEEME): antes del código haz la tabla de paradas de todo el video (segundo de la palabra, palabra, encuadre, qué se mueve en la pausa) con 20 por minuto como máximo y cada una a 2.1 s o más de la anterior; una parada por idea, no por sustantivo: si una frase nombra varias piezas seguidas van en un solo encuadre y cada una se enciende en naranja al nombrarla (resaltar(..., NARANJA)); en la pausa se mueve la pieza, no la cámara; de una parada a la siguiente el ancho casi siempre cambia menos de 6 veces (abrir de la pieza al aparato entero se vale pocas veces; de un detalle al aparato mejor pasar por uno medio); una vista del aparato entero cada 15 a 25 s; el repaso del final en una o dos paradas. Antes de guardar, cuenta los cortes (uno por cada cambio de lugar, ninguno más), corre revisar_que_se_vea hasta que no quede ningún «NO SE VE» y revisar_camara() hasta que no quede ningún «CAMARA ATRAVIESA». ' +
-    'En los primeros 8 s la cámara cambia de lugar una vez como máximo. El último plano acaba en el mismo lugar y encuadre que el primer cuadro del gancho, para que al repetirse el video no se note el salto (regla J de guias/Guia de guiones.md). ' +
+    'En los primeros 8 s la cámara cambia de lugar una vez como máximo, y del segundo 5 al 20 el objeto del gancho sigue en el cuadro: las piezas salen de él, nunca de una mesa vacía (regla K). El último plano acaba en el mismo lugar y encuadre que el primer cuadro del gancho, para que al repetirse el video no se note el salto (regla J de guias/Guia de guiones.md). ' +
     'Guarda animacion.blend corriendo animar.py en modo borrador sin cuadros ("C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python animar.py -- borrador). ' +
-    'Para revisar puedes sacar cuadros de prueba sueltos (15 como máximo, a 25 % y con el procesador si la tarjeta está ocupada), pero no renderices el video ni el cuadro de cada escena: eso lo hace el despertador después. ' +
+    // 19-dic-2026: con 15 cuadros sueltos como máximo, en la P Claude pasó 40 min arreglando manos y cámaras sin verlas, y aun así entregó un
+    // brazo sin cuerpo y cinco planos tapados. La hoja de las 40 escenas tarda 22 s en la RTX 5080.
+    'REVISA MIRANDO, no a ciegas. En cuanto animar.py guarde la primera versión completa, y otra vez después de cada tanda de arreglos, saca la hoja con todas las escenas (menos de un minuto), en dos comandos: ' +
+    '"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b "' + d + '/animacion.blend" --python ' + String(CONFIG.films).replace(/\\/g, '/') + '/_biblioteca/tools/cuadros_escenas.py -- "' + d + '/escenas.json" "' + d + '/revisar/prueba" 30 ; y ' +
+    String(CONFIG.films).replace(/\\/g, '/') + '/.venv/Scripts/python.exe ' + String(CONFIG.films).replace(/\\/g, '/') + '/_biblioteca/tools/hoja_escenas.py "' + d + '/revisar/prueba" "' + d + '/revisar/hoja_prueba.jpg" 6 360. ' +
+    'Abre la hoja con Read, y en grande (revisar/prueba/e_NN.png) cada escena dudosa y todas las que tengan manos o personas. En cada una pregunta: ¿se ve lo que dice «Lo que se ve»?, ¿algo tapa la pieza o llena el cuadro sin enseñar nada?, ¿hay algo cortado en el aire (un brazo sin hombro, una pierna sin cadera, una horquilla sin bicicleta)?, ¿algo flota o atraviesa? Si no hay cuerpo, encuadra para que el corte quede fuera del cuadro. ' +
+    'Las revisiones automáticas no ven esos errores: que salgan limpias no basta. Apunta TODOS los errores de la hoja, arréglalos en una sola tanda y corre animar.py una vez (cada corrida tarda minutos), no un arreglo por corrida. Seis hojas como máximo; la última, con la escena ya final: no termines con un plano que no hayas visto. Fuera de las hojas y de algún cuadro suelto no renderices nada: el video lo hace el despertador después. ' +
+    'Nunca uses volumen para humo, niebla, vapor o polvo: usa humo_ligero() de films/_biblioteca/humo.py. ' +
+    'Ya con la escena armada, mide cuánto tardaría el render final: ' + String(CONFIG.films).replace(/\\/g, '/') + '/.venv/Scripts/python.exe ' + String(CONFIG.films).replace(/\\/g, '/') + '/_biblioteca/tools/medir_final.py "' + d + '" (unos 2 min). Si sale alguna PESADA, aligérala sin que se vea peor (menos transparencias encimadas, ruidos con menos detalle, sin volúmenes), vuelve a guardar y mide otra vez; si no se puede sin perder calidad, déjala y dilo en una línea. ' +
     'No generes voz, no publiques nada, no leas films/.env, usa internet solo para buscar fotos y medidas de las piezas, y no cambies archivos fuera de la carpeta del video (ni la biblioteca, ni el hub, ni CLAUDE.md). ' +
     'Si no puedes armarla, explica por qué en una línea. Al final escribe, en una línea sola: LISTO <cuántas escenas tienen su plano>';
 }
@@ -1091,7 +1258,15 @@ async function cuadrosEscenas(trabajo, ayuda) {
     const informa = () => { const l = av.lectura(Date.now()); if (l.mensaje === ultimo) return; ultimo = l.mensaje; paso(l.avance, l.mensaje); };
     const reloj = setInterval(informa, CONFIG.cadaAvanceMs || 5000);
     let dicho = '';
-    try { dicho = String(await (CONFIG.claude || correClaude)(ordenEscenas(trabajo.datos?.nombre || nombre, dir), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 3 * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [], alEvento: ev => { if (av.evento(ev)) informa(); } }) || '').trim(); }
+    // 11-dic-2026: las escenas de las tarjetas 48 y 49 se cortaron a las 3 h con todo hecho menos el «LISTO» (Claude tardó 159 min en la 45).
+    // Ahora 4 h, y si se acaban, el aviso dice cuánto avanzó y que lo guardado sirve: al pedirlo otra vez, Claude parte de animar.py y piezas.py.
+    try { dicho = String(await (CONFIG.claude || correClaude)(ordenEscenas(trabajo.datos?.nombre || nombre, dir), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: HORAS_ESCENAS * 3600, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [], alEvento: ev => { if (av.evento(ev)) informa(); } }) || '').trim(); }
+    catch (e) {
+      if (!/^Claude tardó más de/.test(String(e && e.message))) throw e;
+      const l = av.lectura(Date.now()), guardo = fs.existsSync(blend) && fs.statSync(blend).mtimeMs > mtimeAntes;
+      return { estado: 'error', mensaje: 'Claude no terminó la escena 3D de ' + (trabajo.datos?.nombre || nombre) + ' en ' + HORAS_ESCENAS + ' horas (' + l.mensaje.replace(/^Claude armando la escena 3D · /, '') + '). ' +
+        (guardo ? 'Dejó guardados animar.py, las piezas y la escena: pide los cuadros otra vez y sigue desde ahí.' : 'Pide los cuadros otra vez: sigue con las piezas que ya escribió.') };
+    }
     finally { clearInterval(reloj); }
     try { fs.mkdirSync(path.join(dir, 'revisar'), { recursive: true }); fs.writeFileSync(path.join(dir, 'revisar', 'respuesta-escenas.txt'), new Date().toISOString() + '\n' + dicho + '\n'); } catch {}
     const tocados = cambiaron(antes);
@@ -1112,9 +1287,18 @@ async function cuadrosEscenas(trabajo, ayuda) {
     esc.cuadros = { ...medidas, version: sub?.version || null, creado: Date.now() };
     fs.writeFileSync(fEsc, JSON.stringify(esc, null, 2) + '\n');
     await subirA(trabajo.n, 'escenas', fEsc);
-    const minutos = Math.round((Date.now() - t0) / 60000);
-    return { estado: 'hecho', mensaje: 'Los cuadros de tus ' + esc.escenas.length + ' escenas de ' + (trabajo.datos?.nombre || nombre) + ' están en el hub (' + minutos + ' min). Revisa cada uno y dale tu visto bueno a las escenas.',
-      resultado: { escenas: esc.escenas.length, minutos } };
+    await paso(0.98, 'Midiendo cuánto tardará el render final');
+    const medida = await mideFinal(dir);
+    const minutos = Math.round((Date.now() - t0) / 60000), titulo = trabajo.datos?.nombre || nombre;
+    // 11-dic-2026: el usuario pidió que el borrador salga solo, sin esperar a que revise los cuadros (en el elevador la fila se quedó
+    // parada 1 hora entre los cuadros y «Pedir borrador»). Solo si es el primero: con un borrador o cuadros viejos en la carpeta,
+    // subir_borrador subiría el video viejo o se saltaría cuadros ya hechos, así que ahí se sigue pidiendo a mano.
+    const viejos = fs.existsSync(path.join(dir, 'render', 'borrador.mp4')) || (fs.existsSync(path.join(dir, 'frames_borrador')) && fs.readdirSync(path.join(dir, 'frames_borrador')).some(x => /^f_\d+\.png$/.test(x)));
+    let sigue = ' Revisa cada uno y dale tu visto bueno a las escenas.';
+    if (!viejos) try { revisaCancelado(); await pideA(trabajo.n, 'subir_borrador', { nombre: titulo }); sigue = ' Tu compu ya empezó el borrador (unos 15 min): te aviso cuando esté.'; }
+    catch (e) { if (e.cancelado) throw e; sigue += ' No pude pedir el borrador: tócale «El borrador».'; }
+    return { estado: 'hecho', mensaje: 'Los cuadros de tus ' + esc.escenas.length + ' escenas de ' + titulo + ' están en el hub (' + minutos + ' min).' + sigue + textoMedicion(medida),
+      resultado: { escenas: esc.escenas.length, minutos, borrador: !viejos, ...(medida ? { finalSeg: medida.segPorCuadro } : {}) } };
   } finally { HACIENDO_CUADROS.delete(trabajo.n); suelta(); }
 }
 
@@ -1153,7 +1337,7 @@ function ordenTexto(nombre, dir, otro = '') {
     'Facebook e Instagram llevan el mismo texto, CORTO: de ' + META_CORTO.min + ' a ' + META_CORTO.max + ' caracteres en total, contando emojis y hashtags (prueba del usuario desde el 9-dic-2026: ahí solo se ve la primera línea). ' +
     'Una sola frase gancho que haga querer ver el video, sin fuentes ni explicación (eso va en YouTube), y de 3 a 5 hashtags del tema. TikTok: máximo 5 hashtags del tema. ' +
     'Sin pedir seguir, comentar ni dar like. Los datos, solo los del guion con su fuente. ' +
-    'Para el título escribe 5 opciones distintas en "titulos" (cada una de 100 caracteres o menos y de forma distinta: pregunta, dato que sorprende, lo que pasa si…, cómo sabe…, por qué…), y en youtube.titulo pon la que creas mejor. ' +
+    'TÍTULO. ' + titulosParaOrden(nombre) + 'Pon las 5 opciones distintas en "titulos" (cada una de 100 caracteres o menos y de forma distinta entre ellas), y en youtube.titulo pon la mejor. ' +
     'Escribe solo el archivo texto.json en la carpeta del video, con esta forma exacta: {"youtube": {"titulo": "...", "descripcion": "..."}, "titulos": ["...", "...", "...", "...", "..."], "meta": {"texto": "..."}, "tiktok": {"texto": "..."}}. ' +
     'No publiques nada, no gastes créditos, no uses herramientas de vidIQ y no cambies ningún otro archivo. Si no puedes escribirlo, no escribas el archivo y explica por qué en una línea.';
 }
@@ -1377,4 +1561,4 @@ const MANEJADORES = {
   },
 };
 
-module.exports = { buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };
+module.exports = { msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };

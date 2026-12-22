@@ -15,6 +15,16 @@ export const TIPOS_TRABAJO = { prueba: "Prueba del puente", subir_borrador: "El 
 export const ENTREGA = new Set(["escribir_texto", "guardar_texto", "hacer_miniaturas", "corregir_miniaturas"]);
 // La fila ligera: trabajos que no usan la tarjeta de video y corren al mismo tiempo que un render (las miniaturas usan el procesador)
 export const LIGEROS = new Set(["escribir_guion", "guardar_guion", "generar_voz", "armar_escenas", "corregir_guion", "audio_ingles", ...ENTREGA]);
+// 11-dic-2026: subir un borrador que ya está armado (render/borrador.mp4, datos.listo) no usa la tarjeta de video: va en la fila
+// ligera del despertador (nunca del ayudante, que no tiene la carpeta del video). Antes esperaba detrás de 3 h de armar escenas.
+export const esSubidaLista = t => { if (!t || t.tipo !== "subir_borrador") return false; try { return (typeof t.datos === "string" ? JSON.parse(t.datos) : t.datos)?.listo === true; } catch { return false; } };
+const SQL_LISTA = "(tipo = 'subir_borrador' AND COALESCE(json_extract(datos, '$.listo'), 0) = 1)";
+// 18-dic-2026: un render final tarda de 2 a 4 horas y ocupa la fila pesada. Si se pide «para la noche» (datos.noche), solo se toma de
+// 10 p.m. a 6 a.m. (hora del Pacífico) y después de lo demás de la fila; una vez que empieza, sigue aunque amanezca.
+// «Empezar ahora» lo pide sin esa marca y va como siempre.
+export const esDeNoche = ms => { const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms))); return h >= 22 || h < 6; };
+const esNoche = t => { if (!t || t.tipo !== "render_final") return false; try { return (typeof t.datos === "string" ? JSON.parse(t.datos) : t.datos)?.noche === true; } catch { return false; } };
+const SQL_NOCHE = "(tipo = 'render_final' AND COALESCE(json_extract(datos, '$.noche'), 0) = 1)";
 // El texto de cada red (texto.json en la carpeta del video) y las opciones de miniatura
 export const CAMPOS_TEXTO = ["youtube.titulo", "youtube.descripcion", "meta.texto", "tiktok.texto"];
 const OPCIONES = ["A", "B", "C"];
@@ -199,6 +209,16 @@ export class MemoriaHub {
         if (!esN(b.n) || !Object.hasOwn(TIPOS_TRABAJO, b.tipo) || !cabeEnJSON(b.datos, 2000)) return json({ error: "Trabajo inválido" }, 400);
         return json(this.storage.transactionSync(() => {
           const ya = this.uno("SELECT * FROM trabajos WHERE n = ? AND tipo = ? AND estado IN ('pendiente', 'tomado') ORDER BY creado LIMIT 1", b.n, b.tipo);
+          // el borrador que esperaba en la fila pesada y ya quedó armado: pasa a la ligera sin perder su lugar
+          if (ya && ya.estado === "pendiente" && esSubidaLista(b) && !esSubidaLista(ya)) {
+            this.sql.exec("UPDATE trabajos SET datos = ? WHERE id = ?", JSON.stringify({ ...(ya.datos ? JSON.parse(ya.datos) : {}), ...b.datos }), ya.id);
+            return { trabajo: trabajoDe(this.uno("SELECT * FROM trabajos WHERE id = ?", ya.id)) };
+          }
+          // el render que esperaba la noche y ahora se pide «Empezar ahora»: deja de esperar
+          if (ya && ya.estado === "pendiente" && esNoche(ya) && !esNoche(b)) {
+            this.sql.exec("UPDATE trabajos SET datos = ? WHERE id = ?", JSON.stringify({ ...JSON.parse(ya.datos), ...b.datos, noche: false }), ya.id);
+            return { trabajo: trabajoDe(this.uno("SELECT * FROM trabajos WHERE id = ?", ya.id)) };
+          }
           if (ya) return { trabajo: trabajoDe(ya) };
           const id = crypto.randomUUID();
           this.sql.exec("INSERT INTO trabajos (id, n, tipo, estado, datos, creado, avance) VALUES (?, ?, ?, 'pendiente', ?, ?, 0)", id, b.n, b.tipo, b.datos ? JSON.stringify(b.datos) : null, ahora);
@@ -215,10 +235,13 @@ export class MemoriaHub {
         const vivo = l => !!l && ahora - l.cuando < 5 * 60000;
         const esLigero = t => LIGEROS.has(t.tipo), lista = [...LIGEROS].map(x => "'" + x + "'").join(", "), entrega = [...ENTREGA].map(x => "'" + x + "'").join(", ");
         // Los trabajos de la entrega solo los toma quien ya los conoce (despertador-4 o más): uno que arrancó antes los terminaría en error
-        const sabeEntrega = (Number((String(b.version).match(/despertador-(\d+)/) || [])[1]) || 0) >= 4;
-        const toma = cual => {   // 'ligero', 'pesado' o 'cualquiera': el pendiente más viejo de esa fila, ya tomado
-          const filtro = (cual === "cualquiera" ? "" : " AND tipo " + (cual === "ligero" ? "IN" : "NOT IN") + " (" + lista + ")") + (sabeEntrega ? "" : " AND tipo NOT IN (" + entrega + ")");
-          const sig = this.uno("SELECT * FROM trabajos WHERE estado = 'pendiente'" + filtro + " ORDER BY CASE WHEN tipo IN (" + entrega + ") THEN 0 ELSE 1 END, creado, rowid LIMIT 1");
+        const numVersion = Number((String(b.version).match(/despertador-(\d+)/) || [])[1]) || 0, sabeEntrega = numVersion >= 4;
+        // La subida de un borrador ya armado va en la fila ligera solo con el despertador-6 o más (el de antes la renderizaría si faltara el video)
+        const sabeLista = !esAyudante && numVersion >= 6, L = "tipo IN (" + lista + ")", LS = sabeLista ? "(" + L + " OR " + SQL_LISTA + ")" : L;
+        const toma = cual => {   // 'ligero', 'pesado', 'lista' (solo subidas listas) o 'cualquiera': el pendiente más viejo de esa fila, ya tomado
+          if (cual === "lista" && !sabeLista) return null;
+          const filtro = ({ cualquiera: "", ligero: " AND " + LS, lista: " AND " + SQL_LISTA, pesado: " AND NOT " + LS })[cual] + (sabeEntrega ? "" : " AND tipo NOT IN (" + entrega + ")") + (esDeNoche(ahora) ? "" : " AND NOT " + SQL_NOCHE);
+          const sig = this.uno("SELECT * FROM trabajos WHERE estado = 'pendiente'" + filtro + " ORDER BY CASE WHEN tipo IN (" + entrega + ") THEN 0 WHEN " + SQL_NOCHE + " THEN 2 ELSE 1 END, creado, rowid LIMIT 1");
           if (!sig) return null;
           this.sql.exec("UPDATE trabajos SET estado = 'tomado', tomado = ? WHERE id = ?", ahora, sig.id);
           return trabajoDe(this.uno("SELECT * FROM trabajos WHERE id = ?", sig.id));
@@ -241,7 +264,8 @@ export class MemoriaHub {
           this.sql.exec("INSERT OR REPLACE INTO latido (id, cuando, version, trabajo, ligero) VALUES (1, ?, ?, ?, ?)", ahora, b.version, b.trabajo, b.ligero);
           const enCurso = new Set([b.trabajo, b.ligero].filter(Boolean));
           const avisos = corta(t => enCurso.has(t.id) || (ayudante && esLigero(t)));
-          const trabajo = b.trabajo ? null : toma("pesado"), ligero = b.ligero || ayudante ? null : toma("ligero");
+          // con el ayudante vivo, los guiones son suyos, pero las subidas listas siguen siendo del despertador
+          const trabajo = b.trabajo ? null : toma("pesado"), ligero = b.ligero ? null : toma(ayudante ? "lista" : "ligero");
           this.sql.exec("UPDATE latido SET trabajo = ?, ligero = ? WHERE id = 1", b.trabajo || trabajo?.id || null, b.ligero || ligero?.id || null);
           return { trabajo, ligero, avisos, cancelar: this.porCancelar() };
         }));

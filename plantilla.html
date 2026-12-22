@@ -6738,6 +6738,15 @@ function textoCabezaHub(t) {
 // El aviso antes de empezar: cuánto tarda (con la duración del borrador más nuevo) y a qué hora acaba
 async function llenaPanelRender(d, t, caja, avanzar, repinta) {
   caja.replaceChildren(el("p", "pub-sub", "Calculando cuánto tarda…"));
+  // Candado (21-dic-2026, #52): con notas del borrador sin corregir no se pide el final (el despertador tampoco lo empieza)
+  try {
+    const pend = ((await llamaUltron(d, "/hub/notas?n=" + t.n, null, null, 15000)).notas || []).filter(x => x.estado !== "hecha").length;
+    if (pend) {
+      const no = el("button", "boton-accion", "Entendido"); no.type = "button"; no.addEventListener("click", () => { caja.hidden = true; });
+      caja.replaceChildren(el("p", "error-busca", "Este borrador tiene " + pend + (pend === 1 ? " nota pendiente" : " notas pendientes") + ". Primero mándalas a Claude; el render final se pide cuando estén todas hechas (tarda horas y se haría con los errores)."), no);
+      return;
+    }
+  } catch {}
   const arch = ESTADO_HUB_REMOTO?.archivos || [], ver = ultimoArchivo(ESTADO_HUB_REMOTO, t.n, "borrador");
   let datos = null;
   if (ver) { try { datos = await datosDe(d, arch, ver); } catch {} }

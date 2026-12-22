@@ -130,8 +130,11 @@ if (require.main === module) (async () => {
     const path = require('path'), mapa = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'carpetas.json'), 'utf8')); } catch { return {}; } })();
     if (!/^\d+$/.test(a || '')) throw new Error('Usa: borrador <tarjeta>');
     if (!mapa[a]) throw new Error('La tarjeta ' + a + ' no tiene carpeta: node hub/hub.js carpeta ' + a + ' <nombre>');
-    await pideTrabajo(a, 'subir_borrador', { nombre: mapa[a] });
-    console.log('Pedido: tu compu sube el borrador de ' + mapa[a] + ' (tarjeta ' + a + ') y te avisa al celular cuando esté en el hub.');
+    // Si render/borrador.mp4 ya está armado, va en la fila ligera (no espera detrás de un render ni de armar escenas)
+    const films = 'C:/Users/ev3re/Documents/VideoHub/films';
+    const listo = fs.existsSync(require('path').join(films, mapa[a], 'render', 'borrador.mp4'));
+    await pideTrabajo(a, 'subir_borrador', listo ? { nombre: mapa[a], listo: true } : { nombre: mapa[a] });
+    console.log('Pedido: tu compu ' + (listo ? 'sube ya el borrador armado' : 'renderiza y sube el borrador') + ' de ' + mapa[a] + ' (tarjeta ' + a + ') y te avisa al celular cuando esté en el hub.');
   } else if (cmd === 'guion') {
     // Sube el guion de guiones/<archivo> a la tarjeta (versión nueva en el hub) y liga la tarjeta con ese archivo
     if (!/^\d+$/.test(a || '') || !b) throw new Error('Usa: guion <tarjeta> <archivo en guiones/, por ejemplo serie-de-luces.md>');

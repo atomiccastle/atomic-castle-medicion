@@ -417,6 +417,55 @@ test('dos filas: el despertador de antes (sin «ligero») sigue igual, un trabaj
   const e = (await pide({ accion: 'estado' })).j;
   assert.equal(e.trabajos.find(t => t.id === render.id).estado, 'tomado');   // y no corta el render
 });
+// ── 11-dic-2026: subir un borrador ya armado (datos.listo) va en la fila ligera, no detrás de un render ──
+test('subida lista: con el despertador-6 corre en la fila ligera al mismo tiempo que un trabajo pesado', async () => {
+  const pide = await memoria();
+  const escenas = (await pide({ accion: 'crear', n: 48, tipo: 'cuadros_escenas' })).j.trabajo;
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null })).j.trabajo.id, escenas.id);
+  const sube = (await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { nombre: 'elevador', listo: true } })).j.trabajo;
+  const l = (await pide({ accion: 'latido', version: 'despertador-6', trabajo: escenas.id, ligero: null })).j;
+  assert.equal(l.ligero.id, sube.id); assert.equal(l.trabajo, null);
+});
+test('subida lista: un borrador sin «listo» sigue en la fila pesada', async () => {
+  const pide = await memoria();
+  const escenas = (await pide({ accion: 'crear', n: 48, tipo: 'cuadros_escenas' })).j.trabajo;
+  await pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null });
+  await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { nombre: 'elevador' } });
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-6', trabajo: escenas.id, ligero: null })).j.ligero, null);
+  // al acabar el pesado, lo toma la fila pesada
+  await pide({ accion: 'fin', id: escenas.id, estado: 'hecho', mensaje: 'listo' });
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null })).j.trabajo.tipo, 'subir_borrador');
+});
+test('subida lista: el despertador-5 (de antes) la deja en la fila pesada', async () => {
+  const pide = await memoria();
+  const escenas = (await pide({ accion: 'crear', n: 48, tipo: 'cuadros_escenas' })).j.trabajo;
+  await pide({ accion: 'latido', version: 'despertador-5', trabajo: null, ligero: null });
+  await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { listo: true } });
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-5', trabajo: escenas.id, ligero: null })).j.ligero, null);
+  await pide({ accion: 'fin', id: escenas.id, estado: 'hecho', mensaje: 'listo' });
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-5', trabajo: null, ligero: null })).j.trabajo.tipo, 'subir_borrador');
+});
+test('subida lista: pedirla otra vez con el video armado la pasa de la fila pesada a la ligera', async () => {
+  const pide = await memoria();
+  const escenas = (await pide({ accion: 'crear', n: 48, tipo: 'cuadros_escenas' })).j.trabajo;
+  await pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null });
+  const viejo = (await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { nombre: 'elevador' } })).j.trabajo;
+  const otra = (await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { nombre: 'elevador', listo: true } })).j.trabajo;
+  assert.equal(otra.id, viejo.id, 'no se duplica');
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-6', trabajo: escenas.id, ligero: null })).j.ligero.id, viejo.id);
+});
+test('subida lista: el ayudante no la toma; el despertador sí, aunque el ayudante esté vivo, y no se la corta', async () => {
+  const pide = await memoria();
+  const escenas = (await pide({ accion: 'crear', n: 48, tipo: 'cuadros_escenas' })).j.trabajo;
+  const sube = (await pide({ accion: 'crear', n: 45, tipo: 'subir_borrador', datos: { listo: true } })).j.trabajo;
+  assert.equal((await pide({ accion: 'latido', version: 'despertador-6', ayudante: true, ligero: null })).j.ligero, null);
+  const d = (await pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null })).j;
+  assert.equal(d.trabajo.id, escenas.id); assert.equal(d.ligero.id, sube.id);
+  await pide({ accion: 'latido', version: 'despertador-6', ayudante: true, ligero: null });
+  await pide({ accion: 'latido', version: 'despertador-6', trabajo: escenas.id, ligero: sube.id });
+  const e = (await pide({ accion: 'estado' })).j;
+  assert.equal(e.trabajos.find(t => t.id === sube.id).estado, 'tomado');
+});
 test('escribir_guion es un trabajo válido', async () => {
   const pide = await memoria();
   assert.equal((await pide({ accion: 'crear', n: 2, tipo: 'escribir_guion', datos: { nombre: 'La alarma' } })).j.trabajo.tipo, 'escribir_guion');
@@ -646,4 +695,41 @@ test('audio_ingles es un trabajo válido de la fila ligera', async () => {
   const pide = await memoria();
   assert.equal((await pide({ accion: 'crear', n: 27, tipo: 'audio_ingles' })).j.trabajo.tipo, 'audio_ingles');
   assert.equal((await pide({ accion: 'latido', version: 'despertador-5', trabajo: null, ligero: null })).j.ligero.tipo, 'audio_ingles');
+});
+
+// ── Render final «esta noche» (18-dic-2026): de 10 p.m. a 6 a.m. del Pacífico y después de lo demás de la fila pesada ──
+const conReloj = async (iso, f) => { const real = Date.now; Date.now = () => Date.parse(iso); try { return await f(); } finally { Date.now = real; } };
+test('esDeNoche va de 10 p.m. a 6 a.m. en hora del Pacífico, también en verano', async () => {
+  const { esDeNoche } = await import('../ultron-worker/src/hub.js'), es = iso => esDeNoche(Date.parse(iso));
+  assert.deepEqual(['2026-12-18T21:59:00-08:00', '2026-12-18T22:00:00-08:00', '2026-12-19T00:30:00-08:00', '2026-12-19T05:59:00-08:00', '2026-12-19T06:00:00-08:00', '2026-12-19T15:00:00-08:00'].map(es), [false, true, true, true, false, false]);
+  assert.deepEqual(['2027-07-01T22:00:00-07:00', '2027-07-01T21:30:00-07:00'].map(es), [true, false]);
+});
+test('el render de noche no se toma de día; de noche va después del borrador que llegó más tarde', async () => {
+  const pide = await memoria(), late = trabajo => pide({ accion: 'latido', version: 'despertador-6', trabajo, ligero: null }).then(r => r.j.trabajo);
+  const { final, borrador } = await conReloj('2026-12-18T15:00:00-08:00', async () => {
+    const final = (await pide({ accion: 'crear', n: 45, tipo: 'render_final', datos: { nombre: 'El elevador', noche: true } })).j.trabajo;
+    assert.equal(await late(null), null, 'de día espera');
+    return { final };
+  }).then(async x => ({ ...x, borrador: await conReloj('2026-12-18T21:50:00-08:00', async () => (await pide({ accion: 'crear', n: 50, tipo: 'corregir_borrador' })).j.trabajo) }));
+  await conReloj('2026-12-18T22:01:00-08:00', async () => {
+    assert.equal((await late(null)).id, borrador.id, 'primero la corrección');
+    await pide({ accion: 'fin', id: borrador.id, estado: 'hecho', mensaje: 'listo' });
+    assert.equal((await late(null)).id, final.id);
+  });
+  await conReloj('2026-12-19T07:30:00-08:00', async () => {
+    assert.equal(await late(final.id), null);
+    const f = await pide({ accion: 'fin', id: final.id, estado: 'hecho', mensaje: 'listo' });
+    assert.equal(f.status, 200, 'si amanece, el que ya empezó termina igual');
+  });
+});
+test('«Empezar ahora» adelanta el render que esperaba la noche sin duplicarlo; uno normal corre de día', async () => {
+  const pide = await memoria(), late = () => pide({ accion: 'latido', version: 'despertador-6', trabajo: null, ligero: null }).then(r => r.j.trabajo);
+  await conReloj('2026-12-18T15:00:00-08:00', async () => {
+    const a = (await pide({ accion: 'crear', n: 45, tipo: 'render_final', datos: { nombre: 'El elevador', noche: true } })).j.trabajo;
+    const b = (await pide({ accion: 'crear', n: 45, tipo: 'render_final', datos: { nombre: 'El elevador', noche: true } })).j.trabajo;
+    assert.equal(b.id, a.id); assert.equal(await late(), null);
+    const c = (await pide({ accion: 'crear', n: 45, tipo: 'render_final', datos: { nombre: 'El elevador' } })).j.trabajo;
+    assert.equal(c.id, a.id); assert.equal(c.datos.noche, false);
+    assert.equal((await late()).id, a.id);
+  });
 });

@@ -121,7 +121,7 @@ function hubFalso({ carpetas = {}, permisos = false, borrador = false } = {}) {
   fs.writeFileSync(path.join(dirHub, 'carpetas.json'), JSON.stringify(carpetas));
   if (permisos) fs.writeFileSync(path.join(dirHub, 'permisos-claude.json'), JSON.stringify({ permitidas: ['Read'] }));
   for (const nombre of Object.values(carpetas)) { fs.mkdirSync(path.join(films, nombre, 'render'), { recursive: true }); if (borrador) fs.writeFileSync(path.join(films, nombre, 'render', 'borrador.mp4'), 'x'); }
-  trabajos.configura({ dirHub, films });
+  trabajos.configura({ dirHub, films, api: async ruta => (String(ruta).startsWith('/hub/notas-de') ? { notas: [] } : {}), tramos: async () => '' });   // sin notas pendientes (candado del render final, 21-dic-2026)
   return { dirHub, films };
 }
 const ayuda = { avance: async () => {} };
@@ -132,6 +132,16 @@ test('una tarjeta sin carpeta lo dice con el comando para ligarla', async () => 
 test('sin borrador ni escena 3D lo dice', async () => {
   hubFalso({ carpetas: { 7: 'camion-basura' } });
   await assert.rejects(trabajos.MANEJADORES.subir_borrador({ id: 'x', n: 7, tipo: 'subir_borrador' }, ayuda), /falta armar su escena 3D/);
+});
+test('un borrador «listo» (fila ligera) sin video armado no renderiza nunca: lo dice', async () => {
+  const { films } = hubFalso({ carpetas: { 7: 'camion-basura' } }), dir = path.join(films, 'camion-basura');
+  fs.writeFileSync(path.join(dir, 'animacion.blend'), 'b'); fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ duracion: 1, fps: 4 }));
+  let render = 0;
+  trabajos.configura({ noDormir: () => () => {}, revisaPython: async () => {}, renderBorrador: async () => { render++; } });
+  try {
+    await assert.rejects(trabajos.MANEJADORES.subir_borrador({ id: 'x', n: 7, tipo: 'subir_borrador', datos: { listo: true } }, ayuda), /No encontré el borrador armado.*«El borrador»/);
+    assert.equal(render, 0);
+  } finally { trabajos.configura({ renderBorrador: null, noDormir: null, revisaPython: null }); }
 });
 test('sin borrador pero con la escena armada: lo renderiza, enseña el avance y lo arma; si se corta, lo dice', async () => {
   const { films } = hubFalso({ carpetas: { 7: 'camion-basura' } }), dir = path.join(films, 'camion-basura'), avances = [];
@@ -174,13 +184,13 @@ test('Claude arranca con la carpeta del video añadida, sin MCP, sin guardar ses
   assert.ok(!a.some(x => /dangerously|bypass/i.test(x)));
   assert.ok(!trabajos.argsClaude('hola', {}).includes('--add-dir'));
 });
-test('cada Claude del hub va con Opus 5.5 en high, también la escena 3D y las correcciones', () => {
+test('cada Claude del hub va con Opus 5.6 en high, también la escena 3D y las correcciones', () => {
   const v = (a, k) => a[a.indexOf(k) + 1];
   for (const a of [trabajos.argsClaude('x'), trabajos.argsClaude('x', { formato: 'stream-json' })]) {
-    assert.equal(v(a, '--model'), 'claude-opus-5-5'); assert.equal(v(a, '--effort'), 'high'); assert.ok(!a.includes('--fallback-model'));
+    assert.equal(v(a, '--model'), 'claude-opus-5-6'); assert.equal(v(a, '--effort'), 'high'); assert.ok(!a.includes('--fallback-model'));
   }
   const src = fs.readFileSync(path.join(__dirname, '..', 'hub', 'trabajos.js'), 'utf8');
-  assert.deepEqual([...new Set(src.match(/claude-(?:opus|sonnet|haiku|[a-z]+)-\d+-\d+/g))], ['claude-opus-5-5']);   // ningún otro modelo en el hub
+  assert.deepEqual([...new Set(src.match(/claude-(?:opus|sonnet|haiku|[a-z]+)-\d+-\d+/g))], ['claude-opus-5-6']);   // ningún otro modelo en el hub
 });
 test('corregir abre a Claude en la carpeta de Atomic (su CLAUDE.md y su memoria), no en la del video', () => {
   assert.equal(path.basename(trabajos.CARPETA_ATOMIC), 'Atomic');
@@ -250,6 +260,26 @@ test('si Claude cambia un archivo protegido (sus permisos), el trabajo para con 
   assert.match(r.mensaje, /permisos-claude\.json/);
   assert.equal(c.subidas.length, 0);
   assert.deepEqual(c.envios, []);
+});
+test('si otra tarjeta agrega su carpeta o su guion mientras se corrige, el borrador sí sube (pasó con el elevador, 10-dic)', async () => {
+  const c = correccionFalsa({ notasHub: [{ id: 'nhB', t: 1.2, frame: 36, para: 'Animación', texto: 'más lento', estado: 'pendiente' }],
+    claude: ({ dir, dirHub }) => {
+      const f = path.join(dirHub, 'carpetas.json'), m = JSON.parse(fs.readFileSync(f, 'utf8'));
+      fs.writeFileSync(f, JSON.stringify({ ...m, 50: 'conector-de-palanca' }, null, 2));
+      fs.writeFileSync(path.join(dirHub, 'guiones.json'), JSON.stringify({ 50: 'conector-de-palanca.md' }));
+      marcaHecha(dir, 'nhB', 'bajé la velocidad');
+    } });
+  const r = await trabajos.MANEJADORES.corregir_borrador({ id: 'x', n: 7, tipo: 'corregir_borrador' }, ayuda);
+  assert.equal(r.estado, 'hecho');
+  assert.equal(c.subidas.length, 1);
+});
+test('si cambia o se borra una tarjeta que ya estaba en carpetas.json, el trabajo para con error', async () => {
+  for (const nuevo of [{ 7: 'otra-carpeta' }, {}]) {
+    const c = correccionFalsa({ notasHub: [{ id: 'nhB', t: 1.2, frame: 36, para: 'Animación', texto: 'más lento', estado: 'pendiente' }],
+      claude: ({ dir, dirHub }) => { fs.writeFileSync(path.join(dirHub, 'carpetas.json'), JSON.stringify(nuevo)); marcaHecha(dir, 'nhB', 'x'); } });
+    const r = await trabajos.MANEJADORES.corregir_borrador({ id: 'x', n: 7, tipo: 'corregir_borrador' }, ayuda);
+    assert.equal(r.estado, 'error'); assert.match(r.mensaje, /carpetas\.json/); assert.equal(c.subidas.length, 0);
+  }
 });
 test('si Claude no corrige ninguna nota: no sube borrador nuevo, no avisa «listo» y dice lo que contestó Claude', async () => {
   const c = correccionFalsa({ notasHub: [{ id: 'nhB', t: 1.2, frame: 36, para: 'Animación', texto: 'más lento', estado: 'pendiente' }],
@@ -391,7 +421,29 @@ test('render_final: primero guarda la escena en calidad final y luego la renderi
     assert.equal(r.estado, 'hecho', r.mensaje);
     assert.equal(pasos.length, 2);
     assert.match(pasos[0], /animar.py -- final$/);
-    assert.match(pasos[1], /render_planos.py -- .*animacion_final.blend .*frames_final pct=100 final=1$/);
+    assert.match(pasos[1], /render_planos.py -- .*animacion_final.blend .*frames_final pct=100 final=1 rangos=1-6$/);   // pocos cuadros: un solo Blender
+  } finally { trabajos.configura({ abreBlender: null }); }
+});
+test('render_final: reparte los cuadros que faltan entre dos Blender a la vez y salta los hechos', async () => {
+  const { films } = hubFalso({ carpetas: { 8: 'largo' } });
+  const dir = path.join(films, 'largo'), pasos = [];
+  fs.writeFileSync(path.join(dir, 'animar.py'), '#'); fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ fps: 30, duracion: 20, salida: 'largo.mp4' }));
+  fs.mkdirSync(path.join(dir, 'frames_final'), { recursive: true });
+  for (let f = 1; f <= 100; f++) fs.writeFileSync(path.join(dir, 'frames_final', 'f_' + String(f).padStart(4, '0') + '.png'), 'x');
+  trabajos.configura({ render: null, abreBlender: async (d, orden) => {
+    pasos.push(orden.join(' '));
+    if (pasos.length === 1) { fs.writeFileSync(path.join(d, 'animacion_final.blend'), 'b'); return; }
+    const m = orden.join(' ').match(/rangos=(\d+)-(\d+)$/);
+    for (let f = +m[1]; f <= +m[2]; f++) fs.writeFileSync(path.join(d, 'frames_final', 'f_' + String(f).padStart(4, '0') + '.png'), 'x');
+  }, componer: async d => fs.writeFileSync(path.join(d, 'render', 'largo.mp4'), 'v'), copia720: async (de, a) => fs.writeFileSync(a, 'v'),
+  subir: async () => ({ version: 1 }), noDormir: () => () => {} });
+  try {
+    const r = await trabajos.MANEJADORES.render_final({ id: 'y', n: 8, tipo: 'render_final' }, ayuda);
+    assert.equal(r.estado, 'hecho', r.mensaje);
+    assert.equal(pasos.length, 3);
+    assert.match(pasos[1], /pct=100 final=1 rangos=101-350$/);
+    assert.match(pasos[2], /pct=100 final=1 rangos=351-600$/);
+    assert.deepEqual(trabajos.partesDelFinal(dir, 600), []);
   } finally { trabajos.configura({ abreBlender: null }); }
 });
 test('textoAvance dice cuadro, total y la hora de fin en hora del Pacífico', () => {
@@ -761,13 +813,14 @@ function cuadrosFalso({ permisos = true } = {}) {
   if (permisos) fs.writeFileSync(path.join(dirHub, 'permisos-escenas.json'), JSON.stringify({ herramientas: 'Read,Write', permitidas: ['Read'] }));
   fs.writeFileSync(path.join(dir, 'words.json'), JSON.stringify([[0, 1, 'Hola.']]));
   fs.writeFileSync(path.join(dir, 'escenas.json'), JSON.stringify({ escenas: [{ n: 1, t0: 0, t1: 2 }, { n: 2, t0: 2, t1: 4 }] }));
-  const pasos = [], subidos = [], llamadas = [];
-  trabajos.configura({ noDormir: () => () => {}, cadaAvanceMs: 999999, revisaPython: async () => {},
+  const pasos = [], subidos = [], llamadas = [], pedidos = [];
+  trabajos.configura({ noDormir: () => () => {}, cadaAvanceMs: 999999, revisaPython: async () => {}, pide: async (...a) => { pedidos.push(a); },
     claude: async (orden, op) => { llamadas.push([orden, op]); fs.writeFileSync(path.join(dir, 'animacion.blend'), 'blend'); return 'LISTO 2'; },
     renderEscenas: async (b, f, s) => { fs.mkdirSync(s, { recursive: true }); for (const n of [1, 2]) fs.writeFileSync(path.join(s, 'e_0' + n + '.png'), 'x'); },
     hojaEscenas: async (s, h) => { fs.writeFileSync(h, 'jpg'); return 'algo\n{"columnas": 6, "filas": 1, "ancho": 180, "alto": 320, "total": 2}'; },
+    midePesadas: async () => { throw new Error('sin Blender'); },
     subir: async (n, tipo) => { subidos.push([n, tipo]); return { version: 3 }; } });
-  return { dir, dirHub, pasos, subidos, llamadas, ayuda: { avance: async (a, m) => pasos.push(a) } };
+  return { dir, dirHub, pasos, subidos, llamadas, pedidos, ayuda: { avance: async (a, m) => pasos.push(a) } };
 }
 test('cuadros_escenas: sin permisos aprobados no abre a Claude', async () => {
   const c = cuadrosFalso({ permisos: false });
@@ -780,11 +833,27 @@ test('cuadros_escenas: Claude arma la escena, se saca un cuadro por escena, la h
   assert.equal(r.estado, 'hecho', r.mensaje); assert.equal(r.resultado.escenas, 2);
   const [orden, op] = c.llamadas[0];
   assert.match(orden, /El foco/); assert.match(orden, /no leas films\/\.env/); assert.match(orden, /CALCAR_REFERENCIA\.md/); assert.match(orden, /una sola toma por lugar/i);
-  assert.deepEqual(op.dirs, [c.dir]); assert.equal(op.segundos, 3 * 3600); assert.equal(typeof op.alEvento, 'function');
+  assert.deepEqual(op.dirs, [c.dir]); assert.equal(op.segundos, 4 * 3600); assert.equal(typeof op.alEvento, 'function');
   assert.deepEqual(c.subidos, [[21, 'cuadros'], [21, 'escenas']]);
   const esc = JSON.parse(fs.readFileSync(path.join(c.dir, 'escenas.json'), 'utf8'));
   assert.equal(esc.cuadros.columnas, 6); assert.equal(esc.cuadros.total, 2); assert.equal(esc.cuadros.version, 3);
-  assert.deepEqual(c.pasos.slice(-3), [0.82, 0.92, 0.96]);
+  assert.deepEqual(c.pasos.slice(-4), [0.82, 0.92, 0.96, 0.98]);
+  assert.match(orden, /medir_final\.py/); assert.match(orden, /humo_ligero\(\)/);
+  assert.equal(r.resultado.finalSeg, undefined, 'si no se pudo medir, el trabajo termina bien y no inventa un tiempo');
+  assert.doesNotMatch(r.mensaje, /render final tardaría/);
+  // y pide el borrador solo (11-dic-2026), sin esperar a que se revisen los cuadros
+  assert.deepEqual(c.pedidos, [[21, 'subir_borrador', { nombre: 'El foco' }]]); assert.match(r.mensaje, /ya empezó el borrador/);
+});
+test('cuadros_escenas: con un borrador viejo en la carpeta no pide el borrador solo; si no se puede pedir, lo dice', async () => {
+  let c = cuadrosFalso(); fs.mkdirSync(path.join(c.dir, 'render'), { recursive: true }); fs.writeFileSync(path.join(c.dir, 'render', 'borrador.mp4'), 'v');
+  let r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
+  assert.equal(r.estado, 'hecho'); assert.deepEqual(c.pedidos, []); assert.match(r.mensaje, /dale tu visto bueno/);
+  c = cuadrosFalso(); fs.mkdirSync(path.join(c.dir, 'frames_borrador'), { recursive: true }); fs.writeFileSync(path.join(c.dir, 'frames_borrador', 'f_0001.png'), 'x');
+  r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
+  assert.deepEqual(c.pedidos, []);
+  c = cuadrosFalso(); trabajos.configura({ pide: async () => { throw new Error('sin red'); } });
+  r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
+  assert.equal(r.estado, 'hecho'); assert.match(r.mensaje, /No pude pedir el borrador/);
 });
 test('cuadros_escenas: si Claude no guardó la escena no saca cuadros; si tocó un archivo protegido para con error', async () => {
   let c = cuadrosFalso(); trabajos.configura({ claude: async () => 'No pude: no hay fotos' });
@@ -793,6 +862,14 @@ test('cuadros_escenas: si Claude no guardó la escena no saca cuadros; si tocó 
   c = cuadrosFalso(); trabajos.configura({ claude: async () => { fs.writeFileSync(path.join(c.dirHub, 'carpetas.json'), '{}'); fs.writeFileSync(path.join(c.dir, 'animacion.blend'), 'b'); return 'LISTO'; } });
   r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
   assert.equal(r.estado, 'error'); assert.match(r.mensaje, /no debía tocar/); assert.deepEqual(c.subidos, []);
+});
+test('cuadros_escenas: si a Claude se le acaban las 4 horas, dice cuánto avanzó y que lo guardado sirve', async () => {
+  const c = cuadrosFalso();
+  trabajos.configura({ claude: async () => { fs.writeFileSync(path.join(c.dir, 'animacion.blend'), 'b'); throw new Error('Claude tardó más de 14400 s'); } });
+  let r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas', datos: { nombre: 'El foco' } }, c.ayuda);
+  assert.equal(r.estado, 'error'); assert.match(r.mensaje, /no terminó la escena 3D de El foco en 4 horas.*Dejó guardados.*pide los cuadros otra vez/); assert.deepEqual(c.subidos, []);
+  trabajos.configura({ claude: async () => { throw new Error('Claude no arrancó: x'); } });
+  await assert.rejects(trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda), /no arrancó/);
 });
 test('avanceEscenas cuenta fotos, cambios al código y pruebas en Blender', () => {
   const av = trabajos.avanceEscenas(0);
@@ -976,9 +1053,83 @@ test('revisaInicio marca las primeras frases que niegan o abren con una cifra (l
   assert.equal(R.avisoInicio('Tu llave suelta aire.'), '');
   assert.match(R.avisoInicio('Tu amoxicilina no cura tu gripa.'), /la primera frase niega/);
 });
+test('revisaReinicio marca los guiones que empiezan de cero antes del segundo 20 (regla K)', () => {
+  const R = require('../hub/revision.js');
+  assert.match(R.revisaReinicio(['Tu pulgar lo enciende a la primera; el de un niño resbala en la lámina.', 'Se lo impide esta lámina de acero, encima de la rueda.', 'Arma tu encendedor: un tanque de plástico.']), /^Arma tu/);
+  assert.match(R.revisaReinicio(['Un agente abre tu candado con su llave.', 'Empieza con un arco.']), /^Empieza/);
+  assert.equal(R.revisaReinicio(['A la moneda con hilo, la máquina le corta el hilo.', 'Una rondana del mismo tamaño entra igual.']), null);
+  assert.equal(R.revisaReinicio(['Baja la palanca.', Array(60).fill('cable').join(' '), 'Arma tu caja.']), null);
+  assert.equal(R.revisaReinicio(['Baja la palanca.', 'Armado así, aguanta.']), null);
+  assert.equal(R.avisoReinicio(['Baja la palanca.']), '');
+  assert.match(trabajos.ordenEscenas.toString(), /regla K/);
+});
+test('el detalle fino solo se pide en las piezas que se ven de cerca', () => {
+  const T = require('../hub/trabajos.js'), fs = require('fs'), path = require('path');
+  assert.match(T.ordenEscenas('x', 'C:/x'), /piezas_cerca\.md[\s\S]*un tercio del ancho o del alto[\s\S]*De fondo:/);
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'cerca-')); fs.mkdirSync(path.join(dir, 'revisar')); fs.writeFileSync(path.join(dir, 'piezas.py'), '');
+  const hoja = t => fs.writeFileSync(path.join(dir, 'revisar', 'taza_vs_ref.md'), t), revisa = () => T.revisaPiezasCalcadas(dir, 'x');
+  assert.throws(revisa, /no están comparadas/);
+  const tabla = (silueta, detalle) => '| Categoría | Calificación | Nota |\n|---|---|---|\n| Silueta | ' + silueta + ' | a |\n| Detalle | ' + detalle + ' | b |\n';
+  hoja(tabla('Cerca', 'Lejos')); assert.throws(revisa, /taza todavía sale «Lejos»/);                                // de cerca: el detalle sí cuenta
+  hoja('De fondo: 12 % del ancho\n\n' + tabla('Cerca', 'Lejos')); assert.doesNotThrow(revisa);                     // de fondo: no
+  hoja('**De fondo:** 12 % del ancho\n\n' + tabla('Cerca', 'No aplica')); assert.doesNotThrow(revisa);
+  hoja('De fondo: 12 % del ancho\n\n' + tabla('Lejos', 'No aplica')); assert.throws(revisa, /taza todavía sale «Lejos»/);   // la forma siempre cuenta
+  fs.rmSync(dir, { recursive: true });
+});
+test('la orden de escenas pide mirar la hoja de todas las escenas y arreglar por tandas (19-dic-2026)', () => {
+  const T = require('../hub/trabajos.js'), o = T.ordenEscenas('x', 'C:\\films\\x');
+  assert.match(o, /REVISA MIRANDO/); assert.match(o, /cuadros_escenas\.py -- "C:\/films\/x\/escenas\.json" "C:\/films\/x\/revisar\/prueba" 30/); assert.match(o, /hoja_escenas\.py "C:\/films\/x\/revisar\/prueba" "C:\/films\/x\/revisar\/hoja_prueba\.jpg" 6 360/);
+  assert.match(o, /brazo sin hombro/); assert.match(o, /una sola tanda/); assert.doesNotMatch(o, /15 como máximo/);
+  assert.match(o, /CAMARA ATRAVIESA/); assert.match(o, /revisa_manos\(\)/); assert.match(o, /carga los skills motion-video-director y anymachine/);   // lo que cuida la calidad sigue
+});
 test('las órdenes de guion y de escenas piden el final que empalma con el inicio y la cámara quieta al empezar', () => {
 
   const g = require('../hub/trabajos.js');
   assert.match(g.ordenEscenas('x', 'C:/x'), /mismo lugar y encuadre que el primer cuadro/);
   assert.match(g.ordenEscenas('x', 'C:/x'), /primeros 8 s la cámara cambia de lugar una vez como máximo/);
+});
+
+// ── Cuánto va a tardar el final, medido antes (18-dic-2026) ──
+test('cuadros_escenas dice cuánto tardaría el final y qué escena pesa', async () => {
+  const c = cuadrosFalso();
+  trabajos.configura({ midePesadas: async d => { assert.equal(d, c.dir); return 'PESADA: …\n' + JSON.stringify({ segPorCuadro: 2.4, normal: 1.8, cuadros: 4800, minutos: 192, pesadas: [{ n: 27, t0: 110, t1: 113, seg: 5.1, minutos_extra: 9 }] }); } });
+  const r = await trabajos.MANEJADORES.cuadros_escenas({ id: 'x', n: 21, tipo: 'cuadros_escenas' }, c.ayuda);
+  assert.equal(r.estado, 'hecho', r.mensaje); assert.equal(r.resultado.finalSeg, 2.4);
+  assert.match(r.mensaje, /tardaría unas 3 h 17 min\. Lo que más pesa: escena 27 \(5\.1 s por cuadro\); lo normal de este video es 1\.8 s\./);
+});
+
+// ── Candado y tramos del render final (21-dic-2026, #52: el final se hizo con notas del borrador sin corregir) ──
+test('render_final con notas pendientes no empieza y lo dice', async () => {
+  const { films } = hubFalso({ carpetas: { 7: 'serie' } });
+  const dir = path.join(films, 'serie'); let llamado = false;
+  fs.writeFileSync(path.join(dir, 'animar.py'), '#'); fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ fps: 30, duracion: 0.2 }));
+  trabajos.configura({ api: async () => ({ notas: [{ id: 'a', estado: 'pendiente' }, { id: 'b', estado: 'hecha' }] }), render: async () => { llamado = true; }, noDormir: () => () => {} });
+  const r = await trabajos.MANEJADORES.render_final({ id: 'x', n: 7, tipo: 'render_final' }, ayuda);
+  assert.equal(r.estado, 'error'); assert.match(r.mensaje, /1 nota pendiente/); assert.equal(llamado, false);
+});
+test('render_final: si la escena cambió y se puede comparar, borra solo los cuadros que cambiaron', async () => {
+  const { films } = hubFalso({ carpetas: { 7: 'serie' } });
+  const dir = path.join(films, 'serie'), cuadros = path.join(dir, 'frames_final');
+  fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ fps: 10, duracion: 0.4, salida: 's.mp4' }));
+  fs.mkdirSync(cuadros); for (let f = 1; f <= 4; f++) fs.writeFileSync(path.join(cuadros, 'f_000' + f + '.png'), 'x');
+  const viejo = new Date(Date.now() - 60000); for (const f of fs.readdirSync(cuadros)) fs.utimesSync(path.join(cuadros, f), viejo, viejo);
+  fs.writeFileSync(path.join(dir, 'animar.py'), '# cambió'); fs.writeFileSync(path.join(dir, 'animacion.blend'), 'b');
+  const pedidos = []; let hechos = 0;
+  trabajos.configura({ tramos: async a => { pedidos.push(a.join(' ')); fs.rmSync(path.join(cuadros, 'f_0002.png')); return 'TRAMOS_JSON {"cambiados":1,"total":4,"comparado":true}'; },
+    render: async (d, total) => { for (let f = 1; f <= total; f++) { const p = path.join(cuadros, 'f_000' + f + '.png'); if (!fs.existsSync(p)) { fs.writeFileSync(p, 'x'); hechos++; } } },
+    componer: async () => { throw new Error('alto'); }, noDormir: () => () => {} });
+  await trabajos.MANEJADORES.render_final({ id: 'x', n: 7, tipo: 'render_final' }, ayuda).catch(() => {});
+  assert.deepEqual(pedidos, ['--borra']); assert.equal(hechos, 1);
+  assert.ok(!fs.readdirSync(dir).some(f => f.startsWith('frames_final_antes_')));
+});
+test('render_final: si la escena cambió y no se puede comparar, aparta los cuadros viejos y empieza de cero', async () => {
+  const { films } = hubFalso({ carpetas: { 7: 'serie' } });
+  const dir = path.join(films, 'serie'), cuadros = path.join(dir, 'frames_final');
+  fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ fps: 10, duracion: 0.2, salida: 's.mp4' }));
+  fs.mkdirSync(cuadros); fs.writeFileSync(path.join(cuadros, 'f_0001.png'), 'x');
+  const viejo = new Date(Date.now() - 60000); fs.utimesSync(path.join(cuadros, 'f_0001.png'), viejo, viejo);
+  fs.writeFileSync(path.join(dir, 'animar.py'), '# cambió');      // sin animacion.blend al día: no se puede comparar
+  trabajos.configura({ render: async () => {}, componer: async () => { throw new Error('alto'); }, noDormir: () => () => {} });
+  await trabajos.MANEJADORES.render_final({ id: 'x', n: 7, tipo: 'render_final' }, ayuda).catch(() => {});
+  assert.ok(fs.readdirSync(dir).some(f => f.startsWith('frames_final_antes_')));
 });

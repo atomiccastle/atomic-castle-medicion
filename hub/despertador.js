@@ -10,7 +10,7 @@
 // Solo uno a la vez: un candado del sistema (tubería con nombre) que Windows suelta solo si el proceso muere.
 // Si al terminar un trabajo Ultron no contesta, el resultado se guarda (también en disco) y se entrega en el siguiente latido.
 const fs = require('fs'), os = require('os'), path = require('path'), net = require('net');
-const VERSION = 'despertador-5';   // 4: conoce los trabajos de la entrega (texto y miniaturas); 5: se pueden cancelar
+const VERSION = 'despertador-6';   // 4: conoce los trabajos de la entrega (texto y miniaturas); 5: se pueden cancelar; 6: sube en la fila ligera el borrador ya armado
 const CADA_MS = 60000, MAX_LINEAS = 2000;
 const CARPETA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'AtomicHub');
 const AYUDANTE = process.argv.includes('--ayudante');
@@ -26,7 +26,7 @@ async function ejecutaTrabajo(trabajo, manejadores, api, esperaMs = 3000) {
       const ayuda = { avance: (avance, mensaje) => api('/hub/avance', { id: trabajo.id, avance, mensaje }).catch(() => {}) };
       // Dentro de su registro: si lo cancelas, se detienen los programas que lanzó (hub/trabajos.js, cancelaTrabajo)
       const T = require('./trabajos.js');
-      const r = await (T.enTrabajo ? T.enTrabajo(trabajo.id, () => m(trabajo, ayuda)) : m(trabajo, ayuda));
+      const r = await (T.enTrabajo ? T.enTrabajo(trabajo.id, () => m(trabajo, ayuda), ayuda) : m(trabajo, ayuda));
       fin = { estado: r.estado, mensaje: String(r.mensaje || '').slice(0, 500) };
       if (r.resultado) fin.resultado = r.resultado;
     } catch (e) { fin = { estado: 'error', mensaje: String(e.message || e).slice(0, 300) }; }
