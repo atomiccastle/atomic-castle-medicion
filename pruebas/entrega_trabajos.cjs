@@ -59,6 +59,16 @@ test('escribir_texto: Claude escribe texto.json con las reglas del canal y la co
   assert.deepEqual(cuerpo.datos, textoBueno());
 });
 
+test('escribir_texto: TikTok también corto (21-dic-2026): con más de 200 caracteres no se sube', async () => {
+  for (const [largo, sale] of [[200, 'hecho'], [201, 'error']]) {
+    const h = entregaFalsa();
+    trabajos.configura({ claude: async () => { const t = textoBueno(); t.tiktok.texto = 'a'.repeat(largo - 9) + ' #navidad'; escribe(h.dir, t); return 'Listo'; } });
+    const r = await trabajos.MANEJADORES.escribir_texto({ id: 'x', n: 15, tipo: 'escribir_texto', datos: { nombre: 'La serie' } }, ayuda);
+    assert.equal(r.estado, sale, 'con ' + largo + ' caracteres: ' + r.mensaje);
+    if (sale === 'error') { assert.match(r.mensaje, /TikTok: 201 caracteres/); assert.ok(!h.envios.some(e => e[0] === '/hub/entrega/texto'), 'no se subió'); }
+  }
+});
+
 test('escribir_texto: prueba de texto corto en Facebook e Instagram (9-dic-2026): fuera de 100 a 200 caracteres no se sube', async () => {
   for (const largo of [99, 201]) {
     const h = entregaFalsa();

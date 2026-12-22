@@ -301,6 +301,19 @@ test('la orden fija prohíbe internet, voz nueva y publicar', () => {
   assert.match(o, /no regeneres la voz/);
   assert.match(o, /no publiques/);
 });
+test('corregir y armar escenas pueden usar todas las fuentes de la biblioteca, al mismo nivel (21-dic-2026)', () => {
+  const fuentes = ['sketchfab.py', 'blenderkit.py', 'kicad.py', 'tornilleria.py', 'engranes.py', 'polyhaven.py', 'ambientcg.py', 'freesound.py'];
+  const c = trabajos.ORDENES.corregir_borrador, e = trabajos.ordenEscenas('x', 'C:/x');
+  for (const o of [c, e]) {
+    for (const f of fuentes) assert.ok(o.includes(f), f);
+    assert.match(o, /no leas films\/\.env/);
+    assert.match(o, /CREDITOS\.txt/);
+  }
+  assert.match(c, /salvo los programas de films\/_biblioteca/);
+  assert.match(e, /sin que ninguna mande/);
+  assert.match(e, /ni el código de la biblioteca, ni el hub, ni CLAUDE\.md/);
+  assert.match(e, /calcadas de fotos reales con CALCAR_REFERENCIA\.md/);   // lo que no se encuentre se sigue calcando
+});
 test('corregir con notas de Guion pregunta antes (regenerar la voz gasta créditos)', async () => {
   const { dirHub, films } = hubFalso({ carpetas: { 7: 'camion-basura' }, borrador: true, permisos: true });
   trabajos.configura({ dirHub, films, api: async ruta => ruta.startsWith('/hub/notas-de') ? { notas: [{ id: 'h1', t: 3, para: 'Guion', texto: 'cambia la frase', estado: 'pendiente' }] } : {} });
