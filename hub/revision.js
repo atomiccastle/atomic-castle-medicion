@@ -48,44 +48,6 @@ function revisionDeVoz(words, duracion) {
   for (let i = 1; i < words.length; i++) if (words[i][0] - words[i - 1][1] > 1) huecos.push([r2(words[i - 1][1]), r2(words[i][0])]);
   return { gancho: primera ? r2(primera[1]) : null, huecos, finSinVoz: r2(Math.max(0, duracion - words.at(-1)[1])) };
 }
-// El inicio (7-dic-2026, regla H): la primera frase dice la acción que se ve; no niega ni abre con una cifra. Los que abrieron así
-// (la lata, la gasolina, el antibiótico) fueron los peores inicios del canal en tres redes.
-const NIEGA = /(^|[\s,¿¡«(])(no|nunca|jamás|ni)(?=[\s,.;:!?»)]|$)/i;
-const CIFRA = /\d|(^|[\s,¿¡«(])(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|ciento|cientos|mil|millón|millones|por ciento)(?=[\s,.;:!?»)]|$)|%/i;
-function revisaInicio(frase) {
-  const t = String(frase || '').replace(/\s+/g, ' ').trim();
-  return { primera_frase: t || null, niega: !!t && NIEGA.test(t), cifra: !!t && CIFRA.test(t) };
-}
-// La primera frase de la voz (words.json: hasta la primera palabra que acaba en . ? ! …)
-function primeraFrase(words) {
-  const out = [];
-  for (const w of words || []) { out.push(String(w[2])); if (/[.?!…]["»)]?$/.test(String(w[2]))) break; }
-  return out.join(' ');
-}
-const revisionDelInicio = words => revisaInicio(primeraFrase(words));
-// Una línea para el mensaje de un trabajo (vacía si el inicio está bien)
-function avisoInicio(frase) {
-  const r = revisaInicio(frase);
-  if (!r.niega && !r.cifra) return '';
-  return ' Ojo: la primera frase ' + (r.niega && r.cifra ? 'niega y abre con una cifra' : r.niega ? 'niega' : 'abre con una cifra') + ' («' + r.primera_frase.slice(0, 120) + '»). Los inicios así fueron los peores del canal: que diga la acción que se ve (regla H).';
-}
+// Los avisos de la primera frase (regla H) y de empezar de cero (regla K) se quitaron el 22-dic-2026: esas reglas ya no están en la guía de guiones.
 
-// El reinicio (18-dic-2026, regla K): antes del segundo 20 (unas 60 palabras) no se empieza de cero con «Arma tu…». Encendedor, candado,
-// cartucho, puerta y elevador lo hicieron hacia el segundo 8 y en Facebook perdieron de 38 a 64 puntos entre los segundos 4 y 12.
-const REINICIA = /^(arma|ármal[oae]s?|armemos|empieza|empiezas|empecemos|vamos a armar|a mano,)(?=[\s,.;:!?])/i;
-function revisaReinicio(frases, palabras = 60) {
-  let antes = 0;
-  for (const f of frases || []) {
-    const t = String(f || '').trim();
-    if (antes >= palabras) break;
-    if (antes > 0 && REINICIA.test(t)) return t;
-    antes += t.split(/\s+/).filter(Boolean).length;
-  }
-  return null;
-}
-function avisoReinicio(frases) {
-  const t = revisaReinicio(frases);
-  return t ? ' Ojo: el video empieza de cero antes del segundo 20 («' + t.slice(0, 120) + '»). Ahí se fue la gente en los últimos cinco: que las piezas salgan del objeto del gancho (regla K).' : '';
-}
-
-module.exports = { revisaReinicio, avisoReinicio, QUIETO, argsMovimiento, movimientoPorZonas, revisionQuietos, revisionDeVoz, revisaInicio, primeraFrase, revisionDelInicio, avisoInicio };
+module.exports = { QUIETO, argsMovimiento, movimientoPorZonas, revisionQuietos, revisionDeVoz };

@@ -1055,26 +1055,10 @@ test('la orden de miniaturas pide dejar el texto en la zona que YouTube no recor
   const o = trabajos.ordenMiniaturas('x', 'C:/x');
   assert.match(o, /se recorta a 2:3/); assert.match(o, /entre y=380 y y=2050/);
 });
-test('revisaInicio marca las primeras frases que niegan o abren con una cifra (las de los peores inicios del canal)', () => {
-  const R = require('../hub/revision.js');
-  assert.deepEqual([R.revisaInicio('Tu amoxicilina no cura tu gripa.'), R.revisaInicio('El hoyito de la lengüeta de tu lata no es para meter el popote.')].map(r => r.niega), [true, true]);
-  assert.equal(R.revisaInicio('De cada 10 litros de gasolina de tu carro, unos siete se pierden en el motor.').cifra, true);
-  for (const f of ['A la moneda con hilo, la máquina de refrescos le corta el hilo.', 'Tu última fila de loseta salió en cuña.', 'Tu llave suelta aire, y tu medidor lo cobra como agua.']) {
-    const r = R.revisaInicio(f); assert.ok(!r.niega && !r.cifra, f);
-  }
-  assert.equal(R.primeraFrase([[0, 1, 'Tu'], [1, 2, 'amoxicilina'], [2, 3, 'no'], [3, 4, 'cura.'], [4, 5, 'Otra']]), 'Tu amoxicilina no cura.');
-  assert.equal(R.avisoInicio('Tu llave suelta aire.'), '');
-  assert.match(R.avisoInicio('Tu amoxicilina no cura tu gripa.'), /la primera frase niega/);
-});
-test('revisaReinicio marca los guiones que empiezan de cero antes del segundo 20 (regla K)', () => {
-  const R = require('../hub/revision.js');
-  assert.match(R.revisaReinicio(['Tu pulgar lo enciende a la primera; el de un niño resbala en la lámina.', 'Se lo impide esta lámina de acero, encima de la rueda.', 'Arma tu encendedor: un tanque de plástico.']), /^Arma tu/);
-  assert.match(R.revisaReinicio(['Un agente abre tu candado con su llave.', 'Empieza con un arco.']), /^Empieza/);
-  assert.equal(R.revisaReinicio(['A la moneda con hilo, la máquina le corta el hilo.', 'Una rondana del mismo tamaño entra igual.']), null);
-  assert.equal(R.revisaReinicio(['Baja la palanca.', Array(60).fill('cable').join(' '), 'Arma tu caja.']), null);
-  assert.equal(R.revisaReinicio(['Baja la palanca.', 'Armado así, aguanta.']), null);
-  assert.equal(R.avisoReinicio(['Baja la palanca.']), '');
-  assert.match(trabajos.ordenEscenas.toString(), /regla K/);
+test('las reglas H, J y K, retiradas de la guía, ya no salen en la revisión ni en la orden de escenas (22-dic-2026)', () => {
+  const R = require('../hub/revision.js'), o = trabajos.ordenEscenas('x', 'C:/x');
+  for (const f of ['revisaInicio', 'avisoInicio', 'revisionDelInicio', 'revisaReinicio', 'avisoReinicio']) assert.equal(R[f], undefined, f);
+  assert.doesNotMatch(o, /regla [HJK]\b|mesa vacía|al repetirse el video/);
 });
 test('el detalle fino solo se pide en las piezas que se ven de cerca', () => {
   const T = require('../hub/trabajos.js'), fs = require('fs'), path = require('path');
@@ -1095,10 +1079,10 @@ test('la orden de escenas pide mirar la hoja de todas las escenas y arreglar por
   assert.match(o, /brazo sin hombro/); assert.match(o, /una sola tanda/); assert.doesNotMatch(o, /15 como máximo/);
   assert.match(o, /CAMARA ATRAVIESA/); assert.match(o, /revisa_manos\(\)/); assert.match(o, /carga los skills motion-video-director y anymachine/);   // lo que cuida la calidad sigue
 });
-test('las órdenes de guion y de escenas piden el final que empalma con el inicio y la cámara quieta al empezar', () => {
+test('la orden de escenas pide un solo lugar al empezar (como la cosedora)', () => {
 
   const g = require('../hub/trabajos.js');
-  assert.match(g.ordenEscenas('x', 'C:/x'), /mismo lugar y encuadre que el primer cuadro/);
+  assert.match(g.ordenEscenas('x', 'C:/x'), /en un solo lugar, hasta el segundo 13/);
   assert.match(g.ordenEscenas('x', 'C:/x'), /primeros 8 s la cámara cambia de lugar una vez como máximo/);
 });
 

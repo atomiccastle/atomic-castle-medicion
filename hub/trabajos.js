@@ -5,7 +5,7 @@
 const { execFile, spawn } = require('child_process');
 const VP = require(require('path').join(__dirname, '..', '..', 'vista-previa', 'notas.js'));
 const { aNotaDeCarpeta, juntaNotas, hechasDeCarpeta, necesitaBajar } = require('./notas_carpeta.js');
-const { QUIETO, revisionQuietos, revisionDeVoz, argsMovimiento, movimientoPorZonas, revisionDelInicio, avisoInicio } = require('./revision.js');
+const { QUIETO, revisionQuietos, revisionDeVoz, argsMovimiento, movimientoPorZonas } = require('./revision.js');
 const fs = require('fs'), os = require('os'), path = require('path');
 const CLAUDE = process.env.CLAUDE_BIN || 'claude';
 // Una carpeta sin CLAUDE.md del proyecto, para la prueba (barata y sin contexto de más)
@@ -329,7 +329,7 @@ async function subirBorrador(trabajo, ayuda) {
       await corre('ffmpeg', argsMovimiento(f, crudo, an > al), 900);
       q = revisionQuietos(movimientoPorZonas(fs.readFileSync(crudo), an > al));
     } catch {}
-    const revision = { ...q, ...revisionDeVoz(words, duracion), ...revisionDelInicio(words), criterio: QUIETO };
+    const revision = { ...q, ...revisionDeVoz(words, duracion), criterio: QUIETO };
     // 7-dic-2026 (el candado salió con 36 parpadeos): si están los cuadros, se buscan cuadros sueltos y se cuentan los cortes
     const cuadros = path.join(dir, 'frames_borrador'), buscador = path.join(CONFIG.films, '_biblioteca', 'tools', 'buscar_parpadeos.py');
     if (!CONFIG.armaBorrador && fs.existsSync(cuadros) && fs.existsSync(buscador)) try {
@@ -1095,8 +1095,7 @@ async function escribirGuion(trabajo, ayuda) {
   await ayuda.avance(0.9, 'Subiendo el guion al hub');
   const r = await subeGuion(trabajo.n, base);
   const minutos = Math.round((Date.now() - t0) / 6000) / 10;   // lo que tardó Claude en investigar y escribir, para medirlo
-  let inicio = ''; try { const fr = G.leeGuion(fs.readFileSync(f, 'utf8')).parrafos.flat().map(x => x.texto); inicio = avisoInicio(fr[0]); } catch {}
-  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.' + inicio, resultado: { archivo: base, version: r.version, minutos } };
+  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.', resultado: { archivo: base, version: r.version, minutos } };
 }
 // Las notas del hub, en la carpeta del video con el formato de la vista previa (notas/notas.json, NOTAS.md y la foto de cada una)
 async function escribeNotas(dir, notas) {
@@ -1196,7 +1195,7 @@ function ordenEscenas(nombre, dir) {
     'El gancho sigue la sección «El gancho» de estilo/Estilo del canal.md: desde el cuadro 1, una sola acción completa con su resultado, en un solo lugar, que se entienda sin sonido. ' +
     'Si alguna mano agarra algo, hazla con nueva_mano() y agarra() de films/_biblioteca/manos.py (no a ojo) y apunta sus cuadros en MANOS para revisa_manos(). ' +
     'La cámara va fluida como en «La lámina del encendedor» (films/lamina-del-encendedor/animar.py: unos 25 viajes por minuto, quieta 1 a 1.5 s, el ángulo casi igual entre paradas y pasos cortos al mismo objetivo en las esperas largas) y como Stupy Doo (sección «Movimiento» de films/_biblioteca/LEEME.md; ejemplo: films/prueba-camara-llave/animar.py): una sola toma por lugar con recorrido(), no un plano por escena. En cada escena la cámara viaja a la pieza que nombra la voz (parada en el segundo de la palabra que nombra la pieza, «horquilla» y no «una», sin sumarle nada: recorrido() ya llega 0.1 s antes, para que la imagen nunca vaya atrasada respecto a la voz) y se detiene ahí enseñando lo que dice «Lo que se ve», con la pieza en su lugar real y nada cortado en el aire; solo se corta al cambiar de lugar (el gancho puede ir con cámara viva). Adentro y afuera del mismo aparato (un carro, una caja) son el mismo lugar: la cámara vuela de uno al otro sin cortar, con lente por parada (adentro 16 a 24, afuera 50). Cada parada a 1.8 s o más de la anterior (la cámara se queda quieta al menos 1 s; recorrido() avisa las PARADAS QUITADAS). Para que de verdad quede como Stupy (sección «Cómo se planea para que quede como Stupy» del LEEME): antes del código haz la tabla de paradas de todo el video (segundo de la palabra, palabra, encuadre, qué se mueve en la pausa) con 20 por minuto como máximo y cada una a 2.1 s o más de la anterior; una parada por idea, no por sustantivo: si una frase nombra varias piezas seguidas van en un solo encuadre y cada una se enciende en naranja al nombrarla (resaltar(..., NARANJA)); en la pausa se mueve la pieza, no la cámara; de una parada a la siguiente el ancho casi siempre cambia menos de 6 veces (abrir de la pieza al aparato entero se vale pocas veces; de un detalle al aparato mejor pasar por uno medio); una vista del aparato entero cada 15 a 25 s; el repaso del final en una o dos paradas. Antes de guardar, cuenta los cortes (uno por cada cambio de lugar, ninguno más), corre revisar_que_se_vea hasta que no quede ningún «NO SE VE» y revisar_camara() hasta que no quede ningún «CAMARA ATRAVIESA». ' +
-    'En los primeros 8 s la cámara cambia de lugar una vez como máximo, y del segundo 5 al 20 el objeto del gancho sigue en el cuadro: las piezas salen de él, nunca de una mesa vacía (regla K). El último plano acaba en el mismo lugar y encuadre que el primer cuadro del gancho, para que al repetirse el video no se note el salto (regla J de guias/Guia de guiones.md). ' +
+    'En los primeros 8 s la cámara cambia de lugar una vez como máximo, y el mecanismo del que habla el gancho se queda en el cuadro, en un solo lugar, hasta el segundo 13 más o menos (sección A2 del skill motion-video-director). ' +
     'Guarda animacion.blend corriendo animar.py en modo borrador sin cuadros ("C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python animar.py -- borrador). ' +
     // 19-dic-2026: con 15 cuadros sueltos como máximo, en la P Claude pasó 40 min arreglando manos y cámaras sin verlas, y aun así entregó un
     // brazo sin cuerpo y cinco planos tapados. La hoja de las 40 escenas tarda 22 s en la RTX 5080.
