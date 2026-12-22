@@ -5446,13 +5446,16 @@ function recorteCuadro(c, n) {
   return { tam: (c.columnas * 100) + "% " + (c.filas * 100) + "%", pos: (c.columnas > 1 ? col / (c.columnas - 1) * 100 : 0) + "% " + (c.filas > 1 ? fila / (c.filas - 1) * 100 : 0) + "%" };
 }
 // ── Render final ──
-// Segundos por cuadro: los del render final más nuevo que se midió; si no hay, 6.2 (medido el 19-nov-2026 a 1440x2560)
+// Segundos por cuadro del render final. Desde el 22-dic-2026 el final va en EEVEE (0.43 a 0.53 medido a 1440x2560) y cada trabajo apunta su motor;
+// los medidos antes, sin motor, son de Cycles (mucho más lentos) y solo valen para su propia tarjeta, que se sigue corrigiendo en Cycles
 // Desde el 18-dic-2026 la compu lo mide en este mismo video antes de renderizar (finalSeg); si la tarjeta lo trae, manda ese
 function segPorCuadroMedido(trabajos, n = null) {
-  const m = n == null ? null : (trabajos || []).find(x => x.n === n && x.estado === "hecho" && Number(x.resultado?.finalSeg) > 0);
+  const hechos = (trabajos || []).filter(x => x.estado === "hecho" && x.resultado), final = x => x.tipo === "render_final" && Number(x.resultado.segPorCuadro) > 0;
+  const suyo = n == null ? null : hechos.find(x => x.n === n && final(x)), enCycles = !!suyo && suyo.resultado.motor !== "EEVEE";
+  const m = n == null ? null : hechos.find(x => x.n === n && Number(x.resultado.finalSeg) > 0 && (x.resultado.motor || enCycles));
   if (m) return Number(m.resultado.finalSeg);
-  const r = (trabajos || []).find(x => x.tipo === "render_final" && x.estado === "hecho" && Number(x.resultado?.segPorCuadro) > 0);
-  return r ? Number(r.resultado.segPorCuadro) : 6.2;
+  const r = enCycles ? suyo : hechos.find(x => final(x) && x.resultado.motor === "EEVEE");
+  return r ? Number(r.resultado.segPorCuadro) : 0.5;
 }
 // «Render esta noche»: el final espera a las 10 p.m. (hora del Pacífico) para no estorbar a los borradores del día. Cuándo empezaría:
 // ya mismo si es de noche (10 p.m. a 6 a.m.); si no, hoy a las 10 p.m. La misma regla que ultron-worker/src/hub.js (esDeNoche)
@@ -6743,7 +6746,7 @@ async function llenaPanelRender(d, t, caja, avanzar, repinta) {
     const pend = ((await llamaUltron(d, "/hub/notas?n=" + t.n, null, null, 15000)).notas || []).filter(x => x.estado !== "hecha").length;
     if (pend) {
       const no = el("button", "boton-accion", "Entendido"); no.type = "button"; no.addEventListener("click", () => { caja.hidden = true; });
-      caja.replaceChildren(el("p", "error-busca", "Este borrador tiene " + pend + (pend === 1 ? " nota pendiente" : " notas pendientes") + ". Primero mándalas a Claude; el render final se pide cuando estén todas hechas (tarda horas y se haría con los errores)."), no);
+      caja.replaceChildren(el("p", "error-busca", "Este borrador tiene " + pend + (pend === 1 ? " nota pendiente" : " notas pendientes") + ". Primero mándalas a Claude; el render final se pide cuando estén todas hechas (si no, saldría con los errores)."), no);
       return;
     }
   } catch {}
@@ -6753,13 +6756,13 @@ async function llenaPanelRender(d, t, caja, avanzar, repinta) {
   const est = datos?.duracion ? estimaRender(datos.duracion, datos.fps || 30, segPorCuadroMedido(ESTADO_HUB_REMOTO?.trabajos, t.n), Date.now()) : null;
   const deDia = empiezaDeNoche(Date.now()) > Date.now(), estN = est && deDia ? estimaRender(datos.duracion, datos.fps || 30, segPorCuadroMedido(ESTADO_HUB_REMOTO?.trabajos, t.n), empiezaDeNoche(Date.now())) : null;
   const dura = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
-  caja.replaceChildren(el("p", "hed-render-t", est ? "Render final a 1440×2560 en tu compu: unas " + dura(est.minutos) + " (" + est.cuadros.toLocaleString("es-MX") + " cuadros). Si empieza ahora, termina " + est.dia + "hacia las " + est.termina + (/\.$/.test(est.termina) ? "" : ".")
-    : "Render final a 1440×2560 en tu compu. No encontré la duración del borrador: calcula unos 6 segundos por cuadro."));
+  caja.replaceChildren(el("p", "hed-render-t", est ? "Render final a 1440×2560 en tu compu: " + (est.minutos >= 60 ? "unas " : "unos ") + dura(est.minutos) + " (" + est.cuadros.toLocaleString("es-MX") + " cuadros). Si empieza ahora, termina " + est.dia + "hacia las " + est.termina + (/\.$/.test(est.termina) ? "" : ".")
+    : "Render final a 1440×2560 en tu compu. No encontré la duración del borrador: un video de 2:30 tarda unos 40 minutos."));
   if (deDia) caja.append(el("p", "u-ayuda", "Si lo dejas para la noche, empieza a las 10 p.m." + (estN ? " y termina " + estN.dia + "hacia las " + estN.termina + (/\.$/.test(estN.termina) ? "" : ".") : "") + " Mientras, tu compu queda libre para borradores y correcciones."));
   // El inicio de este borrador sin aprobar: se avisa antes del render final (regla E, pregunta 4), sin impedirlo
   const inicio = ver ? estadoInicio(valorProduccion("inicio:" + t.n, null), ver.version) : "aprobado";
   if (inicio !== "aprobado") caja.append(el("p", "error-busca", inicio === "cambios" ? "Pediste cambiar el inicio de este borrador y todavía no hay versión nueva: el render final saldría con ese inicio."
-    : "Todavía no apruebas los primeros " + SEG_INICIO + " segundos de este borrador (arriba, en el borrador). Revísalos antes: el render final tarda horas."));
+    : "Todavía no apruebas los primeros " + SEG_INICIO + " segundos de este borrador (arriba, en el borrador). Revísalos antes: si después los cambias, hay que repetir el render final."));
   caja.append(el("p", "u-ayuda", "Mientras renderiza, Claude prepara la miniatura y el texto en tu compu (con el procesador) para que al terminar ya puedas publicar. Tu compu no se duerme ni toma otros videos; si se corta, sigue donde se quedó."));
   const dos = el("div", "hub-botones");
   const pide = (texto, noche, principal) => { const b = botonHub(texto, async () => {

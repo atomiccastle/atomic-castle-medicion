@@ -1087,6 +1087,15 @@ test('la orden de escenas pide un solo lugar al empezar (como la cosedora)', () 
 });
 
 // ── Cuánto va a tardar el final, medido antes (18-dic-2026) ──
+test('motorFinal: EEVEE en un video nuevo, Cycles si ya hay cuadros de antes y lo que diga motor.txt', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'motor-')), c = path.join(dir, 'frames_final');
+  try {
+    assert.equal(trabajos.motorFinal(dir), 'EEVEE');
+    fs.mkdirSync(c); fs.writeFileSync(path.join(c, 'f_0001.png'), ''); assert.equal(trabajos.motorFinal(dir), 'EEVEE');
+    fs.writeFileSync(path.join(c, 'f_0001.png'), 'x'); assert.equal(trabajos.motorFinal(dir), 'CYCLES');
+    fs.writeFileSync(path.join(c, 'motor.txt'), 'EEVEE\n'); assert.equal(trabajos.motorFinal(dir), 'EEVEE');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
 test('cuadros_escenas dice cuánto tardaría el final y qué escena pesa', async () => {
   const c = cuadrosFalso();
   trabajos.configura({ midePesadas: async d => { assert.equal(d, c.dir); return 'PESADA: …\n' + JSON.stringify({ segPorCuadro: 2.4, normal: 1.8, cuadros: 4800, minutos: 192, pesadas: [{ n: 27, t0: 110, t1: 113, seg: 5.1, minutos_extra: 9 }] }); } });

@@ -347,7 +347,15 @@ async function subirBorrador(trabajo, ayuda) {
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 // ───────── El render final (mecánico, sin Claude): Blender en calidad final, avance cada 30 s, video armado y copia al hub ─────────
-const SEG_CUADRO = 6.2;   // segundos por cuadro a 1440x2560 medidos el 19-nov-2026 (si todavía no hay un render final medido)
+// Segundos por cuadro a 1440x2560 con 2 Blender a la vez, medidos el 22-dic-2026 (solo mientras salen los primeros cuadros)
+const SEG_CUADRO = { EEVEE: 0.5, CYCLES: 1.3 };
+// Con qué motor va el final de esta carpeta. La misma regla que _motor_final() de _biblioteca/comun_render.py: EEVEE, menos si ya hay cuadros
+// hechos en Cycles (los de antes del 22-dic-2026 no traen motor.txt)
+function motorFinal(dir) {
+  if (process.env.FINAL_CYCLES) return 'CYCLES';
+  if (!cuentaCuadros(dir)) return 'EEVEE';
+  try { return fs.readFileSync(path.join(dir, 'frames_final', 'motor.txt'), 'utf8').trim() || 'CYCLES'; } catch { return 'CYCLES'; }
+}
 const BLENDER = () => CONFIG.blender || 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe';
 const cuadrosDe = dir => { try { return fs.readdirSync(path.join(dir, 'frames_final')).filter(f => /\.png$/i.test(f)); } catch { return []; } };
 // Los PNG de 0 bytes son los marcadores que deja Blender al empezar un cuadro: si el render se cortó, ese cuadro no está hecho
@@ -470,11 +478,11 @@ async function renderFinal(trabajo, ayuda) {
   try {
     fs.mkdirSync(path.join(dir, 'frames_final'), { recursive: true });
     limpiaVacios(dir);
-    const ya = cuentaCuadros(dir), t0 = Date.now();
+    const ya = cuentaCuadros(dir), t0 = Date.now(), motor = motorFinal(dir);
     let seg = null;
     const alAvanzar = async hechos => {
       if (hechos > ya) seg = (Date.now() - t0) / 1000 / (hechos - ya);
-      await ayuda.avance(Math.min(0.95, 0.02 + 0.93 * hechos / total), textoAvance(hechos, total, seg || SEG_CUADRO, Date.now()));
+      await ayuda.avance(Math.min(0.95, 0.02 + 0.93 * hechos / total), textoAvance(hechos, total, seg || SEG_CUADRO[motor] || SEG_CUADRO.CYCLES, Date.now()));
     };
     await ayuda.avance(0.01, ya ? 'Sigue el render: ya hay ' + ya + ' de ' + total + ' cuadros' : 'Preparando la escena en calidad final');
     // Blender a veces sale con error al cerrarse aunque ya hizo todos los cuadros (30-nov-2026, serie-luces):
@@ -495,7 +503,7 @@ async function renderFinal(trabajo, ayuda) {
     finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     const min = Math.max(1, Math.round((Date.now() - t0) / 60000));
     return { estado: 'hecho', mensaje: 'Tu render final de ' + nombre + ' está listo (' + min + ' min de render): míralo en el hub y acéptalo. Está en ' + nombre + '/render/' + salida + '.',
-      resultado: { segPorCuadro: seg ? Math.round(seg * 10) / 10 : null, cuadros: total, archivo: salida } };
+      resultado: { segPorCuadro: seg ? Math.round(seg * 100) / 100 : null, motor, cuadros: total, archivo: salida } };
   } finally { suelta(); }
 }
 // ───────── El guion (Atomic/guiones/<archivo>.md): subirlo partido en frases y guardar en él tus cambios del hub ─────────
@@ -1158,7 +1166,7 @@ async function corregirBorrador(trabajo, ayuda) {
   // Una corrección puede volver pesada la escena (el humo del elevador): se mide otra vez si la escena cambió
   let medida = null;
   if (fs.existsSync(blendF) && fs.statSync(blendF).mtimeMs > blendAntes) { await ayuda.avance(0.95, 'Midiendo cuánto tardará el render final'); medida = await mideFinal(dir); }
-  return { estado: 'hecho', mensaje: 'Claude corrigió ' + hechasTodas + ' de ' + pendientes.length + ' notas' + (hechas.length < hechasTodas ? ' (' + hechas.length + ' del hub)' : '') + '. ' + r.mensaje + textoMedicion(medida), ...(medida ? { resultado: { finalSeg: medida.segPorCuadro } } : {}) };
+  return { estado: 'hecho', mensaje: 'Claude corrigió ' + hechasTodas + ' de ' + pendientes.length + ' notas' + (hechas.length < hechasTodas ? ' (' + hechas.length + ' del hub)' : '') + '. ' + r.mensaje + textoMedicion(medida), ...(medida ? { resultado: { finalSeg: medida.segPorCuadro, motor: medida.motor } } : {}) };
 }
 
 // ───────── «Cuadros de cada escena» (2-dic-2026): Claude sin ventana arma en Blender la escena 3D del video con las escenas de
@@ -1179,7 +1187,7 @@ const enHoras = min => min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' '
 function textoMedicion(m) {
   if (!m) return '';
   const p = (m.pesadas || []).slice(0, 3);
-  return ' El render final tardaría unas ' + enHoras(m.minutos + 5) + '.' + (p.length ? ' Lo que más pesa: ' + p.map(x => 'escena ' + x.n + ' (' + x.seg + ' s por cuadro)').join(', ') + '; lo normal de este video es ' + m.normal + ' s.' : '');
+  return ' El render final tardaría ' + (m.minutos + 5 >= 60 ? 'unas ' : 'unos ') + enHoras(m.minutos + 5) + '.' + (p.length ? ' Lo que más pesa: ' + p.map(x => 'escena ' + x.n + ' (' + x.seg + ' s por cuadro)').join(', ') + '; lo normal de este video es ' + m.normal + ' s.' : '');
 }
 const HORAS_ESCENAS = 4;   // lo más que puede tardar Claude armando la escena 3D (antes 3)
 const BIBLIOTECA = () => CONFIG.biblioteca || path.join(CONFIG.films, '_biblioteca');
@@ -1302,7 +1310,7 @@ async function cuadrosEscenas(trabajo, ayuda) {
     if (!viejos) try { revisaCancelado(); await pideA(trabajo.n, 'subir_borrador', { nombre: titulo }); sigue = ' Tu compu ya empezó el borrador (unos 15 min): te aviso cuando esté.'; }
     catch (e) { if (e.cancelado) throw e; sigue += ' No pude pedir el borrador: tócale «El borrador».'; }
     return { estado: 'hecho', mensaje: 'Los cuadros de tus ' + esc.escenas.length + ' escenas de ' + titulo + ' están en el hub (' + minutos + ' min).' + sigue + textoMedicion(medida),
-      resultado: { escenas: esc.escenas.length, minutos, borrador: !viejos, ...(medida ? { finalSeg: medida.segPorCuadro } : {}) } };
+      resultado: { escenas: esc.escenas.length, minutos, borrador: !viejos, ...(medida ? { finalSeg: medida.segPorCuadro, motor: medida.motor } : {}) } };
   } finally { HACIENDO_CUADROS.delete(trabajo.n); suelta(); }
 }
 
@@ -1572,4 +1580,4 @@ const MANEJADORES = {
   },
 };
 
-module.exports = { msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };
+module.exports = { motorFinal, msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };

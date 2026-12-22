@@ -411,11 +411,12 @@ test('estimaRender: cuadros, minutos (más 5 de preparar y armar) y la hora de f
   assert.equal(r.minutos, 528);
   assert.equal(r.termina, '9:48 p.m.');
 });
-test('segPorCuadroMedido toma el render final hecho más nuevo y, si no hay, 6.2', () => {
+test('segPorCuadroMedido toma el final en EEVEE más nuevo y, si no hay, 0.5 (los de Cycles de antes no cuentan)', () => {
   const p = pagina();
-  assert.equal(p.segPorCuadroMedido([]), 6.2);
-  assert.equal(p.segPorCuadroMedido([{ tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: null } }]), 6.2);
-  assert.equal(p.segPorCuadroMedido([{ tipo: 'corregir_borrador', estado: 'hecho', resultado: { segPorCuadro: 1 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 5.4 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 7 } }]), 5.4);
+  assert.equal(p.segPorCuadroMedido([]), 0.5);
+  assert.equal(p.segPorCuadroMedido([{ tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: null } }]), 0.5);
+  assert.equal(p.segPorCuadroMedido([{ n: 1, tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 1.4 } }], 2), 0.5);
+  assert.equal(p.segPorCuadroMedido([{ tipo: 'corregir_borrador', estado: 'hecho', resultado: { segPorCuadro: 1 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 5.4 } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 0.5, motor: 'EEVEE' } }, { tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 0.7, motor: 'EEVEE' } }]), 0.5);
 });
 test('estadoRender dice si el render de la tarjeta corre, se cortó o terminó (vale el más nuevo)', () => {
   const p = pagina(), r = (estado, n = 15) => ({ n, tipo: 'render_final', estado });
@@ -649,8 +650,11 @@ test('avisosRevision: el inicio con la cámara brincando y la primera frase que 
 
 // ── Render final esta noche y la medición del propio video (18-dic-2026) ──
 test('segPorCuadroMedido prefiere lo medido en esta misma tarjeta', () => {
-  const p = pagina(), tr = [{ n: 50, tipo: 'cuadros_escenas', estado: 'hecho', resultado: { finalSeg: 1.93 } }, { n: 48, tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 3.1 } }];
-  assert.equal(p.segPorCuadroMedido(tr, 50), 1.93); assert.equal(p.segPorCuadroMedido(tr, 51), 3.1); assert.equal(p.segPorCuadroMedido(tr), 3.1);
+  const p = pagina(), tr = [{ n: 50, tipo: 'cuadros_escenas', estado: 'hecho', resultado: { finalSeg: 0.61, motor: 'EEVEE' } }, { n: 48, tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 1.2 } },
+    { n: 47, tipo: 'cuadros_escenas', estado: 'hecho', resultado: { finalSeg: 1.93 } }, { n: 46, tipo: 'render_final', estado: 'hecho', resultado: { segPorCuadro: 0.5, motor: 'EEVEE' } }];
+  assert.equal(p.segPorCuadroMedido(tr, 50), 0.61); assert.equal(p.segPorCuadroMedido(tr, 51), 0.5); assert.equal(p.segPorCuadroMedido(tr), 0.5);
+  assert.equal(p.segPorCuadroMedido(tr, 48), 1.2);   // su final se hizo en Cycles y así se corrige
+  assert.equal(p.segPorCuadroMedido(tr, 47), 0.5);   // medida vieja (Cycles) de un video sin final: ahora saldrá en EEVEE
 });
 test('empiezaDeNoche: de día, hoy a las 10 p.m.; de noche, ya', () => {
   const p = pagina(), t = iso => Date.parse(iso);
