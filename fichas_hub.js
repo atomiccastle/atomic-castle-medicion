@@ -72,7 +72,7 @@ function deJSON(dicho) {
 // Formas de decirlo: sin comas (ficha.js separa con comas) y sin empezar con guion (no son banderas)
 const forma = x => renglon(x, 60).replace(/,/g, ' ').replace(/^-+/, '').replace(/\s+/g, ' ').trim();
 function revisaNombres(j) {
-  const palabras = textos((Array.isArray(j.palabras) ? j.palabras : []).map(forma), 4, 60), aparato = forma(j.aparato), en = forma(j.en);
+  const vistas = new Set(), palabras = textos((Array.isArray(j.palabras) ? j.palabras : []).map(forma).filter(x => { const k = F.norma(x); return k && !vistas.has(k) && vistas.add(k); }), 4, 60), aparato = forma(j.aparato), en = forma(j.en);
   if (!aparato || !palabras.length) throw new Error('faltó el nombre del aparato o cómo lo busca la gente');
   return { aparato, palabras, en: en || null, palabrasEn: textos((Array.isArray(j.palabras_en) ? j.palabras_en : []).map(forma), 3, 60) };
 }

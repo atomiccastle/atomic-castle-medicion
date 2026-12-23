@@ -510,12 +510,22 @@ async function renderFinal(trabajo, ayuda) {
 const G = require('./guion.js');
 const dirGuiones = () => CONFIG.dirGuiones || path.join(CARPETA_ATOMIC, 'guiones');
 const nombreGuionValido = b => typeof b === 'string' && /^[\w .()-]+\.md$/.test(b) && !b.includes('..');
+// La ficha SEO de la tarjeta viaja con su guion, para que el hub la enseñe luego luego (23-dic-2026). Si no cabe o falla, va sin ella
+const FH = require('../fichas_hub.js');
+const dirFichas = () => CONFIG.dirFichas || FH.DIR_FICHAS;
+function conFicha(n, base, datos) {
+  try {
+    const c = FH.buscaFicha(n, base.replace(/\.md$/, '').replace(/-/g, ' ') + ' ' + (datos.titulo || ''), dirFichas()), ficha = c && FH.resumeFicha(c, n);
+    if (ficha && JSON.stringify({ ...datos, ficha }).length < 60000) return { ...datos, ficha };
+  } catch {}
+  return datos;
+}
 // Sube el guion a la tarjeta n (una versión nueva en el hub) y liga la tarjeta con su archivo (hub/guiones.json)
 async function subeGuion(n, archivo) {
   const base = path.basename(String(archivo));
   if (!nombreGuionValido(base)) throw new Error('Nombre de guion no válido: ' + base);
   const md = fs.readFileSync(path.join(dirGuiones(), base), 'utf8');
-  const r = await api('/hub/guion/subir', { n, archivo: base, huella: G.huella(md), datos: G.leeGuion(md) });
+  const r = await api('/hub/guion/subir', { n, archivo: base, huella: G.huella(md), datos: conFicha(n, base, G.leeGuion(md)) });
   const F = path.join(CONFIG.dirHub, 'guiones.json'), mapa = leeJSON(F) || {};
   if (mapa[String(n)] !== base) { mapa[String(n)] = base; fs.writeFileSync(F, JSON.stringify(mapa, null, 2) + '\n'); }
   return r;
@@ -1078,11 +1088,27 @@ function avanceGuion(t0 = Date.now()) {
   }
   return { evento, lectura };
 }
+// Corre ficha.js en su propio proceso (4 a 6 min): el despertador sigue contestando, y si se cancela el trabajo, se detiene
+const correFicha = args => new Promise((ok, mal) => {
+  vigila(execFile(process.execPath, [path.join(__dirname, '..', 'ficha.js'), ...args], { cwd: path.join(__dirname, '..'), timeout: 15 * 60000, windowsHide: true, maxBuffer: 64 << 20 },
+    (err, sale, dijo) => err ? mal(new Error(err.killed ? 'YouTube tardó demasiado en contestar' : String(dijo || err.message).trim().split('\n').pop().slice(0, 160))) : ok(sale)));
+});
+// La ficha SEO antes del guion, si el tema no la tiene. Si algo falla, el guion se escribe igual y se dice por qué va sin ella
+async function fichaAntes(n, nombre, tema, ayuda) {
+  try {
+    const r = await FH.haceFicha({ n, nombre, tema, dir: dirFichas(), corre: CONFIG.correFicha || correFicha, pide: o => (CONFIG.claude || correClaude)(o, { segundos: 5 * 60 }), avisa: (a, m) => Promise.resolve(ayuda?.avance?.(a, m)).catch(() => {}) });
+    return r.nueva ? ' Con su ficha SEO nueva: falta que escojas el título.' : '';
+  } catch (e) {
+    revisaCancelado(); if (e.cancelado) throw e;
+    return ' Va sin ficha SEO completa: ' + String(e.message).slice(0, 160) + '.';
+  }
+}
 async function escribirGuion(trabajo, ayuda) {
   const permisos = leeJSON(path.join(CONFIG.dirHub, 'permisos-guion.json'));
   if (!permisos) return { estado: 'pregunta', mensaje: 'Antes de que Claude escriba guiones solo, aprueba sus permisos: hub/permisos-guion.propuesta.json, guardado como hub/permisos-guion.json.' };
   const tema = ((leeJSON(BANCO()) || {}).temas || []).find(x => x.n === trabajo.n) || null;
   const nombre = trabajo.datos?.nombre || tema?.tema || 'tema ' + trabajo.n;
+  const deFicha = await fichaAntes(trabajo.n, nombre, tema, ayuda);
   const antes = huellas(), t0 = Date.now(), av = avanceGuion(t0), cada = CONFIG.cadaAvanceMs;
   // El hub enseña el paso y su barra: se manda al cambiar de paso, y si no, cuando cambia el texto (como mucho cada 5 s) o pasa un minuto
   let ultimoTxt = '', ultimoMs = 0, ultimoAv = 0, pend = null;
@@ -1103,7 +1129,7 @@ async function escribirGuion(trabajo, ayuda) {
   await ayuda.avance(0.9, 'Subiendo el guion al hub');
   const r = await subeGuion(trabajo.n, base);
   const minutos = Math.round((Date.now() - t0) / 6000) / 10;   // lo que tardó Claude en investigar y escribir, para medirlo
-  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y Ultron te dice qué le cambiaría.', resultado: { archivo: base, version: r.version, minutos } };
+  return { estado: 'hecho', mensaje: 'Tu guion de ' + nombre + ' está listo en el hub (versión ' + r.version + ', en ' + minutos + ' min): léelo y dime qué le cambias.' + deFicha, resultado: { archivo: base, version: r.version, minutos } };
 }
 // Las notas del hub, en la carpeta del video con el formato de la vista previa (notas/notas.json, NOTAS.md y la foto de cada una)
 async function escribeNotas(dir, notas) {

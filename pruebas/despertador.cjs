@@ -561,9 +561,37 @@ function escribirFalso({ permisos = true } = {}) {
   else try { fs.unlinkSync(path.join(dirHub, 'permisos-guion.json')); } catch {}
   const banco = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'banco-')), 'banco.json');
   fs.writeFileSync(banco, JSON.stringify({ temas: [{ n: 2, tema: 'La alarma de la ropa', angulo: 'el sensor de humedad' }] }));
-  trabajos.configura({ banco });
-  return g;
+  // La ficha SEO de ese tema ya está hecha: estas pruebas solo ven el guion (nunca corre ficha.js de verdad)
+  const dirFichas = fs.mkdtempSync(path.join(os.tmpdir(), 'fichas-')); fs.mkdirSync(path.join(dirFichas, '2-alarma'));
+  fs.writeFileSync(path.join(dirFichas, '2-alarma', 'datos.json'), JSON.stringify({ aparato: 'alarma', n: 2, palabras: ['alarma'], sugerencias: [{ busqueda: 'alarma', lista: ['alarma de tienda'] }], buscados: [] }));
+  fs.writeFileSync(path.join(dirFichas, '2-alarma', 'decisiones.json'), JSON.stringify({ frase_principal: 'alarma', titulos: [{ titulo: 'La alarma de tienda' }] }));
+  trabajos.configura({ banco, dirFichas, correFicha: async () => { throw new Error('ficha.js no se corre en esta prueba'); } });
+  return { ...g, dirFichas };
 }
+test('escribir_guion sin ficha SEO: primero la arma, luego escribe el guion, y la ficha sube con él', async () => {
+  const g = escribirFalso(), orden = [], avances = []; fs.rmSync(path.join(g.dirFichas, '2-alarma'), { recursive: true });
+  trabajos.configura({ correFicha: async a => { orden.push('ficha ' + (a.includes('--n') ? 'nueva' : 'arma')); const c = path.join(g.dirFichas, '2-alarma'); fs.mkdirSync(c, { recursive: true });
+    if (a.includes('--n')) fs.writeFileSync(path.join(c, 'datos.json'), JSON.stringify({ aparato: 'alarma', n: 2, palabras: ['alarma'], sugerencias: [{ busqueda: 'alarma', lista: ['alarma de tienda'] }], buscados: [] })); },
+  claude: async (o, op) => {
+    if (op.permitidas) { orden.push('guion'); fs.writeFileSync(path.join(g.dirGuiones, 'alarma-de-la-ropa.md'), GUION_MD); return 'ARCHIVO: alarma-de-la-ropa.md'; }
+    assert.ok(!op.herramientas, 'la ficha se pide sin herramientas'); orden.push('pregunta');
+    return orden.filter(x => x === 'pregunta').length === 1 ? '{"aparato":"alarma","palabras":["alarma"]}' : JSON.stringify({ frase_principal: 'alarma', titulos: [1, 2, 3].map(i => ({ titulo: 'Título ' + i, por_que: 'x' })) });
+  } });
+  const r = await trabajos.MANEJADORES.escribir_guion({ id: 'x', n: 2, tipo: 'escribir_guion', datos: { nombre: 'La alarma de la ropa' } }, { avance: async (a, m) => { avances.push([a, m]); } });
+  assert.deepEqual(orden, ['pregunta', 'ficha nueva', 'pregunta', 'ficha arma', 'guion']);
+  assert.equal(r.estado, 'hecho'); assert.match(r.mensaje, /ficha SEO nueva: falta que escojas el título/); assert.ok(r.mensaje.length <= 500);
+  assert.match(avances[0][1], /^Ficha SEO/); for (let i = 1; i < avances.length; i++) assert.ok(avances[i][0] >= avances[i - 1][0]);
+  const f = g.llamadas.find(l => l[0] === '/hub/guion/subir')[1].datos.ficha; assert.equal(f.titulos.length, 3); assert.equal(f.escogido, null);
+});
+test('escribir_guion: si la ficha SEO falla, el guion se escribe igual y dice por qué va sin ella', async () => {
+  const g = escribirFalso(); fs.rmSync(path.join(g.dirFichas, '2-alarma'), { recursive: true });
+  trabajos.configura({ correFicha: async () => { throw new Error('YouTube tardó demasiado en contestar'); }, claude: async (o, op) => {
+    if (!op.permitidas) return '{"aparato":"alarma","palabras":["alarma"]}';
+    fs.writeFileSync(path.join(g.dirGuiones, 'alarma-de-la-ropa.md'), GUION_MD); return 'ARCHIVO: alarma-de-la-ropa.md'; } });
+  const r = await trabajos.MANEJADORES.escribir_guion({ id: 'x', n: 2, tipo: 'escribir_guion', datos: { nombre: 'La alarma de la ropa' } }, ayuda);
+  assert.equal(r.estado, 'hecho'); assert.match(r.mensaje, /sin ficha SEO completa: YouTube tardó demasiado/);
+  assert.equal(g.llamadas.find(l => l[0] === '/hub/guion/subir')[1].datos.ficha, undefined);
+});
 test('escribir_guion: Claude escribe el guion con la guía y sus fuentes, sin correr programas, y la compu lo sube a la tarjeta', async () => {
   const g = escribirFalso(); let orden = null, op = null;
   trabajos.configura({ claude: async (o, opciones) => { orden = o; op = opciones; fs.writeFileSync(path.join(g.dirGuiones, 'alarma-de-la-ropa.md'), GUION_MD); return 'Listo, con 12 datos y sus fuentes.\nARCHIVO: alarma-de-la-ropa.md'; } });

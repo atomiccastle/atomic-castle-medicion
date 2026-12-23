@@ -40,6 +40,9 @@ test('haceFicha: sin ficha, pide los nombres, la arma y guarda la propuesta; el 
   const otra = await H.haceFicha({ n: 64, nombre: 'La chimenea', dir, pide: () => assert.fail('no se pide'), corre: () => assert.fail('no se corre') });
   assert.equal(otra.nueva, false);
 });
+test('revisaNombres: la misma palabra con y sin acento cuenta una vez', () => {
+  assert.deepEqual(H.revisaNombres({ aparato: 'torquímetro', palabras: ['torquímetro', 'torquimetro', 'llave de torque'] }).palabras, ['torquímetro', 'llave de torque']);
+});
 test('haceFicha: si la propuesta viene mal o YouTube no contestó, lo dice y no guarda nada', async () => {
   const dir = carpeta(), c = guarda(dir, '64-chimenea', DATOS), corre = async () => {};
   for (const mala of ['no puedo', '{}', JSON.stringify({ ...PROPUESTA, titulos: PROPUESTA.titulos.slice(1) }), JSON.stringify({ ...PROPUESTA, titulos: PROPUESTA.titulos.map(() => ({ titulo: 'x'.repeat(101) })) })])
