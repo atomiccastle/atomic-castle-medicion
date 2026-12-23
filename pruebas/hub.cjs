@@ -678,3 +678,14 @@ test('un render que espera la noche lo dice; de noche ya solo está en fila', ()
   assert.equal(p.textoTrabajo(tr, { cuando: noche }, noche), 'Render final en fila');
   assert.match(p.procesoTrabajo(tr, { cuando: dia }, dia, [tr]).pasos[0].detalle, /Empieza esta noche/);
 });
+
+test('fichaMasNueva: entre la del guion y la de la página gana la más nueva; sin ninguna, nada', () => {
+  const p = pagina(), a = { actualizado: '2026-12-22T10:00:00Z', v: 'a' }, b = { actualizado: '2026-12-23T10:00:00Z', v: 'b' };
+  assert.equal(p.fichaMasNueva(a, b).v, 'b'); assert.equal(p.fichaMasNueva(b, a).v, 'b'); assert.equal(p.fichaMasNueva(null, a).v, 'a'); assert.equal(p.fichaMasNueva(undefined, undefined), null);
+});
+test('lugarEnRed: cuántas vistas por video faltan para pasar al siguiente; en primer lugar no falta nadie', () => {
+  const p = pagina(), l = p.lugarEnRed({ lugar: 5, de: 12, normal: 14500, siguiente: { nombre: 'Otro', normal: 22000 } });
+  assert.equal(l.faltan, 7500); assert.equal(l.siguiente, 'Otro'); assert.ok(l.parte > 0.65 && l.parte < 0.67);
+  const uno = p.lugarEnRed({ lugar: 1, de: 12, normal: 9, siguiente: null }); assert.equal(uno.siguiente, null); assert.equal(uno.parte, 1);
+  assert.equal(p.lugarEnRed(null), null);
+});

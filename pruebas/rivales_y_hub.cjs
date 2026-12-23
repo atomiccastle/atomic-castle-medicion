@@ -153,10 +153,10 @@ test('procesoTrabajo: tomado marca los pasos hechos, el de ahora con el mensaje 
   const ahora = Date.parse('2026-12-02T13:30:00Z'), vivo = { cuando: ahora - 30000 };
   const tr = { id: 'e', n: 6, tipo: 'escribir_guion', estado: 'tomado', creado: ahora - 9 * 60000, tomado: ahora - 8 * 60000, avance: 0.34, mensaje: 'Investigando los datos en internet · 3 ayudantes · 8 min' };
   const p = hub.procesoTrabajo(tr, vivo, ahora, [tr]);
-  assert.deepEqual(JSON.parse(JSON.stringify(p.pasos.map(s => s.estado))), ['hecho', 'hecho', 'hecho', 'hecho', 'ahora', 'falta', 'falta', 'falta', 'falta']);
-  assert.equal(p.pasos[4].texto, 'Investiga cada dato con su fuente');
-  assert.equal(p.pasos[4].detalle, tr.mensaje);
-  assert.equal(p.paso, 5); assert.equal(p.total, 9); assert.equal(p.avance, 0.34); assert.equal(p.lleva, '8 min'); assert.equal(p.tarda, '15 a 20 min');
+  assert.deepEqual(JSON.parse(JSON.stringify(p.pasos.map(s => s.estado))), ['hecho', 'hecho', 'hecho', 'hecho', 'hecho', 'ahora', 'falta', 'falta', 'falta', 'falta']);
+  assert.equal(p.pasos[5].texto, 'Investiga cada dato con su fuente');
+  assert.equal(p.pasos[5].detalle, tr.mensaje);
+  assert.equal(p.paso, 6); assert.equal(p.total, 10); assert.equal(p.avance, 0.34); assert.equal(p.lleva, '8 min'); assert.equal(p.tarda, '15 a 20 min');
   // el mensaje que solo repite el paso no se escribe dos veces
   const r = hub.procesoTrabajo({ ...tr, tipo: 'render_final', avance: 0.97, mensaje: 'Armando el video final' }, vivo, ahora, []);
   assert.equal(r.pasos.find(s => s.estado === 'ahora').texto, 'Arma el video final');

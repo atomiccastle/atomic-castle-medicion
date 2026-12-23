@@ -3,7 +3,7 @@ const { test } = require('node:test'), assert = require('node:assert');
 const d = require('../seo_diario.js');
 
 test('pasos: Facebook y TikTok del nicho, luego la tabla y al final aprender de lo publicado', () => {
-  assert.deepEqual(d.PASOS.map(p => p[1]), ['nicho_facebook.js', 'nicho_tiktok.js', 'posiciones.js', 'aprende.js']);
+  assert.deepEqual(d.PASOS.map(p => p[1]), ['nicho_facebook.js', 'nicho_tiktok.js', 'posiciones.js', 'aprende.js', 'fichas_hub.js']);
 });
 
 test('convieneTraer: no se trae la medición si GitHub cambió archivos del hub o CLAUDE.md (tumbaría un trabajo del hub)', () => {
@@ -34,13 +34,13 @@ test('corre: si un paso falla, los demás corren igual y todo queda anotado; nun
   const renglones = [], llamados = [];
   const ejecuta = archivo => { llamados.push(archivo); if (archivo === 'nicho_tiktok.js') return { codigo: 1, sale: 'FRENADO: TikTok pidió entrar' }; if (archivo === 'posiciones.js') throw new Error('se cayó'); return { codigo: 0, sale: 'renglón 1\nrenglón 2\nListo: 24 videos' }; };
   const r = d.corre({ ejecuta, anota: x => renglones.push(x), trae: () => 'ya estaba al día' });
-  assert.deepEqual(llamados, ['nicho_facebook.js', 'nicho_tiktok.js', 'posiciones.js', 'aprende.js']);
-  assert.deepEqual(r, { bien: 2, mal: 2 });
+  assert.deepEqual(llamados, ['nicho_facebook.js', 'nicho_tiktok.js', 'posiciones.js', 'aprende.js', 'fichas_hub.js']);
+  assert.deepEqual(r, { bien: 3, mal: 2 });
   assert.match(renglones[0], /^empieza/); assert.match(renglones[1], /La medición: ya estaba al día/);
   assert.ok(renglones.some(x => /Facebook del nicho: bien — Listo: 24 videos/.test(x)));
   assert.ok(renglones.some(x => /TikTok del nicho: FALLÓ \(salida 1\) — FRENADO: TikTok pidió entrar/.test(x)));
   assert.ok(renglones.some(x => /La tabla de posiciones: FALLÓ \(se cayó\)/.test(x)));
-  assert.match(renglones.at(-1), /^termina: 2 bien, 2 con falla/);
+  assert.match(renglones.at(-1), /^termina: 3 bien, 2 con falla/);
 });
 
 test('recorta: la bitácora se queda con sus últimos renglones', () => {
@@ -101,7 +101,7 @@ test('subeDatos: si GitHub no recibe la subida, deshace su propio cambio para no
 test('corre: la copia en GitHub se anota después de los pasos y antes de terminar; si truena, se anota y se sigue', () => {
   const r1 = [], r2 = [], ej = () => ({ codigo: 0, sale: 'bien' });
   d.corre({ ejecuta: ej, anota: x => r1.push(x), trae: () => 'ya estaba al día', sube: () => 'subida (2 archivos)' });
-  assert.equal(r1.at(-2), 'La copia en GitHub: subida (2 archivos)'); assert.match(r1.at(-1), /^termina: 4 bien/);
+  assert.equal(r1.at(-2), 'La copia en GitHub: subida (2 archivos)'); assert.match(r1.at(-1), /^termina: 5 bien/);
   d.corre({ ejecuta: ej, anota: x => r2.push(x), trae: () => 'ya estaba al día', sube: () => { throw new Error('sin red'); } });
-  assert.equal(r2.at(-2), 'La copia en GitHub: no se subió (sin red)'); assert.match(r2.at(-1), /^termina: 4 bien/);
+  assert.equal(r2.at(-2), 'La copia en GitHub: no se subió (sin red)'); assert.match(r2.at(-1), /^termina: 5 bien/);
 });

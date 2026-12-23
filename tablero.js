@@ -321,6 +321,13 @@ try {
   // Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario: de 7 temas que «pasaban», ninguno pegó)
   ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => t), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
 } catch { /* sin ideas */ }
+// El sistema SEO (23-dic-2026): tu lugar en cada red y la ficha de cada tarjeta. De las posiciones solo pasa lo que se enseña
+let posiciones = null, fichas = null;
+try {
+  const p = JSON.parse(fs.readFileSync(path.join(DATOS, 'posiciones.json'), 'utf8'));
+  posiciones = { leido: p.leido, redes: Object.fromEntries(Object.entries(p.redes || {}).filter(([, x]) => x && x.lugar).map(([red, x]) => [red, { lugar: x.lugar, de: x.de, normal: (x.tabla || []).find(y => y.yo)?.normal ?? null, siguiente: x.siguiente || null, nota: x.nota || null }]).filter(([, x]) => x.normal != null)) };
+} catch { /* todavía no se miden */ }
+try { fichas = JSON.parse(fs.readFileSync(path.join(DATOS, 'fichas.json'), 'utf8')).fichas; } catch { /* sin fichas */ }
 // Los estudios a fondo (9-dic-2026): cada .md de ideas/estudios/ (por ejemplo, canales de videos largos), el más nuevo primero.
 // El nombre del archivo empieza con la fecha («2026-12-09 - …»); el título sale del primer «# …».
 if (ideas) try {
@@ -551,7 +558,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, tendencias, estadistica, preguntas_repetidas: preguntasRepetidas, aciertos, nicho_instagram: nichoInstagram, publico_instagram: publicoInstagram, publico_facebook: publicoFacebook, tiktok_negocio: tiktokNegocio, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, posiciones, fichas, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, tendencias, estadistica, preguntas_repetidas: preguntasRepetidas, aciertos, nicho_instagram: nichoInstagram, publico_instagram: publicoInstagram, publico_facebook: publicoFacebook, tiktok_negocio: tiktokNegocio, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.
