@@ -5220,6 +5220,7 @@ function actualizaVistasProduccion() {
   }
   pintaTareasHoy(d.ultron);
   if (VISTA === "calendario") pintaAgenda(d);
+  if (VISTA === "ideas" && IDEAS_TAB === "banco" && bancoEnHub(d) !== BANCO_EN_HUB) dibujaIdeas(d);
   // Negocio: llegaron movimientos de otro aparato (no mientras escribes uno)
   if (VISTA === "negocio" && !FORM_DINERO) dibujaNegocio(d);
   // La tarjeta abierta no se redibuja (reiniciaría el video); si se pidió una que aún no llegaba (enlace de un aviso), ahora se abre
@@ -5684,6 +5685,9 @@ function zonasSeguras(red) {
 // «Ideas para el siguiente»: hasta 3 temas del banco sin tarjeta (primero tus ideas, luego las escogidas) y tus ideas escritas
 // que todavía no llegan al banco (GitHub les da su número en la siguiente medición).
 // Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario): sale cualquier tema del banco que no esté descartado.
+// Los temas que se ven en el Banco: los que todavía no tienen tarjeta en el Video Hub (23-dic-2026, lo pidió el usuario). Si la
+// tarjeta se borra sin publicar, el tema regresa solo; al publicarse, GitHub lo pasa a «Hechos».
+function sinTarjeta(temas, tarjeta) { return (temas || []).filter(t => t.n == null || !tarjeta(t.n)); }
 const esIdeaTuya = t => String(t.de_donde || "").startsWith("Idea tuya");
 function ideasDelHub(temas, conTarjeta, tuyas, quitadas = new Set()) {
   const norma = s => String(s || "").toLowerCase().trim();
@@ -8348,6 +8352,9 @@ const textoProb = x => x.p + " %, entre " + x.p10 + " y " + x.p90 + " %, de " + 
 // Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
 // rivales/banco.json en la siguiente medición. Mientras, se ven aquí con lo que guardó este aparato (ams-banco).
 const BANCO_GUARDA = "ams-banco";
+// Los temas del banco con tarjeta en el Video Hub, para redibujar solo cuando cambian (llega una tarjeta de otro aparato)
+let BANCO_EN_HUB = "";
+const bancoEnHub = d => (d?.ideas?.temas || []).filter(t => tarjetaHub(t.n)).map(t => t.n).join();
 const bancoLocal = () => { try { return JSON.parse(localStorage.getItem(BANCO_GUARDA) || "{}"); } catch { return {}; } };
 const guardaBancoLocal = x => { try { localStorage.setItem(BANCO_GUARDA, JSON.stringify(x)); } catch {} };
 // Lo que espera en Ultron para pasar al banco (de cualquier aparato); se pide una vez al abrir el Banco y al agregar algo
@@ -8386,7 +8393,8 @@ function dibujaIdeas(d) {
   const delBanco = id.temas.filter(t => !t.llegando);
   const llegando = esperandoBanco(delBanco, bancoLocal(), BANCO_ESPERA, id.actualizado || "");
   if (BANCO_ESPERA === null && d.chat) pideEsperaBanco(d);
-  f.append(pestanasH([["banco", "Banco", delBanco.length + llegando.length], ["radar", "Radar"], ["estudios", "Estudios", (id.estudios || []).length], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
+  BANCO_EN_HUB = bancoEnHub(d);
+  f.append(pestanasH([["banco", "Banco", sinTarjeta([...delBanco, ...llegando], tarjetaHub).length], ["radar", "Radar"], ["estudios", "Estudios", (id.estudios || []).length], ["hechos", "Hechos"]], IDEAS_TAB, k => { IDEAS_TAB = k; dibujaIdeas(DATOS); }, "Ideas"));
 
   if (IDEAS_TAB === "banco") {
     // lo que se tocó aquí y todavía no llega al banco: descartados fuera, estados al día
@@ -8409,11 +8417,12 @@ function dibujaIdeas(d) {
       s.append(caja, el("p", "nota", "Ya quedó guardado. GitHub le pone su número y lo pasa a la lista de abajo en un par de minutos."));
       f.append(s);
     }
-    const libres = id.temas.filter(t => !ya[t.n]).length;
-    f.append(pestanasH([["todos", "Todos"], ["libres", "Libres", libres], ["sacados", "Ya sacados", id.temas.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
+    const enBanco = sinTarjeta(id.temas, tarjetaHub);   // los que ya se están haciendo se ven en el Video Hub
+    const libres = enBanco.filter(t => !ya[t.n]).length;
+    f.append(pestanasH([["todos", "Todos"], ["libres", "Sin sacar", libres], ["sacados", "Ya sacados", enBanco.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
     const lista = el("div", "ideas-lista");
     // Sin filtro de temas ni puesto desde el 20-dic-2026 (lo quitó el usuario): primero el escogido, luego los más nuevos.
-    const temas = id.temas.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !ya[t.n] : !!ya[t.n]))
+    const temas = enBanco.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !ya[t.n] : !!ya[t.n]))
       .sort((a, b) => (b.estado === "escogido") - (a.estado === "escogido") || b.n - a.n);
     for (const t of temas) {
       const det = el("details", "idea-fila" + (ya[t.n] ? " sacado" : "")), sum = el("summary");
@@ -8427,7 +8436,7 @@ function dibujaIdeas(d) {
       if (t.llegando) marcas.append(el("span", "chip-h fuerte", "Recién agregado"));
       if (t.estado && !/^(pendiente|propuesto)$/i.test(t.estado)) marcas.append(el("span", "chip-h" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
       if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode("Ya lo sacaron")); marcas.append(c); }
-      else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Libre")); marcas.append(c); }
+      else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Nadie lo ha sacado")); marcas.append(c); }
       sum.append(marcas); det.append(sum);
       const cuerpo = el("div", "idea-cuerpo");
       const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
@@ -8441,8 +8450,7 @@ function dibujaIdeas(d) {
             catch (e) { aviso.textContent = e.message; b.disabled = false; } }); return b; };
         if (t.estado === "escogido") bot.append(boton("Volver a propuesto", "propuesto")); else bot.append(boton("Escoger", "escogido", true));
         bot.append(boton("Descartar", "descartado"));
-        if (tarjetaHub(t.n)) { const a = el("a", "boton-accion", "Ver en el Video Hub"); a.href = "#hub/" + t.n; bot.append(a); }
-        else { const b = el("button", "boton-accion principal", "Hacer este video"); b.type = "button"; b.addEventListener("click", () => { creaVideoHub(t); location.hash = "#hub/" + t.n; }); bot.append(b); }
+        const hacer = el("button", "boton-accion principal", "Hacer este video"); hacer.type = "button"; hacer.addEventListener("click", () => { creaVideoHub(t); location.hash = "#hub/" + t.n; }); bot.append(hacer);
         bot.append(aviso); cuerpo.append(bot);
       }
       if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }

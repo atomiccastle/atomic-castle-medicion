@@ -323,6 +323,14 @@ test('versionAnterior da la versión de antes de la que se ve', () => {
   assert.equal(p.versionAnterior(b, b[2]), null);
   assert.equal(p.versionAnterior(b, { version: 9, clave: 'z' }).clave, 'c');
 });
+test('sinTarjeta: un tema con tarjeta sale del Banco y regresa si la tarjeta se borra', () => {
+  const p = pagina();
+  const temas = [{ n: 50 }, { n: 71 }, { n: null, tema: 'recién escrito' }], hub = { 71: { etapa: 'render' } }, tarjeta = n => hub[n] || null;
+  assert.deepEqual(p.sinTarjeta(temas, tarjeta).map(t => t.n).join(), [50, null].join());
+  delete hub[71];
+  assert.deepEqual(p.sinTarjeta(temas, tarjeta).map(t => t.n).join(), [50, 71, null].join());
+  assert.equal(p.sinTarjeta(undefined, tarjeta).length, 0);
+});
 test('ideasDelHub: tus ideas primero, luego las escogidas; las tuyas sin número aparte y sin repetir las que ya llegaron', () => {
   const p = pagina();
   const temas = [{ n: 1, tema: 'El cajero automático', estado: 'propuesto' }, { n: 2, tema: 'La alarma de la ropa', estado: 'escogido' }, { n: 5, tema: 'El gato hidráulico', estado: 'propuesto' },
