@@ -1314,12 +1314,10 @@
   .regla-v::before { grid-row: span 2; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 900 11px var(--letra); margin-top: 1px; }
   .regla-v.si::before { content: "✓"; background: #20402f; color: var(--led-verde); } .regla-v.no::before { content: "!"; background: #4a2f12; color: #FFB35C; } .regla-v.no { color: #FFC680; }
   .regla-v b { color: var(--texto); font-weight: 700; } .regla-v small { color: var(--texto3); font-size: 12px; }
-  .hed-repetir { padding: 10px 12px; border-radius: 12px; background: var(--hundido); border: 1px solid var(--borde); }
   .lugares { display: grid; gap: 10px; margin-bottom: 16px; } .lugares h3, .lugar h4, .lugar p { margin: 0; } .lugares-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .lugar { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); min-width: 0; }
   .lugar h4 { font-size: 14px; color: var(--texto2); } .lugar-n b { font-size: 30px; line-height: 1; color: var(--texto); } .lugar-n small { margin-left: 6px; color: var(--texto2); } .lugar-y, .lugar summary { font-size: 12px; color: var(--texto2); } .lugar summary { cursor: pointer; }
   .lugar-b { height: 6px; border-radius: 3px; background: var(--hundido); overflow: hidden; } .lugar-b i { display: block; height: 100%; background: var(--amarillo); }
-  .hed-repetir summary { color: var(--amarillo); cursor: pointer; }
   .hub-idea-ok { color: var(--led-verde) !important; }
   .hub-sigue-espera { color: #8FC4FF; font: 600 12.5px var(--lectura); }
   .hub-filtro, .hed-filtro { display: flex; align-items: center; gap: 7px; margin: 0; font: 700 12.5px/1.35 var(--lectura); }
@@ -7308,14 +7306,6 @@ function seccionEntrega(d, t, repinta, cual) {
   return s;
 }
 
-// «Lo que repetir»: lo que pegó en tus videos, para el guion que estás revisando (lo escribe Claude en cada revisión)
-function cajaRepetir(d) {
-  const l = d.ideas?.lecciones_generales || []; if (!l.length) return null;
-  const s = el("details", "hed-sec hed-repetir"); s.open = true;
-  s.append(el("summary", "hed-h3", "Lo que repetir (de tus videos)"));
-  for (const x of l) { const p = el("p", "regla-v si"); p.append(el("b", null, x.texto)); if (x.de) p.append(el("small", null, x.de)); s.append(p); }
-  return s;
-}
 // Desde Render final la tarjeta enseña una sola sección a la vez, la de su etapa; las demás, en sus pestañas (3-dic-2026: salían todas juntas)
 let PESTANA_HUB = { de: "", cual: "" };
 const PESTANAS_HUB = [["borrador", "Borrador"], ["render", "Render"], ["miniatura", "Miniatura"], ["texto", "Texto"], ["publicar", "Publicar"]];
@@ -7353,11 +7343,10 @@ function dibujaTarjetaHub(d, f, t) {
   if (pest === "render") f.append(seccionRender(d, t, finalA));
   else if (pest !== "borrador") f.append(seccionEntrega(d, t, repinta, pest));
   // En la etapa Guion, el guion en lugar del borrador; después, el guion plegado (solo para leer)
-  // En Guion, arriba del guion, lo que conviene repetir de tus videos (ideas/lecciones.json): lo tienes enfrente antes del visto bueno
   if (ETAPAS[t.i][0] === "guion") {
     // Guardar o escribir el guion: sus pasos hasta arriba, antes que lo demás
     const pr = procesosDe(t.n, ["guardar_guion", "escribir_guion", "corregir_guion"]); if (pr) f.append(pr);
-    const rp = cajaRepetir(d); if (rp) f.append(rp); f.append(seccionGuion(d, t, true));
+    f.append(seccionGuion(d, t, true));
   }
   else if (pest === "borrador") {
     // En Idea, la ficha del tema; en Voz, la voz; en Escenas, las escenas; el borrador ahí solo si ya hay uno (todavía no toca)
