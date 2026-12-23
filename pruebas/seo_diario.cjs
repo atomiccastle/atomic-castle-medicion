@@ -46,3 +46,62 @@ test('corre: si un paso falla, los demás corren igual y todo queda anotado; nun
 test('recorta: la bitácora se queda con sus últimos renglones', () => {
   assert.equal(d.recorta('a\nb\nc\nd\n', 2), 'c\nd\n'); assert.equal(d.recorta('a\n', 5), 'a\n'); assert.equal(d.recorta('', 5), '');
 });
+
+// ---------- La copia de cada día en GitHub (22-dic-2026, el usuario dijo que sí) ----------
+const gitFalso = (resp, hecho) => (...a) => { const k = a.join(' '); hecho.push(k); for (const [p, r] of resp) if (k.startsWith(p)) return typeof r === 'function' ? r(k) : r; return { ok: true, sale: '' }; };
+const CIF = { ok: true, sale: '#atomic-cifrado-1\nxmzR0qVOu3i4' }, CAMBIO = ['status --porcelain', { ok: true, sale: ' M datos/aprendido.json\n M datos/posiciones.json' }];
+
+test('subeDatos: sube solo los datos del sistema SEO, cifrados, en un cambio aparte', () => {
+  const hecho = [];
+  const dijo = d.subeDatos(gitFalso([CAMBIO, ['cat-file -p', CIF]], hecho), '22 dic 2026');
+  assert.match(dijo, /^subida \(2 archivos\)/);
+  const add = hecho.find(x => x.startsWith('add')), commit = hecho.find(x => x.startsWith('commit'));
+  assert.equal(add, 'add -- datos/aprendido.json datos/posiciones.json');
+  assert.equal(commit, 'commit -q -m Sistema SEO: datos del 22 dic 2026 -- datos/aprendido.json datos/posiciones.json');   // solo esos archivos, aunque haya otros preparados
+  assert.ok(hecho.indexOf(commit) < hecho.indexOf('push -q origin main'));
+  assert.ok(!hecho.some(x => /stash|reset|pull|add -A|add \.|commit -a|--force|-f\b/.test(x)));
+  assert.deepEqual(d.DATOS.filter(f => !f.startsWith('datos/')), []); assert.ok(d.DATOS.includes('datos/aprendido.json')); assert.ok(!d.DATOS.some(f => /hub|ultima|por_video/.test(f)));
+});
+
+test('subeDatos: sin cambios no hace nada; si un archivo no quedó cifrado, no sube nada y lo deja como estaba', () => {
+  let hecho = [];
+  assert.match(d.subeDatos(gitFalso([['status --porcelain', { ok: true, sale: '' }]], hecho), 'hoy'), /sin cambios que subir/);
+  assert.ok(!hecho.some(x => /^(add|commit|push)/.test(x)));
+  hecho = [];
+  const dijo = d.subeDatos(gitFalso([CAMBIO, ['cat-file -p :datos/posiciones.json', { ok: true, sale: '{ "leido": 1 }' }], ['cat-file -p', CIF]], hecho), 'hoy');
+  assert.match(dijo, /no se subió: datos\/posiciones\.json no quedó cifrado/);
+  assert.match(d.subeDatos(gitFalso([CAMBIO, ['cat-file -p', { ok: true, sale: '#atomic.cifrado.1.abc' }]], []), 'hoy'), /no quedó cifrado/);   // un encabezado parecido no basta
+  assert.ok(!hecho.some(x => /^(commit|push)/.test(x)));
+  assert.ok(hecho.includes('reset -q -- datos/aprendido.json datos/posiciones.json'));   // solo los saca de lo preparado; el archivo no se toca
+});
+
+test('subeDatos: no sube si la compu va atrás de GitHub o trae cambios de otro sin subir', () => {
+  let hecho = [];
+  assert.match(d.subeDatos(gitFalso([CAMBIO, ['rev-list --count HEAD..origin/main', { ok: true, sale: '2' }], ['diff --name-only', { ok: true, sale: 'hub/hub.js' }]], hecho), 'hoy'), /no se subió: la compu va atrás de GitHub/);
+  assert.ok(!hecho.some(x => /^(add|commit|push)/.test(x)));
+  hecho = [];
+  assert.match(d.subeDatos(gitFalso([CAMBIO, ['rev-list --count origin/main..HEAD', { ok: true, sale: '1' }]], hecho), 'hoy'), /no se subió: la compu tiene cambios guardados sin subir/);
+  assert.ok(!hecho.some(x => /^(add|commit|push)/.test(x)));
+  hecho = [];
+  assert.match(d.subeDatos(gitFalso([CAMBIO, ['fetch', { ok: false, sale: '' }]], hecho), 'hoy'), /no se subió: no se pudo preguntar a GitHub/);
+  assert.ok(!hecho.some(x => /^(add|commit|push)/.test(x)));
+});
+
+test('subeDatos: si GitHub no recibe la subida, deshace su propio cambio para no quedar desfasada (los archivos no se tocan)', () => {
+  const hecho = [];
+  const dijo = d.subeDatos(gitFalso([CAMBIO, ['cat-file -p', CIF], ['push', { ok: false, sale: '' }], ['log -1 --format=%s', { ok: true, sale: 'Sistema SEO: datos del hoy' }]], hecho), 'hoy');
+  assert.match(dijo, /no se subió: GitHub no recibió la subida; se intenta mañana/);
+  assert.ok(hecho.includes('reset -q --soft HEAD~1')); assert.ok(!hecho.some(x => /reset .*--hard|stash/.test(x)));
+  // y si el último cambio no es el suyo, no deshace nada
+  const h2 = [];
+  d.subeDatos(gitFalso([CAMBIO, ['cat-file -p', CIF], ['push', { ok: false, sale: '' }], ['log -1 --format=%s', { ok: true, sale: 'Medición 2026' }]], h2), 'hoy');
+  assert.ok(!h2.some(x => x.startsWith('reset -q --soft')));
+});
+
+test('corre: la copia en GitHub se anota después de los pasos y antes de terminar; si truena, se anota y se sigue', () => {
+  const r1 = [], r2 = [], ej = () => ({ codigo: 0, sale: 'bien' });
+  d.corre({ ejecuta: ej, anota: x => r1.push(x), trae: () => 'ya estaba al día', sube: () => 'subida (2 archivos)' });
+  assert.equal(r1.at(-2), 'La copia en GitHub: subida (2 archivos)'); assert.match(r1.at(-1), /^termina: 4 bien/);
+  d.corre({ ejecuta: ej, anota: x => r2.push(x), trae: () => 'ya estaba al día', sube: () => { throw new Error('sin red'); } });
+  assert.equal(r2.at(-2), 'La copia en GitHub: no se subió (sin red)'); assert.match(r2.at(-1), /^termina: 4 bien/);
+});
