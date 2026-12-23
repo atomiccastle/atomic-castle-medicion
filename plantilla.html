@@ -1315,11 +1315,6 @@
   .regla-v.si::before { content: "✓"; background: #20402f; color: var(--led-verde); } .regla-v.no::before { content: "!"; background: #4a2f12; color: #FFB35C; } .regla-v.no { color: #FFC680; }
   .regla-v b { color: var(--texto); font-weight: 700; } .regla-v small { color: var(--texto3); font-size: 12px; }
   .hed-repetir { padding: 10px 12px; border-radius: 12px; background: var(--hundido); border: 1px solid var(--borde); }
-  .hed-seo { padding: 10px 12px; border-radius: 12px; background: var(--hundido); border: 1px solid var(--borde); }
-  .hed-seo[hidden] { display: none; }
-  .hed-seo summary { cursor: pointer; } .hed-seo-c { display: grid; gap: 10px; min-width: 0; } .hed-seo-c h4, .hed-seo-f { margin: 0; font-size: 15px; color: var(--texto); }
-  .hed-seo-c details summary { font-weight: 700; font-size: 14px; color: var(--texto2); } .hed-seo-c ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14px; color: var(--texto2); } .hed-seo-c li, .hed-seo-t { overflow-wrap: anywhere; } .hed-seo-c a { color: var(--texto); }
-  .hed-seo-t { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 10px; } .hed-seo-t.si { border-color: var(--amarillo); } .hed-seo-t em { color: var(--amarillo); font-style: normal; font-weight: 700; font-size: 13px; }
   .lugares { display: grid; gap: 10px; margin-bottom: 16px; } .lugares h3, .lugar h4, .lugar p { margin: 0; } .lugares-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .lugar { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); min-width: 0; }
   .lugar h4 { font-size: 14px; color: var(--texto2); } .lugar-n b { font-size: 30px; line-height: 1; color: var(--texto); } .lugar-n small { margin-left: 6px; color: var(--texto2); } .lugar-y, .lugar summary { font-size: 12px; color: var(--texto2); } .lugar summary { cursor: pointer; }
@@ -5404,7 +5399,7 @@ function textoTrabajo(tr, latido, ahoraMs) {
 const PASOS_TRABAJO = {
   guardar_guion: { que: "Guardando tu guion en tu compu", pasos: [[0, "Revisa que el guion no haya cambiado"], [0.4, "Escribe tus cambios en el archivo"], [0.7, "Sube la versión nueva al hub"]], fin: "Pasa a Voz" },
   guardar_texto: { que: "Guardando tu texto en tu compu", pasos: [[0, "Revisa que el texto no haya cambiado"], [0.4, "Escribe tus cambios en texto.json"], [0.7, "Sube la versión nueva al hub"]], fin: "Queda guardado" },
-  escribir_guion: { que: "Claude escribe el guion", tarda: "15 a 20 min", pasos: [[0, "Arma la ficha SEO, si no la tiene"], [0.05, "Despierta a Claude"], [0.1, "Lee la guía de guiones"], [0.15, "Revisa cómo empezaron los últimos guiones"], [0.2, "Investiga cada dato con su fuente"], [0.7, "Escribe el guion"], [0.8, "Lo revisa"], [0.9, "Lo sube al hub"]], fin: "Ultron lo califica" },
+  escribir_guion: { que: "Claude escribe el guion", tarda: "15 a 20 min", pasos: [[0, "Ve cómo lo busca la gente"], [0.05, "Despierta a Claude"], [0.1, "Lee la guía de guiones"], [0.15, "Revisa cómo empezaron los últimos guiones"], [0.2, "Investiga cada dato con su fuente"], [0.7, "Escribe el guion"], [0.8, "Lo revisa"], [0.9, "Lo sube al hub"]], fin: "Ultron lo califica" },
   subir_borrador: { que: "Tu compu hace el borrador", pasos: [[0, "Revisa la escena 3D"], [0.02, "Renderiza los cuadros que falten"], [0.81, "Arma el video con letreros y sonido"], [0.86, "Lo baja a 720p si pesa mucho"], [0.9, "Hace la tira de fotogramas"], [0.93, "Revisa planos quietos y la voz"], [0.96, "Sube el borrador"]], fin: "Listo para tus notas" },
   "corregir_borrador:guion": { que: "Claude corrige guion, voz y video", pasos: [[0, "Lee tus notas"], [0.06, "Corrige el guion con tus notas de Guion"], [0.3, "Genera la voz nueva (una toma)"], [0.5, "Ajusta el video a la voz nueva y tus demás notas"], [0.85, "Sube el borrador nuevo"]], fin: "Borrador nuevo en el hub" },
   corregir_borrador: { que: "Claude corrige con tus notas", pasos: [[0, "Lee tus notas"], [0.15, "Corrige el video"], [0.85, "Sube el borrador nuevo"]], fin: "Borrador nuevo en el hub" },
@@ -5797,11 +5792,6 @@ function recientesHub(videos, ahoraMs, dias = 4) {
 // Cómo va cada red de un video contra tus otros a la misma edad: { red, veces } (veces null = pendiente)
 function vecesPorRed(v, redes) {
   return redes.filter(r => v.redes?.[r]).map(r => { const ev = v.redes[r].evaluacion; return { red: r, veces: ev && ev.estado === "evaluado" ? ev.veces : null }; });
-}
-// La ficha SEO de una tarjeta: la que viene con el guion o la de la página, la más nueva de las dos
-function fichaMasNueva(delGuion, deLaPagina) {
-  const l = [delGuion, deLaPagina].filter(x => x && typeof x === "object" && x.actualizado);
-  return l.sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado)))[0] || null;
 }
 // Tu lugar en una red y cuántas vistas por video faltan para subir uno (datos/posiciones.json)
 function lugarEnRed(p) {
@@ -7326,43 +7316,6 @@ function cajaRepetir(d) {
   for (const x of l) { const p = el("p", "regla-v si"); p.append(el("b", null, x.texto)); if (x.de) p.append(el("small", null, x.de)); s.append(p); }
   return s;
 }
-// La ficha SEO en la tarjeta (23-dic-2026): cómo lo busca la gente, los títulos y por qué. Antes solo estaba en la compu
-function seccionFichaSeo(d, t, abierta) {
-  const s = el("details", "hed-sec hed-seo"); s.open = abierta; s.append(el("summary", "hed-h3", "Ficha SEO"));
-  const c = el("div", "hed-seo-c"); s.append(c);
-  let vista = false;
-  const pinta = () => {
-    const x = fichaMasNueva(GUION_HUB.get(t.n)?.guion?.datos?.ficha, d.fichas?.[t.n]);
-    c.replaceChildren(); s.hidden = !x && !abierta;
-    if (!x) { c.append(el("p", "pub-sub", "Este tema todavía no tiene ficha. «Escribir guion» la hace antes de escribir.")); return; }
-    if (x.frase) { const p = el("p", "hed-seo-f"); p.append(el("span", null, "La gente lo busca así:"), document.createTextNode(" "), el("b", null, x.frase)); c.append(p); }
-    if (x.por_que) c.append(el("p", "pub-sub", x.por_que));
-    if (x.titulos?.length) {
-      c.append(el("h4", null, x.escogido ? "Título escogido" : "Falta que escojas el título"));
-      x.titulos.forEach((tt, i) => {
-        const caja = el("div", "hed-seo-t" + (x.escogido === i + 1 ? " si" : "")), fila = el("div", "hed-tit");
-        const b = botonHub("Copiar", async () => { try { await navigator.clipboard.writeText(tt.titulo); b.textContent = "Copiado"; } catch { b.textContent = "No se pudo copiar"; } });
-        const nom = el("span"); nom.append(el("b", null, (i + 1) + ". " + tt.titulo)); if (x.escogido === i + 1) nom.append(document.createTextNode(" "), el("em", null, "Escogido"));
-        fila.append(nom, b); caja.append(fila);
-        if (tt.por_que) caja.append(el("p", "pub-sub", tt.por_que));
-        c.append(caja);
-      });
-    }
-    const lista = (titulo, l) => { if (!l?.length) return; const det = el("details"), ul = el("ul"); det.append(el("summary", null, titulo), ul); for (const q of l) ul.append(el("li", null, q)); c.append(det); };
-    lista("Lo que YouTube sugiere al escribirlo", x.buscan);
-    lista("Lo que pregunta la gente", x.preguntas);
-    if (x.arriba?.length) {
-      const det = el("details"), ul = el("ul"); det.append(el("summary", null, "Los que más pegaron de este tema"), ul);
-      for (const v of x.arriba) { const li = el("li"), a = el("a", null, v.titulo); a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(v.id); a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a, el("small", null, " " + v.canal + (v.vistas != null ? " · " + compacto(v.vistas) + " vistas" : ""))); ul.append(li); }
-      c.append(det);
-    }
-    const m = x.miniatura || {};
-    if (m.aprobada || m.propuesta) { const det = el("details"); det.append(el("summary", null, m.aprobada ? "Miniatura aprobada" : "Miniatura propuesta: falta que la apruebes"), el("p", "pub-sub", m.aprobada || m.propuesta)); c.append(det); }
-  };
-  const oye = e => { if (s.isConnected) vista = true; else if (vista) { removeEventListener("guion-hub", oye); return; } if (e.detail === t.n) pinta(); };
-  addEventListener("guion-hub", oye); pinta();
-  return s;
-}
 // Desde Render final la tarjeta enseña una sola sección a la vez, la de su etapa; las demás, en sus pestañas (3-dic-2026: salían todas juntas)
 let PESTANA_HUB = { de: "", cual: "" };
 const PESTANAS_HUB = [["borrador", "Borrador"], ["render", "Render"], ["miniatura", "Miniatura"], ["texto", "Texto"], ["publicar", "Publicar"]];
@@ -7404,7 +7357,7 @@ function dibujaTarjetaHub(d, f, t) {
   if (ETAPAS[t.i][0] === "guion") {
     // Guardar o escribir el guion: sus pasos hasta arriba, antes que lo demás
     const pr = procesosDe(t.n, ["guardar_guion", "escribir_guion", "corregir_guion"]); if (pr) f.append(pr);
-    const rp = cajaRepetir(d); if (rp) f.append(rp); f.append(seccionFichaSeo(d, t, true), seccionGuion(d, t, true));
+    const rp = cajaRepetir(d); if (rp) f.append(rp); f.append(seccionGuion(d, t, true));
   }
   else if (pest === "borrador") {
     // En Idea, la ficha del tema; en Voz, la voz; en Escenas, las escenas; el borrador ahí solo si ya hay uno (todavía no toca)
@@ -7415,7 +7368,6 @@ function dibujaTarjetaHub(d, f, t) {
     if (!(enIdea || enVoz || enEsc) || ultimoArchivo(ESTADO_HUB_REMOTO, t.n, "borrador")) f.append(seccionBorrador(d, t, { version: slotVer }));
     if (t.i > 1) { const plegado = el("details", "hed-sec hed-guion-plegado"); plegado.append(el("summary", "hed-h3", "Guion")); let cargado = false; plegado.addEventListener("toggle", () => { if (plegado.open && !cargado) { cargado = true; plegado.append(seccionGuion(d, t, false)); } }); f.append(plegado); }
   }
-  if (ETAPAS[t.i][0] !== "guion") f.append(seccionFichaSeo(d, t, ETAPAS[t.i][0] === "idea"));
   // Herramientas, en botones chicos
   // «Más»: las herramientas que no son de esta etapa (se abren desde la barra fija de abajo)
   const herr = el("section", "hed-mas"); herr.hidden = true;

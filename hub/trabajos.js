@@ -510,22 +510,17 @@ async function renderFinal(trabajo, ayuda) {
 const G = require('./guion.js');
 const dirGuiones = () => CONFIG.dirGuiones || path.join(CARPETA_ATOMIC, 'guiones');
 const nombreGuionValido = b => typeof b === 'string' && /^[\w .()-]+\.md$/.test(b) && !b.includes('..');
-// La ficha SEO de la tarjeta viaja con su guion, para que el hub la enseñe luego luego (23-dic-2026). Si no cabe o falla, va sin ella
+// La ficha SEO trabaja sola y no se enseña en la tarjeta (lo pidió el usuario el 23-dic-2026): se arma antes del guion y sus palabras van en las
+// órdenes del texto y de las miniaturas. Sin ficha, esas órdenes van como siempre
 const FH = require('../fichas_hub.js');
 const dirFichas = () => CONFIG.dirFichas || FH.DIR_FICHAS;
-function conFicha(n, base, datos) {
-  try {
-    const c = FH.buscaFicha(n, base.replace(/\.md$/, '').replace(/-/g, ' ') + ' ' + (datos.titulo || ''), dirFichas()), ficha = c && FH.resumeFicha(c, n);
-    if (ficha && JSON.stringify({ ...datos, ficha }).length < 60000) return { ...datos, ficha };
-  } catch {}
-  return datos;
-}
+function fichaPara(n, nombre) { try { const c = FH.buscaFicha(n, nombre, dirFichas()); return c ? FH.paraOrden(c) : ''; } catch { return ''; } }
 // Sube el guion a la tarjeta n (una versión nueva en el hub) y liga la tarjeta con su archivo (hub/guiones.json)
 async function subeGuion(n, archivo) {
   const base = path.basename(String(archivo));
   if (!nombreGuionValido(base)) throw new Error('Nombre de guion no válido: ' + base);
   const md = fs.readFileSync(path.join(dirGuiones(), base), 'utf8');
-  const r = await api('/hub/guion/subir', { n, archivo: base, huella: G.huella(md), datos: conFicha(n, base, G.leeGuion(md)) });
+  const r = await api('/hub/guion/subir', { n, archivo: base, huella: G.huella(md), datos: G.leeGuion(md) });
   const F = path.join(CONFIG.dirHub, 'guiones.json'), mapa = leeJSON(F) || {};
   if (mapa[String(n)] !== base) { mapa[String(n)] = base; fs.writeFileSync(F, JSON.stringify(mapa, null, 2) + '\n'); }
   return r;
@@ -1093,14 +1088,14 @@ const correFicha = args => new Promise((ok, mal) => {
   vigila(execFile(process.execPath, [path.join(__dirname, '..', 'ficha.js'), ...args], { cwd: path.join(__dirname, '..'), timeout: 15 * 60000, windowsHide: true, maxBuffer: 64 << 20 },
     (err, sale, dijo) => err ? mal(new Error(err.killed ? 'YouTube tardó demasiado en contestar' : String(dijo || err.message).trim().split('\n').pop().slice(0, 160))) : ok(sale)));
 });
-// La ficha SEO antes del guion, si el tema no la tiene. Si algo falla, el guion se escribe igual y se dice por qué va sin ella
+// La ficha SEO antes del guion, si el tema no la tiene. Si algo falla, el guion se escribe igual y el aviso dice por qué
 async function fichaAntes(n, nombre, tema, ayuda) {
   try {
-    const r = await FH.haceFicha({ n, nombre, tema, dir: dirFichas(), corre: CONFIG.correFicha || correFicha, pide: o => (CONFIG.claude || correClaude)(o, { segundos: 5 * 60 }), avisa: (a, m) => Promise.resolve(ayuda?.avance?.(a, m)).catch(() => {}) });
-    return r.nueva ? ' Con su ficha SEO nueva: falta que escojas el título.' : '';
+    await FH.haceFicha({ n, nombre, tema, dir: dirFichas(), corre: CONFIG.correFicha || correFicha, pide: o => (CONFIG.claude || correClaude)(o, { segundos: 5 * 60 }), avisa: (a, m) => Promise.resolve(ayuda?.avance?.(a, m)).catch(() => {}) });
+    return '';
   } catch (e) {
     revisaCancelado(); if (e.cancelado) throw e;
-    return ' Va sin ficha SEO completa: ' + String(e.message).slice(0, 160) + '.';
+    return ' No pude ver cómo lo busca la gente, así que los títulos van sin ese dato: ' + String(e.message).slice(0, 160) + '.';
   }
 }
 async function escribirGuion(trabajo, ayuda) {
@@ -1371,7 +1366,7 @@ const largoMeta = t => [...String(t?.meta?.texto || '')].length;
 // Va aparte de la prueba de Meta: si META_CORTO se quita, este se queda.
 const MAX_TIKTOK = 200;
 const largoTikTok = t => [...String(t?.tiktok?.texto || '')].length;
-function ordenTexto(nombre, dir, otro = '') {
+function ordenTexto(nombre, dir, otro = '', ficha = '') {
   return 'Escribe el texto para publicar el video «' + nombre + '» en cada red. La carpeta del video es ' + String(dir).replace(/\\/g, '/') + '. ' + otro +
     'Te abrió el Video Hub sin ventana y nadie te va a contestar. Usa el skill crecimiento-canal (títulos, descripciones, hashtags y SEO del canal) y lee el guion del video en guiones/ y guias/Lo que pides en los guiones.md. ' +
     'Reglas del canal: todo el texto va solo en español, en todas las redes: nada en inglés (ni párrafo, ni frase, ni hashtags en inglés), porque su público habla español (lo pidió el usuario el 7-dic-2026). ' +
@@ -1381,6 +1376,7 @@ function ordenTexto(nombre, dir, otro = '') {
     'TikTok lleva ese mismo texto corto, copiado tal cual en tiktok.texto: máximo ' + MAX_TIKTOK + ' caracteres y máximo 5 hashtags (lo pidió el usuario el 21-dic-2026). ' +
     'Sin pedir seguir, comentar ni dar like. Los datos, solo los del guion con su fuente. ' +
     'TÍTULO. ' + titulosParaOrden(nombre) + 'Pon las 5 opciones distintas en "titulos" (cada una de 100 caracteres o menos y de forma distinta entre ellas), y en youtube.titulo pon la mejor. ' +
+    (ficha ? ficha + 'En youtube.titulo va el título escogido de la ficha, salvo que arriba se te pida otro o que el guion ya no lo cumpla. Usa la frase principal en la primera línea de la descripción de YouTube y en el texto corto, donde suene natural, y de ella y de sus otras formas saca los hashtags. ' : '') +
     'Escribe solo el archivo texto.json en la carpeta del video, con esta forma exacta: {"youtube": {"titulo": "...", "descripcion": "..."}, "titulos": ["...", "...", "...", "...", "..."], "meta": {"texto": "..."}, "tiktok": {"texto": "..."}}. ' +
     'No publiques nada, no gastes créditos, no uses herramientas de vidIQ y no cambies ningún otro archivo. Si no puedes escribirlo, no escribas el archivo y explica por qué en una línea.';
 }
@@ -1398,7 +1394,7 @@ async function escribirTexto(trabajo, ayuda) {
   if (anterior) fs.copyFileSync(f, path.join(dir, 'texto.antes-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.json'));
   await ayuda.avance(0.05, anterior ? 'Claude está escribiendo otro texto (' + { titulo: 'solo el título', descripciones: 'solo las descripciones', todo: 'todo' }[parte] + ')' : 'Claude está escribiendo el texto de cada red');
   const antes = huellas(), t0 = Date.now();
-  const dicho = await (CONFIG.claude || correClaude)(ordenTexto(nombre, dir, anterior ? pedidoOtroTexto(parte, pide) : ''), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 20 * 60, herramientas: permisos.herramientas || '', permitidas: permisos.permitidas || [] });
+  const dicho = await (CONFIG.claude || correClaude)(ordenTexto(nombre, dir, anterior ? pedidoOtroTexto(parte, pide) : '', fichaPara(trabajo.n, nombre)), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 20 * 60, herramientas: permisos.herramientas || '', permitidas: permisos.permitidas || [] });
   const tocados = cambiaron(antes);
   if (tocados.length) return { estado: 'error', mensaje: 'Claude cambió archivos que no debía tocar: ' + tocados.join(', ') + '. No subí nada: revísalo en la compu.' };
   if (!fs.existsSync(f) || fs.statSync(f).mtimeMs < t0 - 2000) return { estado: 'pregunta', mensaje: 'Claude no escribió el texto de ' + nombre + '. ' + (resumenDicho(dicho) ? 'Dice: ' + resumenDicho(dicho) : 'No explicó por qué.') };
@@ -1469,11 +1465,12 @@ function buscaMiniaturas(dir) {
   }
   return { opciones, faltan };
 }
-function ordenMiniaturas(nombre, dir) {
+function ordenMiniaturas(nombre, dir, ficha = '') {
   return 'Haz las 3 miniaturas del video «' + nombre + '». La carpeta del video es ' + String(dir).replace(/\\/g, '/') + '. ' +
     'Te abrió el Video Hub sin ventana mientras la tarjeta de video hace el render final: nadie te va a contestar. ' +
     'Escoge 3 momentos: la A «por dentro» (el aparato partido o abierto con una flecha a la pieza clave, la favorita del canal), la B y la C con cuadros del video. ' +
     'Si ningún cuadro del video enseña bien el aparato por dentro, para la A acomoda una cámara o un corte propio en una copia de la escena con un script tuyo, miniatura_escena.py, en la carpeta del video. ' +
+    (ficha ? ficha + 'La opción A sigue la miniatura de la ficha, si la trae; B y C son ideas tuyas, distintas. ' : '') +
     'Nunca abras para guardar ni cambies animacion_final.blend, frames_final/ ni render/: los usa el render. Copia animacion_final.blend a revisar/mini/escena_mini.blend y trabaja sobre esa copia. ' +
     'Saca los cuadros en tamaño final (1440x2560) con el procesador, no con la tarjeta de video: en tu script, después de configurar_render("final"), llama usar_cpu() de comun_render (biblioteca) y render_cuadros(cuadros, carpeta) hacia revisar/mini/. ' +
     'Luego escribe y corre miniaturas.py en la carpeta del video con el machote de C:/Users/ev3re/Documents/VideoHub/films/camion-basura/miniaturas.py: título grande en dos líneas (la segunda en el naranja del logo #EE8A0E), 4 palabras o menos, la pieza al centro. ' +
@@ -1526,7 +1523,7 @@ async function hacerMiniaturas(trabajo, ayuda) {
   if (libre < MIN_LIBRE) return { estado: 'error', mensaje: 'Solo hay ' + (Math.round(libre / 1024 ** 3 * 10) / 10) + ' GB libres en tu compu: si abro otra escena puede tumbar el render. Vuelve a pedir las miniaturas cuando acabe el render (o cierra otras apps).' };
   await ayuda.avance(0.05, 'Claude está escogiendo los momentos');
   const antes = huellas(), hEscena = huellaArchivo(escena);
-  const dicho = await (CONFIG.claude || correClaude)(ordenMiniaturas(nombre, dir), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 60 * 60, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [] });
+  const dicho = await (CONFIG.claude || correClaude)(ordenMiniaturas(nombre, dir, fichaPara(trabajo.n, nombre)), { cwd: CARPETA_ATOMIC, dirs: [dir], segundos: 60 * 60, herramientas: permisos.herramientas || 'default', permitidas: permisos.permitidas || [] });
   const tocados = cambiaron(antes);
   if (tocados.length) return { estado: 'error', mensaje: 'Claude cambió archivos que no debía tocar: ' + tocados.join(', ') + '. No subí nada: revísalo en la compu.' };
   if (huellaArchivo(escena) !== hEscena && !laGuardoElRender(dir, escena)) return { estado: 'error', mensaje: 'Claude cambió animacion_final.blend, la escena del render. No subí nada: revisa el render en la compu.' };
@@ -1606,4 +1603,4 @@ const MANEJADORES = {
   },
 };
 
-module.exports = { motorFinal, msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };
+module.exports = { motorFinal, msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, ordenTexto, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };

@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 const AQUI = __dirname;
 const F_BITACORA = path.join(AQUI, '..', 'analisis', 'crecimiento', 'seo-diario.txt');
 const MAX_RENGLONES = 400, MINUTOS_POR_PASO = 25;
-const PASOS = [['Facebook del nicho', 'nicho_facebook.js'], ['TikTok del nicho', 'nicho_tiktok.js'], ['La tabla de posiciones', 'posiciones.js'], ['Aprender de lo publicado', 'aprende.js'], ['Las fichas para el Video Hub', 'fichas_hub.js']];
+const PASOS = [['Facebook del nicho', 'nicho_facebook.js'], ['TikTok del nicho', 'nicho_tiktok.js'], ['La tabla de posiciones', 'posiciones.js'], ['Aprender de lo publicado', 'aprende.js']];
 
 const convieneTraer = archivos => !archivos.some(a => /^hub\//.test(a) || a === 'CLAUDE.md');
 
@@ -33,7 +33,7 @@ function traeMedicion(git) {
 }
 
 // Los datos que escribe el sistema SEO: lo único que esta tarea sube a GitHub
-const DATOS = ['datos/aprendido.json', 'datos/fichas.json', 'datos/nicho_buscados.json', 'datos/nicho_facebook.json', 'datos/nicho_tiktok.json', 'datos/posiciones.json', 'datos/posiciones_historia.json'];
+const DATOS = ['datos/aprendido.json', 'datos/nicho_buscados.json', 'datos/nicho_facebook.json', 'datos/nicho_tiktok.json', 'datos/posiciones.json', 'datos/posiciones_historia.json'];
 const CIFRADO = '#atomic-cifrado-1';   // el encabezado que pone cifrado.js (CABEZA)
 // La copia de cada día en GitHub (22-dic-2026, el usuario dijo que sí): un cambio aparte con solo esos archivos. No sube si la compu
 // va atrás o trae cambios guardados de otra sesión (subiría lo de otro), ni si un archivo no quedó cifrado. Nunca fuerza nada.
