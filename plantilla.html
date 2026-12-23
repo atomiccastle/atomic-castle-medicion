@@ -1310,10 +1310,6 @@
   .cmp-barra { height: 10px; border-radius: 5px; background: var(--hundido); position: relative; } .cmp-barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
   .ficha-mas { justify-self: start; color: var(--texto3); font: 700 13px var(--letra); text-decoration: underline; text-underline-offset: 3px; }
   .ficha-regla { margin: 0; font-size: 14px; line-height: 1.45; color: var(--texto2); } .ficha-regla b.ok { color: var(--led-verde); } .ficha-regla b.mal { color: #FF9A8F; }
-  .regla-v { margin: 0; display: grid; grid-template-columns: 18px 1fr; gap: 2px 8px; font-size: 13.5px; line-height: 1.4; color: var(--texto2); }
-  .regla-v::before { grid-row: span 2; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 900 11px var(--letra); margin-top: 1px; }
-  .regla-v.si::before { content: "✓"; background: #20402f; color: var(--led-verde); } .regla-v.no::before { content: "!"; background: #4a2f12; color: #FFB35C; } .regla-v.no { color: #FFC680; }
-  .regla-v b { color: var(--texto); font-weight: 700; } .regla-v small { color: var(--texto3); font-size: 12px; }
   .lugares { display: grid; gap: 10px; margin-bottom: 16px; } .lugares h3, .lugar h4, .lugar p { margin: 0; } .lugares-r { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .lugar { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); min-width: 0; }
   .lugar h4 { font-size: 14px; color: var(--texto2); } .lugar-n b { font-size: 30px; line-height: 1; color: var(--texto); } .lugar-n small { margin-left: 6px; color: var(--texto2); } .lugar-y, .lugar summary { font-size: 12px; color: var(--texto2); } .lugar summary { cursor: pointer; }
@@ -3758,15 +3754,6 @@ function contraOtros(d, v) {
   const mas = el("a", "ficha-mas", "Comparar más videos"); mas.href = "#comparar"; s.append(mas);
   return s;
 }
-// Qué repetir de este video (y qué corregir en el siguiente): lo escribe Claude en cada revisión (ideas/lecciones.json)
-function queRepetirDelVideo(v) {
-  const s = el("section", "ficha-bloque"); s.append(el("h3", null, "Qué repetir de este video"));
-  const l = v.lecciones;
-  if (!l || (!l.repetir.length && !l.corregir.length)) { s.append(el("p", "nota", "Todavía sin revisar: sale en la revisión de sus 2 a 3 días.")); return s; }
-  for (const t of l.repetir) s.append(el("p", "regla-v si", t));
-  for (const t of l.corregir) s.append(el("p", "regla-v no", t));
-  return s;
-}
 function dibujaFicha(d, arg) {
   const v = d.videos.find(x => slug(x.nombre) === arg), f = $("ficha"); f.replaceChildren(); if (!v) return;
   const volver = el("a", "volver"); volver.href = "#hub"; const fl = icono("flecha"); fl.style.transform = "rotate(180deg)"; volver.append(fl, document.createTextNode("Video Hub"));
@@ -3810,7 +3797,7 @@ function dibujaFicha(d, arg) {
     const curva = minilinea(x.serie || [], r, 48); curva.setAttribute("class", "curva"); c.append(curva, el("div", "t", "Cómo subió en las últimas 48 horas medidas"));
     redes.append(c);
   }
-  f.append(volver, cab, contraOtros(d, v), queRepetirDelVideo(v), redes, historialCambios(d, v), mismaEdad(d, v), ytPorDentro(d, v), ttPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
+  f.append(volver, cab, contraOtros(d, v), redes, historialCambios(d, v), mismaEdad(d, v), ytPorDentro(d, v), ttPorDentro(d, v), miniPublicada(d, v), el("p", "nota", "«Lo normal» es la mediana de tus otros videos en esa red a la misma edad (a las mismas horas o días de haber salido), nunca con vistas acumuladas. Si todavía no hay 3 videos con ese dato, queda «Pendiente»."));
 }
 
 // ───────── A la misma edad: este video contra tus otros a las mismas horas de haber salido ─────────

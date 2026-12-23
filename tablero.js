@@ -447,12 +447,6 @@ for (const v of videos) {
   const yo = o => ({ edadH: o.edad_h, vistas: totalDe(o), enEdad: e => enEdadTotal(o, e) });
   v.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v).map(yo) });
 }
-// Lo que repetir y corregir de cada video (ideas/lecciones.json, lo escribe Claude en cada revisión)
-const lecciones = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'lecciones.json'), 'utf8')); } catch { return { videos: [] }; } })();
-for (const v of videos) {
-  const l = v.redes.youtube && (lecciones.videos || []).find(x => x.youtube === String(v.redes.youtube.id));
-  if (l) v.lecciones = { repetir: l.repetir || [], corregir: l.corregir || [] };
-}
 // ───────── ¿Qué tan seguido acierta? (la sección «Aciertos») ─────────
 // 1. Las primeras horas: si a las 3 o 6 horas un video iba arriba de lo normal (a esa edad), ¿terminó arriba a los 3 días?
 //    Y si a las 24 horas o a los 3 días iba arriba, ¿terminó arriba a los 7 días? Cada red por separado, solo con 3 o más

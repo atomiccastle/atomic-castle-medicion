@@ -241,8 +241,6 @@
 ["falló","it was wrong"],
 ["Reprobó: {}.","Failed: {}."],
 ["Es uno de los 10 videos con los que se armó el filtro: no cuenta para medir si sirve.","It's one of the 10 videos the filter was built with: it doesn't count when measuring whether it works."],
-["Qué repetir de este video","What to repeat from this video"],
-["Todavía sin revisar: sale en la revisión de sus 2 a 3 días.","Not reviewed yet: it comes with its 2-to-3-day review."],
 ["{} horas","{} hours"],
 ["{} días","{} days"],
 ["Publicado el {} · {} al aire","Published on {} · {} live"],
