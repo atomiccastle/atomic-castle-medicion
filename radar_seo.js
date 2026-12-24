@@ -155,12 +155,13 @@ function avisoDe(temas) {
 // El piso de vistas (24-dic-2026). El radar escogía por «cuántas veces lo normal de su canal» y nada más: un canal que normalmente
 // hace 35 vistas por video metió solos al banco dos temas con videos de 2 y 3 mil vistas. El usuario: «no puedes recomendar este
 // tipo de videos que no son virales y ni resultados tienen, están peores que los míos». Un video solo cuenta para el radar si tiene,
-// por lo menos, las vistas que hacen normalmente los videos propios en YouTube (datos/posiciones.json). Sin ese dato, un piso fijo
-// (el mismo de la página, plantilla.html).
-const PISO_SIN_DATO = 10000;
+// por lo menos, la mitad de las vistas que hacen normalmente los videos propios en YouTube (datos/posiciones.json). Primero fue lo
+// normal completo; el mismo día el usuario dijo «no tiene que ser exactamente las vistas que hace mi canal» y escogió la mitad.
+// Sin ese dato, un piso fijo (el mismo de la página, plantilla.html).
+const PISO_SIN_DATO = 10000, PARTE_DE_LO_NORMAL = 0.5;
 function pisoDeVistas(posiciones) {
   const tabla = ((((posiciones || {}).redes || {}).youtube || {}).tabla) || [], yo = tabla.find(x => x && x.yo);
-  return yo && yo.normal > 0 ? Math.round(yo.normal) : PISO_SIN_DATO;
+  return yo && yo.normal > 0 ? Math.round(yo.normal * PARTE_DE_LO_NORMAL) : PISO_SIN_DATO;
 }
 const conResultados = (videos, piso) => (videos || []).filter(v => v && v.vistas >= piso);
 

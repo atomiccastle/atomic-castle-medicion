@@ -43,7 +43,7 @@ const deVistas = v => corto(v) + (v >= 1e6 ? ' de vistas' : ' vistas');
 const veces = v => v == null ? null : (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('es-MX') + '×';
 
 // Los candidatos: virales de los rivales y del radar en todo YouTube (sin repetir), los 40 que más le ganaron a su canal,
-// de los que tienen por lo menos las vistas que hacen normalmente los videos propios (el piso de vistas, radar_seo.js)
+// de los que tienen por lo menos la mitad de las vistas que hacen normalmente los videos propios (el piso de vistas, radar_seo.js)
 const vistos = new Map();
 for (const x of rivales.virales || []) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: x.outlier, publicado: x.publicado, de: 'rivales' });
 for (const x of global.videos || []) if (!vistos.has(x.id)) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: x.veces, publicado: x.publicado, de: 'todo YouTube' });
@@ -103,7 +103,7 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   const hoy = new Date(ahora).toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
   const entraron = PROBAR ? [] : await alBanco(temas, U, T, hoy);
   const linea = v => v.canal + ': «' + v.t.slice(0, 90) + '», ' + deVistas(v.vistas) + ', ' + veces(v.veces) + ' lo normal de su canal' + (v.idioma === 'en' ? ' (en inglés)' : '') + ' — https://youtu.be/' + v.id;
-  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos. Solo cuentan los videos con al menos ' + piso.toLocaleString('es-MX') + ' vistas, que es lo que hacen normalmente los tuyos en YouTube: ganarle muchas veces a un canal que casi no tiene vistas no cuenta.\n\n';
+  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos. Solo cuentan los videos con al menos ' + piso.toLocaleString('es-MX') + ' vistas, la mitad de lo que hacen normalmente los tuyos en YouTube: ganarle muchas veces a un canal que casi no tiene vistas no cuenta.\n\n';
   md += '## Lo más importante\n\n' + temas.slice(0, 3).map((t, i) => (i + 1) + '. **' + t.aparato + '**: ' + deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ', y ' + (t.canales - 1) + ' canal' + (t.canales > 2 ? 'es' : '') + ' más' : '') + '.').join('\n') + '\n\n';
   md += '## Los temas, para escoger\n\n';
   temas.forEach((t, i) => {

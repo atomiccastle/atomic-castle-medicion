@@ -155,10 +155,10 @@ test('lineasDe: dice cuando la gente lo busca con ese mismo nombre y cuando lo b
 
 // El piso de vistas (24-dic-2026): el radar metió solos al banco dos temas por videos de 2 y 3 mil vistas de un canal que
 // normalmente hace 35 por video. Un video solo cuenta si tiene al menos las vistas que hacen normalmente los videos propios.
-test('pisoDeVistas: lo normal de los videos propios en YouTube, según la tabla de posiciones; sin ese dato, un piso fijo', () => {
+test('pisoDeVistas: la mitad de lo normal de los videos propios en YouTube, según la tabla de posiciones; sin ese dato, un piso fijo', () => {
   const pos = { redes: { youtube: { tabla: [{ nombre: 'Canal grande', normal: 400000 }, { nombre: 'El canal propio', normal: 28350.4, yo: true }, { nombre: 'Canal chico', normal: 35.5 }] },
     facebook: { tabla: [{ nombre: 'El canal propio', normal: 900, yo: true }] } } };
-  assert.equal(r.pisoDeVistas(pos), 28350);
+  assert.equal(r.pisoDeVistas(pos), 14175);
   for (const p of [null, {}, { redes: {} }, { redes: { youtube: {} } }, { redes: { youtube: { tabla: [{ nombre: 'Otro', normal: 5 }] } } }, { redes: { youtube: { tabla: [{ nombre: 'El canal propio', normal: 0, yo: true }] } } }])
     assert.equal(r.pisoDeVistas(p), r.PISO_SIN_DATO);
   assert.equal(r.PISO_SIN_DATO, 10000);

@@ -653,9 +653,10 @@ test('fraseDeMovimiento: subiste o bajaste desde la medición anterior, y a qui�
 
 // El piso de vistas (24-dic-2026): el Studio recomendó videos de 2 mil vistas de un canal que normalmente hace 35 («52 veces lo
 // normal de su canal»). El usuario: «no puedes recomendar este tipo de videos que no son virales… están peores que los míos».
-test('pisoDeVistas: lo normal de tus videos en YouTube; sin ese dato, un piso fijo', () => {
+test('pisoDeVistas: la mitad de lo normal de tus videos en YouTube (el usuario: «no tiene que ser exactamente las vistas que hace mi canal»); sin ese dato, un piso fijo', () => {
   const p = paginaRivales();
-  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 28350.4 }, facebook: { normal: 900 } } } }), 28350);
+  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 28350.4 }, facebook: { normal: 900 } } } }), 14175);
+  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 29714 } } } }), 14857);
   for (const d of [null, {}, { posiciones: null }, { posiciones: { redes: {} } }, { posiciones: { redes: { youtube: { normal: 0 } } } }, { posiciones: { redes: { youtube: { normal: null } } } }])
     assert.equal(p.pisoDeVistas(d), 10000);
 });

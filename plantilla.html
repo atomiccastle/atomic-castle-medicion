@@ -4134,10 +4134,12 @@ function recomiendaRival(x, { tarjeta = null, enBanco = false, hecho = null, des
 }
 // El piso de vistas (24-dic-2026). «Tantas veces lo normal de su canal» no basta para recomendar un video: un canal que normalmente
 // hace 35 vistas saca «52 veces lo normal» con 1,800. El usuario: «no puedes recomendar este tipo de videos que no son virales y ni
-// resultados tienen, están peores que los míos». Un video solo se recomienda si además tiene, por lo menos, las vistas que hacen
-// normalmente tus videos en YouTube (la tabla de posiciones). Sin ese dato, un piso fijo (el mismo de radar_seo.js).
+// resultados tienen, están peores que los míos». Un video solo se recomienda si además tiene, por lo menos, la mitad de las vistas
+// que hacen normalmente tus videos en YouTube (la tabla de posiciones). Primero fue lo normal completo; el mismo día el usuario dijo
+// «no tiene que ser exactamente las vistas que hace mi canal» y escogió la mitad: con el completo se quedaba fuera un video de
+// 29,626 vistas por 88. Sin ese dato, un piso fijo (el mismo de radar_seo.js).
 const PISO_SIN_DATO = 10000, VECES_PARA_RECOMENDAR = 5;
-function pisoDeVistas(d) { const n = d?.posiciones?.redes?.youtube?.normal; return n > 0 ? Math.round(n) : PISO_SIN_DATO; }
+function pisoDeVistas(d) { const n = d?.posiciones?.redes?.youtube?.normal; return n > 0 ? Math.round(n / 2) : PISO_SIN_DATO; }
 function valeRecomendar(x, piso = PISO_SIN_DATO) { return !!x && (x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR && x.vistas >= piso; }
 // Los más fuertes de hoy (virales del mes, últimas 72 h y todo YouTube): primero los de tu banco sin hacer, luego por veces lo
 // normal; sin repetir, sin lo que ya publicaste o ya agregaste y sin los que no llegan al piso de vistas.
