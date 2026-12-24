@@ -16,3 +16,18 @@ test('no toca frases del usuario, comentarios ni guiones', () => {
   for (const s of ['el mejor video de la vida', 'La olla exprés, por dentro', 'desde que vi esto ya no duermo', 'Y si le pongo un alambre ?', 'Tu amoxicilina revienta bacterias, pero a tu gripa no.', 'en la escuela de mi hijo', 'hace mucho calor aquí, ¿no?'])
     assert.equal(t(s), s);
 });
+// Negocio: la sección «Reparto de lo ganado» (24-dic-2026) sale completa en inglés; el nombre que tú le pusiste al equipo no se toca
+test('el reparto de lo ganado sale completo en inglés', () => {
+  const casos = {
+    'Reparto de lo ganado': 'Where your earnings go',
+    'De todo lo ganado hasta hoy: primero los gastos, luego la tarjeta del equipo y después invertir.': 'From everything earned so far: expenses first, then the equipment card, then investing.',
+    'A la tarjeta del equipo': 'To the equipment card',
+    'A la tarjeta del equipo · Cámara nueva': 'To the equipment card · Cámara nueva',
+    '$660.00 de $3,000.00': '$660.00 of $3,000.00', 'Faltan $2,340.00': '$2,340.00 to go', 'Completa': 'Paid off',
+    'Para invertir': 'To invest', 'Empieza cuando la tarjeta quede en cero': 'Starts when the card is down to zero',
+    'Lo que sobra después de los gastos y el equipo': "What's left after expenses and equipment",
+    'Lo ganado todavía no cubre los gastos: faltan $40.00.': "Earnings don't cover expenses yet: $40.00 to go.",
+    'Es lo que le toca a cada cosa; el pago a la tarjeta lo haces tú. Los intereses que te cobre la tarjeta anótalos como gasto: se descuentan solos.':
+      "This is each one's share; you make the card payment yourself. Enter any interest the card charges as an expense: it's deducted automatically." };
+  for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
+});

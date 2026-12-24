@@ -1097,6 +1097,15 @@
   .neg-mov:hover, .neg-mov:focus-visible { background: var(--panel); }
   .neg-mov-f { color: var(--texto3); font-size: 12px; } .neg-mov-q { font-size: 14px; overflow-wrap: anywhere; } .neg-mov-m { font-variant-numeric: tabular-nums; }
   .neg-mov.ingreso .neg-mov-m { color: var(--led-verde); } .neg-mov.gasto .neg-mov-m { color: var(--amarillo); }
+  /* Negocio: el reparto de lo ganado (24-dic-2026): la barra de la tarjeta del equipo y lo que queda para invertir */
+  .neg-rep-fila { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--hundido); }
+  .neg-rep-q { min-width: 0; font: 700 14.5px var(--lectura); overflow-wrap: anywhere; }
+  .neg-rep-m { font: 800 15px var(--letra); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .neg-rep-fila small { grid-column: 1 / -1; color: var(--texto3); font-size: 12px; }
+  .neg-rep-barra { grid-column: 1 / -1; grid-row: 2; height: 12px; border-radius: 6px; background: var(--hundido); overflow: hidden; }
+  .neg-rep-barra i { display: block; height: 100%; border-radius: 6px; background: var(--led-verde); }
+  .neg-rep-aviso { margin: 0 0 4px; font-weight: 700; color: var(--led-rojo); }
+  .neg-sec > .neg-rep-pie { margin: 6px 0 0; }
   /* Monetización */
   .mon { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: linear-gradient(180deg, #2C2E33, #222428); border: 1px solid var(--borde); border-left: 3px solid var(--youtube); }
   .mon-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -9774,6 +9783,25 @@ function resumenDinero(movs, hoyMes, meses = 6) {
   const total = todos.reduce((t, b) => ({ ingresos: t.ingresos + b.ingresos, invertido: t.invertido + b.invertido, neto: t.neto + b.neto }), { ingresos: 0, invertido: 0, neto: 0 });
   return { meses: todos.slice(-meses), mesActual: porMes.get(hoyMes), total };
 }
+// El reparto de lo ganado (24-dic-2026): primero los gastos, luego el equipo que se debe en la tarjeta y lo que sobre,
+// para invertir. Equipo = gastos de «Equipo» que no se repiten cada mes; todo lo demás es gasto corriente. En centavos.
+function repartoDinero(movs, hoyMes) {
+  const t = resumenDinero(movs, hoyMes, 1).total;
+  const piezas = movs.filter(x => x.tipo === "gasto" && x.para === "equipo" && !x.cada_mes && mesDe(x.fecha) <= hoyMes);
+  const equipo = piezas.reduce((a, x) => a + x.monto, 0), gastos = t.invertido - equipo;
+  const libre = Math.max(0, t.ingresos - gastos), aEquipo = Math.min(equipo, libre);
+  return { ingresos: t.ingresos, gastos, equipo, aEquipo, faltaEquipo: equipo - aEquipo, paraInvertir: libre - aEquipo,
+    faltaGastos: Math.max(0, gastos - t.ingresos), nombres: piezas.map(x => (x.nota || "").trim()).filter(Boolean) };
+}
+// Lo que se lee en «Reparto de lo ganado»: la bajada (dice que es de todo lo ganado, no del mes de arriba), el renglón de la tarjeta (solo si hay equipo), el de invertir y el aviso de
+// que lo ganado no alcanza. Sin equipo, sin nada para invertir y sin gastos por cubrir no hay sección (null).
+function textosReparto(r) {
+  if (!r.equipo && !r.paraInvertir && !r.faltaGastos) return null;
+  const equipo = r.equipo ? { titulo: "A la tarjeta del equipo" + (r.nombres.length ? " · " + r.nombres.join(", ") : ""), parte: r.aEquipo / r.equipo,
+    linea: dinero(r.aEquipo) + " de " + dinero(r.equipo), falta: r.faltaEquipo ? "Faltan " + dinero(r.faltaEquipo) : "Completa" } : null;
+  return { bajada: "De todo lo ganado hasta hoy: primero los gastos, luego la tarjeta del equipo y después invertir.", equipo, invertir: { monto: dinero(r.paraInvertir), nota: r.faltaEquipo ? "Empieza cuando la tarjeta quede en cero" : "Lo que sobra después de los gastos y el equipo" },
+    aviso: r.faltaGastos ? "Lo ganado todavía no cubre los gastos: faltan " + dinero(r.faltaGastos) + "." : null };
+}
 // Los movimientos que tocan un mes: los de una vez con fecha en ese mes y cada pago «cada mes» que siga activo ese mes.
 // Los que no son de su mes de inicio van marcados «repetido»: se cobran solos, no hay que volver a escribirlos (2-dic-2026).
 function movimientosDelMes(movs, mes) {
@@ -9879,6 +9907,27 @@ function botonConfirma(txt, pregunta, accion, clase = "neg-x") {
   return b;
 }
 let MES_NEG = null;   // el mes que se está viendo (null = el de hoy)
+// El reparto de lo ganado: una barra para la tarjeta del equipo y, debajo, lo que queda para invertir (24-dic-2026).
+// Solo reparte en la página lo ya anotado; no mueve dinero.
+function seccionReparto(movs, hoyMes) {
+  const t = textosReparto(repartoDinero(movs, hoyMes)); if (!t) return null;
+  const s = el("section", "neg-sec neg-rep");
+  s.append(el("h3", null, "Reparto de lo ganado"), el("p", "nota", t.bajada));
+  if (t.aviso) s.append(el("p", "neg-rep-aviso", t.aviso));
+  if (t.equipo) {
+    const fila = el("div", "neg-rep-fila"), barra = el("div", "neg-rep-barra"), lleno = el("i"), pct = Math.round(t.equipo.parte * 100);
+    lleno.style.width = (t.equipo.parte * 100).toFixed(1) + "%"; barra.append(lleno);
+    barra.setAttribute("role", "progressbar"); barra.setAttribute("aria-label", t.equipo.titulo);
+    barra.setAttribute("aria-valuemin", "0"); barra.setAttribute("aria-valuemax", "100"); barra.setAttribute("aria-valuenow", String(pct));
+    barra.setAttribute("aria-valuetext", t.equipo.linea);
+    fila.append(el("b", "neg-rep-q", t.equipo.titulo), barra, el("span", "neg-rep-m num", t.equipo.linea), el("small", null, t.equipo.falta));
+    s.append(fila);
+  }
+  const inv = el("div", "neg-rep-fila");
+  inv.append(el("b", "neg-rep-q", "Para invertir"), el("span", "neg-rep-m num", t.invertir.monto), el("small", null, t.invertir.nota));
+  s.append(inv, el("p", "nota neg-rep-pie", "Es lo que le toca a cada cosa; el pago a la tarjeta lo haces tú. Los intereses que te cobre la tarjeta anótalos como gasto: se descuentan solos."));
+  return s;
+}
 function dibujaNegocio(d) {
   const f = $("vista-negocio"); f.replaceChildren();
   const volver = el("a", "red-volver", "Herramientas"); volver.href = "#mas";
@@ -9900,6 +9949,8 @@ function dibujaNegocio(d) {
   for (const [tipo, txt] of [["ingreso", "+ Ingreso"], ["gasto", "+ Gasto"]]) { const b = el("button", "boton-accion" + (tipo === "ingreso" ? " principal" : ""), txt); b.type = "button"; b.addEventListener("click", () => { FORM_DINERO = { tipo }; dibujaNegocio(d); }); bots.append(b); }
   f.append(mes, bots);
   if (FORM_DINERO && !FORM_DINERO.id) f.append(formDinero(d, f, FORM_DINERO.tipo, null));
+  // 1b. El reparto de todo lo ganado hasta hoy (no cambia con las flechas del mes)
+  const reparto = seccionReparto(movs, hoyMes); if (reparto) f.append(reparto);
   // 2. Los pagos de cada mes: se cuentan solos cada mes, no hay que volver a escribirlos
   const mensuales = pagosMensuales(movs, hoyMes);
   if (mensuales.length) {

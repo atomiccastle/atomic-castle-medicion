@@ -779,6 +779,81 @@ test('movimientosDelMes: los de ese mes y los pagos de cada mes activos (marcado
   assert.equal(p.finDeMes('2026-12'), '2026-12-31');
   assert.equal(p.finDeMes('2028-02'), '2028-02-29');
 });
+// ── Negocio: el reparto (gastos → tarjeta del equipo → invertir) ──
+const MOVS_REPARTO = [   // números inventados
+  { id: 'eq', tipo: 'gasto', fecha: '2026-11-30', monto: 300000, para: 'equipo', nota: 'CÁMARA' },
+  { id: 's1', tipo: 'gasto', fecha: '2026-11-30', monto: 1000, para: 'suscripcion', cada_mes: true, hasta: '2027-11-30' },
+  { id: 's2', tipo: 'gasto', fecha: '2026-11-30', monto: 2000, para: 'suscripcion', cada_mes: true, hasta: '2026-11-30' },
+  { id: 'u1', tipo: 'gasto', fecha: '2026-11-30', monto: 3000, para: 'suscripcion' },
+  { id: 'u2', tipo: 'gasto', fecha: '2026-11-30', monto: 1500, para: 'servicio' },
+  { id: 's3', tipo: 'gasto', fecha: '2026-12-01', monto: 500, para: 'suscripcion', cada_mes: true },
+  { id: 's4', tipo: 'gasto', fecha: '2026-12-09', monto: 10000, para: 'suscripcion', cada_mes: true, hasta: '' },
+  { id: 'i1', tipo: 'ingreso', fecha: '2026-11-30', monto: 6000, red: 'facebook' },
+  { id: 'i2', tipo: 'ingreso', fecha: '2026-12-24', monto: 70000, red: 'facebook' },
+  { id: 'i3', tipo: 'ingreso', fecha: '2026-12-22', monto: 9000, red: 'tiktok' }];
+test('repartoDinero: primero los gastos, lo libre a la tarjeta del equipo', () => {
+  const p = paginaNegocio();
+  assert.deepEqual(jsonDe(p.repartoDinero(MOVS_REPARTO, '2026-12')),
+    { ingresos: 85000, gastos: 19000, equipo: 300000, aEquipo: 66000, faltaEquipo: 234000, paraInvertir: 0, faltaGastos: 0, nombres: ['CÁMARA'] });
+});
+test('repartoDinero: un mes sin ingresos, los pagos de cada mes se siguen descontando', () => {
+  const r = jsonDe(paginaNegocio().repartoDinero(MOVS_REPARTO, '2027-01'));
+  assert.deepEqual([r.gastos, r.aEquipo, r.faltaEquipo], [30500, 54500, 245500]);
+});
+test('repartoDinero: si lo ganado no cubre los gastos, todo en cero y dice cuánto falta', () => {
+  const r = jsonDe(paginaNegocio().repartoDinero([
+    { id: 'a', tipo: 'ingreso', fecha: '2026-12-01', monto: 1000, red: 'tiktok' },
+    { id: 'b', tipo: 'gasto', fecha: '2026-12-02', monto: 5000, para: 'servicio' },
+    { id: 'c', tipo: 'gasto', fecha: '2026-12-03', monto: 20000, para: 'equipo' }], '2026-12'));
+  assert.deepEqual([r.aEquipo, r.faltaEquipo, r.paraInvertir, r.faltaGastos, r.nombres], [0, 20000, 0, 4000, []]);
+});
+test('repartoDinero: con el equipo cubierto, lo que sobra es para invertir; sin equipo, todo lo libre', () => {
+  const p = paginaNegocio();
+  const base = [{ id: 'a', tipo: 'ingreso', fecha: '2026-12-01', monto: 100000, red: 'facebook' }, { id: 'b', tipo: 'gasto', fecha: '2026-12-02', monto: 10000, para: 'otro' }];
+  const r = jsonDe(p.repartoDinero([...base, { id: 'c', tipo: 'gasto', fecha: '2026-12-03', monto: 50000, para: 'equipo', nota: 'GPU' }], '2026-12'));
+  assert.deepEqual([r.aEquipo, r.faltaEquipo, r.paraInvertir], [50000, 0, 40000]);
+  const s = jsonDe(p.repartoDinero(base, '2026-12'));
+  assert.deepEqual([s.equipo, s.aEquipo, s.paraInvertir], [0, 0, 90000]);
+});
+test('repartoDinero: equipo «cada mes» es gasto corriente; lo de un mes que no llega no cuenta', () => {
+  const r = jsonDe(paginaNegocio().repartoDinero([
+    { id: 'a', tipo: 'gasto', fecha: '2026-11-10', monto: 1000, para: 'equipo', cada_mes: true, hasta: '' },
+    { id: 'b', tipo: 'ingreso', fecha: '2027-03-01', monto: 99999, red: 'youtube' },
+    { id: 'c', tipo: 'gasto', fecha: '2027-02-01', monto: 77777, para: 'equipo' },
+    { id: 'd', tipo: 'ingreso', fecha: '2026-12-05', monto: 5000, red: 'youtube' }], '2026-12'));
+  assert.deepEqual([r.ingresos, r.gastos, r.equipo, r.paraInvertir], [5000, 2000, 0, 3000]);
+  assert.deepEqual(jsonDe(paginaNegocio().repartoDinero([], '2026-12')), { ingresos: 0, gastos: 0, equipo: 0, aEquipo: 0, faltaEquipo: 0, paraInvertir: 0, faltaGastos: 0, nombres: [] });
+});
+// Lo que se lee en la sección «Reparto de lo ganado»: los textos y qué tan llena va la barra.
+test('textosReparto: la tarjeta a medias, con el nombre del equipo y lo que falta; invertir espera', () => {
+  const p = paginaNegocio(), t = jsonDe(p.textosReparto(p.repartoDinero(MOVS_REPARTO, '2026-12')));
+  assert.deepEqual({ ...t.equipo, parte: undefined }, { titulo: 'A la tarjeta del equipo · CÁMARA', linea: '$660.00 de $3,000.00', falta: 'Faltan $2,340.00', parte: undefined });
+  assert.ok(Math.abs(t.equipo.parte - 0.22) < 1e-9);
+  assert.deepEqual(t.invertir, { monto: '$0.00', nota: 'Empieza cuando la tarjeta quede en cero' });
+  assert.equal(t.aviso, null);
+  assert.equal(t.bajada, 'De todo lo ganado hasta hoy: primero los gastos, luego la tarjeta del equipo y después invertir.', 'dice que es de todo lo ganado, no del mes de arriba');
+});
+test('textosReparto: equipo completo, barra llena y lo que sobra para invertir', () => {
+  const p = paginaNegocio();
+  const t = jsonDe(p.textosReparto({ ingresos: 100000, gastos: 10000, equipo: 50000, aEquipo: 50000, faltaEquipo: 0, paraInvertir: 40000, faltaGastos: 0, nombres: ['GPU', 'Monitor'] }));
+  assert.deepEqual(t.equipo, { titulo: 'A la tarjeta del equipo · GPU, Monitor', parte: 1, linea: '$500.00 de $500.00', falta: 'Completa' });
+  assert.deepEqual(t.invertir, { monto: '$400.00', nota: 'Lo que sobra después de los gastos y el equipo' });
+});
+test('textosReparto: sin equipo solo sale «Para invertir»; sin nada que repartir no sale la sección', () => {
+  const p = paginaNegocio();
+  const t = jsonDe(p.textosReparto({ ingresos: 100000, gastos: 10000, equipo: 0, aEquipo: 0, faltaEquipo: 0, paraInvertir: 90000, faltaGastos: 0, nombres: [] }));
+  assert.equal(t.equipo, null);
+  assert.deepEqual(t.invertir, { monto: '$900.00', nota: 'Lo que sobra después de los gastos y el equipo' });
+  assert.equal(p.textosReparto(p.repartoDinero([], '2026-12')), null);
+});
+test('textosReparto: lo ganado no cubre los gastos, avisa cuánto falta y la barra queda vacía', () => {
+  const p = paginaNegocio();
+  const t = jsonDe(p.textosReparto({ ingresos: 1000, gastos: 5000, equipo: 20000, aEquipo: 0, faltaEquipo: 20000, paraInvertir: 0, faltaGastos: 4000, nombres: [] }));
+  assert.equal(t.aviso, 'Lo ganado todavía no cubre los gastos: faltan $40.00.');
+  assert.deepEqual(t.equipo, { titulo: 'A la tarjeta del equipo', parte: 0, linea: '$0.00 de $200.00', falta: 'Faltan $200.00' });
+  const solo = jsonDe(p.textosReparto({ ingresos: 0, gastos: 500, equipo: 0, aEquipo: 0, faltaEquipo: 0, paraInvertir: 0, faltaGastos: 500, nombres: [] }));
+  assert.deepEqual([solo.equipo, solo.aviso], [null, 'Lo ganado todavía no cubre los gastos: faltan $5.00.']);
+});
 test('avisosRevision: el inicio con la cámara brincando y la primera frase que niega (7-dic-2026)', () => {
   const p = pagina();
   const a = JSON.parse(JSON.stringify(p.avisosRevision({ duracion: 150, revision: { cortes: 9, cortes_inicio: 5, primera_frase: 'Tu amoxicilina no cura tu gripa.', niega: true, cifra: false, gancho: 2 } })));
