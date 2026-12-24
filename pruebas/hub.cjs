@@ -589,6 +589,38 @@ test('temaParecido: reconoce un tema que ya hiciste o descartaste por sus palabr
   assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, null, { hechos }).map(x => x.video.id))), ['ok']);
 });
 
+// El piso de vistas (24-dic-2026): el Studio recomendó videos de 2 mil vistas de un canal que normalmente hace 35 («52 veces lo
+// normal de su canal»). El usuario: «no puedes recomendar este tipo de videos que no son virales… están peores que los míos».
+test('pisoDeVistas: lo normal de tus videos en YouTube; sin ese dato, un piso fijo', () => {
+  const p = paginaRivales();
+  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 28350.4 }, facebook: { normal: 900 } } } }), 28350);
+  for (const d of [null, {}, { posiciones: null }, { posiciones: { redes: {} } }, { posiciones: { redes: { youtube: { normal: 0 } } } }, { posiciones: { redes: { youtube: { normal: null } } } }])
+    assert.equal(p.pisoDeVistas(d), 10000);
+});
+test('valeRecomendar: 5 veces lo normal de su canal Y al menos las vistas que hacen normalmente tus videos', () => {
+  const p = paginaRivales();
+  assert.equal(p.valeRecomendar({ vistas: 1800, outlier: 52 }, 28000), false);    // 52 veces casi nada
+  assert.equal(p.valeRecomendar({ vistas: 3300, veces: 93 }, 28000), false);
+  assert.equal(p.valeRecomendar({ vistas: 130000, outlier: 3600 }, 28000), true);
+  assert.equal(p.valeRecomendar({ vistas: 28000, veces: 5 }, 28000), true);        // justo en el piso
+  assert.equal(p.valeRecomendar({ vistas: 500000, outlier: 4 }, 28000), false);    // muchas vistas, pero es lo normal de ese canal
+  assert.equal(p.valeRecomendar({ vistas: null, outlier: 50 }, 28000), false);
+  assert.equal(p.valeRecomendar({ vistas: 90000 }, 28000), false);                 // sin saber cuántas veces
+  assert.equal(p.valeRecomendar(null, 28000), false);
+  assert.equal(p.valeRecomendar({ vistas: 9000, outlier: 50 }), false);            // sin decir el piso, el fijo
+  assert.equal(p.valeRecomendar({ vistas: 12000, outlier: 50 }), true);
+});
+test('quePegaHoy: no recomienda un video con menos vistas que lo normal de los tuyos, aunque sea muchas veces lo de su canal', () => {
+  const p = paginaRivales();
+  const rv = { virales: [vidR('chico', { outlier: 900, vistas: 1800 }), vidR('bueno', { outlier: 20, vistas: 90000 }), vidR('tuyo', { outlier: 300, vistas: 3200, tema: 7 })],
+    recientes: [vidR('chico2', { outlier: 60, vistas: 2600 })] };
+  const global = { videos: [vidR('g-chico', { veces: 300, outlier: undefined, vistas: 2500 }), vidR('g-bueno', { veces: 12, outlier: undefined, vistas: 28000 })] };
+  const ids = (...a) => JSON.parse(JSON.stringify(p.quePegaHoy(...a).map(x => x.video.id)));
+  assert.deepEqual(ids(rv, global, { piso: 28000 }), ['bueno', 'g-bueno']);
+  assert.deepEqual(ids(rv, global, {}), ['bueno', 'g-bueno'], 'sin decir el piso se usa el fijo: los de 2 mil vistas tampoco pasan');
+  assert.deepEqual(ids(rv, global, { piso: 100000 }), [], 'con un canal propio más grande, el piso sube con él');
+});
+
 // ── Negocio: la suma por mes ──
 function paginaNegocio() {
   const ctx = vm.createContext({});

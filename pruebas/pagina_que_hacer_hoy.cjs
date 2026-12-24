@@ -11,7 +11,7 @@ const html = fs.readFileSync(path.join(RAIZ, 'plantilla.html'), 'utf8');
 // Una función o constante de plantilla.html, tal cual está escrita
 function toma(nombre) {
   let i = html.indexOf('\nfunction ' + nombre + '(');
-  if (i >= 0) return html.slice(i + 1, html.indexOf('\n}', i) + 2);
+  if (i >= 0) { const linea = html.slice(i + 1, html.indexOf('\n', i + 1)); return /\}\s*$/.test(linea) ? linea : html.slice(i + 1, html.indexOf('\n}', i) + 2); }   // una función de una sola línea, o hasta su llave de cierre
   i = html.indexOf('\nconst ' + nombre + ' = ');
   if (i < 0) throw new Error('falta ' + nombre + ' en plantilla.html');
   const linea = html.slice(i + 1, html.indexOf('\n', i + 1));
@@ -35,7 +35,7 @@ const LISTA = [
   { video: { id: 'ccccccccccc', titulo: 'El cohete de agua', canal: 'Canal tres', vistas: 17600, veces: 8.1, idioma: 'es' }, rec: { accion: 'en_camino', n: 9, etapa: 'Cuadros de escenas', texto: 'inventado' } },
   { video: { id: 'ddddddddddd', titulo: 'Por qué el paracaídas del cohete de agua no se enreda al abrirse', canal: 'Canal inventado cuatro', vistas: 5200, veces: 5.4, idioma: 'es' }, rec: { accion: 'hacer', n: 12, texto: 'inventado' } },
 ];
-const PIEZAS = ['el', 'PREF', 'compacto', 'nivelDeVeces', 'sinHashtags', 'medidorH', 'portadaDe', 'miniYouTube', 'etiquetaRec', 'botonHub', 'accionesRival', 'seccionQueHacer'];
+const PIEZAS = ['el', 'PREF', 'compacto', 'nivelDeVeces', 'sinHashtags', 'medidorH', 'portadaDe', 'miniYouTube', 'etiquetaRec', 'botonHub', 'accionesRival', 'PISO_SIN_DATO', 'pisoDeVistas', 'seccionQueHacer'];
 const ANCHOS = [320, 360, 375, 390, 430, 700, 1280];   // teléfonos chicos y grandes, tableta y compu
 
 // Lo que se mide de cada fila, dentro del navegador

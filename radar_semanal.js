@@ -42,11 +42,13 @@ const corto = v => v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('es-MX')
 const deVistas = v => corto(v) + (v >= 1e6 ? ' de vistas' : ' vistas');
 const veces = v => v == null ? null : (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('es-MX') + '×';
 
-// Los candidatos: virales de los rivales y del radar en todo YouTube (sin repetir), los 40 que más le ganaron a su canal
+// Los candidatos: virales de los rivales y del radar en todo YouTube (sin repetir), los 40 que más le ganaron a su canal,
+// de los que tienen por lo menos las vistas que hacen normalmente los videos propios (el piso de vistas, radar_seo.js)
 const vistos = new Map();
 for (const x of rivales.virales || []) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: x.outlier, publicado: x.publicado, de: 'rivales' });
 for (const x of global.videos || []) if (!vistos.has(x.id)) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: x.veces, publicado: x.publicado, de: 'todo YouTube' });
-const candidatos = [...vistos.values()].filter(x => x.veces != null).sort((a, b) => b.veces - a.veces).slice(0, 40);
+const piso = seo.pisoDeVistas(lee('datos/posiciones.json')), conVeces = [...vistos.values()].filter(x => x.veces != null);
+const candidatos = seo.conResultados(conVeces, piso).sort((a, b) => b.veces - a.veces).slice(0, 40);
 
 // ¿Ya lo hiciste, lo descartaste o está en tu banco? (por las palabras del nombre)
 const palabrasDe = s => norm(s).split(' ').filter(w => w.length > 3 && !['como', 'para', 'porque', 'cuando', 'tiene', 'tienen'].includes(w));
@@ -101,7 +103,7 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   const hoy = new Date(ahora).toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
   const entraron = PROBAR ? [] : await alBanco(temas, U, T, hoy);
   const linea = v => v.canal + ': «' + v.t.slice(0, 90) + '», ' + deVistas(v.vistas) + ', ' + veces(v.veces) + ' lo normal de su canal' + (v.idioma === 'en' ? ' (en inglés)' : '') + ' — https://youtu.be/' + v.id;
-  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos.\n\n';
+  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos. Solo cuentan los videos con al menos ' + piso.toLocaleString('es-MX') + ' vistas, que es lo que hacen normalmente los tuyos en YouTube: ganarle muchas veces a un canal que casi no tiene vistas no cuenta.\n\n';
   md += '## Lo más importante\n\n' + temas.slice(0, 3).map((t, i) => (i + 1) + '. **' + t.aparato + '**: ' + deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ', y ' + (t.canales - 1) + ' canal' + (t.canales > 2 ? 'es' : '') + ' más' : '') + '.').join('\n') + '\n\n';
   md += '## Los temas, para escoger\n\n';
   temas.forEach((t, i) => {
@@ -113,7 +115,7 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   const aviso = seo.avisoDe(temas); if (aviso) md += '\n' + aviso + '\n';
   md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Los que tienen mecanismo escondido entran solos a tu banco (hasta ' + AL_BANCO + ' por semana); los demás los pasas con «Agregar al banco».\n';
 
-  const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron',
+  const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron', piso,
     temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco, entro_solo: !!t.entro_solo,
       numero: deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ' y ' + (t.canales - 1) + ' canal(es) más' : ''),
       busquedas: t.busquedas, tal_cual: t.tal_cual, mas_corto: t.mas_corto, te_buscan: t.te_buscan,
@@ -123,5 +125,6 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   fs.writeFileSync(F_MD, md); fs.writeFileSync(F_JSON, JSON.stringify(info, null, 1) + '\n');
   console.log('radar semanal: ' + temas.length + ' temas (' + temas.filter(t => t.mecanismo).length + ' con mecanismo escondido); al banco: ' +
     (entraron.length ? entraron.map(t => (t.en_banco ? '#' + t.en_banco + ' ' : '') + t.aparato).join(', ') : 'ninguno') +
-    '; con sus búsquedas: ' + temas.filter(t => t.busquedas != null).length + ' de ' + temas.length + ' (con un nombre más corto: ' + temas.filter(t => t.mas_corto).length + '; solo con su mismo nombre: ' + temas.filter(t => t.tal_cual).length + '); ya te buscan: ' + temas.filter(t => (t.te_buscan || []).length).length);
+    '; con sus búsquedas: ' + temas.filter(t => t.busquedas != null).length + ' de ' + temas.length + ' (con un nombre más corto: ' + temas.filter(t => t.mas_corto).length + '; solo con su mismo nombre: ' + temas.filter(t => t.tal_cual).length + '); ya te buscan: ' + temas.filter(t => (t.te_buscan || []).length).length +
+    '; piso: ' + piso.toLocaleString('es-MX') + ' vistas (quedaron fuera ' + (conVeces.length - seo.conResultados(conVeces, piso).length) + ' de ' + conVeces.length + ' videos)');
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });

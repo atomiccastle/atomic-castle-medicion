@@ -152,4 +152,16 @@ function avisoDe(temas) {
   return temas.length === 1 ? 'No se pudo leer cómo busca la gente este tema (YouTube no contestó).' : 'De ' + sin + ' de los ' + temas.length + ' temas no se pudo leer cómo los busca la gente (YouTube no contestó).';
 }
 
-module.exports = { sinArticulo, semillas, asiLoBuscan, talCual, masCorto, teBuscan, pideYoutube, leeTemas, leeBusquedas, conSeo, lineasDe, avisoDe };
+// El piso de vistas (24-dic-2026). El radar escogía por «cuántas veces lo normal de su canal» y nada más: un canal que normalmente
+// hace 35 vistas por video metió solos al banco dos temas con videos de 2 y 3 mil vistas. El usuario: «no puedes recomendar este
+// tipo de videos que no son virales y ni resultados tienen, están peores que los míos». Un video solo cuenta para el radar si tiene,
+// por lo menos, las vistas que hacen normalmente los videos propios en YouTube (datos/posiciones.json). Sin ese dato, un piso fijo
+// (el mismo de la página, plantilla.html).
+const PISO_SIN_DATO = 10000;
+function pisoDeVistas(posiciones) {
+  const tabla = ((((posiciones || {}).redes || {}).youtube || {}).tabla) || [], yo = tabla.find(x => x && x.yo);
+  return yo && yo.normal > 0 ? Math.round(yo.normal) : PISO_SIN_DATO;
+}
+const conResultados = (videos, piso) => (videos || []).filter(v => v && v.vistas >= piso);
+
+module.exports = { PISO_SIN_DATO, pisoDeVistas, conResultados, sinArticulo, semillas, asiLoBuscan, talCual, masCorto, teBuscan, pideYoutube, leeTemas, leeBusquedas, conSeo, lineasDe, avisoDe };
