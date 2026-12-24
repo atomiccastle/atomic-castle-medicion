@@ -63,6 +63,19 @@ test('subeDatos: sube solo los datos del sistema SEO, cifrados, en un cambio apa
   assert.deepEqual(d.DATOS.filter(f => !f.startsWith('datos/')), []); assert.ok(d.DATOS.includes('datos/aprendido.json')); assert.ok(!d.DATOS.some(f => /hub|ultima|por_video/.test(f)));
 });
 
+test('subeDatos: con otra lista de archivos y otro título sube solo esos (la revisión del nicho)', () => {
+  const hecho = [], UNO = ['rivales/canales-revisados.txt'];
+  const dijo = d.subeDatos(gitFalso([['status --porcelain', { ok: true, sale: ' M rivales/canales-revisados.txt\n M datos/aprendido.json' }], ['cat-file -p', CIF]], hecho), '24 dic 2026', UNO, 'Nicho: revisión de canales del 24 dic 2026');
+  assert.match(dijo, /^subida \(1 archivo\)/);
+  assert.equal(hecho.find(x => x.startsWith('status')), 'status --porcelain -- rivales/canales-revisados.txt');
+  assert.equal(hecho.find(x => x.startsWith('add')), 'add -- rivales/canales-revisados.txt');
+  assert.equal(hecho.find(x => x.startsWith('commit')), 'commit -q -m Nicho: revisión de canales del 24 dic 2026 -- rivales/canales-revisados.txt');
+  // si GitHub no la recibe, deshace su propio cambio buscándolo por ese mismo título
+  const hecho2 = [];
+  assert.match(d.subeDatos(gitFalso([['status --porcelain', { ok: true, sale: ' M rivales/canales-revisados.txt' }], ['cat-file -p', CIF], ['push', { ok: false, sale: '' }], ['log -1 --format=%s', { ok: true, sale: 'Nicho: revisión de canales del hoy' }]], hecho2), 'hoy', UNO, 'Nicho: revisión de canales del hoy'), /no se subió: GitHub no recibió la subida/);
+  assert.ok(hecho2.includes('reset -q --soft HEAD~1'));
+});
+
 test('subeDatos: sin cambios no hace nada; si un archivo no quedó cifrado, no sube nada y lo deja como estaba', () => {
   let hecho = [];
   assert.match(d.subeDatos(gitFalso([['status --porcelain', { ok: true, sale: '' }]], hecho), 'hoy'), /sin cambios que subir/);

@@ -700,6 +700,16 @@ test('quePegaHoy: deja fuera los videos de canales que no son de tu nicho, de tu
   const global = { videos: [vidR('g-ajeno', { veces: 80, outlier: undefined, fuera_de_nicho: true }), vidR('g-tuyo', { veces: 12, outlier: undefined })] };
   assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, global, { max: 9 }).map(x => x.video.id))), ['tuyo', 'g-tuyo', 'tuyo2']);
 });
+test('etiquetaDeNicho: la fila dice por qué no se recomienda: canal sin revisar o canal que solo se mide para comparar', () => {
+  const p = paginaRivales();
+  assert.equal(p.etiquetaDeNicho({ id: 'a' }), null, 'un canal de tu nicho no lleva etiqueta');
+  assert.equal(p.etiquetaDeNicho(null), null);
+  assert.equal(p.etiquetaDeNicho({ fuera_de_nicho: 'sin_revisar' }).texto, 'sin revisar');
+  assert.equal(p.etiquetaDeNicho({ fuera_de_nicho: true }).texto, 'sin revisar');
+  const c = p.etiquetaDeNicho({ fuera_de_nicho: 'comparar' });
+  assert.equal(c.texto, 'solo comparar');
+  assert.match(c.titulo, /se mide para compararte/); assert.match(c.titulo, /no se recomiendan/);
+});
 test('quePegaHoy: no recomienda un video de pocas vistas aunque sea muchas veces lo de su canal, y enseña las veces justas', () => {
   const p = paginaRivales();
   const rv = { virales: [vidR('chico', { outlier: 900, vistas: 1800 }), vidR('bueno', { outlier: 20, vistas: 900000 }), vidR('tuyo', { outlier: 300, vistas: 3200, tema: 7 }), vidR('inflado', { outlier: 3742.9, vistas: 131000 })],

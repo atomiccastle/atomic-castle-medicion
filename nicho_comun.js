@@ -1,6 +1,7 @@
 // Lo que comparten los lectores de cuentas ajenas (nicho_facebook.js, nicho_tiktok.js) y la tabla de posiciones (posiciones.js).
 // Pruebas: node --test pruebas/posiciones.cjs
 const fs = require('fs');
+const nicho = require('./nicho.js');
 
 // «7,7 mil» → 7700 · «1,2 mill.» → 1200000 · «7.7K» → 7700 · «12,345» → 12345 · «983» → 983 · sin número → null
 // Con unidad (mil, mill., K, M, B) la coma o el punto es decimal; sin unidad, seguido de 3 cifras es separador de miles.
@@ -110,10 +111,10 @@ function llave(nombre) {
 async function canalesRivales(aqui) {
   const path = require('path'), yt = llave('YOUTUBE_API_KEY');
   if (!yt) throw new Error('falta la llave de YouTube');
-  const idioma = new Map();
+  const idioma = new Map(), listas = nicho.leeNicho(path.join(aqui, 'rivales'));   // sin los canales fuera del nicho ni los que faltan de revisar
   for (const [f, i] of [['canales.txt', 'es'], ['canales-descubiertos.txt', 'es'], ['canales-ingles.txt', 'en'], ['canales-descubiertos-ingles.txt', 'en']]) {
     let texto = ''; try { texto = fs.readFileSync(path.join(aqui, 'rivales', f), 'utf8'); } catch {}
-    for (const renglon of texto.split(/\r?\n/)) { const m = renglon.match(/^\s*(UC[\w-]{22})/); if (m && !idioma.has(m[1])) idioma.set(m[1], i); }
+    for (const renglon of texto.split(/\r?\n/)) { const m = renglon.match(/^\s*(UC[\w-]{22})/); if (m && !idioma.has(m[1]) && nicho.seVigila(m[1], listas)) idioma.set(m[1], i); }
   }
   const ids = [...idioma.keys()], salida = [];
   for (let i = 0; i < ids.length; i += 50) {

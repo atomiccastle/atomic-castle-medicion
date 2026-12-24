@@ -4146,6 +4146,13 @@ function vecesJustas(vistas, veces) {
 }
 // Y solo si su canal no quedó fuera de tu nicho: tablero.js marca con fuera_de_nicho (nicho.js) los videos de canales que halló
 // solo el radar y que la revisión dejó fuera o todavía no revisa y, en lo que suben tus rivales, los de un canal que ya no está en tus listas.
+// La etiqueta de la fila de un canal que no es de tu nicho. tablero.js manda en fuera_de_nicho el porqué (nicho.js).
+function etiquetaDeNicho(x) {
+  if (!x || !x.fuera_de_nicho) return null;
+  return x.fuera_de_nicho === "comparar"
+    ? { texto: "solo comparar", titulo: "Canal que se mide para compararte con él. Sus temas no son los de tu público: por eso sus videos no se recomiendan" }
+    : { texto: "sin revisar", titulo: "Canal que halló solo el radar. Todavía no se revisa si es de tu nicho: por eso sus videos no se recomiendan" };
+}
 function valeRecomendar(x) { return !!x && !x.fuera_de_nicho && vecesJustas(x.vistas, x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR; }
 // Los más fuertes de hoy (virales del mes, últimas 72 h y todo YouTube): primero los de tu banco sin hacer, luego por veces lo
 // normal (las justas); sin repetir, sin lo que ya publicaste o ya agregaste y sin los que no llegan a las veces para recomendar
@@ -4547,7 +4554,8 @@ function tarjetaRival(x, rv) {
   veces.append(medidorH(nivelDeVeces(x.outlier)));
   const a = el("a", "tit", sinHashtags(x.titulo)); a.title = x.titulo; a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
   const canal = el("div", "canal"); canal.append(document.createTextNode(x.canal)); if (x.idioma === "en") canal.append(el("span", "pill en", "inglés"));
-  if (x.fuera_de_nicho) { const p = el("span", "pill", "sin revisar"); p.title = "Canal que halló solo el radar. Todavía no se revisa si es de tu nicho: por eso sus videos no se recomiendan"; canal.append(p); }
+  const fuera = etiquetaDeNicho(x);
+  if (fuera) { const p = el("span", "pill", fuera.texto); p.title = fuera.titulo; canal.append(p); }
   else if (x.nuevo) { const p = el("span", "pill nuevo", "nuevo"); p.title = "Canal que encontró solo el radar en todo YouTube"; canal.append(p); }
   const datos = el("div", "datos");
   const dd = (n, txt) => { const s = el("span"); s.append(n, document.createTextNode(txt)); datos.append(s); };

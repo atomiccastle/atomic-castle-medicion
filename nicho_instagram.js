@@ -13,6 +13,7 @@
 // Escribe datos/nicho_instagram.json.
 const fs = require('fs');
 const path = require('path');
+const nicho = require('./nicho.js');
 
 const AQUI = __dirname, F_LISTA = path.join(AQUI, 'rivales', 'cuentas-instagram.txt'), F_SAL = path.join(AQUI, 'datos', 'nicho_instagram.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -44,9 +45,9 @@ async function cuenta(u, campos) {
 // Busca la cuenta de Instagram de cada canal rival de YouTube probando su nombre de usuario de YouTube (@...) y su nombre sin espacios
 async function descubre(lista) {
   if (!YT) { console.log('instagram del nicho: sin llave de YouTube, no se buscan cuentas nuevas'); return []; }
-  const ids = [];
+  const ids = [], listas = nicho.leeNicho(path.join(AQUI, 'rivales'));   // sin los canales fuera del nicho ni los que faltan de revisar
   for (const f of ['canales.txt', 'canales-ingles.txt', 'canales-descubiertos.txt', 'canales-descubiertos-ingles.txt']) {
-    try { for (const l of fs.readFileSync(path.join(AQUI, 'rivales', f), 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*(UC[\w-]{22})/); if (m) ids.push(m[1]); } } catch {}
+    try { for (const l of fs.readFileSync(path.join(AQUI, 'rivales', f), 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*(UC[\w-]{22})/); if (m && nicho.seVigila(m[1], listas)) ids.push(m[1]); } } catch {}
   }
   const candidatos = new Map();
   for (let i = 0; i < ids.length; i += 50) {

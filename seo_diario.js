@@ -37,8 +37,9 @@ const DATOS = ['datos/aprendido.json', 'datos/nicho_buscados.json', 'datos/nicho
 const CIFRADO = '#atomic-cifrado-1';   // el encabezado que pone cifrado.js (CABEZA)
 // La copia de cada día en GitHub (22-dic-2026, el usuario dijo que sí): un cambio aparte con solo esos archivos. No sube si la compu
 // va atrás o trae cambios guardados de otra sesión (subiría lo de otro), ni si un archivo no quedó cifrado. Nunca fuerza nada.
-function subeDatos(git, fecha) {
-  const cambiados = git('status', '--porcelain', '--', ...DATOS).sale.split(/\r?\n/).map(x => (x.match(/^\s*\S+\s+(.+)$/) || [])[1]).filter(a => DATOS.includes(a));
+// Con otra lista de archivos y otro título sirve para otra subida igual de cuidadosa (nicho.js sube así su revisión de canales).
+function subeDatos(git, fecha, archivos = DATOS, titulo = 'Sistema SEO: datos del ' + fecha) {
+  const cambiados = git('status', '--porcelain', '--', ...archivos).sale.split(/\r?\n/).map(x => (x.match(/^\s*\S+\s+(.+)$/) || [])[1]).filter(a => archivos.includes(a));
   if (!cambiados.length) return 'sin cambios que subir';
   if (!git('fetch', '-q', 'origin').ok) return 'no se subió: no se pudo preguntar a GitHub; se intenta mañana';
   if (Number(git('rev-list', '--count', 'origin/main..HEAD').sale)) return 'no se subió: la compu tiene cambios guardados sin subir (de otra sesión); cuando se suban, sigue sola';
@@ -50,7 +51,6 @@ function subeDatos(git, fecha) {
   if (!git('add', '--', ...cambiados).ok) { suelta(); return 'no se subió: no se pudieron preparar los archivos'; }
   const sinCifrar = cambiados.find(a => !git('cat-file', '-p', ':' + a).sale.startsWith(CIFRADO));
   if (sinCifrar) { suelta(); return `no se subió: ${sinCifrar} no quedó cifrado (revisa el cifrado: node cifrado.js instalar)`; }
-  const titulo = 'Sistema SEO: datos del ' + fecha;
   if (!git('commit', '-q', '-m', titulo, '--', ...cambiados).ok) { suelta(); return 'no se subió: no se pudo guardar el cambio'; }
   if (!git('push', '-q', 'origin', 'main').ok) {
     // Deshace solo su propio cambio (los archivos quedan igual): si se quedara, la compu ya no podría traer la medición
