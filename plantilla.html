@@ -8313,7 +8313,10 @@ function tarjetaBorrador(d, b) {
   return c;
 }
 
-// Markdown sencillo (títulos, listas, tablas, negritas y `código`) a elementos, siempre como texto
+// Markdown sencillo (títulos, listas, tablas, negritas y `código`) a elementos, siempre como texto.
+// La única dirección que se vuelve enlace es la de un video de YouTube (https://youtu.be/ y sus 11 letras), para abrir desde
+// el radar el video de un rival; cualquier otra se queda como texto (la escribió otra gente o una IA).
+const ENLACE_YT = /(https:\/\/youtu\.be\/[\w-]{11})(?![\w-])/;
 function textoMd(t) {
   const frag = document.createDocumentFragment();
   for (const parte of (t || "").split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/)) {
@@ -8321,7 +8324,11 @@ function textoMd(t) {
     if (parte.startsWith("**") && parte.endsWith("**")) frag.append(el("b", null, parte.slice(2, -2)));
     else if (parte.length > 2 && parte.startsWith("*") && parte.endsWith("*")) frag.append(el("i", null, parte.slice(1, -1)));
     else if (parte.startsWith("`") && parte.endsWith("`")) frag.append(el("code", null, parte.slice(1, -1)));
-    else frag.append(document.createTextNode(parte));
+    else for (const trozo of parte.split(ENLACE_YT)) {
+      if (!trozo) continue;
+      if (ENLACE_YT.test(trozo) && trozo.length === 28) { const a = el("a", null, trozo); a.href = trozo; a.target = "_blank"; a.rel = "noopener noreferrer"; frag.append(a); }
+      else frag.append(document.createTextNode(trozo));
+    }
   }
   return frag;
 }
@@ -8345,7 +8352,11 @@ function markdown(texto) {
     }
     if ((m = s.match(/^(\d+)\.\s+(.*)$/)) || (m = s.match(/^[-*]\s+(.*)$/))) {
       const ordenada = /^\d/.test(s), item = m[m.length - 1];
-      if (!lista || lista.tagName !== (ordenada ? "OL" : "UL")) { lista = el(ordenada ? "ol" : "ul"); caja.append(lista); tabla = null; }
+      if (!lista || lista.tagName !== (ordenada ? "OL" : "UL")) {
+        lista = el(ordenada ? "ol" : "ul"); caja.append(lista); tabla = null;
+        // Una lista numerada que sigue después de unos renglones de guion (el radar: tema, sus videos, tema…) conserva su número
+        if (ordenada && Number(m[1]) > 1) lista.start = Number(m[1]);
+      }
       const li = el("li"); li.append(textoMd(item)); lista.append(li); continue;
     }
     cierra(); const p = el("p", /^\*[^*].*\*$/.test(s) ? "nota-md" : null); p.append(textoMd(s)); caja.append(p);
@@ -8427,7 +8438,8 @@ function dibujaIdeas(d) {
   const id = d.ideas;
   if (!id) { f.append(el("p", "bajada", "Todavía no hay ideas en el sitio.")); return; }
   f.append(el("p", "bajada", "Banco al día del " + (id.actualizado ? hora(id.actualizado) : "—")));
-  // quién ya sacó cada tema (de los rivales)
+  // quién ya sacó cada tema (de los rivales) y cuáles de esos canales van arriba de ti en la tabla de YouTube ({ canal: lugar })
+  const ytPos = (d.posiciones && d.posiciones.redes && d.posiciones.redes.youtube) || {}, arriba = ytPos.arriba || {};
   const ya = {}; if (d.rivales) for (const x of [...d.rivales.recientes, ...d.rivales.virales]) if (x.tema != null) (ya[x.tema] ||= new Map()).set(x.id, x);
   // Lo que agregaste y GitHub todavía no pasa al banco (de este aparato al instante; de los demás, lo que espera en Ultron)
   // (los recién agregados que ya se metieron a la lista en otro dibujo se cuentan una sola vez)
@@ -8476,7 +8488,7 @@ function dibujaIdeas(d) {
       const marcas = el("span", "idea-marcas");
       if (t.llegando) marcas.append(el("span", "chip-h fuerte", "Recién agregado"));
       if (t.estado && !/^(pendiente|propuesto)$/i.test(t.estado)) marcas.append(el("span", "chip-h" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
-      if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode("Ya lo sacaron")); marcas.append(c); }
+      if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode([...ya[t.n].values()].some(x => arriba[x.canal] != null) ? "Ya lo sacó uno que va arriba de ti" : "Ya lo sacaron")); marcas.append(c); }
       else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Nadie lo ha sacado")); marcas.append(c); }
       sum.append(marcas); det.append(sum);
       const cuerpo = el("div", "idea-cuerpo");
@@ -8494,7 +8506,9 @@ function dibujaIdeas(d) {
         const hacer = el("button", "boton-accion principal", "Hacer este video"); hacer.type = "button"; hacer.addEventListener("click", () => { creaVideoHub(t); location.hash = "#hub/" + t.n; }); bot.append(hacer);
         bot.append(aviso); cuerpo.append(bot);
       }
-      if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) p.append(el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""))); cuerpo.append(p); }
+      if (ya[t.n]) { const p = el("div", "idea-dato"); p.append(el("span", null, "Quién ya lo sacó")); for (const x of ya[t.n].values()) { const q = el("p", null, x.canal + ": «" + sinHashtags(x.titulo) + "», " + compacto(x.vistas) + " vistas" + (x.outlier != null ? ", " + x.outlier + " veces lo normal de su canal" : ""));
+          if (arriba[x.canal] != null) q.append(document.createTextNode(" · Va arriba de ti en la tabla de YouTube (lugar " + arriba[x.canal] + "; tú, lugar " + ytPos.lugar + ")."));
+          p.append(q); } cuerpo.append(p); }
       for (const fuente of t.fuentes || []) cuerpo.append(citaPublico(fuente));
       if (t.llegando) cuerpo.append(el("p", "nota", "Ya tiene su número y está guardado. GitHub termina de pasarlo al banco en un par de minutos."));
       else { const ficha = el("a", "boton-accion", "Prepara la grabación"); ficha.href = "#grabacion/" + t.n; cuerpo.append(ficha); }

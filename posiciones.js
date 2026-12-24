@@ -135,6 +135,14 @@ function crecen(historia, hoy, { propios = {}, yo = PROPIO.nombre, solo = null, 
   return { listo: true, hasta: hoy, redes };
 }
 
+// Las cuentas que van arriba de ti en la tabla de una red: { nombre: lugar }. null si ahí no se sabe tu lugar.
+// (El Banco del Studio lo usa para avisar cuando un tema ya lo sacó una cuenta que va arriba.)
+function arribaDeTi(pos, red) {
+  const tabla = (((pos || {}).redes || {})[red] || {}).tabla || [], yo = tabla.find(x => x.yo);
+  if (!yo || yo.lugar == null) return null;
+  return Object.fromEntries(tabla.filter(x => !x.yo && x.lugar != null && x.lugar < yo.lugar).map(x => [x.nombre, x.lugar]));
+}
+
 // Los videos que más le ganaron a lo normal de su cuenta (de 5 veces para arriba), de cuentas confirmadas y con lo normal medido.
 // Si se sabe cuándo se publicó el video y fue antes de «desdeMs», no entra.
 function ganadoresDe(red, items, cuentas, cuantos, desdeMs) {
@@ -291,5 +299,5 @@ async function principal() {
   for (const e of pos.errores) console.log('  ! ' + e);
 }
 
-module.exports = { lugarEn, normalPropio, idiomaDe, ganadoresDe, enTexto, cuentasDeYoutube, cuentasDeFacebook, cuentasDeInstagram, lecturasDe, avisosDeRed, conHistoria, crecen };
+module.exports = { lugarEn, normalPropio, idiomaDe, ganadoresDe, enTexto, cuentasDeYoutube, cuentasDeFacebook, cuentasDeInstagram, lecturasDe, avisosDeRed, conHistoria, crecen, arribaDeTi };
 if (require.main === module) principal().catch(e => { console.error('posiciones: ' + (e.message || e)); process.exitCode = 1; });

@@ -1463,6 +1463,8 @@
 ["fuerte","strong"],
 ["libre","free"],
 ["Ya lo sacaron","Already posted by others"],
+["Ya lo sacó uno que va arriba de ti","Already posted by a channel ranked above you"],
+["· Va arriba de ti en la tabla de YouTube (lugar {}; tú, lugar {}).","· Ranked above you on the YouTube table (#{}; you, #{})."],
 ["Nadie lo ha sacado","No one has posted it"],
 ["Por qué","Why"],
 ["Filtro de 4 preguntas","4-question filter"],

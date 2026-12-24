@@ -456,3 +456,13 @@ test('posiciones: el resumen dice quién crece más por video subido, o cuánto 
   // sin esa parte (una tabla guardada antes) el resumen sale igual que siempre
   assert.doesNotMatch(p.enTexto(base), /Quién crece más/);
 });
+
+// ---------- 24-dic-2026: quién va arriba de ti (para el aviso «ya lo sacó uno de arriba» del Banco) ----------
+test('arribaDeTi: las cuentas que van arriba de ti en la tabla de una red, cada una con su lugar', () => {
+  const p = require('../posiciones.js'), pos = { redes: { youtube: { tabla: [{ lugar: 1, nombre: 'A', normal: 900 }, { lugar: 2, nombre: 'B', normal: 500 }, { lugar: 3, nombre: 'Yo', normal: 300, yo: true }, { lugar: 4, nombre: 'C', normal: 100 }] },
+    tiktok: { tabla: [{ lugar: 1, nombre: 'T', normal: 5 }] }, instagram: { tabla: [{ lugar: 1, nombre: 'Yo', normal: 9, yo: true }, { lugar: 2, nombre: 'I', normal: 5 }] } } };
+  assert.deepEqual(p.arribaDeTi(pos, 'youtube'), { A: 1, B: 2 });
+  assert.deepEqual(p.arribaDeTi(pos, 'instagram'), {});   // vas primero: nadie arriba
+  assert.equal(p.arribaDeTi(pos, 'tiktok'), null);   // sin tu lugar no se sabe quién va arriba
+  assert.equal(p.arribaDeTi(pos, 'facebook'), null); assert.equal(p.arribaDeTi(null, 'youtube'), null);
+});

@@ -12,8 +12,11 @@
 // tienen un mecanismo escondido; los números, los canales y los enlaces los pone este programa. Se quitan los temas que ya hiciste
 // o descartaste (rivales/banco.json). Primero van los aparatos con mecanismo escondido, que es lo que más jala en el canal.
 // Desde el 9-dic-2026 los nuevos con mecanismo escondido entran solos al banco (alBanco, abajo); con --probar no entra nada.
+// Desde el 24-dic-2026 cada tema dice además cómo lo busca la gente en YouTube y si a tu canal ya llegó gente buscándolo
+// (radar_seo.js: las sugerencias de YouTube y las búsquedas de datos/aprendido.json). No cambia el orden de la lista.
 const fs = require('fs');
 const path = require('path');
+const seo = require('./radar_seo.js');
 
 const AQUI = __dirname, F_MD = path.join(AQUI, 'ideas', 'radar.md'), F_JSON = path.join(AQUI, 'ideas', 'radar.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -92,27 +95,33 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   // Orden: primero los de mecanismo escondido; luego cuántos canales lo sacaron y cuánto le ganó el mejor a su canal
   temas.sort((a, b) => (b.mecanismo - a.mecanismo) || (b.canales - a.canales) || (b.mejor.veces - a.mejor.veces));
   temas = temas.slice(0, 12);
+  // El sistema SEO: cómo busca la gente cada aparato y si ya te lo buscan (si YouTube no contesta, el radar sale igual y lo dice)
+  await seo.conSeo(temas, { aprendido: lee('datos/aprendido.json') });
 
   const hoy = new Date(ahora).toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
   const entraron = PROBAR ? [] : await alBanco(temas, U, T, hoy);
   const linea = v => v.canal + ': «' + v.t.slice(0, 90) + '», ' + deVistas(v.vistas) + ', ' + veces(v.veces) + ' lo normal de su canal' + (v.idioma === 'en' ? ' (en inglés)' : '') + ' — https://youtu.be/' + v.id;
-  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen.\n\n';
+  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos.\n\n';
   md += '## Lo más importante\n\n' + temas.slice(0, 3).map((t, i) => (i + 1) + '. **' + t.aparato + '**: ' + deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ', y ' + (t.canales - 1) + ' canal' + (t.canales > 2 ? 'es' : '') + ' más' : '') + '.').join('\n') + '\n\n';
   md += '## Los temas, para escoger\n\n';
   temas.forEach((t, i) => {
     md += (i + 1) + '. **' + t.aparato + '**' + (t.mecanismo ? ' — tiene un mecanismo escondido' : '') +
       (t.entro_solo ? ' — entró solo a tu banco' + (t.en_banco ? ' como #' + t.en_banco : '') : t.en_banco ? ' — ya está en tu banco como #' + t.en_banco : ' — nuevo') + '\n';
     for (const v of t.videos.slice(0, 3)) md += '   - ' + linea(v) + '\n';
+    for (const l of seo.lineasDe(t)) md += l + '\n';
   });
+  const aviso = seo.avisoDe(temas); if (aviso) md += '\n' + aviso + '\n';
   md += '\n## Qué hacer\n\n- Escoge uno de la lista: los de mecanismo escondido van primero porque es lo que más jala en tu canal.\n- Si un rival ya lo sacó, busca una pieza o un ángulo que no enseñó; nada de segundas partes de tus videos.\n- Los que tienen mecanismo escondido entran solos a tu banco (hasta ' + AL_BANCO + ' por semana); los demás los pasas con «Agregar al banco».\n';
 
   const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron',
     temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco, entro_solo: !!t.entro_solo,
       numero: deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ' y ' + (t.canales - 1) + ' canal(es) más' : ''),
+      busquedas: t.busquedas, te_buscan: t.te_buscan,
       videos: t.videos.slice(0, 3).map(v => ({ id: v.id, titulo: v.t.slice(0, 120), canal: v.canal, vistas: v.vistas, veces: v.veces, idioma: v.idioma })) })) };
   if (PROBAR) { console.log(md); return; }
   fs.mkdirSync(path.dirname(F_MD), { recursive: true });
   fs.writeFileSync(F_MD, md); fs.writeFileSync(F_JSON, JSON.stringify(info, null, 1) + '\n');
   console.log('radar semanal: ' + temas.length + ' temas (' + temas.filter(t => t.mecanismo).length + ' con mecanismo escondido); al banco: ' +
-    (entraron.length ? entraron.map(t => (t.en_banco ? '#' + t.en_banco + ' ' : '') + t.aparato).join(', ') : 'ninguno'));
+    (entraron.length ? entraron.map(t => (t.en_banco ? '#' + t.en_banco + ' ' : '') + t.aparato).join(', ') : 'ninguno') +
+    '; con sus búsquedas: ' + temas.filter(t => t.busquedas != null).length + ' de ' + temas.length + '; ya te buscan: ' + temas.filter(t => (t.te_buscan || []).length).length);
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });
