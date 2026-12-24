@@ -7,9 +7,13 @@
 //
 // Gasta unas 50 unidades de la llave de YouTube por vuelta (de las 10,000 del día): 1 por los datos de todos los canales,
 // 1 por la lista de Shorts de cada canal y 1 por cada 50 videos. Cada 2 horas son unas 600 al día.
-// «Outlier» (como en vidIQ): las vistas de un video entre las vistas normales (la mediana) de su propio canal.
+// «Outlier» (como en vidIQ): las vistas de un video entre las vistas normales (la mediana) de su propio canal. Desde el
+// 24-dic-2026, en «lo que subieron» y en los virales del mes ese número son las veces justas (veces_justas.js): lo normal de un
+// canal nunca cuenta como menos de 10,000 vistas, para que un canal que casi no tiene vistas no llene la lista de virales con
+// videos de 2 mil. El catálogo guarda el número sin ajustar (la estadística de temas y los guiones de rivales siempre lo usaron así).
 const fs = require('fs');
 const path = require('path');
+const { vecesJustas } = require('./veces_justas.js');
 
 const AQUI = __dirname, SALIDA = path.join(AQUI, 'datos', 'rivales.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -85,12 +89,12 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
     const nombre = ((info[c.id] || {}).nombre || c.nombre || c.id).trim();
     salidaCanales.push({ id: c.id, nombre, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), subs: (info[c.id] || {}).subs ?? null, mediana: med, shorts: lista.length, videos: (info[c.id] || {}).videos || null });   // videos: cuántos tiene el canal en total (para «quién crece más por video subido», posiciones.js)
     for (const v of lista) {
-      const horas = (ahora - Date.parse(v.publicado)) / 36e5;
+      const horas = (ahora - Date.parse(v.publicado)) / 36e5, deSuCanal = med ? Math.round(v.vistas / med * 10) / 10 : null;
       const fila = { canal: nombre, canal_id: c.id, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), id: v.id, titulo: v.titulo, publicado: v.publicado, horas: Math.round(horas * 10) / 10,
-        vistas: v.vistas, por_hora: horas > 0.5 ? Math.round(v.vistas / horas) : null, outlier: med ? Math.round(v.vistas / med * 10) / 10 : null,
+        vistas: v.vistas, por_hora: horas > 0.5 ? Math.round(v.vistas / horas) : null, outlier: vecesJustas(v.vistas, deSuCanal),
         dur: v.dur, tema: (temaDe(v.titulo) || {}).n ?? null };
       // El catálogo (los últimos 30 Shorts de cada canal) es lo que busca «¿Ya está hecho?» en el tablero
-      catalogo.push({ c: salidaCanales.length - 1, id: v.id, t: v.titulo, p: v.publicado.slice(0, 10), v: v.vistas, o: fila.outlier });
+      catalogo.push({ c: salidaCanales.length - 1, id: v.id, t: v.titulo, p: v.publicado.slice(0, 10), v: v.vistas, o: deSuCanal });
       if (horas <= HORAS_RECIENTES) recientes.push(fila);
       if (horas <= DIAS_VIRALES * 24 && fila.outlier != null && fila.outlier >= OUTLIER_VIRAL) virales.push(fila);
     }

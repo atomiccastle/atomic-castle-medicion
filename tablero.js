@@ -247,7 +247,7 @@ despegues.sort((a, b) => b.por_hora - a.por_hora);
 let rivales = null, catalogo = null;
 const bancoTodo = (() => { try { return JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')); } catch { return { temas: [] }; } })();
 try {
-  const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8'));
+  const rv = require('./veces_justas.js').rivalesJustos(JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8')));   // lo que enseña la página lleva las veces justas
   rivales = { leido: rv.leido, canales: rv.canales.length, errores: rv.errores || [], temas: Object.fromEntries(bancoTodo.temas.map(b => [b.n, b.tema])),
     recientes: rv.recientes.filter((x, i) => i < 40 || x.tema != null), virales: rv.virales.slice(0, 30) };
   // Para «¿Ya está hecho?»: los últimos 30 Shorts de cada canal (nombre del canal aparte, para que pese menos)
@@ -300,7 +300,7 @@ try {
   for (const v of videos) { const t = v.redes.tiktok && porId[String(v.redes.tiktok.id)]; if (t) { const { id, titulo, enlace, ...resto } = t; v.tt = resto; } }
 } catch { /* todavía no se mide */ }
 try {
-  const rg = JSON.parse(fs.readFileSync(path.join(DATOS, 'radar_global.json'), 'utf8'));
+  const rg = require('./veces_justas.js').globalJusto(JSON.parse(fs.readFileSync(path.join(DATOS, 'radar_global.json'), 'utf8')));
   radarGlobal = { leido: rg.leido, dias: rg.dias, videos: (rg.videos || []).slice(0, 40).map(({ consulta, canal_id, ...x }) => x) };
 } catch { /* todavía no hay radar global */ }
 // Tendencias de hoy (tendencias.js, cada 2 horas): lo más visto en YouTube (Ciencia y tecnología, Hogar) y lo que más se busca en Google
@@ -605,7 +605,7 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
   // Un viral en el nicho: un Short de un canal que vigilas (o que encontró el radar) con 20 veces o más lo normal de su canal
   // en sus primeras 48 horas, o un reel de una cuenta del nicho en Instagram con 20 veces o más en sus primeras 72 horas
   try {
-    const rv = JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8'));
+    const rv = require('./veces_justas.js').rivalesJustos(JSON.parse(fs.readFileSync(path.join(DATOS, 'rivales.json'), 'utf8')));   // los avisos también: 20 veces justas
     for (const x of (rv.recientes || []).filter(x => (x.outlier || 0) >= 20 && ahoraMs - Date.parse(x.publicado) < 48 * 36e5).sort((a, b) => b.outlier - a.outlier).slice(0, 2))
       eventos.push({ clave: 'viral-' + x.id, titulo: 'Un viral en el nicho', cuerpo: x.canal + ' sacó ' + n(x.outlier) + ' veces lo normal de su canal con «' + x.titulo.replace(/\s*#\S+/g, '').trim().slice(0, 70) + '».', url: './#rivales' });
   } catch {}

@@ -14,7 +14,7 @@ const tramo = (desde, hasta) => { const i = script.indexOf(desde), j = script.in
 const p = vm.createContext({});
 vm.runInContext(tramo('// ───────── Qué hacer con lo que pega ─────────', '// ───────── fin de qué hacer ─────────'), p);
 const AHORA = Date.parse('2026-12-02T12:00:00Z');
-const vid = (id, o) => ({ id, titulo: 'Título ' + id, canal: 'Canal ' + id, vistas: 30000, idioma: 'es', tema: null, ...o });
+const vid = (id, o) => ({ id, titulo: 'Título ' + id, canal: 'Canal ' + id, vistas: 30000000, idioma: 'es', tema: null, ...o });
 
 test('un tema de tu banco que un rival sacó hace menos de 2 semanas: hazlo con otra pieza', () => {
   const r = p.recomiendaRival(vid('a', { tema: 6, outlier: 20, horas: 50 }), { ahora: AHORA });

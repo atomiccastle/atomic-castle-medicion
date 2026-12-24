@@ -4132,29 +4132,35 @@ function recomiendaRival(x, { tarjeta = null, enBanco = false, hecho = null, des
   if (enBanco) return { accion: "en_banco", texto: "Ya lo agregaste a tu banco." };
   return { accion: "agregar", texto: "No está en tu banco y le está dando " + cuanto + " a " + x.canal + ": agrégalo si lo puedes explicar por dentro." };
 }
-// El piso de vistas (24-dic-2026). «Tantas veces lo normal de su canal» no basta para recomendar un video: un canal que normalmente
-// hace 35 vistas saca «52 veces lo normal» con 1,800. El usuario: «no puedes recomendar este tipo de videos que no son virales y ni
-// resultados tienen, están peores que los míos». Un video solo se recomienda si además tiene, por lo menos, la mitad de las vistas
-// que hacen normalmente tus videos en YouTube (la tabla de posiciones). Primero fue lo normal completo; el mismo día el usuario dijo
-// «no tiene que ser exactamente las vistas que hace mi canal» y escogió la mitad: con el completo se quedaba fuera un video de
-// 29,626 vistas por 88. Sin ese dato, un piso fijo (el mismo de radar_seo.js).
-const PISO_SIN_DATO = 10000, VECES_PARA_RECOMENDAR = 5;
-function pisoDeVistas(d) { const n = d?.posiciones?.redes?.youtube?.normal; return n > 0 ? Math.round(n / 2) : PISO_SIN_DATO; }
-function valeRecomendar(x, piso = PISO_SIN_DATO) { return !!x && (x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR && x.vistas >= piso; }
+// Las veces justas (24-dic-2026). «Tantas veces lo normal de su canal» engaña cuando el canal casi no tiene vistas: uno que
+// normalmente hace 35 por video marca «52 veces» con 1,800. El usuario: «no puedes recomendar este tipo de videos que no son virales
+// y ni resultados tienen, están peores que los míos»; y después de dos mínimos atados a su canal: «no sigas mis reglas y propónme
+// lo que es correcto». Lo correcto: lo normal de un canal nunca cuenta como menos de 10,000 vistas, y se recomienda desde 5 veces;
+// así ningún recomendado tiene menos de 50,000 vistas, y lo que hagan tus videos no entra en la cuenta. Es la misma regla de
+// veces_justas.js (ahí está por qué es un número fijo); tablero.js ya manda los datos con sus veces justas, y aplicarla otra vez
+// los deja igual.
+const NORMAL_MINIMO = 10000, VECES_PARA_RECOMENDAR = 5;
+function vecesJustas(vistas, veces) {
+  if (typeof vistas !== "number" || typeof veces !== "number" || !Number.isFinite(vistas) || !Number.isFinite(veces)) return null;
+  return Math.floor(Math.min(veces, vistas / NORMAL_MINIMO) * 10 + 1e-9) / 10;   // se corta, nunca se redondea hacia arriba
+}
+function valeRecomendar(x) { return !!x && vecesJustas(x.vistas, x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR; }
 // Los más fuertes de hoy (virales del mes, últimas 72 h y todo YouTube): primero los de tu banco sin hacer, luego por veces lo
-// normal; sin repetir, sin lo que ya publicaste o ya agregaste y sin los que no llegan al piso de vistas.
-// opciones: { tarjetaDe(n), idsEnBanco: Set de ids, max, ahora, piso: pisoDeVistas(d) }
-function quePegaHoy(rv, global, { tarjetaDe = () => null, idsEnBanco = new Set(), hechos = [], descartados = [], max = 3, ahora = Date.now(), piso = PISO_SIN_DATO } = {}) {
+// normal (las justas); sin repetir, sin lo que ya publicaste o ya agregaste y sin los que no llegan a las veces para recomendar
+// (en todo YouTube se piden 10: ahí «lo normal» es el promedio de todos los videos del canal, que es menos fino).
+// opciones: { tarjetaDe(n), idsEnBanco: Set de ids, max, ahora }
+function quePegaHoy(rv, global, { tarjetaDe = () => null, idsEnBanco = new Set(), hechos = [], descartados = [], max = 3, ahora = Date.now() } = {}) {
   const vistos = new Set(), out = [];
-  const mete = (x, veces) => {
-    if (!x || vistos.has(x.id) || !(veces >= VECES_PARA_RECOMENDAR) || !(x.vistas >= piso)) return;
+  const mete = (x, deSuCanal, minimo = VECES_PARA_RECOMENDAR) => {
+    const veces = x ? vecesJustas(x.vistas, deSuCanal) : null;
+    if (!x || vistos.has(x.id) || !(veces >= minimo)) return;
     vistos.add(x.id);
-    const video = { ...x, veces }, rec = recomiendaRival(video, { tarjeta: x.tema != null ? tarjetaDe(x.tema) : null, ahora,
+    const video = { ...x, veces, ...(x.outlier != null ? { outlier: veces } : {}) }, rec = recomiendaRival(video, { tarjeta: x.tema != null ? tarjetaDe(x.tema) : null, ahora,
       enBanco: idsEnBanco.has(x.id), hecho: temaParecido(x.titulo, hechos), descartado: temaParecido(x.titulo, descartados) });
     if (!["publicado", "en_banco", "descartado"].includes(rec.accion)) out.push({ video, rec });
   };
   for (const x of [...(rv?.virales || []), ...(rv?.recientes || [])]) mete(x, x.outlier);
-  for (const x of global?.videos || []) mete(x, x.veces >= 10 ? x.veces : null);
+  for (const x of global?.videos || []) mete(x, x.veces, 10);
   const peso = r => r.rec.accion === "hacer" || r.rec.accion === "otra_pieza" ? 0 : r.rec.accion === "en_camino" ? 1 : 2;
   return out.sort((a, b) => peso(a) - peso(b) || (b.video.veces || 0) - (a.video.veces || 0)).slice(0, max);
 }
@@ -4227,14 +4233,14 @@ function accionesRival(d, x, rv, rec) {
 }
 // «Qué hacer hoy»: los 3 videos de rivales que más conviene atender, en filas compactas con su medidor de veces
 function seccionQueHacer(d, rv) {
-  const lista = quePegaHoy(rv, d.radar_global, { tarjetaDe: tarjetaParaRival, idsEnBanco: idsEnBancoRival(d), hechos: d.ideas?.hechos, descartados: d.ideas?.descartados, piso: pisoDeVistas(d) });
+  const lista = quePegaHoy(rv, d.radar_global, { tarjetaDe: tarjetaParaRival, idsEnBanco: idsEnBancoRival(d), hechos: d.ideas?.hechos, descartados: d.ideas?.descartados });
   if (!lista.length) return null;
   const s = el("section", "rh"), cab = el("div", "rh-cab");
   cab.append(el("h3", null, "Qué hacer hoy"), el("span", "rh-n", String(lista.length)));
   s.append(cab);
   for (const { video: x, rec } of lista) {
     const fila = el("div", "rh-item"), v = x.veces;
-    const ve = el("div", "rh-veces"); ve.append(el("b", null, (v >= 100 ? Math.round(v) : v) + "×"), medidorH(nivelDeVeces(v))); ve.title = "Sus vistas contra lo normal de su canal";
+    const ve = el("div", "rh-veces"); ve.append(el("b", null, (v >= 100 ? Math.round(v) : v) + "×"), medidorH(nivelDeVeces(v))); ve.title = "Sus vistas contra lo normal de su canal, que nunca cuenta como menos de 10,000";
     const cuerpo = el("div", "rh-cuerpo"), a = el("a", "rh-tit", sinHashtags(x.titulo));
     a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = x.titulo;
     const meta = el("div", "rh-meta"); meta.append(document.createTextNode(x.canal + " · " + compacto(x.vistas))); if (x.idioma === "en") meta.append(el("span", "pill en", "inglés"));
@@ -4292,7 +4298,7 @@ function sonarRivales(d, rv) {
     const a = el("a", null, sinHashtags(x.titulo)); a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
     lectura.append(veces, a, el("span", "son-dato", x.canal + ", " + compacto(x.vistas) + " vistas, " + (x.horas < 1 ? "hace menos de una hora" : "hace " + Math.round(x.horas) + " h") + (x.por_hora ? ", " + compacto(x.por_hora) + " por hora" : "")),
       el("span", "son-dato", e.presa ? "Es tu tema #" + x.tema + (rv.temas?.[x.tema] ? " (" + rv.temas[x.tema] + ")" : "") + "." : (x.idioma === "en" ? "En inglés." : "En español.")));
-    if (window.DATOS && valeRecomendar(x, pisoDeVistas(window.DATOS))) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); lectura.append(acc); }
+    if (window.DATOS && valeRecomendar(x)) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); lectura.append(acc); }
   };
   // Una tendencia: lo que es (video o búsqueda), cuánto se ve o se busca, la idea de Ultron y «+ Banco»
   const leeTendencia = e => {
@@ -4484,7 +4490,7 @@ function dibujaRivales(d) {
   const items = PESTANA_RIV === "ahora"
     ? rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25)
     : rv.virales.slice(0, 20);
-  if (PESTANA_RIV === "virales") f.append(el("p", "nota", "Los Shorts de los últimos 30 días que sacaron 5 veces o más lo normal de su canal."));
+  if (PESTANA_RIV === "virales") f.append(el("p", "nota", "Los Shorts de los últimos 30 días que sacaron 5 veces o más lo normal de su canal. Lo normal de un canal nunca cuenta como menos de 10,000 vistas: así ninguno tiene menos de 50,000."));
   const l = el("div", "riv-lista"); for (const x of items) l.append(tarjetaRival(x, rv));
   if (!items.length) l.append(el("p", "nota", "Nada por ahora.")); f.append(l);
   if (rv.errores && rv.errores.length) f.append(el("p", "nota", "No se pudieron leer: " + rv.errores.join(", ")));
@@ -4550,7 +4556,7 @@ function tarjetaRival(x, rv) {
   if (x.tema != null) c.append(el("div", "tema", "Es el tema #" + x.tema + " de tu banco: " + (rv.temas[x.tema] || "")));
   // Qué conviene hacer con este video (solo los que pegan: 5 veces lo normal o más)
   const vecesRec = x.outlier ?? x.veces;
-  if (window.DATOS && valeRecomendar(x, pisoDeVistas(window.DATOS))) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); c.append(acc); }
+  if (window.DATOS && valeRecomendar(x)) { const acc = accionesRival(window.DATOS, x, rv, recomiendaRival(x, { tarjeta: x.tema != null ? tarjetaParaRival(x.tema) : null, enBanco: idsEnBancoRival(window.DATOS).has(x.id), hecho: temaParecido(x.titulo, window.DATOS.ideas?.hechos), descartado: temaParecido(x.titulo, window.DATOS.ideas?.descartados) })); acc.classList.add("riv-acc"); c.append(acc); }
   return c;
 }
 

@@ -35,7 +35,7 @@ const LISTA = [
   { video: { id: 'ccccccccccc', titulo: 'El cohete de agua', canal: 'Canal tres', vistas: 17600, veces: 8.1, idioma: 'es' }, rec: { accion: 'en_camino', n: 9, etapa: 'Cuadros de escenas', texto: 'inventado' } },
   { video: { id: 'ddddddddddd', titulo: 'Por qué el paracaídas del cohete de agua no se enreda al abrirse', canal: 'Canal inventado cuatro', vistas: 5200, veces: 5.4, idioma: 'es' }, rec: { accion: 'hacer', n: 12, texto: 'inventado' } },
 ];
-const PIEZAS = ['el', 'PREF', 'compacto', 'nivelDeVeces', 'sinHashtags', 'medidorH', 'portadaDe', 'miniYouTube', 'etiquetaRec', 'botonHub', 'accionesRival', 'PISO_SIN_DATO', 'pisoDeVistas', 'seccionQueHacer'];
+const PIEZAS = ['el', 'PREF', 'compacto', 'nivelDeVeces', 'sinHashtags', 'medidorH', 'portadaDe', 'miniYouTube', 'etiquetaRec', 'botonHub', 'accionesRival', 'seccionQueHacer'];
 const ANCHOS = [320, 360, 375, 390, 430, 700, 1280];   // teléfonos chicos y grandes, tableta y compu
 
 // Lo que se mide de cada fila, dentro del navegador

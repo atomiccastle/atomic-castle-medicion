@@ -555,7 +555,7 @@ function paginaRivales() {
   vm.runInContext(tramo('// ───────── Qué hacer con lo que pega ─────────', '// ───────── fin de qué hacer ─────────'), ctx);
   return ctx;
 }
-const vidR = (id, o) => ({ id, titulo: 'Título ' + id + ' #tag', canal: 'Canal ' + id, vistas: 30000, horas: 40, idioma: 'es', tema: null, ...o });
+const vidR = (id, o) => ({ id, titulo: 'Título ' + id + ' #tag', canal: 'Canal ' + id, vistas: 3000000, horas: 40, idioma: 'es', tema: null, ...o });
 test('recomiendaRival: hazlo si es de tu banco; en camino o publicado si ya tienes tarjeta; agrégalo si no está', () => {
   const p = paginaRivales();
   // un video de hace 20 días: ya no cuenta como «llegar segundo» (regla F, 14 días)
@@ -651,38 +651,55 @@ test('fraseDeMovimiento: subiste o bajaste desde la medición anterior, y a qui�
   assert.equal(p.fraseDeMovimiento(null), null);
 });
 
-// El piso de vistas (24-dic-2026): el Studio recomendó videos de 2 mil vistas de un canal que normalmente hace 35 («52 veces lo
-// normal de su canal»). El usuario: «no puedes recomendar este tipo de videos que no son virales… están peores que los míos».
-test('pisoDeVistas: la mitad de lo normal de tus videos en YouTube (el usuario: «no tiene que ser exactamente las vistas que hace mi canal»); sin ese dato, un piso fijo', () => {
+// Las veces justas (24-dic-2026): el Studio recomendó videos de 2 mil vistas de un canal que normalmente hace 35 («52 veces lo
+// normal de su canal»). El usuario: «no puedes recomendar este tipo de videos que no son virales… están peores que los míos», y
+// después de dos mínimos atados a su canal: «no sigas mis reglas y propónme lo que es correcto». Lo correcto: lo normal de un canal
+// nunca cuenta como menos de 10,000 vistas, y se recomienda desde 5 veces (la misma regla de veces_justas.js).
+test('vecesJustas (página): lo normal de un canal nunca cuenta como menos de 10,000 vistas', () => {
   const p = paginaRivales();
-  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 28350.4 }, facebook: { normal: 900 } } } }), 14175);
-  assert.equal(p.pisoDeVistas({ posiciones: { redes: { youtube: { normal: 29714 } } } }), 14857);
-  for (const d of [null, {}, { posiciones: null }, { posiciones: { redes: {} } }, { posiciones: { redes: { youtube: { normal: 0 } } } }, { posiciones: { redes: { youtube: { normal: null } } } }])
-    assert.equal(p.pisoDeVistas(d), 10000);
+  assert.equal(p.vecesJustas(131000, 3742.9), 13.1);
+  assert.equal(p.vecesJustas(1800, 51.4), 0.1);
+  assert.equal(p.vecesJustas(49999, 900), 4.9, 'no se redondea hacia arriba');
+  assert.equal(p.vecesJustas(60000, 30), 6);
+  assert.equal(p.vecesJustas(900000, 5.4), 5.4);
+  for (const [vistas, veces] of [[null, 50], [undefined, 50], [90000, null], [90000, undefined], [NaN, 5]]) assert.equal(p.vecesJustas(vistas, veces), null);
+  assert.equal(p.vecesJustas(131000, p.vecesJustas(131000, 3742.9)), 13.1, 'aplicarla dos veces da lo mismo: los datos ya llegan justos');
 });
-test('valeRecomendar: 5 veces lo normal de su canal Y al menos las vistas que hacen normalmente tus videos', () => {
+test('la página y veces_justas.js llevan la misma regla', () => {
+  const p = paginaRivales(), j = require('../veces_justas.js');
+  assert.equal(vm.runInContext('NORMAL_MINIMO', p), j.NORMAL_MINIMO);
+  assert.equal(vm.runInContext('VECES_PARA_RECOMENDAR', p), j.VECES_PARA_RECOMENDAR);
+  for (const [vistas, veces] of [[131000, 3742.9], [1800, 51.4], [49999, 900], [50000, 900], [5000000, 4.9], [null, 50], [90000, null], [777777, 12.34]]) {
+    assert.equal(p.vecesJustas(vistas, veces), j.vecesJustas(vistas, veces), vistas + ' vistas, ' + veces + ' veces');
+    assert.equal(p.valeRecomendar({ vistas, outlier: veces }), j.valeRecomendar({ vistas, outlier: veces }));
+  }
+});
+test('valeRecomendar: desde 5 veces justas; nunca con menos de 50,000 vistas, y sin depender de tu canal', () => {
   const p = paginaRivales();
-  assert.equal(p.valeRecomendar({ vistas: 1800, outlier: 52 }, 28000), false);    // 52 veces casi nada
-  assert.equal(p.valeRecomendar({ vistas: 3300, veces: 93 }, 28000), false);
-  assert.equal(p.valeRecomendar({ vistas: 130000, outlier: 3600 }, 28000), true);
-  assert.equal(p.valeRecomendar({ vistas: 28000, veces: 5 }, 28000), true);        // justo en el piso
-  assert.equal(p.valeRecomendar({ vistas: 500000, outlier: 4 }, 28000), false);    // muchas vistas, pero es lo normal de ese canal
-  assert.equal(p.valeRecomendar({ vistas: null, outlier: 50 }, 28000), false);
-  assert.equal(p.valeRecomendar({ vistas: 90000 }, 28000), false);                 // sin saber cuántas veces
-  assert.equal(p.valeRecomendar(null, 28000), false);
-  assert.equal(p.valeRecomendar({ vistas: 9000, outlier: 50 }), false);            // sin decir el piso, el fijo
-  assert.equal(p.valeRecomendar({ vistas: 12000, outlier: 50 }), true);
+  assert.equal(p.valeRecomendar({ vistas: 1800, outlier: 52 }), false);     // 52 veces casi nada
+  assert.equal(p.valeRecomendar({ vistas: 3300, veces: 93 }), false);
+  assert.equal(p.valeRecomendar({ vistas: 49999, outlier: 900 }), false);
+  assert.equal(p.valeRecomendar({ vistas: 50000, outlier: 900 }), true);
+  assert.equal(p.valeRecomendar({ vistas: 130000, outlier: 3600 }), true);
+  assert.equal(p.valeRecomendar({ vistas: 500000, outlier: 4 }), false);    // muchas vistas, pero es lo normal de ese canal
+  assert.equal(p.valeRecomendar({ vistas: null, outlier: 50 }), false);
+  assert.equal(p.valeRecomendar({ vistas: 90000 }), false);                 // sin saber cuántas veces
+  assert.equal(p.valeRecomendar(null), false);
+  assert.equal(p.valeRecomendar({ vistas: 60000, outlier: 30 }, 900000), true, 'lo que hagan tus videos ya no cuenta');
 });
-test('quePegaHoy: no recomienda un video con menos vistas que lo normal de los tuyos, aunque sea muchas veces lo de su canal', () => {
+test('quePegaHoy: no recomienda un video de pocas vistas aunque sea muchas veces lo de su canal, y enseña las veces justas', () => {
   const p = paginaRivales();
-  const rv = { virales: [vidR('chico', { outlier: 900, vistas: 1800 }), vidR('bueno', { outlier: 20, vistas: 90000 }), vidR('tuyo', { outlier: 300, vistas: 3200, tema: 7 })],
-    recientes: [vidR('chico2', { outlier: 60, vistas: 2600 })] };
-  const global = { videos: [vidR('g-chico', { veces: 300, outlier: undefined, vistas: 2500 }), vidR('g-bueno', { veces: 12, outlier: undefined, vistas: 28000 })] };
-  const ids = (...a) => JSON.parse(JSON.stringify(p.quePegaHoy(...a).map(x => x.video.id)));
-  assert.deepEqual(ids(rv, global, { piso: 28000 }), ['bueno', 'g-bueno']);
-  assert.deepEqual(ids(rv, global, {}), ['bueno', 'g-bueno'], 'sin decir el piso se usa el fijo: los de 2 mil vistas tampoco pasan');
-  assert.deepEqual(ids(rv, global, { piso: 100000 }), [], 'con un canal propio más grande, el piso sube con él');
+  const rv = { virales: [vidR('chico', { outlier: 900, vistas: 1800 }), vidR('bueno', { outlier: 20, vistas: 900000 }), vidR('tuyo', { outlier: 300, vistas: 3200, tema: 7 }), vidR('inflado', { outlier: 3742.9, vistas: 131000 })],
+    recientes: [vidR('chico2', { outlier: 60, vistas: 2600 }), vidR('casi', { outlier: 1057, vistas: 37000 })] };
+  const global = { videos: [vidR('g-chico', { veces: 300, outlier: undefined, vistas: 25000 }), vidR('g-bueno', { veces: 12, outlier: undefined, vistas: 2800000 }), vidR('g-medio', { veces: 400, outlier: undefined, vistas: 90000 })] };
+  const sale = (...a) => JSON.parse(JSON.stringify(p.quePegaHoy(...a).map(x => [x.video.id, x.video.veces])));
+  assert.deepEqual(sale(rv, global, { max: 9 }), [['bueno', 20], ['inflado', 13.1], ['g-bueno', 12]], 'en todo YouTube se piden 10 veces justas: el de 90 mil vistas (9) no entra');
+  const inflado = p.quePegaHoy(rv, global, { max: 9 }).find(x => x.video.id === 'inflado');
+  assert.match(inflado.rec.texto, /13\.1× lo normal/, 'lo que se le dice también lleva las veces justas');
+  assert.doesNotMatch(inflado.rec.texto, /3743/);
+  assert.deepEqual(sale(rv, global, { max: 9, piso: 5 }), sale(rv, global, { max: 9 }), 'ya no hay un mínimo que venga de tu canal');
 });
+
 
 // ── Negocio: la suma por mes ──
 function paginaNegocio() {
