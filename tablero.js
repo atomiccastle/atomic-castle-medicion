@@ -327,6 +327,12 @@ try {
   const p = JSON.parse(fs.readFileSync(path.join(DATOS, 'posiciones.json'), 'utf8'));
   posiciones = { leido: p.leido, redes: Object.fromEntries(Object.entries(p.redes || {}).filter(([, x]) => x && x.lugar).map(([red, x]) => [red, { lugar: x.lugar, de: x.de, normal: (x.tabla || []).find(y => y.yo)?.normal ?? null, siguiente: x.siguiente || null, nota: x.nota || null }]).filter(([, x]) => x.normal != null)) };
 } catch { /* todavía no se miden */ }
+// El sistema SEO: lo aprendido de lo publicado (aprende.js, cada mañana en la compu). Solo pasa lo que enseña «¿Acierta?»
+let aprendido = null;
+try {
+  const leeJ = f => { try { return JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8')); } catch { return null; } };
+  aprendido = require('./aprende.js').paraTablero({ aprendido: leeJ('aprendido.json'), costumbres: leeJ('costumbres.json') });
+} catch { /* todavía no se aprende nada */ }
 // Los estudios a fondo (9-dic-2026): cada .md de ideas/estudios/ (por ejemplo, canales de videos largos), el más nuevo primero.
 // El nombre del archivo empieza con la fecha («2026-12-09 - …»); el título sale del primer «# …».
 if (ideas) try {
@@ -451,9 +457,9 @@ for (const v of videos) {
 // 1. Las primeras horas: si a las 3 o 6 horas un video iba arriba de lo normal (a esa edad), ¿terminó arriba a los 3 días?
 //    Y si a las 24 horas o a los 3 días iba arriba, ¿terminó arriba a los 7 días? Cada red por separado, solo con 3 o más
 //    videos para comparar en las dos edades. Nunca vistas acumuladas.
-// 2. Los títulos: los que calificaste antes de publicarlos (aciertos.js los baja de Ultron) contra cómo le fue a ese video en
-//    YouTube a la misma edad. «Acertó» si 5 o 6 puntos terminó arriba de lo normal, o 4 o menos terminó abajo.
-// 3. Los temas: las fotos de probabilidades que revisa aciertos.js a los 14 días, y su prueba hacia atrás.
+// 2. Los temas: las fotos de probabilidades que revisa aciertos.js a los 14 días, y su prueba hacia atrás.
+// (Los títulos que calificaba Ultron salieron el 23-dic-2026: dejó de calificarlos el 18-dic. En su lugar la página enseña
+// lo aprendido de lo publicado, que va aparte en «aprendido».)
 const aciertos = (() => {
   const PARES = [[3, 72], [6, 72], [24, 168], [72, 168]];
   const vecesA = (r, v, e) => { const mio = (v.redes[r].edades || {})[e]; if (mio == null) return null;
@@ -468,32 +474,11 @@ const aciertos = (() => {
     }
     return { de: e, a: F, n: casos.length, aciertos: casos.filter(c => c.ok).length, casos: casos.slice(0, 30) };
   });
-  // Títulos
-  let titulos = { n: 0, aciertos: 0, casos: [], calificados: 0 };
-  try {
-    const tc = JSON.parse(fs.readFileSync(path.join(DATOS, 'titulos_calificados.json'), 'utf8')).titulos || [];
-    const nt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/#\S+/g, ' ').replace(/[^a-z0-9ñ]+/g, ' ').trim();
-    const palabras = s => new Set(nt(s).split(' ').filter(w => w.length > 2));
-    const parecido = (a, b) => { const A = palabras(a), B = palabras(b); const c = [...A].filter(w => B.has(w)).length; return A.size + B.size - c ? c / (A.size + B.size - c) : 0; };
-    const casos = [];
-    for (const v of videos) {
-      const x = v.redes.youtube; if (!x || !x.titulo || !x.publicado) continue;
-      const pub = Date.parse(x.publicado);
-      // La última calificación de ese título hecha antes de publicarlo (o en sus primeras 12 horas)
-      const suya = tc.filter(t => Date.parse(t.cuando) <= pub + 12 * 36e5 && (nt(t.titulo) === nt(x.titulo) || parecido(t.titulo, x.titulo) >= 0.75)).pop();
-      if (!suya) continue;
-      const ev = x.evaluacion && x.evaluacion.estado === 'evaluado' ? x.evaluacion : null;
-      casos.push({ video: v.nombre, titulo: suya.titulo, puntos: suya.puntos, de: suya.de, veces: ev ? ev.veces : null, edad: ev ? ev.etiqueta : null,
-        ok: ev ? ((suya.puntos >= 5) === (ev.veces >= 1)) : null });
-    }
-    const con = casos.filter(c => c.ok != null);
-    titulos = { n: con.length, aciertos: con.filter(c => c.ok).length, casos, calificados: tc.length };
-  } catch { /* todavía no hay títulos calificados */ }
   let temas = null;
   try { temas = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_temas.json'), 'utf8')); temas.revisiones = (temas.revisiones || []).slice(-6); } catch {}
   let enRivales = null;
   try { enRivales = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_rivales.json'), 'utf8')); } catch {}
-  return { primeras, titulos, temas, rivales: enRivales };
+  return { primeras, temas, rivales: enRivales };
 })();
 
 // node tablero.js --evaluacion → solo enseña la calificación de cada video (no arma nada ni pide contraseña).
@@ -550,7 +535,7 @@ let chat = null;
 { const u = llave('ULTRON_URL'), t = llave('ULTRON_SITIO_TOKEN');
   if (/^https:\/\/[a-z0-9.-]+$/i.test(u) && t) chat = { url: u, token: t }; }
 
-const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, posiciones, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, tendencias, estadistica, preguntas_repetidas: preguntasRepetidas, aciertos, nicho_instagram: nichoInstagram, publico_instagram: publicoInstagram, publico_facebook: publicoFacebook, tiktok_negocio: tiktokNegocio, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
+const datos = { leido: ultima.leido, armado: new Date().toISOString(), errores: ultima.errores || [], redes, videos, diario, metas, despegues, rivales, catalogo, ideas, posiciones, aprendido, comentarios, ultron, chat, monetizacion, semana, yt_privado: ytPrivado, radar_global: radarGlobal, tendencias, estadistica, preguntas_repetidas: preguntasRepetidas, aciertos, nicho_instagram: nichoInstagram, publico_instagram: publicoInstagram, publico_facebook: publicoFacebook, tiktok_negocio: tiktokNegocio, horas: mejorHora, logros: logros.filter(l => ahoraMs - Date.parse(l.cuando) < 30 * 864e5),
   serie: serie.map(p => ({ t: p.t, antes: !!p.antes, ...Object.fromEntries(REDES.map(r => [r, p[r]])) })) };
 
 // node tablero.js --datos-json → los datos ya calculados (sin la llave del chat ni la serie), para ultron_dia.js. No arma nada.

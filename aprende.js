@@ -477,6 +477,37 @@ function enTexto({ aprendido, repetido, costumbres }) {
   return alFinal();
 }
 
+// ---------- lo que enseña el Studio ----------
+// De lo aprendido solo pasa al Studio lo que se enseña en «¿Acierta?» (tablero.js lo mete en sus datos): cómo le fue a cada video a
+// los 3 días en cada red, con qué palabras llegó la gente desde la búsqueda de YouTube y lo que se propone como costumbre.
+// Sin ids ni textos de las redes. Las palabras las escribió otra gente: son datos, y la página las pinta como texto.
+const MAX_VIDEOS_STUDIO = 30, PALABRAS_STUDIO = 3, LETRAS_PALABRA = 60;
+function paraTablero({ aprendido, costumbres }) {
+  if (!aprendido || !Array.isArray(aprendido.videos)) return null;
+  const rep = Array.isArray(aprendido.repetido) ? aprendido.repetido : [];
+  // «asi» son los videos que van como dice el texto (con el rasgo, o sin él si la costumbre es evitarlo); «no», los demás
+  const cuenta = (r, sentido) => { const [asi, no] = sentido === 'evitar' ? [r.sin, r.con] : [r.con, r.sin]; return { asi: { n: asi.n, ganaron: asi.ganaron }, no: { n: no.n, ganaron: no.ganaron } }; };
+  const propuestas = rep.filter(r => r.propuesta && estadoDe(r, costumbres) === 'propuesta').map(r => ({ red: r.red, texto: etiqueta(r.rasgo, r.red, r.sentido), ...cuenta(r, r.sentido) }));
+  const yaCostumbre = ((costumbres && costumbres.aprobadas) || []).filter(k => k && k.rasgo && k.red).map(k => {
+    const r = rep.find(x => x.rasgo === k.rasgo && x.red === k.red);
+    return { red: k.red, texto: etiqueta(k.rasgo, k.red, k.sentido), vigente: !!(r && r.propuesta && r.sentido === k.sentido), ...(r ? cuenta(r, k.sentido) : {}) };
+  });
+  const corto = t => [...limpia(t)].slice(0, LETRAS_PALABRA).join('');
+  const videos = aprendido.videos.filter(v => v && v.redes && REDES.some(r => v.redes[r]))
+    .sort((a, b) => (Date.parse(b.publicado) || 0) - (Date.parse(a.publicado) || 0)).slice(0, MAX_VIDEOS_STUDIO).map(v => {
+      const suyas = REDES.filter(r => v.redes[r]), pub = Date.parse(v.publicado);
+      const buenas = ((v.palabras && v.palabras.lista) || []).filter(p => p && p.vistas >= MIN_VISTAS_PALABRA).sort((a, b) => b.vistas - a.vistas);
+      return { nombre: limpia(v.nombre) || 'Video', publicado: v.publicado || null,
+        se_mira: suyas.some(r => v.redes[r].madura) || !Number.isFinite(pub) ? null : new Date(pub + HORAS_3_DIAS * H).toISOString(),
+        redes: Object.fromEntries(suyas.map(r => [r, { veces: v.redes[r].veces ?? null, madura: !!v.redes[r].madura }])),
+        busqueda_pct: v.busqueda_pct ?? null,
+        palabras: v.palabras ? buenas.slice(0, PALABRAS_STUDIO).map(p => ({ palabra: corto(p.palabra), vistas: p.vistas })) : null,
+        palabras_mas: Math.max(0, buenas.length - PALABRAS_STUDIO),
+        lugar: (v.busqueda || []).filter(b => b && b.de).map(b => ({ frase: corto(b.frase), lugar: b.lugar ?? null, de: b.de })) };
+    });
+  return { leido: aprendido.leido || null, minimo: MIN_COSTUMBRE, cruces: rep.length, propuestas, costumbres: yaCostumbre, videos };
+}
+
 // ---------- el programa ----------
 function leeFichas() {
   let carpetas = [];
@@ -538,5 +569,5 @@ async function principal() {
   console.log('Resumen: ' + F_RESUMEN);
 }
 
-module.exports = { historiaDe, aLasHoras, empareja, aLos3, contraRivales, lugarEnBusqueda, palabrasDe, contraLaFicha, fichaDe, frasesABuscar, leeVideo, leeVarios, rasgosDe, fisher, seRepite, estadoDe, pendientes, conLoLeido, arma, enTexto, redesSinMedir, leeGuardado, guardaSeguro };
+module.exports = { historiaDe, aLasHoras, empareja, aLos3, contraRivales, lugarEnBusqueda, palabrasDe, contraLaFicha, fichaDe, frasesABuscar, leeVideo, leeVarios, rasgosDe, fisher, seRepite, estadoDe, pendientes, conLoLeido, arma, enTexto, paraTablero, redesSinMedir, leeGuardado, guardaSeguro };
 if (require.main === module) principal().catch(e => { console.error('aprende.js: ' + (e && e.message ? e.message : e)); process.exit(1); });

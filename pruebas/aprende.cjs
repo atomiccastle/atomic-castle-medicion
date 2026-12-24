@@ -460,3 +460,41 @@ test('arma y resumen: un lugar guardado sin resultados no cuenta como leído: qu
   assert.ok(!t.includes('no se vio ningún resultado'));
   assert.match(t, /- Su lugar al buscar no se pudo ver la última vez \(la página de resultados falló o vino vacía\): se vuelve a intentar en la siguiente corrida\./);
 });
+
+// ---------- Lo que enseña el Studio en «¿Acierta?» ----------
+test('paraTablero: de lo aprendido solo pasa lo que enseña el Studio, del video más nuevo al más viejo', () => {
+  const red = (veces, madura = true) => ({ id: 'secreto', titulo: 'Un título', a3: 500, hoy: 900, veces, gano: veces >= 1, lugar: 2, de: 9, madura, rivales: null, rasgos: {} });
+  const viejo = { clave: 'yV', nombre: 'Medidor | de agua', publicado: '2026-12-07T10:00:00.000Z', redes: { youtube: red(0.57), facebook: red(9.3), tiktok: { ...red(null), a3: null } }, busqueda_pct: 4.9,
+    palabras: { leido: 'x', dias: 90, total: 47, lista: [{ palabra: 'aire', vistas: 2 }, { palabra: 'medidor   de agua', vistas: 34 }, { palabra: 'agua', vistas: 5 }, { palabra: 'cfe', vistas: 4 }, { palabra: 'contador', vistas: 3 }, { palabra: 'x', vistas: 1 }] },
+    busqueda: [{ frase: 'medidor de agua', de_donde: 'llegada', lugar: null, de: 20, leido: 'x' }, { frase: 'vacía', de_donde: 'ficha', lugar: null, de: 0, leido: 'x' }, { frase: 'el medidor', de_donde: 'ficha', lugar: 4, de: 20, leido: 'x' }] };
+  const nuevo = { clave: 'yN', nombre: 'Clutch', publicado: '2026-12-22T03:57:23.000Z', redes: { youtube: red(null, false), instagram: red(null, false) }, busqueda_pct: null, palabras: null, busqueda: null };
+  const sinBusquedas = { clave: 'yS', nombre: 'Elevador', publicado: '2026-12-19T00:00:00.000Z', redes: { youtube: red(0.2) }, busqueda_pct: 1, palabras: { leido: 'x', dias: 90, total: 4, lista: [{ palabra: 'a', vistas: 2 }, { palabra: 'b', vistas: 1 }] }, busqueda: null };
+  const t = a.paraTablero({ aprendido: { leido: '2026-12-23T17:19:23.390Z', videos: [viejo, nuevo, { clave: 'nada', nombre: 'Sin redes', publicado: PUB, redes: {} }, sinBusquedas], repetido: [] }, costumbres: null });
+  assert.equal(t.leido, '2026-12-23T17:19:23.390Z'); assert.equal(t.minimo, 10); assert.equal(t.cruces, 0); assert.deepEqual(t.propuestas, []); assert.deepEqual(t.costumbres, []);
+  assert.deepEqual(t.videos.map(v => v.nombre), ['Clutch', 'Elevador', 'Medidor · de agua']);
+  // el que todavía no cumple 3 días dice cuándo se mira
+  assert.deepEqual(t.videos[0], { nombre: 'Clutch', publicado: '2026-12-22T03:57:23.000Z', se_mira: '2026-12-25T03:57:23.000Z', redes: { youtube: { veces: null, madura: false }, instagram: { veces: null, madura: false } }, busqueda_pct: null, palabras: null, palabras_mas: 0, lugar: [] });
+  // las búsquedas de 1 o 2 vistas no pasan; leídas y sin ninguna de 3 o más, lista vacía (no null)
+  assert.deepEqual(t.videos[1].palabras, []); assert.equal(t.videos[1].se_mira, null);
+  // de las demás, las 3 que más vistas trajeron, y cuántas quedaron fuera
+  assert.deepEqual(t.videos[2], { nombre: 'Medidor · de agua', publicado: '2026-12-07T10:00:00.000Z', se_mira: null,
+    redes: { youtube: { veces: 0.57, madura: true }, facebook: { veces: 9.3, madura: true }, tiktok: { veces: null, madura: true } }, busqueda_pct: 4.9,
+    palabras: [{ palabra: 'medidor de agua', vistas: 34 }, { palabra: 'agua', vistas: 5 }, { palabra: 'cfe', vistas: 4 }], palabras_mas: 1,
+    lugar: [{ frase: 'medidor de agua', lugar: null, de: 20 }, { frase: 'el medidor', lugar: 4, de: 20 }] });
+  assert.ok(!JSON.stringify(t).includes('secreto') && !JSON.stringify(t).includes('Un título'));   // ni ids ni textos de las redes
+  assert.equal(a.paraTablero({ aprendido: null, costumbres: null }), null); assert.equal(a.paraTablero({ aprendido: {}, costumbres: null }), null);
+});
+
+test('paraTablero: las propuestas por contestar y las costumbres con tu sí, con su cuenta; lo que dijiste que no ya no sale', () => {
+  const cruce = (rasgo, red, con, sin, propuesta, sentido) => ({ rasgo, red, con: { n: con[1], ganaron: con[0], mediana: 2 }, sin: { n: sin[1], ganaron: sin[0], mediana: 0.5 }, casualidad: 0.01, propuesta, sentido });
+  const repetido = [cruce('pregunta', 'youtube', [9, 10], [1, 6], true, 'hacer'), cruce('emoji', 'tiktok', [1, 6], [9, 10], true, 'evitar'), cruce('niega', 'facebook', [8, 10], [1, 5], true, 'hacer'),
+    cruce('numero', 'youtube', [3, 4], [5, 9], false, null), cruce('secreto', 'instagram', [2, 9], [2, 8], false, null)];
+  const costumbres = { aprobadas: [{ rasgo: 'emoji', red: 'tiktok', sentido: 'evitar', desde: '2026-12-23' }, { rasgo: 'secreto', red: 'instagram', sentido: 'hacer', desde: '2026-12-20' }], rechazadas: [{ rasgo: 'niega', red: 'facebook', sentido: 'hacer' }] };
+  const v = { clave: 'y', nombre: 'Uno', publicado: PUB, redes: { youtube: { veces: 1, madura: true } } };
+  const t = a.paraTablero({ aprendido: { leido: 'x', videos: [v], repetido }, costumbres });
+  assert.equal(t.cruces, 5);
+  assert.deepEqual(t.propuestas, [{ red: 'youtube', texto: 'el título es una pregunta', asi: { n: 10, ganaron: 9 }, no: { n: 6, ganaron: 1 } }]);
+  // «evitar»: los que van bien son los que NO llevan el rasgo
+  assert.deepEqual(t.costumbres, [{ red: 'tiktok', texto: 'el inicio del texto no lleva un emoji', vigente: true, asi: { n: 10, ganaron: 9 }, no: { n: 6, ganaron: 1 } },
+    { red: 'instagram', texto: 'el inicio del texto promete un secreto («secreto», «la verdad», «escondido», «truco»)', vigente: false, asi: { n: 9, ganaron: 2 }, no: { n: 8, ganaron: 2 } }]);
+});

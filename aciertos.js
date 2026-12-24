@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // ¿Qué tan seguido acierta Ultron? Junta lo necesario para comprobarlo (lo calcula y lo enseña tablero.js):
 //
-// 1. Los títulos que calificaste («Calificar un título»): los baja de Ultron (/titulos-calificados) a
-//    datos/titulos_calificados.json. tablero.js los junta con el video que publicaste y ve si el puntaje acertó.
+// 1. La regla de «a la misma edad», probada en los Shorts de los rivales: datos/aciertos_rivales.json.
 // 2. Las probabilidades de cada tema (estadistica.js): cada 7 días guarda una foto en datos/predicciones/temas-AAAA-MM-DD.json
 //    con lo que dijo («la olla exprés: 38 %, entre 18 y 61 %»). A los 14 días la revisa contra los Shorts del nicho que salieron
 //    después (datos/shorts_nicho.json): de esos, cuántos pegaron (3× lo normal de su canal, contados desde sus 3 días).
 //    El resultado se va juntando en datos/aciertos_temas.json, una revisión por foto.
+// (Los títulos que calificaba Ultron ya no se bajan desde el 23-dic-2026: dejó de calificarlos el 18-dic y la página ya no los enseña.
+// Los que se bajaron siguen en datos/titulos_calificados.json.)
 //
 //   node aciertos.js            lo de cada vez
 //   node aciertos.js --probar   enseña lo que haría, sin guardar
@@ -14,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const AQUI = __dirname, DATOS = path.join(AQUI, 'datos'), CARPETA = path.join(DATOS, 'predicciones');
-const F_TIT = path.join(DATOS, 'titulos_calificados.json'), F_TEMAS = path.join(DATOS, 'aciertos_temas.json');
+const F_TEMAS = path.join(DATOS, 'aciertos_temas.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } catch {}
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
@@ -63,19 +64,9 @@ function resumenDe(temas) {
 }
 
 (async () => {
-  // ── 1. Los títulos calificados ──
   const U = llave('ULTRON_URL').replace(/\/+$/, ''), T = llave('ULTRON_SITIO_TOKEN');
-  if (U && T) {
-    try {
-      const r = await fetch(U + '/titulos-calificados', { headers: { authorization: 'Bearer ' + T }, signal: AbortSignal.timeout(30000) });
-      const j = await r.json();
-      if (!r.ok || !Array.isArray(j.titulos)) throw new Error(j.error || 'HTTP ' + r.status);
-      if (!PROBAR) fs.writeFileSync(F_TIT, JSON.stringify({ leido: new Date().toISOString(), titulos: j.titulos }, null, 1) + '\n');
-      console.log('aciertos: ' + j.titulos.length + ' títulos calificados');
-    } catch (e) { console.log('aciertos: no se pudieron bajar los títulos (' + e.message + ')'); }
-  } else console.log('aciertos: faltan ULTRON_URL y ULTRON_SITIO_TOKEN (títulos)');
 
-  // ── 1b. La regla de «a la misma edad», probada en los Shorts de los rivales (se miden cada 2 horas desde el 27-nov-2026):
+  // ── 1. La regla de «a la misma edad», probada en los Shorts de los rivales (se miden cada 2 horas desde el 27-nov-2026):
   //    si a las 3, 6 o 24 horas un Short iba arriba de lo normal de SU canal a esa edad, ¿terminó arriba a las 24 o 72 horas?
   //    «Lo normal» = la mediana de 3 o más Shorts del mismo canal medidos a esa misma edad.
   if (U && T) {

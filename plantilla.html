@@ -219,6 +219,10 @@
   .ac-temas { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
   .ac-dijo { margin: 0; font-weight: 700; }
   .ac-dijo .u-seguro { margin-left: 8px; }
+  .ac-caso .hub-veces { margin: 4px 0 2px; }
+  .ac-lista { display: grid; gap: 8px; }
+  details.ac-mas > summary { cursor: pointer; padding: 6px 0; font: 700 13.5px var(--letra); color: var(--texto2); }
+  details.ac-mas[open] > summary { margin-bottom: 8px; }
   .nuevo-canal { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
   .nuevo-canal b { display: flex; align-items: center; gap: 6px; }
   .nuevo-canal small { color: var(--texto3); font-weight: 600; }
@@ -4812,12 +4816,12 @@ async function buscaEnYouTube(d, q, caja, boton) {
 }
 
 // ───────── ¿Qué tan seguido acierta? Lo que predice la página, contra lo que de verdad pasó ─────────
-// Las cuentas las hacen tablero.js (tus videos y tus títulos) y aciertos.js (los rivales y los temas). Con menos de 10 casos,
+// Las cuentas las hacen tablero.js (tus videos), aciertos.js (los rivales y los temas) y aprende.js (lo aprendido de lo publicado). Con menos de 10 casos,
 // «por probar»: un acierto de 3 no dice nada todavía.
 function dibujaAciertos(d) {
   const f = $("vista-aciertos"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "¿Qué tan seguido acierta?"));
-  f.append(el("p", "bajada", "Lo que la página y Ultron predicen, comparado con lo que de verdad pasó después. Se llena solo con cada medición. Con menos de 10 casos dice «por probar»: todavía no alcanza para confiar."));
+  f.append(el("p", "bajada", "Aquí se comprueba si lo que el Studio te dice se cumple después, y lo que van enseñando tus videos ya publicados. Se llena solo. Donde dice «por probar» hay menos de 10 casos: todavía no alcanza para confiar."));
   const ac = d.aciertos;
   if (!ac) { f.append(el("p", "nota", "Sale con la siguiente medición.")); return; }
   const seguro = n => n >= 30 ? "seguro" : n >= 10 ? "casi seguro" : "por probar";
@@ -4832,38 +4836,70 @@ function dibujaAciertos(d) {
 
   // 1. Las primeras horas
   const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "¿Las primeras horas avisan?"));
-  s1.append(el("p", "u-ayuda", "Si un video va arriba de lo normal a las pocas horas (contra tus otros videos a esa misma edad), ¿termina arriba días después? Acierta cuando el «arriba» o «abajo» de las primeras horas se mantiene."));
+  s1.append(el("p", "u-ayuda", "A las pocas horas de publicar, el Studio te dice si un video va arriba o abajo de lo normal (contra tus otros videos a esa misma edad). Aquí se revisa si días después seguía igual: si acierta seguido, puedes confiar en lo que ves las primeras horas."));
   const filaPar = (p, deQue) => { const r = el("div", "ac-fila"); r.append(el("span", "ac-que", "A " + alas(p.de) + " → a " + alas(p.a)), marcador(p.aciertos, p.n, { lleno: "acertó {ok} de {n} " + deQue, vacio: "todavía sin casos" })); return r; };
   s1.append(el("p", "ac-sub", "Tus videos (cada red por separado)"));
   if (ac.primeras.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La nube mide tus videos desde su primera hora desde el 27 de noviembre, y hacen falta 3 videos medidos a cada edad: se llena con tus próximos videos."));
   else for (const p of ac.primeras) s1.append(filaPar(p, "veces"));
   if (ac.rivales) {
-    s1.append(el("p", "ac-sub", "La misma regla en los Shorts de tus rivales (" + ac.rivales.canales + " canales, cada uno contra lo normal de su canal)"));
+    s1.append(el("p", "ac-sub", "Lo mismo, probado en los Shorts de tus rivales (" + ac.rivales.canales + " canales, cada uno contra lo normal de su canal)"));
     if (ac.rivales.pares.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La historia de los rivales se guarda desde el 27 de noviembre: en 2 o 3 días ya salen los primeros."));
     else for (const p of ac.rivales.pares) {
       s1.append(filaPar(p, "Shorts"));
       if (p.doble) s1.append(el("p", "nota", "De los que a " + alas(p.de) + " iban al doble de lo normal, " + p.doble_arriba + " de " + p.doble + " terminaron arriba a " + alas(p.a) + "."));
       // Contra qué comparar: un pronóstico que no mira las primeras horas y siempre dice lo que más pasa
       if (p.tonto != null && p.n) { const pr = Math.round(p.aciertos / p.n * 100), pt = Math.round(p.tonto / p.n * 100), dif = pr - pt;
-        s1.append(el("p", "nota", "Sin mirar nada, decir siempre «" + p.tonto_dice + "» acertaría el " + pt + " %. " + (dif >= 5 ? "La regla le gana por " + dif + " puntos: sí aporta." : dif > -5 ? "La regla casi no le gana (" + (dif >= 0 ? "+" : "") + dif + " puntos): todavía no aporta." : "La regla le queda abajo por " + (-dif) + " puntos: no aporta."))); }
+        s1.append(el("p", "nota", "Adivinando sin mirar (decir siempre «" + p.tonto_dice + "») se acertaría el " + pt + " %. " + (dif >= 5 ? "Mirar las primeras horas acierta " + dif + " puntos más: sí sirve." : dif > -5 ? "Mirar las primeras horas casi no mejora eso (" + (dif >= 0 ? "+" : "") + dif + " puntos): todavía no sirve." : "Mirar las primeras horas acierta " + (-dif) + " puntos menos: no sirve."))); }
     }
   }
   f.append(s1);
 
-  // 2. Los títulos
-  const t = ac.titulos, s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Los títulos que calificaste"));
-  s2.append(el("p", "u-ayuda", "Son los que calificó Ultron hasta el 18-dic-2026; desde entonces los títulos los escribe Claude. Cuando ese video ya tiene su calificación a la misma edad, se revisa: acertó si con 5 o 6 puntos el video terminó arriba de lo normal, o con 4 o menos terminó abajo."));
-  s2.append(marcador(t.aciertos, t.n, { lleno: "acertó {ok} de {n} títulos", vacio: t.calificados ? "llevas " + t.calificados + " títulos calificados; ninguno publicado con su calificación todavía" : "Ultron no alcanzó a calificar ninguno" }));
-  for (const c of t.casos.slice().reverse().slice(0, 8)) {
-    const r = el("div", "ac-caso"); r.append(el("b", null, "«" + sinHashtags(c.titulo) + "»"),
-      el("small", null, c.puntos + " de " + c.de + " puntos · " + (c.veces == null ? "todavía sin calificación a la misma edad" : "×" + c.veces + " lo normal a las " + c.edad + " · " + (c.ok ? "acertó" : "falló"))));
-    s2.append(r);
+  // 2. Lo que enseñan los videos ya publicados (aprende.js, cada mañana en la compu; llega en «aprendido»). Aquí estaban los títulos
+  //    que calificaba Ultron: salieron el 23-dic-2026 (dejó de calificarlos el 18-dic). Las búsquedas las escribió otra gente: van como texto.
+  const ap = d.aprendido, s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Lo que enseñan tus videos publicados"));
+  s2.append(el("p", "u-ayuda", "A los 3 días de cada video se mira cómo le fue en cada red contra lo normal de tu canal: 1× es lo normal y 2× es el doble. De YouTube se ve además qué escribió la gente en el buscador para llegar al video y cuántas vistas trajo cada búsqueda. Las otras redes no dan ese dato."));
+  if (!ap) s2.append(el("p", "nota", "Sale con la siguiente medición."));
+  else {
+    // Lo que se repite: nada se vuelve costumbre sin tu sí (se le dice a Claude, que lo anota en datos/costumbres.json)
+    const filaRasgo = x => {
+      const r = el("div", "ac-caso"); r.append(el("b", null, (NOMBRE[x.red] || x.red) + ": " + x.texto));
+      if (x.asi) r.append(el("small", null, "De " + x.asi.n + " videos así, " + x.asi.ganaron + " le ganaron a lo normal; de los " + x.no.n + " que no, " + x.no.ganaron + "."));
+      if (x.vigente === false) r.append(el("small", null, "Ojo: con los videos de ahora ya no pasa la prueba."));
+      return r;
+    };
+    if (ap.costumbres.length) { s2.append(el("p", "ac-sub", "Ya son costumbre (con tu sí)")); for (const x of ap.costumbres) s2.append(filaRasgo(x)); }
+    s2.append(el("p", "ac-sub", "Lo que se repite"));
+    if (ap.propuestas.length) { for (const x of ap.propuestas) s2.append(filaRasgo(x)); s2.append(el("p", "nota", "Son propuestas para probar, no reglas. Dile a Claude «sí» o «no» a cada una: nada se vuelve costumbre sin tu sí.")); }
+    else s2.append(el("p", "nota", ap.costumbres.length ? "No hay propuestas nuevas." : "Todavía nada se repite lo suficiente para proponértelo como costumbre. Hacen falta " + ap.minimo + " videos o más con un mismo rasgo (por ejemplo, que el título sea una pregunta) y que la diferencia no sea casualidad."));
+    // Video por video: cómo le fue a los 3 días en cada red y con qué búsquedas de YouTube llegó la gente
+    const filaVideo = v => {
+      const r = el("div", "ac-caso"); r.append(el("b", null, v.nombre));
+      if (v.se_mira) { r.append(el("small", null, "Publicado el " + dia(v.publicado) + (Date.parse(v.se_mira) > Date.now() ? ". Cumple 3 días el " + dia(v.se_mira) + ": se mira en la lectura de la mañana que sigue." : ". Ya cumplió 3 días: sale en la próxima lectura, por la mañana."))); return r; }
+      if (v.publicado) r.append(el("small", null, "Publicado el " + dia(v.publicado)));
+      const chips = el("div", "hub-veces");
+      for (const red of REDES) { const x = v.redes[red]; if (!x) continue;
+        chips.append(el("span", x.veces == null ? "pend" : x.veces >= 1 ? "arr" : "aba", NOMBRE[red] + " " + (x.veces != null ? vecesCorto(x.veces) : x.madura ? "sin dato" : "todavía no"))); }
+      r.append(chips);
+      if (v.busqueda_pct != null) r.append(el("small", null, "Por la búsqueda de YouTube llegó el " + v.busqueda_pct + " % de sus vistas."));
+      if (v.palabras && v.palabras.length) { const p = el("small"); p.append("Buscaron: ", v.palabras.map(x => "«" + x.palabra + "» (" + compacto(x.vistas) + ")").join(", "), v.palabras_mas ? " y " + v.palabras_mas + " más" : ""); r.append(p); }
+      else if (v.palabras) r.append(el("small", null, "Casi nadie llegó buscándolo en YouTube."));
+      for (const b of v.lugar || []) r.append(el("small", null, "Al buscar «" + b.frase + "» " + (b.lugar != null ? "sale en el lugar " + b.lugar + " de los primeros " + b.de + "." : "no sale en los primeros " + b.de + ".")));
+      return r;
+    };
+    s2.append(el("p", "ac-sub", "Video por video, a los 3 días"));
+    if (!ap.videos.length) s2.append(el("p", "nota", "Todavía no hay videos medidos."));
+    const ALA_VISTA = 6, lista = el("div", "ac-lista"); for (const v of ap.videos.slice(0, ALA_VISTA)) lista.append(filaVideo(v)); s2.append(lista);
+    if (ap.videos.length > ALA_VISTA) {
+      const det = el("details", "ac-mas"), mas = el("div", "ac-lista"); for (const v of ap.videos.slice(ALA_VISTA)) mas.append(filaVideo(v));
+      det.append(el("summary", null, "Ver " + (ap.videos.length - ALA_VISTA) + " más"), mas); s2.append(det);
+    }
+    s2.append(el("p", "nota", "Algunas búsquedas no tienen que ver con el video: no se sabe por qué le salió a esa gente. Se pone al día cada mañana" + (ap.leido ? " (lo último: " + hora(ap.leido) + ")." : ".")));
   }
   f.append(s2);
 
   // 3. Los temas
   const tm = ac.temas, s3 = el("section", "u-bloque"); s3.append(el("h3", null, "La probabilidad de los temas"));
-  s3.append(el("p", "u-ayuda", "Cada semana se guarda lo que dice la estadística de cada tema («38 % de pegar») y a los 14 días se revisa con los Shorts del nicho que salieron después. Con pocos Shorts por tema no se mira el porcentaje (2 Shorts solo pueden dar 0, 50 o 100 %), sino si «tantos de tantos» era algo esperable."));
+  s3.append(el("p", "u-ayuda", "En el banco, cada tema trae su «probabilidad de pegar» (por ejemplo, 38 %). Cada semana se guarda lo que dijo y a los 14 días se compara con los Shorts de ese tema que salieron después en otros canales. Con pocos Shorts no se mira el porcentaje (2 Shorts solo pueden dar 0, 50 o 100 %), sino si pegaron más o menos los que esperaba."));
   const veredicto = x => x.paso == null || x.dijo == null ? "" : x.paso > x.dijo + 10 ? "Se está quedando corta: en el nicho pegan más Shorts de los que esperaba." : x.paso < x.dijo - 10 ? "Se está pasando: pegan menos Shorts de los que esperaba." : "En conjunto le atina.";
   const bloqueTemas = (x, titulo) => {
     const b = el("div", "ac-temas"); b.append(el("p", "ac-sub", titulo));
