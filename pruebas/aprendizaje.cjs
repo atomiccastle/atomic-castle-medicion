@@ -18,10 +18,69 @@ test('resumenNotas cuenta por «Para» y saca los temas que más pides, con un e
   assert.equal(r.videos, 2);
   assert.deepEqual(r.porPara, { 'Texto en pantalla': 2, 'Animación': 2 });
   assert.equal(r.corregidas, 1);
-  const letreros = r.temas.find(x => x.tema === 'Letreros y textos más grandes');
+  const letreros = r.temas.find(x => x.tema === 'Letreros (lugar y tamaño)');
   assert.equal(letreros.veces, 2);
   assert.equal(letreros.ejemplo, 'El letrero de 2.5 V más grande');
-  assert.match(r.texto, /Letreros y textos más grandes \(2 veces\)/);
+  assert.match(r.texto, /Letreros \(lugar y tamaño\) \(2 veces, la última ayer\)/);
+});
+// Los temas de antes (29-nov-2026) eran adivinados; estos salen de las notas de verdad del hub (24-dic-2026: 50 de 92 no caían en ninguno)
+test('los temas son lo que de verdad pides: nada atravesado, parpadeos, conexiones, que la escena enseñe lo que se dice', async () => {
+  const { resumenNotas } = await carga();
+  const r = resumenNotas([
+    nota('El hilo está traspasando la madera', 'Animación'),
+    nota('El guante está atravesado con la llave arreglalo', 'Animación'),
+    nota('Porque la mano está enterrada', 'Animación'),
+    nota('La perrilla está muy pegada y por eso se ve ala mitad corrigelo', 'Animación'),
+    nota('No me gusta como se el cable atravesado', 'Animación'),
+    nota('En esta escena hubo un parpadeo', 'Animación'),
+    nota('Esto está parpadeando', 'Animación'),
+    nota('El hilo no está conectado', 'Animación'),
+    nota('No se ve que está pegado directo', 'Animación'),
+    nota('El video no está enseñando lo que dice la voz', 'Animación'),
+    nota('Que pasó en esta escena no estás demostrando nada', 'Animación'),
+    nota('Aquí dice la bacteria sigue creciendo y no se ve que crece', 'Animación'),
+    nota('Que pasó ahí porque se ve negro ?', 'Animación'),
+    nota('Porque las ruedas se convirtieron transparente', 'Animación'),
+    nota('Las letras se salen de la pantalla', 'Animación'),
+    nota('Aque las letra y números no están respetando las zonas seguras', 'Animación'),
+  ], hoy);
+  // «lo que dice la voz» es de la escena, no del guion; y decir «pieza» no vuelve la nota de «piezas reales»
+  assert.deepEqual(Object.fromEntries(r.temas.map(x => [x.tema, x.veces])),
+    { 'Nada atravesado': 5, 'Enseñar lo que se dice': 3, 'Parpadeos': 2, 'Todo bien conectado': 2, 'Sin negro ni transparente': 2, 'Letreros (lugar y tamaño)': 2 });
+  assert.equal(r.sinTema, 0);
+  const otro = resumenNotas([nota('Casi no se ven las piezas', 'Animación'), nota('No me gusta que desaparece la puerta de la nada', 'Animación'), nota('Cambia el guion del gancho', 'Guion'), nota('Nunca en visto que el cable vaya por fuera', 'Animación')], hoy);
+  assert.deepEqual(Object.fromEntries(otro.temas.map(x => [x.tema, x.veces])), { 'La voz y el guion': 1, 'Piezas que se vean reales': 1 });
+});
+test('las notas de la revisión que llegaron después (parpadeos, inicio, primera frase) tampoco cuentan como temas tuyos', async () => {
+  const { resumenNotas } = await carga();
+  const r = resumenNotas([
+    nota('La primera frase abre con una cifra: que diga la acción que se ve (regla H)', 'Guion'),
+    nota('Parpadeo en el segundo 12.4: un cuadro suelto que no es de su escena', 'Animación'),
+    nota('El inicio está casi quieto 0:00–0:02: que la pieza ya esté haciendo algo en el primer segundo y medio', 'Animación', { estado: 'borrada' }),
+    nota('En los primeros 8 s la cámara cambia 5 veces de lugar: que se quede en un solo lugar', 'Animación'),
+  ], hoy);
+  assert.deepEqual(r.temas, []);
+  assert.equal(r.sinTema, 0);
+  assert.deepEqual(r.sugeridas, { primera: { agregadas: 1, quitadas: 0 }, parpadeos: { agregadas: 1, quitadas: 0 }, inicio: { agregadas: 0, quitadas: 1 }, cortes: { agregadas: 1, quitadas: 0 } });
+});
+test('las notas que no caen en ningún tema no se pierden: se cuentan y salen las más nuevas', async () => {
+  const { resumenNotas } = await carga();
+  const r = resumenNotas([
+    nota('Esa manguera está horrible haz una que tenga boquilla de pistola', 'Animación', { creado: hoy - 3 * D }),
+    nota('Que es eso', 'Animación', { creado: hoy - D }),
+    nota('El hilo está traspasando la madera', 'Animación'),
+  ], hoy);
+  assert.equal(r.sinTema, 2);
+  assert.match(r.texto, /Otras 2 notas tuyas no caen en ningún tema; las más nuevas: «Que es eso»; «Esa manguera está horrible haz una que tenga boquilla de pistola»\./);
+});
+test('primero lo que más pides en los últimos 30 días, no lo de hace meses', async () => {
+  const { resumenNotas } = await carga();
+  const vieja = t => nota(t, 'Animación', { creado: hoy - 60 * D });
+  const r = resumenNotas([vieja('En esta escena hubo un parpadeo'), vieja('Hubo otro parpadeo en esta escena'), vieja('Esto está parpadeando'),
+    nota('El hilo está traspasando la madera', 'Animación', { creado: hoy - 2 * D }), nota('Porque la mano está enterrada', 'Animación', { creado: hoy - 3600e3 })], hoy);
+  assert.deepEqual(r.temas.map(x => [x.tema, x.veces, x.recientes]), [['Nada atravesado', 2, 2], ['Parpadeos', 3, 0]]);
+  assert.match(r.texto, /Nada atravesado \(2 veces, la última hoy\)/);
+  assert.match(r.texto, /Parpadeos \(3 veces, la última hace 60 días\)/);
 });
 test('las sugerencias de la revisión: cuántas agregaste y cuántas quitaste, por tipo', async () => {
   const { resumenNotas } = await carga();

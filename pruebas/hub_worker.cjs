@@ -202,7 +202,7 @@ test('aprendizaje junta las notas de todas las tarjetas (también las quitadas) 
   const r = (await pide({ accion: 'aprendizaje' })).j.resumen;
   assert.equal(r.total, 2);
   assert.equal(r.videos, 2);
-  assert.equal(r.temas[0].tema, 'Letreros y textos más grandes');
+  assert.equal(r.temas[0].tema, 'Letreros (lugar y tamaño)');
   assert.deepEqual(r.sugeridas.quietos, { agregadas: 0, quitadas: 1 });
   assert.ok(a.id);
 });

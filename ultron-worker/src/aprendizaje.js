@@ -2,20 +2,34 @@
 // agregas o quitas, y cuántas corrigió Claude. Lo usan el chat de Ultron, el editor (sugerencias y qué tan estricta es la
 // revisión) y la compu (escribe guias/Lo que pides en los borradores.md para que Claude lo lea antes de un video).
 
-// Temas que se buscan en el texto de tus notas (sin acentos ni mayúsculas)
+// Temas que se buscan en el texto de tus notas (sin acentos ni mayúsculas). Salen de tus notas de verdad del hub (24-dic-2026): la
+// lista de antes era adivinada (29-nov-2026) y 50 de 92 notas no caían en ningún tema, así que «Lo que sueles pedir» no era lo que pides.
+// Las que no caen en ninguno salen en el texto como «Otras notas»: si se juntan varias de lo mismo, aquí falta su tema.
+// Al agregar o renombrar uno, su «Para» se decide en paraDeTema (plantilla.html); pruebas/hub.cjs avisa si falta.
 export const TEMAS_NOTAS = [
-  ["Letreros y textos más grandes", /(letrero|texto|letra|ingles).*(grande|chic|peque|tamano|se lea|no se ve)|(grande|chic|peque).*(letrero|texto|letra)/],
+  ["Nada atravesado", /(atraves|traspas|enterrad|hundid|encima de otr|se metio|muy pegad|estar pegad|sale a?fuera)/],
+  ["Enseñar lo que se dice", /(ensen|demostr|explica|ilustra|lo que dice|dice la|siguiendo la voz|no entiendo|no sale que|que se vea que)/],
+  ["Parpadeos", /parpade/],
+  ["Todo bien conectado", /(conectad|desordenad|no se ven? (que esta )?pegad)/],
+  ["Sin negro ni transparente", /(negro|transparent|no deja ver)/],
+  ["Letreros (lugar y tamaño)", /(letrero|letras?\b|texto|zonas? segura)/],
   ["Mover la cámara o las piezas", /(camara|quiet|se mueva|movimiento|acerca|aleja|zoom)/],
   ["Velocidad (más lento o más rápido)", /(lent|rapid|velocidad|despacio)/],
   ["Luz y brillo", /(luz|brillo|oscur|ilumin|sombra)/],
   ["Música, efectos y volumen", /(musica|volumen|sonido|efecto|ruido)/],
-  ["La voz y el guion", /(voz|frase|guion|dice|pronuncia)/],
+  ["La voz y el guion", /(guion|frase|pronuncia|dijiste)/],
   ["Colores", /(color|naranja|rojo|verde|azul|amarill)/],
-  ["Piezas que se vean reales", /(real|parece|forma de|pieza)/],
+  ["Piezas que se vean reales", /(\breal|\bpare(ce|cie)|forma de|de verdad|nunca \w+ visto)/],
 ];
-// Las notas que nacen de la revisión del borrador (o de las sugerencias de antes), por su texto
+// Las notas que nacen de la revisión del borrador (o de las sugerencias de antes), por su texto. Cada aviso de avisosRevision
+// (plantilla.html) que se vuelve nota va aquí: si falta, su nota se cuenta como si la hubieras escrito tú
 const SUGERIDAS = [["quietos", /^Plano casi quieto/, "planos casi quietos"], ["huecos", /^Hueco en la voz/, "huecos en la voz"], ["gancho", /^El gancho tarda/, "gancho lento"],
-  ["silencio", /^Silencio al final/, "silencio al final"], ["escenas", /^Escena de \d+ s/, "escenas largas"]];
+  ["silencio", /^Silencio al final/, "silencio al final"], ["escenas", /^Escena de \d+ s/, "escenas largas"], ["inicio", /^El inicio está casi quieto/, "inicio casi quieto"],
+  ["parpadeos", /^Parpadeo en el segundo/, "parpadeos"], ["cortes", /^En los primeros 8 s la cámara cambia/, "cambios de lugar en el inicio"], ["primera", /^La primera frase (niega|abre)/, "primera frase"]];
+// «Sueles» es lo de ahora: primero va lo que más pides en estos días, y de cada tema se dice cuándo fue la última vez
+const DIAS_RECIENTES = 30;
+const diaPacifico = ms => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(ms)));
+const haceDias = (ms, ahora) => { const d = Math.round((diaPacifico(ahora) - diaPacifico(ms)) / 864e5); return d <= 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " días"; };
 // Los planos casi quietos se marcan desde 3 s (regla G, 2-dic-2026); si sueles quitarlos, desde 4.5 s (antes 4.5 y 6)
 const MINIMO_QUIETO = 3, MINIMO_QUIETO_SUAVE = 4.5;
 const norma = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -64,8 +78,10 @@ export function resumenNotas(notas, ahora = Date.now()) {
   for (const x of vivas) porPara[x.para] = (porPara[x.para] || 0) + 1;
   // Temas: solo tus notas escritas (las de la revisión ya dicen su tema); el ejemplo es la más reciente
   const propias = vivas.filter(x => !tipoSugerida(x.texto)).sort((a, b) => (b.creado || 0) - (a.creado || 0));
-  const temas = TEMAS_NOTAS.map(([tema, re]) => { const de = propias.filter(x => re.test(norma(x.texto))); return { tema, veces: de.length, ejemplo: de[0]?.texto || null }; })
-    .filter(x => x.veces).sort((a, b) => b.veces - a.veces);
+  const desde = ahora - DIAS_RECIENTES * 864e5, sinTema = propias.filter(x => !TEMAS_NOTAS.some(([, re]) => re.test(norma(x.texto))));
+  const temas = TEMAS_NOTAS.map(([tema, re]) => { const de = propias.filter(x => re.test(norma(x.texto)));
+    return { tema, veces: de.length, recientes: de.filter(x => (x.creado || 0) >= desde).length, ultima: de[0]?.creado || null, ejemplo: de[0]?.texto || null }; })
+    .filter(x => x.veces).sort((a, b) => b.recientes - a.recientes || b.veces - a.veces);
   const sugeridas = {};
   for (const x of todas) { const k = tipoSugerida(x.texto); if (!k) continue; sugeridas[k] ||= { agregadas: 0, quitadas: 0 }; sugeridas[k][x.estado === "borrada" ? "quitadas" : "agregadas"]++; }
   const q = sugeridas.quietos;
@@ -74,8 +90,9 @@ export function resumenNotas(notas, ahora = Date.now()) {
   // El texto para leer (Ultron en el chat, Claude antes de un video)
   const l = [];
   if (vivas.length) l.push("- Notas en los borradores: " + vivas.length + " en " + videos + (videos === 1 ? " video" : " videos") + " (" + Object.entries(porPara).sort((a, b) => b[1] - a[1]).map(([p, n]) => p + " " + n).join(", ") + "). Claude ya corrigió " + corregidas + ".");
-  for (const x of temas.filter(x => x.veces >= 2)) l.push("- Sueles pedir: " + x.tema + " (" + x.veces + " veces), por ejemplo «" + x.ejemplo + "».");
+  for (const x of temas.filter(x => x.veces >= 2)) l.push("- Sueles pedir: " + x.tema + " (" + x.veces + " veces" + (x.ultima ? ", la última " + haceDias(x.ultima, ahora) : "") + "), por ejemplo «" + x.ejemplo + "».");
+  if (sinTema.length) l.push("- " + (sinTema.length === 1 ? "Otra nota tuya no cae en ningún tema: " : "Otras " + sinTema.length + " notas tuyas no caen en ningún tema; las más nuevas: ") + sinTema.slice(0, 5).map(x => "«" + x.texto + "»").join("; ") + ".");
   for (const [k, , nombre] of SUGERIDAS) if (sugeridas[k]) l.push("- Sugerencias de " + nombre + ": agregaste " + sugeridas[k].agregadas + " y quitaste " + sugeridas[k].quitadas + ".");
   if (minimoQuieto > MINIMO_QUIETO) l.push("- Por eso la revisión solo marca planos casi quietos de " + minimoQuieto + " s o más.");
-  return { total: vivas.length, videos, porPara, corregidas, temas, sugeridas, minimoQuieto, texto: l.join("\n"), calculado: ahora };
+  return { total: vivas.length, videos, porPara, corregidas, temas, sinTema: sinTema.length, sugeridas, minimoQuieto, texto: l.join("\n"), calculado: ahora };
 }

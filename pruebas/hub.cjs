@@ -404,12 +404,16 @@ test('avisosRevision con lo aprendido: si sueles quitar los «casi quietos», so
   const todos = JSON.parse(JSON.stringify(p.avisosRevision(datos, { minimoQuieto: 4.5 })));
   assert.equal(todos[0].tiempos.length, 4);
 });
-test('paraDeTema: lo que sueles pedir se vuelve nota con su «Para»', () => {
+test('paraDeTema: lo que sueles pedir se vuelve nota con su «Para»', async () => {
   const p = pagina();
-  assert.equal(p.paraDeTema('Letreros y textos más grandes'), 'Texto en pantalla');
-  assert.equal(p.paraDeTema('Música, efectos y volumen'), 'Audio');
-  assert.equal(p.paraDeTema('Mover la cámara o las piezas'), 'Animación');
   assert.equal(p.paraDeTema('Otro'), 'Animación');
+  // Cada tema de Ultron (ultron-worker/src/aprendizaje.js) con su «Para»: si allá se agrega o se renombra uno, aquí se decide el suyo
+  const PARA = { 'Nada atravesado': 'Animación', 'Enseñar lo que se dice': 'Animación', 'Parpadeos': 'Animación', 'Todo bien conectado': 'Animación', 'Sin negro ni transparente': 'Animación',
+    'Letreros (lugar y tamaño)': 'Texto en pantalla', 'Mover la cámara o las piezas': 'Animación', 'Velocidad (más lento o más rápido)': 'Animación', 'Luz y brillo': 'Imagen',
+    'Música, efectos y volumen': 'Audio', 'La voz y el guion': 'Guion', 'Colores': 'Imagen', 'Piezas que se vean reales': 'Imagen' };
+  const { TEMAS_NOTAS } = await import('../ultron-worker/src/aprendizaje.js');
+  assert.deepEqual(TEMAS_NOTAS.map(x => x[0]).sort(), Object.keys(PARA).sort());
+  for (const [tema] of TEMAS_NOTAS) assert.equal(p.paraDeTema(tema), PARA[tema], tema);
 });
 
 // ── Render final desde el hub ──
