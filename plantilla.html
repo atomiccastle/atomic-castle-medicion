@@ -4870,7 +4870,7 @@ function dibujaAciertos(d) {
     if (ap.costumbres.length) { s2.append(el("p", "ac-sub", "Ya son costumbre (con tu sí)")); for (const x of ap.costumbres) s2.append(filaRasgo(x)); }
     s2.append(el("p", "ac-sub", "Lo que se repite"));
     if (ap.propuestas.length) { for (const x of ap.propuestas) s2.append(filaRasgo(x)); s2.append(el("p", "nota", "Son propuestas para probar, no reglas. Dile a Claude «sí» o «no» a cada una: nada se vuelve costumbre sin tu sí.")); }
-    else s2.append(el("p", "nota", ap.costumbres.length ? "No hay propuestas nuevas." : "Todavía nada se repite lo suficiente para proponértelo como costumbre. Hacen falta " + ap.minimo + " videos o más con un mismo rasgo (por ejemplo, que el título sea una pregunta) y que la diferencia no sea casualidad."));
+    else s2.append(el("p", "nota", ap.costumbres.length ? "No hay propuestas nuevas." : "Todavía nada se repite lo suficiente para proponértelo como costumbre. Hacen falta " + ap.minimo + " videos o más con un mismo rasgo y que la diferencia no sea casualidad. Se miran el título, el inicio del texto, la primera frase de la voz y la miniatura."));
     // Video por video: cómo le fue a los 3 días en cada red y con qué búsquedas de YouTube llegó la gente
     const filaVideo = v => {
       const r = el("div", "ac-caso"); r.append(el("b", null, v.nombre));

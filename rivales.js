@@ -83,7 +83,7 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
     const maduros = lista.filter(v => ahora - Date.parse(v.publicado) > 3 * 864e5);
     const med = mediana((maduros.length >= 5 ? maduros : lista).map(v => v.vistas));
     const nombre = ((info[c.id] || {}).nombre || c.nombre || c.id).trim();
-    salidaCanales.push({ id: c.id, nombre, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), subs: (info[c.id] || {}).subs ?? null, mediana: med, shorts: lista.length });
+    salidaCanales.push({ id: c.id, nombre, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), subs: (info[c.id] || {}).subs ?? null, mediana: med, shorts: lista.length, videos: (info[c.id] || {}).videos || null });   // videos: cuántos tiene el canal en total (para «quién crece más por video subido», posiciones.js)
     for (const v of lista) {
       const horas = (ahora - Date.parse(v.publicado)) / 36e5;
       const fila = { canal: nombre, canal_id: c.id, idioma: c.idioma, ...(c.nuevo ? { nuevo: true } : {}), id: v.id, titulo: v.titulo, publicado: v.publicado, horas: Math.round(horas * 10) / 10,

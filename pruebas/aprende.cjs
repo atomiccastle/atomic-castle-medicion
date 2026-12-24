@@ -197,7 +197,7 @@ test('resumen: primero lo que se repite (propuestas con su prueba), luego video 
   const t = a.enTexto({ aprendido: APR, repetido: REP, costumbres: null });
   assert.match(t, /^# Lo que se aprende de lo publicado/); assert.ok(t.indexOf('## Lo que se repite') < t.indexOf('## Video por video'));
   assert.match(t, /### Se propone como costumbre \(tú dices sí o no\)\n\n- \*\*YouTube — el título es una pregunta:\*\* de 12 videos así, 10 le ganaron a lo normal \(mediana: 2 veces lo normal\); de los 8 que no, 1 \(mediana: 0\.4\)\. Si el rasgo no importara, una diferencia así saldría menos de 1 de cada 100 veces\.\n/);
-  assert.match(t, /- \*\*Facebook — el inicio del texto no lleva un «NO» ni un «nunca»:\*\* de 12 videos así, 11 le ganaron a lo normal \(mediana: 2 veces lo normal\); de los 6 que no, 1 \(mediana: 0\.3\)\. Si el rasgo no importara, una diferencia así saldría 3 de cada 100 veces\.\n/);
+  assert.match(t, /- \*\*Facebook — el inicio del texto no lleva un «NO», un «nunca» ni un «jamás»:\*\* de 12 videos así, 11 le ganaron a lo normal \(mediana: 2 veces lo normal\); de los 6 que no, 1 \(mediana: 0\.3\)\. Si el rasgo no importara, una diferencia así saldría 3 de cada 100 veces\.\n/);
   assert.match(t, /### Lo que todavía no se puede decir[\s\S]*\| TikTok \| el inicio del texto lleva un emoji \| 3 de 3 \| 4 de 9 \| 20 de cada 100 \| la diferencia puede ser casualidad; con el rasgo van 3 videos y hacen falta 10 \|/);
   assert.match(t, /\| YouTube \| el título lleva una cifra \| 6 de 11 \| 4 de 9 \| 67 de cada 100 \| la diferencia puede ser casualidad \|/);
   assert.match(t, /Se miraron 4 cruces/); assert.match(t, /Nada se vuelve costumbre sin tu sí/);
@@ -219,7 +219,7 @@ test('resumen: sin nada que proponer, con costumbres ya aprobadas o rechazadas, 
   const nada = a.enTexto({ aprendido: APR, repetido: REP.slice(2), costumbres: null });
   assert.match(nada, /Todavía nada pasa la prueba/); assert.ok(!nada.includes('### Se propone como costumbre'));
   const con = a.enTexto({ aprendido: APR, repetido: REP, costumbres: { aprobadas: [{ rasgo: 'pregunta', red: 'youtube', sentido: 'hacer', desde: '2026-12-23', dijo: 'Sí, que así sea' }], rechazadas: [{ rasgo: 'niega', red: 'facebook', sentido: 'evitar', desde: '2026-12-23' }] } });
-  assert.match(con, /### Ya son costumbre \(con tu sí\)\n\n- \*\*YouTube — el título es una pregunta\*\* \(desde el 2026-12-23\): de 12 videos así, 10 le ganaron a lo normal/); assert.match(con, /### Dijiste que no\n\n- Facebook — el inicio del texto no lleva un «NO» ni un «nunca»/);
+  assert.match(con, /### Ya son costumbre \(con tu sí\)\n\n- \*\*YouTube — el título es una pregunta\*\* \(desde el 2026-12-23\): de 12 videos así, 10 le ganaron a lo normal/); assert.match(con, /### Dijiste que no\n\n- Facebook — el inicio del texto no lleva un «NO», un «nunca» ni un «jamás»/);
   assert.ok(!con.includes('### Se propone como costumbre')); assert.match(con, /No hay propuestas nuevas/);
   const vacio = a.enTexto({ aprendido: { leido: '2026-12-22T21:00:00.000Z', videos: [] }, repetido: [], costumbres: null });
   assert.match(vacio, /No hay videos medidos todavía/); assert.ok(!/undefined|NaN|\bnull\b/.test(vacio));
@@ -496,5 +496,174 @@ test('paraTablero: las propuestas por contestar y las costumbres con tu sí, con
   assert.deepEqual(t.propuestas, [{ red: 'youtube', texto: 'el título es una pregunta', asi: { n: 10, ganaron: 9 }, no: { n: 6, ganaron: 1 } }]);
   // «evitar»: los que van bien son los que NO llevan el rasgo
   assert.deepEqual(t.costumbres, [{ red: 'tiktok', texto: 'el inicio del texto no lleva un emoji', vigente: true, asi: { n: 10, ganaron: 9 }, no: { n: 6, ganaron: 1 } },
-    { red: 'instagram', texto: 'el inicio del texto promete un secreto («secreto», «la verdad», «escondido», «truco»)', vigente: false, asi: { n: 9, ganaron: 2 }, no: { n: 8, ganaron: 2 } }]);
+    { red: 'instagram', texto: 'el inicio del texto promete un secreto («secreto», «oculto», «escondido», «la verdad», «truco», «misterio»)', vigente: false, asi: { n: 9, ganaron: 2 }, no: { n: 8, ganaron: 2 } }]);
+});
+
+// ---------- 23-dic-2026: releer al día 7, y comparar también la primera frase de la voz y la miniatura ----------
+test('pendientes: las palabras leídas antes del día 7 se vuelven a leer cuando el video cumple 7 días', () => {
+  const ahoraMs = P + 40 * DIA;
+  // edad: días desde que se publicó; leidoAl: a qué edad del video se leyeron sus palabras (null: nunca)
+  const v = (clave, edad, leidoAl) => ({ clave, publicado: new Date(ahoraMs - edad * DIA).toISOString(), redes: { youtube: { id: clave, madura: true, publicado: new Date(ahoraMs - edad * DIA).toISOString() } },
+    palabras: leidoAl == null ? null : { leido: new Date(ahoraMs - (edad - leidoAl) * DIA).toISOString() } });
+  const videos = [v('de5dias', 5, 3.1), v('de7dias', 7.2, 3.1), v('yaReleido', 10, 7.5), v('de8dias', 8, 3.5), v('nunca', 4, null), v('viejo', 60, 40)];
+  // el que nunca se leyó va primero; luego los que cumplieron 7 días con una lectura de antes del día 7 (el que lleva más sin leerse, primero);
+  // al final, como siempre, los que se leyeron hace 14 días o más. El de 5 días espera, y el que ya se releyó después del día 7 también.
+  assert.deepEqual(a.pendientes(videos, { max: 10, ahoraMs }).map(x => x.clave), ['nunca', 'de8dias', 'de7dias', 'viejo']);
+  // un video con lectura temprana y además vieja no sale dos veces
+  assert.deepEqual(a.pendientes([v('abandonado', 30, 3)], { max: 10, ahoraMs }).map(x => x.clave), ['abandonado']);
+  // sin fecha de publicado no se adivina: queda con la regla de los 14 días
+  const sinFecha = { clave: 's', redes: { youtube: { id: 's', madura: true } }, palabras: { leido: new Date(ahoraMs - 2 * DIA).toISOString() } };
+  assert.deepEqual(a.pendientes([sinFecha], { max: 10, ahoraMs }), []);
+});
+
+test('primeraFrase: la primera frase de un texto, completa y en un renglón', () => {
+  assert.equal(a.primeraFrase('Tu licuadora no corta:  muele.\nLuego sigue otra frase. Y otra.'), 'Tu licuadora no corta: muele.');
+  assert.equal(a.primeraFrase('¿Por qué gira al revés? Porque sí.'), '¿Por qué gira al revés?');
+  assert.equal(a.primeraFrase('Sin punto final'), 'Sin punto final');
+  assert.equal(a.primeraFrase('Gira a 3.5 vueltas por segundo. Luego para.'), 'Gira a 3.5 vueltas por segundo.');   // el punto de una cifra no corta
+  assert.equal(a.primeraFrase('   '), null); assert.equal(a.primeraFrase(null), null);
+});
+
+test('ganchoDe: la primera frase de la voz sale de los subtítulos; si no hay, del guion; si no, de la ficha', () => {
+  const srt = '1\r\n00:00:00,000 --> 00:00:02,000\r\nTu licuadora no corta\r\n\r\n2\r\n00:00:02,000 --> 00:00:03,100\r\ntu fruta.\r\n\r\n3\r\n00:00:03,200 --> 00:00:05,000\r\nLa muele contra el vaso,\r\n';
+  assert.deepEqual(a.ganchoDe({ srt, guion: '**Gancho:** «Otra frase.»', ficha: 'La de la ficha.' }), { frase: 'Tu licuadora no corta tu fruta.', de: 'subtitulos' });
+  // del guion: el renglón «**Gancho:** «…»»; si no lo trae, la fila «Gancho» de la tabla; y si no, lo primero de la «Narración seguida»
+  // (va al final porque a veces empieza con una nota que no es de la voz)
+  const narr = '# Guion\n\n## Guion por partes\n\n| 0–7 | **Gancho** | La de la tabla. Segunda. |\n\n## Narración seguida (para ElevenLabs)\n\nVoz de prueba, una sola toma. Se genera después.\n\nLa licuadora muele tu fruta.\n\n## Otra parte\n';
+  assert.deepEqual(a.ganchoDe({ srt: null, guion: narr }), { frase: 'La de la tabla.', de: 'guion' });
+  assert.deepEqual(a.ganchoDe({ guion: '# Guion\n\n## Narración seguida (para ElevenLabs)\n\nLa licuadora muele tu fruta. Arma una con un motor.\n\n## Otra parte\n\nNo es esto.\n' }), { frase: 'La licuadora muele tu fruta.', de: 'guion' });
+  assert.deepEqual(a.ganchoDe({ guion: '## Arquetipo\n\n**Gancho:** «Tu licuadora muele.» Son 3 palabras.\n' }), { frase: 'Tu licuadora muele.', de: 'guion' });
+  assert.deepEqual(a.ganchoDe({ guion: '| Seg | Parte | Texto |\n|---|---|---|\n| 0–7 | **Gancho (el mito)** | La de la tabla. Segunda frase. |\n' }), { frase: 'La de la tabla.', de: 'guion' });
+  assert.deepEqual(a.ganchoDe({ srt: '', guion: 'sin nada de eso', ficha: 'La de la ficha. Otra.' }), { frase: 'La de la ficha.', de: 'ficha' });
+  assert.equal(a.ganchoDe({ srt: null, guion: null, ficha: null }), null); assert.equal(a.ganchoDe({}), null);
+});
+
+test('miniaturaDe: la idea de la miniatura sale del nombre del archivo, solo si se sabe cuál se usó (una sola en español)', () => {
+  assert.deepEqual(a.miniaturaDe(['miniatura A - por dentro.jpg', 'miniatura A - por dentro (ingles).jpg']), { idea: 'por dentro' });
+  assert.deepEqual(a.miniaturaDe(['miniatura C - la llave del bombero.jpg']), { idea: 'la llave del bombero' });
+  // dos opciones en español: no quedó anotado cuál se subió, así que no hay dato
+  assert.equal(a.miniaturaDe(['miniatura A - el hilo.jpg', 'miniatura B - por dentro.jpg', 'miniatura A - el hilo (ingles).jpg']), null);
+  assert.equal(a.miniaturaDe(['notas.txt']), null); assert.equal(a.miniaturaDe([]), null); assert.equal(a.miniaturaDe(null), null);
+});
+
+test('carpetaDe: la carpeta de entrega de un video se liga por nombres.json o porque su título es el publicado', () => {
+  const carpetas = [{ carpeta: 'La licuadora', titulo: 'Tu licuadora NO corta: muele' }, { carpeta: 'El tostador', titulo: 'Por qué tu tostador salta solo' }, { carpeta: 'Sin título', titulo: null }];
+  const v = (id, titulo) => ({ clave: id, redes: { youtube: { id, titulo } } });
+  assert.equal(a.carpetaDe(v('A', 'Tu licuadora NO corta: muele #cocina'), carpetas, []).carpeta, 'La licuadora');
+  // el título publicado con algo más al final (o el de la carpeta más largo) sigue siendo el mismo
+  assert.equal(a.carpetaDe(v('A', 'Por qué tu tostador salta solo ¿Qué sucede?'), carpetas, []).carpeta, 'El tostador');
+  // un título distinto no se adivina por parecido: solo con «carpeta» en nombres.json
+  assert.equal(a.carpetaDe(v('B', 'El secreto del resorte que avienta tu pan'), carpetas, []), null);
+  assert.equal(a.carpetaDe(v('B', 'El secreto del resorte que avienta tu pan'), carpetas, [{ nombre: 'Tostador', youtube: 'B', carpeta: 'El tostador' }]).carpeta, 'El tostador');
+  // lo de nombres.json manda sobre el título, y una carpeta que no existe no liga nada
+  assert.equal(a.carpetaDe(v('A', 'Tu licuadora NO corta: muele'), carpetas, [{ nombre: 'x', youtube: 'A', carpeta: 'El tostador' }]).carpeta, 'El tostador');
+  assert.equal(a.carpetaDe(v('B', 'Otro título'), carpetas, [{ nombre: 'x', youtube: 'B', carpeta: 'No existe' }]), null);
+  // un título muy corto no liga por «empieza igual»
+  assert.equal(a.carpetaDe(v('C', 'Por qué'), [{ carpeta: 'X', titulo: 'Por qué tu tostador salta solo' }], []), null);
+  assert.equal(a.carpetaDe(null, carpetas, []), null); assert.equal(a.carpetaDe(v('A', 'Tu licuadora NO corta: muele'), null, null), null);
+});
+
+test('rasgosDelVideo: lo que se lee de la primera frase de la voz y de la miniatura; sin dato no se inventa', () => {
+  // «corta» no es un número escogido a ojo: es tener menos palabras que lo normal (la mediana) de las primeras frases del canal
+  assert.deepEqual(a.rasgosDelVideo({ gancho: { frase: '¿Por qué tu licuadora no corta?' }, miniatura: { idea: 'el motor por dentro' } }, { corte: 12 }),
+    { gancho_pregunta: true, gancho_te_habla: true, gancho_niega: true, gancho_corto: true, mini_por_dentro: true });
+  assert.deepEqual(a.rasgosDelVideo({ gancho: { frase: 'Una licuadora de las de siempre muele la fruta contra el vaso hasta dejarla hecha agua.' }, miniatura: { idea: 'la fruta' } }, { corte: 12 }),
+    { gancho_pregunta: false, gancho_te_habla: false, gancho_niega: false, gancho_corto: false, mini_por_dentro: false });
+  // con las mismas palabras que lo normal no es «más corta»; con una menos, sí
+  assert.equal(a.rasgosDelVideo({ gancho: { frase: 'uno dos tres cuatro cinco seis.' } }, { corte: 6 }).gancho_corto, false);
+  assert.equal(a.rasgosDelVideo({ gancho: { frase: 'uno dos tres cuatro cinco.' } }, { corte: 6 }).gancho_corto, true);
+  // sin saber lo normal del canal no se puede decir si es corta; lo demás sí
+  assert.deepEqual(a.rasgosDelVideo({ gancho: { frase: 'Tu licuadora muele.' }, miniatura: null }), { gancho_pregunta: false, gancho_te_habla: true, gancho_niega: false, gancho_corto: null, mini_por_dentro: null });
+  assert.deepEqual(a.rasgosDelVideo({ gancho: null, miniatura: null }, { corte: 12 }), { gancho_pregunta: null, gancho_te_habla: null, gancho_niega: null, gancho_corto: null, mini_por_dentro: null });
+  assert.deepEqual(a.rasgosDelVideo(), { gancho_pregunta: null, gancho_te_habla: null, gancho_niega: null, gancho_corto: null, mini_por_dentro: null });
+});
+
+test('corteDeGancho: lo normal del canal es la mediana de palabras de las primeras frases; con menos de 5 no hay normal', () => {
+  const v = frase => ({ gancho: frase ? { frase } : null });
+  const cinco = [v('uno dos.'), v('uno dos tres cuatro.'), v('uno dos tres cuatro cinco seis.'), v(null), v('uno dos tres cuatro cinco seis siete ocho.'), v('uno dos tres cuatro cinco seis siete ocho nueve diez.')];
+  assert.equal(a.corteDeGancho(cinco), 6);
+  assert.equal(a.corteDeGancho(cinco.slice(0, 5)), null); assert.equal(a.corteDeGancho([]), null); assert.equal(a.corteDeGancho(null), null);
+});
+
+test('arma y seRepite: la primera frase y la miniatura de cada video se cruzan en cada red, igual que el título', () => {
+  const ahoraMs = P + 10 * DIA, ids = 'abcdefghijklmnop'.split('');
+  const ultima = { youtube: { videos: ids.map(id => ({ id, titulo: 'Video ' + id, publicado: PUB, vistas: 5000 })) } };
+  const csv = ['fecha_utc,red,id,vistas', ...ids.map((id, i) => new Date(P + 72 * H).toISOString() + ',youtube,' + id + ',' + (i < 10 ? 1000 + i : 10 + i))].join('\n');
+  // los 10 primeros (los que más vistas llevan) abren con una frase larga; los otros 6, con una de 12 palabras, más corta que lo normal del canal (16 palabras).
+  const larga = 'Una licuadora de las de siempre muele la fruta contra el vaso hasta dejarla hecha agua.';
+  const carpetas = ids.map((id, i) => ({ carpeta: 'C-' + id, titulo: 'Video ' + id, srt: '1\n00:00:00,000 --> 00:00:02,000\n' + (i < 10 ? larga : 'Tu licuadora de siempre muele la fruta contra el vaso de vidrio.') + '\n', guion: null, miniaturas: ['miniatura A - por dentro.jpg'] }));
+  const videos = a.arma({ ultima, nombres: [], csv, posiciones: null, privado: null, antes: null, fichas: [], carpetas, ahoraMs });
+  const uno = videos.find(v => v.clave === 'a'), otro = videos.find(v => v.clave === 'p');
+  assert.equal(uno.carpeta, 'C-a'); assert.deepEqual(uno.gancho, { frase: larga, de: 'subtitulos' }); assert.deepEqual(uno.miniatura, { idea: 'por dentro' });
+  assert.equal(uno.redes.youtube.rasgos.gancho_corto, false); assert.equal(otro.redes.youtube.rasgos.gancho_corto, true); assert.equal(uno.redes.youtube.rasgos.mini_por_dentro, true);
+  assert.equal(typeof uno.redes.youtube.rasgos.pregunta, 'boolean');   // lo del título sigue ahí
+  const rep = a.seRepite(videos), corto = rep.find(r => r.rasgo === 'gancho_corto' && r.red === 'youtube');
+  assert.deepEqual([corto.con.n, corto.sin.n, corto.propuesta, corto.sentido], [6, 10, true, 'evitar']);
+  // todos llevan la misma miniatura: el cruce existe, pero no hay con qué comparar
+  const mini = rep.find(r => r.rasgo === 'mini_por_dentro' && r.red === 'youtube');
+  assert.deepEqual([mini.con.n, mini.sin.n, mini.propuesta], [16, 0, false]);
+  // sin carpetas (o sin carpeta para un video) todo sigue como antes: esos rasgos quedan sin dato y no cuentan
+  const sin = a.arma({ ultima, nombres: [], csv, posiciones: null, privado: null, antes: null, fichas: [], ahoraMs });
+  assert.equal(sin[0].carpeta, null); assert.equal(sin[0].gancho, null); assert.equal(sin[0].redes.youtube.rasgos.gancho_corto, null);
+  assert.equal(a.seRepite(sin).some(r => r.rasgo === 'gancho_corto'), false);
+});
+
+test('resumen: las propuestas de la voz y de la miniatura dicen de dónde salen, y cada video enseña su primera frase y su miniatura', () => {
+  const lado = (n, g) => ({ n, ganaron: g, mediana: 1.5 });
+  const repetido = [{ rasgo: 'gancho_corto', red: 'facebook', con: lado(12, 10), sin: lado(6, 1), casualidad: 0.004, propuesta: true, sentido: 'hacer' },
+    { rasgo: 'mini_por_dentro', red: 'tiktok', con: lado(6, 1), sin: lado(11, 9), casualidad: 0.01, propuesta: true, sentido: 'evitar' }];
+  const video = { clave: 'a', nombre: 'Licuadora', publicado: PUB, carpeta: 'La licuadora', gancho: { frase: 'Tu licuadora muele.', de: 'subtitulos' }, miniatura: { idea: 'por dentro' },
+    redes: { youtube: { id: 'a', titulo: 'Tu licuadora NO corta', madura: true, a3: 900, veces: 1.2, lugar: 2, de: 9, hoy: 1500 } } };
+  const sinDatos = { clave: 'b', nombre: 'Tostador', publicado: PUB, carpeta: null, gancho: null, miniatura: null, redes: { youtube: { id: 'b', titulo: 'Tu tostador', madura: true, a3: 500, veces: 0.8, lugar: 5, de: 9, hoy: 700 } } };
+  const t = a.enTexto({ aprendido: { leido: new Date(P + 9 * DIA).toISOString(), videos: [video, sinDatos], falto: [] }, repetido, costumbres: null });
+  assert.match(t, /\*\*Facebook — la primera frase de la voz es más corta que lo normal del canal:\*\*/);
+  assert.match(t, /\*\*TikTok — la miniatura no enseña el aparato por dentro:\*\*/);
+  assert.doesNotMatch(t, /el inicio del texto la primera frase|el título la miniatura/);   // no se le pega «el título» ni «el inicio del texto»
+  assert.match(t, /- Primera frase de la voz \(de sus subtítulos\): «Tu licuadora muele\.»/);
+  assert.match(t, /- Miniatura: «por dentro» \(por el nombre de su archivo\)\./);
+  // de dónde salen, dicho una vez arriba; y el video sin carpeta lo dice en vez de callarlo
+  assert.match(t, /La primera frase de la voz sale de los subtítulos del video/);
+  assert.doesNotMatch(t, /«Más corta que lo normal» quiere decir/);   // con menos de 5 primeras frases no hay «normal» que explicar
+  assert.match(t, /- No se encontró su carpeta de entrega: falta su primera frase y su miniatura\./);
+  // el Studio recibe el mismo texto
+  const s = a.paraTablero({ aprendido: { leido: 'x', videos: [video], repetido }, costumbres: null });
+  assert.deepEqual(s.propuestas.map(p => p.texto), ['la primera frase de la voz es más corta que lo normal del canal', 'la miniatura no enseña el aparato por dentro']);
+  // con 5 primeras frases o más, el resumen dice cuántas palabras es lo normal hoy
+  const cinco = ['uno dos.', 'uno dos tres cuatro.', 'uno dos tres cuatro cinco seis.', 'uno dos tres cuatro cinco seis siete ocho.', 'uno dos tres cuatro cinco seis siete ocho nueve diez.'].map((frase, i) => ({ ...video, clave: 'v' + i, gancho: { frase, de: 'subtitulos' } }));
+  assert.match(a.enTexto({ aprendido: { leido: new Date(P + 9 * DIA).toISOString(), videos: cinco, falto: [] }, repetido, costumbres: null }), /«Más corta que lo normal» quiere decir con menos palabras que la mediana de las primeras frases de tus videos \(hoy, 6 palabras\)\./);
+});
+
+// ---------- 23-dic-2026: pendientes chicos del sistema ----------
+test('pendientes: una lectura hecha antes de que el video cumpliera 3 días (con --otra-vez) no cuenta: se lee al cumplirlos', () => {
+  const ahoraMs = P + 40 * DIA;
+  const v = (clave, edad, leidoAl) => ({ clave, publicado: new Date(ahoraMs - edad * DIA).toISOString(), redes: { youtube: { id: clave, madura: edad >= 3, publicado: new Date(ahoraMs - edad * DIA).toISOString() } },
+    palabras: leidoAl == null ? null : { leido: new Date(ahoraMs - (edad - leidoAl) * DIA).toISOString() } });
+  // «adelantado» se leyó cuando tenía 1 día y ya cumplió 3: va con los que nunca se han leído. «aTiempo» se leyó ya cumplidos: espera al día 7.
+  assert.deepEqual(a.pendientes([v('aTiempo', 4, 3.2), v('adelantado', 3.5, 1), v('tierno', 2, 1)], { max: 10, ahoraMs }).map(x => x.clave), ['adelantado']);
+});
+
+test('frasesABuscar: una frase que empieza con guiones no llega al buscador como si fuera una opción', () => {
+  assert.deepEqual(a.frasesABuscar({ principal: '--sin-tope licuadora' }, { lista: [{ palabra: '-- truco de la licuadora', vistas: 9 }] }).map(x => x.frase), ['sin-tope licuadora', 'truco de la licuadora']);
+  assert.deepEqual(a.frasesABuscar({ principal: ' --- ' }, { lista: [{ palabra: '--', vistas: 9 }] }), []);   // si no queda nada, no se busca
+  assert.deepEqual(a.frasesABuscar({ principal: 'nivel láser' }, null).map(x => x.frase), ['nivel láser']);   // lo normal sigue igual
+});
+
+test('arma: si lo privado de YouTube trae «fuentes» en otra forma, no truena: ese dato queda sin leer', () => {
+  const ultima = { youtube: { videos: [{ id: 'a', titulo: 'Video a', publicado: PUB, vistas: 10 }] } };
+  const videos = a.arma({ ultima, nombres: [], csv: '', posiciones: null, privado: { videos: [{ id: 'a', fuentes: { busqueda: 5 } }] }, antes: null, fichas: [], ahoraMs: P + 10 * DIA });
+  assert.equal(videos[0].busqueda_pct, null);
+});
+
+test('resumen: dice las palabras completas de cada rasgo, que lo normal mezcla épocas y que un hueco puede ser la copia atrasada', () => {
+  const lado = (n, g) => ({ n, ganaron: g, mediana: 1.5 });
+  const repetido = [{ rasgo: 'secreto', red: 'youtube', con: lado(12, 10), sin: lado(6, 1), casualidad: 0.004, propuesta: true, sentido: 'hacer' },
+    { rasgo: 'niega', red: 'youtube', con: lado(12, 10), sin: lado(6, 1), casualidad: 0.004, propuesta: true, sentido: 'evitar' }];
+  const video = { clave: 'a', nombre: 'Licuadora <!-- `oculta`', publicado: PUB, redes: { youtube: { id: 'a', titulo: 'Tu licuadora <b>NO</b> corta', madura: true, a3: null, veces: null, hoy: 1500 } } };
+  const t = a.enTexto({ aprendido: { leido: new Date(P + 9 * DIA).toISOString(), videos: [video], falto: [] }, repetido, costumbres: null });
+  assert.match(t, /el título promete un secreto \(«secreto», «oculto», «escondido», «la verdad», «truco», «misterio»\)/);
+  assert.match(t, /el título no lleva un «NO», un «nunca» ni un «jamás»/);
+  assert.match(t, /Lo normal del canal mezcla todos sus videos medidos, los de ahora y los de hace semanas/);
+  assert.match(t, /la medición de cada hora empezó después, tuvo un hueco o la copia de esta compu está atrasada \(eso se corrige solo en la siguiente corrida\)/);
+  // lo que escribió otra gente (o un título) no mete HTML ni código en el resumen
+  assert.doesNotMatch(t, /<!--|<b>|`/); assert.match(t, /Licuadora ‹!-- 'oculta'/); assert.match(t, /«Tu licuadora ‹b›NO‹\/b› corta»/);
 });

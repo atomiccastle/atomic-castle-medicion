@@ -18,6 +18,9 @@
 //   - En qué lugar sale al buscar: yt.js buscar "<frase>" (la página pública de resultados), con la frase principal de su ficha
 //     y con la frase con que más llegó la gente.
 //   - La ficha de un video (node ficha.js): se liga sola si el título escogido es el publicado, o con "video": "<id>" en su decisiones.json.
+//   - La primera frase de la voz y la miniatura: la carpeta de entrega del video (Atomic/videos/<nombre>/): sus subtítulos (.srt) o su
+//     guion, y el nombre del archivo de su miniatura. La carpeta se liga sola si su título es el publicado, o con "carpeta" en nombres.json.
+//   - Las palabras se leen al cumplir 3 días, otra vez al cumplir 7 (YouTube tarda de 1 a 3 días en darlas completas) y luego cada 14.
 // Guarda datos/aprendido.json y escribe analisis/crecimiento/aprendido.md. Pruebas: node --test pruebas/aprende.cjs
 const fs = require('fs');
 const path = require('path');
@@ -25,11 +28,13 @@ const c = require('./nicho_comun.js');
 const ficha = require('./ficha.js');
 
 const AQUI = __dirname, DATOS = path.join(AQUI, 'datos'), CRECIMIENTO = path.join(AQUI, '..', 'analisis', 'crecimiento');
-const F_APRENDIDO = path.join(DATOS, 'aprendido.json'), F_COSTUMBRES = path.join(DATOS, 'costumbres.json'), F_RESUMEN = path.join(CRECIMIENTO, 'aprendido.md'), DIR_FICHAS = path.join(CRECIMIENTO, 'fichas');
+const F_APRENDIDO = path.join(DATOS, 'aprendido.json'), F_COSTUMBRES = path.join(DATOS, 'costumbres.json'), F_RESUMEN = path.join(CRECIMIENTO, 'aprendido.md'), DIR_FICHAS = path.join(CRECIMIENTO, 'fichas'), DIR_VIDEOS = path.join(AQUI, '..', 'videos');
 const SKILL = 'C:/Users/ev3re/.claude/skills/crecimiento-canal/scripts', YT = SKILL + '/yt.js', YT_PRIVADO = SKILL + '/yt_privado.js';
 const REDES = ['youtube', 'facebook', 'instagram', 'tiktok'], NOMBRE_RED = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
 const H = 36e5, HORAS_3_DIAS = 72, MARGEN_H = 3, MIN_PARA_NORMAL = 5, MIN_COSTUMBRE = 10, MIN_DEL_OTRO_LADO = 5, P_CASUALIDAD = 0.05;
-const DIAS_PALABRAS = 90, MAX_PALABRAS = 25, MIN_VISTAS_PALABRA = 3, MIN_VISTAS_FRASE = 5, MAX_RESULTADOS = 20, MAX_POR_CORRIDA = 12, DIAS_RELEER = 14, FALLAS_SEGUIDAS = 2, LETRAS_TEXTO = 110;
+const DIAS_PALABRAS = 90, MAX_PALABRAS = 25, MIN_VISTAS_PALABRA = 3, MIN_VISTAS_FRASE = 5, MAX_RESULTADOS = 20, MAX_POR_CORRIDA = 12, DIAS_RELEER = 14, DIAS_SEGUNDA_LECTURA = 7, FALLAS_SEGUIDAS = 2, LETRAS_TEXTO = 110;
+// Dos títulos son el mismo si uno empieza con el otro y el más corto tiene estas letras o más
+const LETRAS_MISMO_TITULO = 20;
 // En Instagram no se dice «le gana a»: de las cuentas ajenas solo se leen por fuera las vistas con las de Facebook sumadas, y las propias
 // aquí son solo de Instagram (la nota de la tabla de posiciones lo dice). Comparar las dos sería mezclar dos redes.
 const SIN_COMPARAR = new Set(['instagram']);
@@ -207,17 +212,18 @@ function fichaDe(video, fichas) {
     if (!((d.video && String(d.video) === String(video.clave)) || (titulo && escogido && norma(escogido.titulo) === titulo))) continue;
     const frases = [], ya = new Set();
     for (const x of [d.frase_principal, ...(d.secundarias || []), ...((f.datos && f.datos.palabras) || [])]) { const k = norma(x); if (k && !ya.has(k)) { ya.add(k); frases.push(x); } }
-    return { carpeta: f.carpeta, principal: d.frase_principal || null, frases, sugerencias: ficha.planas((f.datos && f.datos.sugerencias) || []) };
+    return { carpeta: f.carpeta, principal: d.frase_principal || null, primera_frase: d.primera_frase || null, frases, sugerencias: ficha.planas((f.datos && f.datos.sugerencias) || []) };
   }
   return null;
 }
 
 // Con qué frases se busca el lugar del video: la principal de su ficha y la frase con que más llegó la gente (si juntó 5 vistas o más)
 function frasesABuscar(f, palabras, minimo = MIN_VISTAS_FRASE) {
-  const out = [];
-  if (f && f.principal) out.push({ frase: f.principal, de_donde: 'ficha' });
-  const mas = palabras && (palabras.lista || [])[0];
-  if (mas && mas.vistas >= minimo && !out.some(x => norma(x.frase) === norma(mas.palabra))) out.push({ frase: mas.palabra, de_donde: 'llegada' });
+  // Sin guiones al principio: el buscador (yt.js) tomaría «--algo» como una opción suya y no como la frase
+  const out = [], frase = t => c.unRenglon(String(t ?? '').replace(/^[\s-]+/, '')), suya = frase(f && f.principal);
+  if (suya) out.push({ frase: suya, de_donde: 'ficha' });
+  const mas = palabras && (palabras.lista || [])[0], llegada = mas ? frase(mas.palabra) : '';
+  if (llegada && mas.vistas >= minimo && !out.some(x => norma(x.frase) === norma(llegada))) out.push({ frase: llegada, de_donde: 'llegada' });
   return out;
 }
 
@@ -260,7 +266,9 @@ async function leeVarios(lista, fichaDeVideo, dep, { fallasSeguidas = FALLAS_SEG
 }
 
 // ---------- lo que se repite ----------
-const RASGOS = ['pregunta', 'te_habla', 'niega', 'numero', 'secreto', 'emoji', 'nombra', 'con_busqueda'];
+const RASGOS_DEL_VIDEO = ['gancho_pregunta', 'gancho_te_habla', 'gancho_niega', 'gancho_corto', 'mini_por_dentro'];
+const RASGOS = ['pregunta', 'te_habla', 'niega', 'numero', 'secreto', 'emoji', 'nombra', 'con_busqueda', ...RASGOS_DEL_VIDEO];
+const TE_HABLA = / (tu|tus|te|ti|tuy[oa]s?|contigo) /, NIEGA = / (no|nunca|jamas) /;
 // Lo que se puede leer del título (YouTube) o del texto (las otras redes) de un video. Los dos últimos solo existen con ficha.
 function rasgosDe(texto, { principal = null, sugerencias = null } = {}) {
   const crudo = c.unRenglon(texto);
@@ -268,14 +276,79 @@ function rasgosDe(texto, { principal = null, sugerencias = null } = {}) {
   const limpio = sinHashtags(crudo), t = ' ' + norma(limpio) + ' ';
   return {
     pregunta: /[?¿]/.test(crudo),
-    te_habla: / (tu|tus|te|ti|tuy[oa]s?|contigo) /.test(t),
-    niega: / (no|nunca|jamas) /.test(t),
+    te_habla: TE_HABLA.test(t),
+    niega: NIEGA.test(t),
     numero: /\d/.test(limpio),
     secreto: / (secret[oa]s?|ocult[oa]s?|escondid[oa]s?|verdad|trucos?|misterios?) /.test(t),
     emoji: /\p{Extended_Pictographic}/u.test(crudo),
     nombra: principal ? ficha.nombra(crudo, [principal]) : null,
     con_busqueda: Array.isArray(sugerencias) ? sugerencias.some(s => contiene(crudo, s && s.frase)) : null,
   };
+}
+
+// ---------- la primera frase de la voz y la miniatura (de la carpeta de entrega del video) ----------
+// La primera frase de un texto, en un renglón. El punto de una cifra («3.5») no corta: solo el que va seguido de un espacio o del final.
+function primeraFrase(texto) {
+  const t = c.unRenglon(texto);
+  if (!t) return null;
+  const m = t.match(/^.*?[.?!…]+["»”)]*(?=\s|$)/);
+  return m ? m[0] : t;
+}
+const textoDeSrt = srt => String(srt || '').replace(/\r/g, '').split(/\n{2,}/).map(b => b.split('\n').filter(l => l.trim() && !/^\s*\d+\s*$/.test(l) && !l.includes('-->')).join(' ')).filter(Boolean).join(' ');
+const sinMarcas = t => String(t || '').replace(/^[\s>*_\-]+/, '').replace(/\*\*/g, '');
+// Del guion: el renglón «**Gancho:** «…»»; si no lo trae, la fila «Gancho» de su tabla; y si no, lo primero de la «Narración seguida»
+// (va al final porque a veces empieza con una nota que no es de la voz).
+function fraseDelGuion(md) {
+  const t = String(md || '').replace(/\r/g, '');
+  const renglon = t.match(/^\*\*Gancho:\*\*\s*«([^»\n]+)»/m);
+  if (renglon) return primeraFrase(renglon[1]);
+  const fila = t.match(/^\|(?:[^|\n]*\|)?\s*\*\*Gancho[^*|\n]*\*\*\s*\|\s*([^|\n]+)\|/m);
+  if (fila) return primeraFrase(sinMarcas(fila[1]));
+  const narr = t.match(/^##+[ \t]*Narraci[oó]n seguida[^\n]*\n([\s\S]*?)(?=\n##+[ \t]|(?![\s\S]))/mi);
+  const dicho = narr && narr[1].split('\n').map(sinMarcas).find(l => l.trim());
+  return dicho ? primeraFrase(dicho) : null;
+}
+// La primera frase de la voz: de los subtítulos (lo que de verdad se dijo); si no hay, del guion; si no, de la ficha (lo que se planeó)
+function ganchoDe({ srt = null, guion = null, ficha: deLaFicha = null } = {}) {
+  for (const [de, frase] of [['subtitulos', primeraFrase(textoDeSrt(srt))], ['guion', fraseDelGuion(guion)], ['ficha', primeraFrase(deLaFicha)]]) if (frase) return { frase, de };
+  return null;
+}
+// La idea de la miniatura es el nombre de su archivo («miniatura A - por dentro.jpg»). Con dos opciones en español guardadas no quedó
+// anotado cuál se subió: no hay dato. Las copias en inglés no cuentan.
+function miniaturaDe(archivos) {
+  const suyas = (archivos || []).filter(n => /^miniatura\b.*\.(jpe?g|png|webp)$/i.test(String(n)) && !/\(ingl[eé]s\)/i.test(String(n)));
+  if (suyas.length !== 1) return null;
+  const idea = c.unRenglon(String(suyas[0]).replace(/\.[a-z]+$/i, '').replace(/^miniatura\s*[A-Z]?\s*-?\s*/i, ''));
+  return idea ? { idea } : null;
+}
+// La carpeta de entrega de un video: la que dice nombres.json ("carpeta") o la que tiene de título el publicado en YouTube (igual, o uno
+// empieza con el otro). Un título distinto no se adivina por parecido: ligar mal un video sería comparar con el guion de otro.
+function carpetaDe(video, carpetas, nombres) {
+  const yt = video && video.redes && video.redes.youtube;
+  if (!yt || !Array.isArray(carpetas)) return null;
+  const n = (nombres || []).find(x => x && x.carpeta && x.youtube != null && String(x.youtube) === String(yt.id));
+  const dicha = n && carpetas.find(k => k && k.carpeta === n.carpeta);
+  if (dicha) return dicha;
+  const t = norma(sinHashtags(yt.titulo));
+  if (!t) return null;
+  const con = carpetas.map(k => [k, norma(sinHashtags(k && k.titulo))]).filter(x => x[1]);
+  const igual = con.filter(x => x[1] === t);
+  if (igual.length) return igual.length === 1 ? igual[0][0] : null;
+  const empieza = con.filter(([, kt]) => Math.min(kt.length, t.length) >= LETRAS_MISMO_TITULO && (t.startsWith(kt + ' ') || kt.startsWith(t + ' ')));
+  return empieza.length === 1 ? empieza[0][0] : null;
+}
+// Lo normal del canal en palabras de la primera frase: la mediana de los videos que la tienen (con menos de 5 no hay normal).
+// «Corta» se mide contra eso y no contra un número fijo: con un corte escogido a ojo, moverlo una palabra cambiaba el resultado.
+const cuantasPalabras = frase => norma(frase).split(' ').filter(Boolean).length;
+function corteDeGancho(videos) {
+  const n = (videos || []).filter(v => v && v.gancho && c.unRenglon(v.gancho.frase)).map(v => cuantasPalabras(v.gancho.frase));
+  return n.length >= MIN_PARA_NORMAL ? c.mediana(n) : null;
+}
+// Lo que se lee de la primera frase de la voz y de la miniatura. Son del video: valen igual en las cuatro redes. Sin dato, null.
+function rasgosDelVideo({ gancho = null, miniatura = null } = {}, { corte = null } = {}) {
+  const f = c.unRenglon(gancho && gancho.frase), t = f ? ' ' + norma(f) + ' ' : null, idea = norma(miniatura && miniatura.idea);
+  return { gancho_pregunta: f ? /[?¿]/.test(f) : null, gancho_te_habla: t ? TE_HABLA.test(t) : null, gancho_niega: t ? NIEGA.test(t) : null,
+    gancho_corto: f && corte != null ? cuantasPalabras(f) < corte : null, mini_por_dentro: idea ? contiene(idea, 'por dentro') : null };
 }
 
 // La prueba exacta de Fisher, a dos lados: qué tan fácil sale por pura casualidad una tabla así de dispareja o más
@@ -322,14 +395,20 @@ function estadoDe(propuesta, costumbres) {
 }
 
 // ---------- juntar todo ----------
-// Qué videos se leen de YouTube en una corrida: los que ya cumplieron 3 días y nunca se han leído; luego los que quedaron con su
-// búsqueda sin leer (falló o vino vacía) y, al final, los que se leyeron hace 14 días o más (las palabras siguen llegando), el más viejo primero.
+// Qué videos se leen de YouTube en una corrida: los que ya cumplieron 3 días y nunca se han leído (o solo antes de cumplirlos); luego los que quedaron con su
+// búsqueda sin leer (falló o vino vacía); luego los que ya cumplieron 7 días y cuya última lectura es de antes del día 7 (YouTube tarda de
+// 1 a 3 días en dar las palabras: las del día 3 salen incompletas); y, al final, los que se leyeron hace 14 días o más (las palabras
+// siguen llegando). En los dos últimos grupos, primero el que lleva más tiempo sin leerse.
 function pendientes(videos, { max = MAX_POR_CORRIDA, otraVez = null, ahoraMs = Date.now() } = {}) {
   const conYt = (videos || []).filter(v => v && v.redes && v.redes.youtube);
   if (otraVez) return conYt.filter(v => v.clave === otraVez);
-  const maduros = conYt.filter(v => v.redes.youtube.madura), cuando = v => Date.parse(v.palabras.leido) || 0;
-  const viejos = maduros.filter(v => v.palabras && !v.busqueda_falta && ahoraMs - cuando(v) >= DIAS_RELEER * 24 * H).sort((x, y) => cuando(x) - cuando(y));
-  return [...maduros.filter(v => !v.palabras), ...maduros.filter(v => v.palabras && v.busqueda_falta), ...viejos].slice(0, max);
+  const maduros = conYt.filter(v => v.redes.youtube.madura), cuando = v => Date.parse(v.palabras.leido) || 0, masViejoPrimero = (x, y) => cuando(x) - cuando(y);
+  // Una lectura de antes de que el video cumpliera 3 días (hecha a mano con --otra-vez) no cuenta como su lectura: va con los nunca leídos
+  const publicado = v => Date.parse(v.redes.youtube.publicado || v.publicado), adelantada = v => !!v.palabras && cuando(v) < publicado(v) + HORAS_3_DIAS * H;
+  const sinLeer = v => !v.palabras || adelantada(v), leidos = maduros.filter(v => !sinLeer(v) && !v.busqueda_falta), dia7 = v => publicado(v) + DIAS_SEGUNDA_LECTURA * 24 * H;
+  const tempranos = leidos.filter(v => ahoraMs >= dia7(v) && cuando(v) < dia7(v)).sort(masViejoPrimero);   // sin fecha de publicado, dia7 es NaN y no entra
+  const viejos = leidos.filter(v => !tempranos.includes(v) && ahoraMs - cuando(v) >= DIAS_RELEER * 24 * H).sort(masViejoPrimero);
+  return [...maduros.filter(sinLeer), ...maduros.filter(v => !sinLeer(v) && v.busqueda_falta), ...tempranos, ...viejos].slice(0, max);
 }
 
 // Lo recién leído encima de lo guardado: lo que no se pudo leer conserva lo de antes, y una lista de palabras con menos vistas que la
@@ -342,19 +421,25 @@ function conLoLeido(antes, nuevo) {
     aviso: pobre ? `las palabras vinieron con menos vistas que las guardadas (${total(pn)} contra ${total(pa)}): se dejaron las guardadas.` : null };
 }
 
-function arma({ ultima, nombres, csv, posiciones, privado, antes, fichas, ahoraMs }) {
+function arma({ ultima, nombres, csv, posiciones, privado, antes, fichas, carpetas, ahoraMs }) {
   const guardado = Object.fromEntries(((antes && antes.videos) || []).filter(v => v && v.clave).map(v => [v.clave, v]));
   const videos = aLos3(empareja(ultima, nombres), historiaDe(csv), ahoraMs, guardado);
+  for (const v of videos) {   // primero la primera frase de todos: «corta» se mide contra lo normal del canal
+    const f = fichaDe(v, fichas), k = carpetaDe(v, carpetas, nombres);
+    v.carpeta = k ? k.carpeta : null; v.gancho = ganchoDe({ srt: k && k.srt, guion: k && k.guion, ficha: f && f.primera_frase }); v.miniatura = k ? miniaturaDe(k.miniaturas) : null;
+  }
+  const corte = corteDeGancho(videos);
   for (const v of videos) {
     const f = fichaDe(v, fichas), g = guardado[v.clave] || {};
     v.ficha = f ? f.carpeta : null;
+    const delVideo = rasgosDelVideo(v, { corte });
     for (const r of REDES) {
       const x = v.redes[r]; if (!x) continue;
       x.rivales = SIN_COMPARAR.has(r) ? null : contraRivales(x.a3, posiciones && posiciones.redes && posiciones.redes[r] && posiciones.redes[r].tabla);
-      x.rasgos = rasgosDe(x.titulo, f ? { principal: f.principal, sugerencias: f.sugerencias } : {});
+      x.rasgos = { ...rasgosDe(x.titulo, f ? { principal: f.principal, sugerencias: f.sugerencias } : {}), ...delVideo };
     }
     const pv = v.redes.youtube && ((privado && privado.videos) || []).find(p => p && p.id === v.redes.youtube.id);
-    const b = pv && (pv.fuentes || []).find(x => /b[uú]squeda de youtube/i.test((x && x.fuente) || ''));
+    const b = pv && (Array.isArray(pv.fuentes) ? pv.fuentes : []).find(x => /b[uú]squeda de youtube/i.test((x && x.fuente) || ''));
     v.busqueda_pct = b && b.pct != null ? b.pct : null;
     // Un lugar guardado sin resultados (de: 0) no es una lectura: se quita y la búsqueda queda pendiente
     v.palabras = g.palabras || null; v.busqueda = g.busqueda ? g.busqueda.filter(b => b && b.de) : null; v.busqueda_falta = !!g.busqueda_falta || (g.busqueda || []).some(b => !(b && b.de));
@@ -372,7 +457,9 @@ function dia(cuando) {   // en hora del Pacífico
   return `${Number(p.day)} ${MESES[Number(p.month) - 1]} ${p.year}`;
 }
 const miles = n => (n == null || !Number.isFinite(Number(n)) ? 'sin dato' : Number(n).toLocaleString('en-US'));
-const limpia = t => c.unRenglon(String(t ?? '').replace(/\s*\|\s*/g, ' · '));
+// Un texto para el resumen: en un renglón, sin barras (romperían las tablas) y sin lo que un visor tomaría por HTML o por código
+// (los títulos y las búsquedas los escribió otra gente: un «<!--» escondería todo lo que sigue)
+const limpia = t => c.unRenglon(String(t ?? '').replace(/\s*\|\s*/g, ' · ').replace(/</g, '‹').replace(/>/g, '›').replace(/`/g, "'"));
 function diaHora(cuando) {   // en hora del Pacífico; sin fecha, lo dice
   const ms = Date.parse(cuando);
   if (!Number.isFinite(ms)) return null;
@@ -386,14 +473,21 @@ const DONDE = red => (red === 'youtube' ? 'el título' : 'el inicio del texto');
 const ETIQUETAS = {
   pregunta: red => (red === 'youtube' ? ['es una pregunta', 'no es una pregunta'] : ['lleva una pregunta', 'no lleva una pregunta']),
   te_habla: () => ['te habla de tú («tu», «te», «ti»)', 'no te habla de tú (sin «tu», «te» ni «ti»)'],
-  niega: () => ['lleva un «NO» o un «nunca»', 'no lleva un «NO» ni un «nunca»'],
+  niega: () => ['lleva un «NO», un «nunca» o un «jamás»', 'no lleva un «NO», un «nunca» ni un «jamás»'],
   numero: () => ['lleva una cifra', 'no lleva una cifra'],
-  secreto: () => ['promete un secreto («secreto», «la verdad», «escondido», «truco»)', 'no promete un secreto (sin «secreto», «la verdad», «escondido» ni «truco»)'],
+  secreto: () => ['promete un secreto («secreto», «oculto», «escondido», «la verdad», «truco», «misterio»)', 'no promete un secreto (sin «secreto», «oculto», «escondido», «la verdad», «truco» ni «misterio»)'],
   emoji: () => ['lleva un emoji', 'no lleva un emoji'],
   nombra: () => ['lleva la frase principal de su ficha', 'no lleva la frase principal de su ficha'],
   con_busqueda: () => ['lleva una búsqueda de las que sugiere YouTube', 'no lleva una búsqueda de las que sugiere YouTube'],
+  // los del video (RASGOS_DEL_VIDEO) dicen ellos mismos de dónde salen: no llevan delante «el título» ni «el inicio del texto»
+  gancho_pregunta: () => ['la primera frase de la voz es una pregunta', 'la primera frase de la voz no es una pregunta'],
+  gancho_te_habla: () => ['la primera frase de la voz te habla de tú («tu», «te», «ti»)', 'la primera frase de la voz no te habla de tú (sin «tu», «te» ni «ti»)'],
+  gancho_niega: () => ['la primera frase de la voz lleva un «no», un «nunca» o un «jamás»', 'la primera frase de la voz no lleva un «no», un «nunca» ni un «jamás»'],
+  gancho_corto: () => ['la primera frase de la voz es más corta que lo normal del canal', 'la primera frase de la voz no es más corta que lo normal del canal'],
+  mini_por_dentro: () => ['la miniatura enseña el aparato por dentro', 'la miniatura no enseña el aparato por dentro'],
 };
-const etiqueta = (rasgo, red, sentido) => (ETIQUETAS[rasgo] ? DONDE(red) + ' ' + ETIQUETAS[rasgo](red)[sentido === 'evitar' ? 1 : 0] : limpia(rasgo) + (sentido === 'evitar' ? ' (evitarlo)' : ''));
+const etiqueta = (rasgo, red, sentido) => (ETIQUETAS[rasgo] ? (RASGOS_DEL_VIDEO.includes(rasgo) ? '' : DONDE(red) + ' ') + ETIQUETAS[rasgo](red)[sentido === 'evitar' ? 1 : 0] : limpia(rasgo) + (sentido === 'evitar' ? ' (evitarlo)' : ''));
+const DE_DONDE_GANCHO = { subtitulos: 'de sus subtítulos', guion: 'de su guion', ficha: 'de su ficha' };
 const redDe = red => NOMBRE_RED[red] || limpia(red);
 const ganaron = n => `${n} le ${n === 1 ? 'ganó' : 'ganaron'} a lo normal`;
 function pruebaDe(r, sentido) {
@@ -416,15 +510,15 @@ function enTexto({ aprendido, repetido, costumbres }) {
   const alFinal = () => { if (falto.length) L.push('', '## Lo que faltó leer', '', ...falto.map(x => '- ' + limpia(x))); return L.join('\n') + '\n'; };
   L.push('# Lo que se aprende de lo publicado', '', `Armado el ${dia(aprendido && aprendido.leido)} (hora del Pacífico).`);
   if (!videos.length) { L.push('', 'No hay videos medidos todavía.'); return alFinal(); }
-  L.push('', 'A los 3 días de publicado, cada video se mira red por red: cuántas vistas llevaba, cuántas veces lo normal del canal es eso y qué lugar toma entre los videos del canal a esa misma edad. «Le gana a» dice a cuántas cuentas medidas del nicho supera con esas vistas; lo normal de ellas sale de videos con más días, así que esa comparación va en contra del canal, no a favor. En Instagram no se compara: de las otras cuentas solo se pueden leer las vistas con las de Facebook sumadas, y las tuyas aquí son solo de Instagram.',
+  L.push('', 'A los 3 días de publicado, cada video se mira red por red: cuántas vistas llevaba, cuántas veces lo normal del canal es eso y qué lugar toma entre los videos del canal a esa misma edad. «Le gana a» dice a cuántas cuentas medidas del nicho supera con esas vistas; lo normal de ellas sale de videos con más días, así que esa comparación va en contra del canal, no a favor. Lo normal del canal mezcla todos sus videos medidos, los de ahora y los de hace semanas: si el canal cambió de tamaño, a un video viejo se le compara con una vara que no era la suya. En Instagram no se compara: de las otras cuentas solo se pueden leer las vistas con las de Facebook sumadas, y las tuyas aquí son solo de Instagram.',
     '', 'De YouTube se lee además con qué palabras llegó la gente desde su búsqueda y en qué lugar sale el video al buscar su frase. Facebook, Instagram y TikTok no dan ese dato. Las palabras son lo que alguien escribió en el buscador antes de ver el video; algunas no tienen que ver con él y no se sabe por qué le salió. El lugar al buscar se mira en la página pública de YouTube, sin sesión, solo entre Shorts y como se ve desde México: a cada persona YouTube le acomoda los resultados distinto.');
   const fu = (aprendido && aprendido.fuentes) || {}, de = (x, pre) => (diaHora(x) ? pre + diaHora(x) : 'sin fecha guardada'), sinMedir = (aprendido && aprendido.sin_medir) || [];
   L.push('', `De cuándo es cada dato: las vistas, de la medición ${de(fu.medicion, 'del ')}; la tabla de posiciones, ${de(fu.posiciones, 'del ')}; lo privado de YouTube, ${de(fu.privado, 'del ')} (horas del Pacífico).`);
 
   // lo que se repite
-  const aprobadas = (costumbres && costumbres.aprobadas) || [], rechazadas = (costumbres && costumbres.rechazadas) || [];
+  const aprobadas = (costumbres && costumbres.aprobadas) || [], rechazadas = (costumbres && costumbres.rechazadas) || [], corte = corteDeGancho(videos);
   const nuevas = rep.filter(r => r.propuesta && estadoDe(r, costumbres) === 'propuesta'), resto = rep.filter(r => !r.propuesta && r.con.n && r.sin.n), solos = rep.filter(r => !r.propuesta && !(r.con.n && r.sin.n)).length;
-  L.push('', '## Lo que se repite', '', `«Le ganó a lo normal» quiere decir que a los 3 días llevaba más vistas que la mitad de los videos del canal en esa red. Para proponer algo hacen falta ${MIN_COSTUMBRE} videos o más del lado al que le va mejor (con el rasgo o sin él), ${MIN_DEL_OTRO_LADO} o más del otro, y que una diferencia así salga por pura casualidad menos de ${Math.round(P_CASUALIDAD * 100)} de cada 100 veces (la cuenta dice cada cuánto saldría una diferencia igual o mayor si el rasgo no importara nada). En Facebook, Instagram y TikTok se mira solo el inicio del texto: su primer renglón, hasta ${LETRAS_TEXTO} letras, que es lo que guarda la medición.`);
+  L.push('', '## Lo que se repite', '', `«Le ganó a lo normal» quiere decir que a los 3 días llevaba más vistas que la mitad de los videos del canal en esa red. Para proponer algo hacen falta ${MIN_COSTUMBRE} videos o más del lado al que le va mejor (con el rasgo o sin él), ${MIN_DEL_OTRO_LADO} o más del otro, y que una diferencia así salga por pura casualidad menos de ${Math.round(P_CASUALIDAD * 100)} de cada 100 veces (la cuenta dice cada cuánto saldría una diferencia igual o mayor si el rasgo no importara nada). En Facebook, Instagram y TikTok se mira solo el inicio del texto: su primer renglón, hasta ${LETRAS_TEXTO} letras, que es lo que guarda la medición. La primera frase de la voz sale de los subtítulos del video (o de su guion, si no tiene subtítulos) y la miniatura, del nombre de su archivo en la carpeta de entrega; un video con dos miniaturas guardadas no cuenta, porque no quedó anotado cuál se subió. Esos rasgos son del video: son los mismos en las cuatro redes, y lo que cambia es cómo le fue en cada una.${corte == null ? '' : ` «Más corta que lo normal» quiere decir con menos palabras que la mediana de las primeras frases de tus videos (hoy, ${corte} palabras).`}`);
   if (aprobadas.length) {
     L.push('', '### Ya son costumbre (con tu sí)', '');
     for (const k of aprobadas) {
@@ -459,8 +553,12 @@ function enTexto({ aprendido, repetido, costumbres }) {
     L.push('| Red | Vistas a los 3 días | Veces lo normal del canal | Lugar entre tus videos | Le gana a (cuentas del nicho) | Vistas hoy |', '|---|---|---|---|---|---|',
       ...suyas.map(r => { const x = v.redes[r]; return `| ${redDe(r)} | ${x.a3 != null ? miles(x.a3) : x.madura ? 'sin dato' : 'todavía no'} | ${x.veces ?? 'sin dato'} | ${x.lugar != null ? `${x.lugar} de ${x.de}` : 'sin dato'} | ${SIN_COMPARAR.has(r) ? 'no se compara' : x.rivales ? `${x.rivales.le_gana_a} de ${x.rivales.de}` : 'sin dato'} | ${miles(x.hoy)} |`; }), '');
     const sin3 = suyas.filter(r => v.redes[r].madura && v.redes[r].a3 == null);
-    if (sin3.length) L.push(`- No hay lectura guardada de sus 3 días en ${sin3.map(redDe).join(', ')}: la medición de cada hora empezó después o tuvo un hueco.`);
+    if (sin3.length) L.push(`- No hay lectura guardada de sus 3 días en ${sin3.map(redDe).join(', ')}: la medición de cada hora empezó después, tuvo un hueco o la copia de esta compu está atrasada (eso se corrige solo en la siguiente corrida).`);
     for (const r of suyas.filter(k => v.redes[k].ya_no_se_mide)) L.push(`- ${sinMedir.includes(r) ? `La medición de ${redDe(r)} no vino esta vez` : `${redDe(r)} ya no trae este video en su medición de cada hora (solo vienen los más nuevos)`}: sus vistas de «hoy» son la última lectura guardada${v.redes[r].hoy_leido ? ', del ' + dia(v.redes[r].hoy_leido) : ''}.`);
+    if (v.gancho) L.push(`- Primera frase de la voz (${DE_DONDE_GANCHO[v.gancho.de] || 'sin fuente'}): «${limpia(v.gancho.frase)}»`);
+    if (v.miniatura) L.push(`- Miniatura: «${limpia(v.miniatura.idea)}» (por el nombre de su archivo).`);
+    if (v.carpeta === null && !v.gancho && !v.miniatura) L.push('- No se encontró su carpeta de entrega: falta su primera frase y su miniatura.');
+    else if (v.carpeta && !(v.gancho && v.miniatura)) L.push(`- De su carpeta de entrega no se pudo leer ${[!v.gancho && 'la primera frase de la voz (no trae subtítulos ni guion)', !v.miniatura && 'la miniatura (hay varias guardadas, o ninguna, y no quedó anotado cuál se subió)'].filter(Boolean).join(' ni ')}.`);
     for (const b of v.busqueda || []) L.push(`- Al buscar «${limpia(b.frase)}» (${b.de_donde === 'ficha' ? 'la frase de su ficha' : 'la frase con que más llegó la gente'}) ${b.lugar != null ? `sale en el lugar ${b.lugar} de los primeros ${b.de}` : `no sale en los primeros ${b.de}`}.`);
     if (v.busqueda_falta) L.push('- Su lugar al buscar no se pudo ver la última vez (la página de resultados falló o vino vacía): se vuelve a intentar en la siguiente corrida.');
     // Las búsquedas de 1 o 2 vistas casi nunca tienen que ver con el video: solo se cuentan. YouTube da nada más las MAX_PALABRAS primeras.
@@ -515,6 +613,21 @@ function leeFichas() {
   return carpetas.map(k => ({ carpeta: k, decisiones: c.leeJ(path.join(DIR_FICHAS, k, 'decisiones.json'), null), datos: c.leeJ(path.join(DIR_FICHAS, k, 'datos.json'), null) })).filter(f => f.decisiones);
 }
 
+// Las carpetas de entrega (Atomic/videos/<nombre>/): el título que se entregó, los subtítulos, el guion y los nombres de sus miniaturas.
+// Las que empiezan con «_» no son de un video. Lo que no se puede leer queda en null: no tumba nada.
+function leeCarpetas(dir = DIR_VIDEOS) {
+  const lista = d => { try { return fs.readdirSync(d); } catch { return []; } }, texto = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
+  let nombres = [];
+  try { nombres = fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_')).map(d => d.name); } catch { /* sin carpetas todavía */ }
+  return nombres.map(k => {
+    const d = path.join(dir, k), suyos = lista(d), dt = path.join(d, 'titulo descripcion y hashtags'), textos = lista(dt), dg = path.join(d, 'guion');
+    const ft = textos.find(x => /^youtube\.txt$/i.test(x)) || textos.find(x => /t[ií]tulo/i.test(x) && !/reel|descripci[oó]n youtube/i.test(x)) || textos.find(x => /t[ií]tulo/i.test(x));
+    const renglones = ft ? String(texto(path.join(dt, ft)) || '').split(/\r?\n/) : [], i = renglones.findIndex(l => /^T[IÍ]TULO/i.test(l.trim()));
+    const fs_ = suyos.find(x => /\.es\.srt$/i.test(x)) || suyos.find(x => /\.srt$/i.test(x) && !/\.en\.srt$/i.test(x)), fg = lista(dg).find(x => /\.md$/i.test(x));
+    return { carpeta: k, titulo: i >= 0 ? c.unRenglon(renglones.slice(i + 1).find(l => l.trim())) || null : null, srt: fs_ ? texto(path.join(d, fs_)) : null, guion: fg ? texto(path.join(dg, fg)) : null, miniaturas: lista(path.join(d, 'miniaturas')) };
+  });
+}
+
 // Lo ya aprendido. Si el archivo no existe, todavía no hay nada (null). Si existe y no se puede leer (quedó cortado, vacío o con otra
 // cosa), se detiene todo: tomarlo como «nada aprendido» borraría para siempre los videos que ya no se miden.
 function leeGuardado(archivo) {
@@ -538,7 +651,7 @@ async function principal() {
   const posiciones = c.leeJ(path.join(DATOS, 'posiciones.json'), null);
   if (!posiciones) falto.push('No hay tabla de posiciones (node posiciones.js): falta a cuántas cuentas del nicho les gana cada video.');
   const privado = c.leeJ(path.join(DATOS, 'youtube_privado.json'), null);
-  const videos = arma({ ultima, nombres: nombres && nombres.videos, csv, posiciones, privado, antes, fichas, ahoraMs });
+  const videos = arma({ ultima, nombres: nombres && nombres.videos, csv, posiciones, privado, antes, fichas, carpetas: leeCarpetas(), ahoraMs });
   let leidos = 0;
   if (!tiene('--sin-red')) {
     const lista = pendientes(videos, { max: Number(valor('--max')) || MAX_POR_CORRIDA, otraVez: valor('--otra-vez'), ahoraMs });
@@ -569,5 +682,5 @@ async function principal() {
   console.log('Resumen: ' + F_RESUMEN);
 }
 
-module.exports = { historiaDe, aLasHoras, empareja, aLos3, contraRivales, lugarEnBusqueda, palabrasDe, contraLaFicha, fichaDe, frasesABuscar, leeVideo, leeVarios, rasgosDe, fisher, seRepite, estadoDe, pendientes, conLoLeido, arma, enTexto, paraTablero, redesSinMedir, leeGuardado, guardaSeguro };
+module.exports = { historiaDe, aLasHoras, empareja, aLos3, contraRivales, lugarEnBusqueda, palabrasDe, contraLaFicha, fichaDe, frasesABuscar, leeVideo, leeVarios, rasgosDe, primeraFrase, ganchoDe, miniaturaDe, carpetaDe, corteDeGancho, rasgosDelVideo, leeCarpetas, fisher, seRepite, estadoDe, pendientes, conLoLeido, arma, enTexto, paraTablero, redesSinMedir, leeGuardado, guardaSeguro };
 if (require.main === module) principal().catch(e => { console.error('aprende.js: ' + (e && e.message ? e.message : e)); process.exit(1); });

@@ -617,7 +617,7 @@
 ["Ojo: con los videos de ahora ya no pasa la prueba.","Note: with the current videos it no longer passes the test."],
 ["Son propuestas para probar, no reglas. Dile a Claude «sí» o «no» a cada una: nada se vuelve costumbre sin tu sí.","These are proposals to test, not rules. Tell Claude “yes” or “no” to each one: nothing becomes a habit without your yes."],
 ["No hay propuestas nuevas.","No new proposals."],
-["Todavía nada se repite lo suficiente para proponértelo como costumbre. Hacen falta {} videos o más con un mismo rasgo (por ejemplo, que el título sea una pregunta) y que la diferencia no sea casualidad.","Nothing repeats often enough yet to propose it as a habit. It takes {} or more videos with the same trait (for example, the title being a question) and a difference that isn't chance."],
+["Todavía nada se repite lo suficiente para proponértelo como costumbre. Hacen falta {} videos o más con un mismo rasgo y que la diferencia no sea casualidad. Se miran el título, el inicio del texto, la primera frase de la voz y la miniatura.","Nothing repeats often enough yet to propose it as a habit. It takes {} or more videos with the same trait and a difference that isn't chance. The title, the start of the caption, the first line of the voiceover and the thumbnail are checked."],
 ["Video por video, a los 3 días","Video by video, at 3 days"],
 ["Todavía no hay videos medidos.","No videos measured yet."],
 ["Publicado el {}. Cumple 3 días el {}: se mira en la lectura de la mañana que sigue.","Published on {}. It turns 3 days old on {}: it gets checked in the next morning's reading."],

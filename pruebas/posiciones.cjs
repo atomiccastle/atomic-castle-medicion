@@ -383,3 +383,76 @@ test('posiciones: cada corrida deja los seguidores y lo normal de cada cuenta en
   const muchos = { dias: Object.fromEntries(Array.from({ length: 500 }, (_, i) => ['2025-' + String(i).padStart(3, '0'), {}])) };
   const corto = p.conHistoria(muchos, pos, '2026-12-22'); assert.equal(Object.keys(corto.dias).length, 400); assert.ok(corto.dias['2026-12-22']); assert.ok(!corto.dias['2025-000']);
 });
+
+// ---------- 23-dic-2026: quién crece más por video subido ----------
+test('posiciones: las cuentas llevan cuántos videos tienen (YouTube e Instagram lo dan) y la historia lo guarda', () => {
+  const p = require('../posiciones.js');
+  assert.equal(p.cuentasDeYoutube({ canales: [{ id: 'c1', nombre: 'A', idioma: 'es', subs: 900, mediana: 1000, shorts: 30, videos: 210 }] })[0].videos, 210);
+  assert.ok(!('videos' in p.cuentasDeYoutube({ canales: [{ id: 'c1', nombre: 'A', idioma: 'es', subs: 900, mediana: 1000, shorts: 30 }] })[0]));   // sin el dato, sin el campo
+  assert.equal(p.cuentasDeInstagram({ cuentas: [{ u: 'a', nombre: 'A', seguidores: 5, normal: 9, reels: 30, publicaciones: 77 }] }, new Map(), [])[0].videos, 77);
+  const r = p.lugarEn({ nombre: 'Atomic Castle', seguidores: 50, normal: 300 }, [{ u: 'c1', nombre: 'A', seguidores: 900, normal: 1000, videos: 210 }, { u: 'c2', nombre: 'B', seguidores: 10, normal: 100 }]);
+  assert.equal(r.tabla.find(x => x.nombre === 'A').videos, 210); assert.ok(!('videos' in r.tabla.find(x => x.nombre === 'B')));
+  const h = p.conHistoria(null, { redes: { youtube: r } }, '2026-12-23');
+  assert.deepEqual(h.dias['2026-12-23'].youtube, { A: [900, 1000, 210], 'Atomic Castle': [50, 300], B: [10, 100] });
+});
+
+test('crecen: con menos de 14 días de historia todavía no se dice quién crece más', () => {
+  const p = require('../posiciones.js');
+  const historia = { dias: { '2026-12-22': { youtube: { A: [100, 10, 50] } }, '2026-12-23': { youtube: { A: [110, 10, 51] } } } };
+  assert.deepEqual(p.crecen(historia, '2026-12-23'), { listo: false, desde: '2026-12-22', lleva: 1, hacen_falta: 14 });
+  assert.deepEqual(p.crecen(null, '2026-12-23'), { listo: false, desde: null, lleva: 0, hacen_falta: 14 });
+  // un día con 13 de diferencia no alcanza; con 14 justos, sí
+  assert.equal(p.crecen({ dias: { '2026-12-10': { youtube: { A: [1, 1, 1] } }, '2026-12-23': { youtube: { A: [2, 1, 2] } } } }, '2026-12-23').listo, false);
+  assert.equal(p.crecen({ dias: { '2026-12-09': { youtube: { A: [1, 1, 1] } }, '2026-12-23': { youtube: { A: [2, 1, 2] } } } }, '2026-12-23').listo, true);
+});
+
+test('crecen: seguidores ganados entre videos subidos, cuenta por cuenta; sin saber los videos, solo los seguidores', () => {
+  const p = require('../posiciones.js');
+  const historia = { dias: {
+    '2026-11-01': { youtube: { A: [1, 1, 1] } },   // de hace más de 28 días: no se usa de base
+    '2026-12-05': { youtube: { A: [1000, 500, 100], B: [5000, 900, 300], 'Atomic Castle': [400, 200], C: [70, 10, 20], Nueva: [null, 5, 3] }, tiktok: { T: [2000, 100], U: [300, 50] } },
+    '2026-12-20': { youtube: { A: [1100, 500, 104] } },
+    '2026-12-23': { youtube: { A: [1600, 520, 110], B: [5900, 910, 330], 'Atomic Castle': [520, 210], C: [60, 10, 20], Nueva: [80, 5, 9], Sin: [9, 9, 9] }, tiktok: { T: [2600, 100], U: [250, 50] } },
+  } };
+  // el canal propio no trae su total de videos: sus subidos salen de las fechas de sus videos (los del 5 al 23 de diciembre)
+  const propios = { youtube: ['2026-12-01T10:00:00Z', '2026-12-06T10:00:00Z', '2026-12-15T10:00:00Z', '2026-12-22T10:00:00Z'] };
+  const r = p.crecen(historia, '2026-12-23', { propios, yo: 'Atomic Castle' });
+  assert.equal(r.listo, true); assert.equal(r.hasta, '2026-12-23'); assert.deepEqual([r.redes.youtube.desde, r.redes.youtube.dias], ['2026-12-05', 18]); assert.deepEqual([r.redes.tiktok.desde, r.redes.tiktok.dias], ['2026-12-05', 18]);
+  // YouTube: A ganó 600 con 10 videos (60 por video); el canal propio, 120 con 3 (40); B, 900 con 30 (30). C perdió seguidores y no subió nada.
+  assert.deepEqual(r.redes.youtube.por_video.map(x => [x.nombre, x.ganados, x.subidos, x.por_video]), [['A', 600, 10, 60], ['Atomic Castle', 120, 3, 40], ['B', 900, 30, 30]]);
+  assert.equal(r.redes.youtube.por_video[1].yo, true);
+  assert.deepEqual(r.redes.youtube.sin_videos.map(x => [x.nombre, x.ganados, x.subidos]), [['C', -10, 0]]);
+  // «Nueva» no tenía seguidores medidos el primer día y «Sin» no estaba: no entran
+  assert.ok(!JSON.stringify(r.redes.youtube).includes('Nueva')); assert.ok(!JSON.stringify(r.redes.youtube).includes('"Sin"'));
+  // TikTok no da cuántos videos tiene cada cuenta: solo seguidores ganados, del que más al que menos
+  assert.deepEqual(r.redes.tiktok.por_video, []);
+  assert.deepEqual(r.redes.tiktok.solo_seguidores.map(x => [x.nombre, x.ganados]), [['T', 600], ['U', -50]]);
+  // Si los primeros días de la historia no traen cuántos videos tenía cada cuenta (se empezó a guardar después), la red arranca desde
+  // su primer día que sí lo trae; la red que nunca lo trae arranca desde el día más viejo.
+  const tarde = { dias: {
+    '2026-12-05': { youtube: { A: [1000, 500], B: [5000, 900] }, tiktok: { T: [2000, 100] } },
+    '2026-12-08': { youtube: { A: [1100, 500, 100], B: [5200, 900, 300] }, tiktok: { T: [2100, 100] } },
+    '2026-12-23': { youtube: { A: [1600, 520, 110], B: [5900, 910, 330] }, tiktok: { T: [2600, 100] } } } };
+  const rt = p.crecen(tarde, '2026-12-23');
+  assert.deepEqual([rt.redes.youtube.desde, rt.redes.youtube.dias], ['2026-12-08', 15]); assert.deepEqual(rt.redes.youtube.por_video.map(x => [x.nombre, x.ganados, x.subidos]), [['A', 500, 10], ['B', 700, 30]]);
+  assert.deepEqual([rt.redes.tiktok.desde, rt.redes.tiktok.solo_seguidores[0].ganados], ['2026-12-05', 600]);
+  // solo las cuentas que se piden (las de la tabla en español)
+  assert.deepEqual(p.crecen(historia, '2026-12-23', { propios, yo: 'Atomic Castle', solo: { youtube: ['B', 'Atomic Castle'] } }).redes.youtube.por_video.map(x => x.nombre), ['Atomic Castle', 'B']);
+});
+
+test('posiciones: el resumen dice quién crece más por video subido, o cuánto falta para poder decirlo', () => {
+  const p = require('../posiciones.js');
+  const base = { leido: '2026-12-23T17:00:00.000Z', redes: { youtube: p.lugarEn({ nombre: 'Atomic Castle', seguidores: 520, normal: 210 }, [{ u: 'a', nombre: 'A', seguidores: 1600, normal: 520 }]) }, ganadores: [], errores: [] };
+  const falta = p.enTexto({ ...base, crecen: { listo: false, desde: '2026-12-22', lleva: 1, hacen_falta: 14 } });
+  assert.match(falta, /## Quién crece más por video subido/);
+  assert.match(falta, /Todavía no se puede decir: hacen falta 14 días de historia y va 1 \(se guarda desde el 22 dic 2026\)\./);
+  const listo = p.enTexto({ ...base, crecen: { listo: true, hasta: '2026-12-23', redes: {
+    youtube: { desde: '2026-12-05', dias: 18, por_video: [{ nombre: 'A', ganados: 600, subidos: 10, por_video: 60 }, { nombre: 'Atomic Castle', ganados: 120, subidos: 3, por_video: 40, yo: true }], sin_videos: [{ nombre: 'C', ganados: -10, subidos: 0 }], solo_seguidores: [] },
+    tiktok: { desde: '2026-12-08', dias: 15, por_video: [], sin_videos: [], solo_seguidores: [{ nombre: 'T', ganados: 600 }, { nombre: 'U', ganados: -50 }] } } } });
+  assert.match(listo, /### YouTube — del 5 dic 2026 al 23 dic 2026 \(18 días\)/); assert.match(listo, /### TikTok — del 8 dic 2026 al 23 dic 2026 \(15 días\)/);
+  assert.match(listo, /\| 1 \| A \| 60 \| 600 \| 10 \|/); assert.match(listo, /\| 2 \| \*\*Atomic Castle\*\* \| 40 \| 120 \| 3 \|/);
+  assert.match(listo, /No subieron videos en esos días: C \(-10 seguidores\)\./);
+  assert.match(listo, /TikTok no dice cuántos videos tiene cada cuenta: aquí van solo los seguidores ganados\. T \(600\), U \(-50\)\./);
+  // sin esa parte (una tabla guardada antes) el resumen sale igual que siempre
+  assert.doesNotMatch(p.enTexto(base), /Quién crece más/);
+});
