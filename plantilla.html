@@ -4144,7 +4144,9 @@ function vecesJustas(vistas, veces) {
   if (typeof vistas !== "number" || typeof veces !== "number" || !Number.isFinite(vistas) || !Number.isFinite(veces)) return null;
   return Math.floor(Math.min(veces, vistas / NORMAL_MINIMO) * 10 + 1e-9) / 10;   // se corta, nunca se redondea hacia arriba
 }
-function valeRecomendar(x) { return !!x && vecesJustas(x.vistas, x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR; }
+// Y solo si su canal no quedó fuera de tu nicho: tablero.js marca con fuera_de_nicho (nicho.js) los videos de canales que halló
+// solo el radar y que la revisión dejó fuera o todavía no revisa y, en lo que suben tus rivales, los de un canal que ya no está en tus listas.
+function valeRecomendar(x) { return !!x && !x.fuera_de_nicho && vecesJustas(x.vistas, x.outlier ?? x.veces) >= VECES_PARA_RECOMENDAR; }
 // Los más fuertes de hoy (virales del mes, últimas 72 h y todo YouTube): primero los de tu banco sin hacer, luego por veces lo
 // normal (las justas); sin repetir, sin lo que ya publicaste o ya agregaste y sin los que no llegan a las veces para recomendar
 // (en todo YouTube se piden 10: ahí «lo normal» es el promedio de todos los videos del canal, que es menos fino).
@@ -4153,7 +4155,7 @@ function quePegaHoy(rv, global, { tarjetaDe = () => null, idsEnBanco = new Set()
   const vistos = new Set(), out = [];
   const mete = (x, deSuCanal, minimo = VECES_PARA_RECOMENDAR) => {
     const veces = x ? vecesJustas(x.vistas, deSuCanal) : null;
-    if (!x || vistos.has(x.id) || !(veces >= minimo)) return;
+    if (!x || x.fuera_de_nicho || vistos.has(x.id) || !(veces >= minimo)) return;
     vistos.add(x.id);
     const video = { ...x, veces, ...(x.outlier != null ? { outlier: veces } : {}) }, rec = recomiendaRival(video, { tarjeta: x.tema != null ? tarjetaDe(x.tema) : null, ahora,
       enBanco: idsEnBanco.has(x.id), hecho: temaParecido(x.titulo, hechos), descartado: temaParecido(x.titulo, descartados) });
@@ -4490,7 +4492,7 @@ function dibujaRivales(d) {
   const items = PESTANA_RIV === "ahora"
     ? rv.recientes.slice().sort((a, b) => ORDEN_RIV === "hora" ? (b.por_hora || 0) - (a.por_hora || 0) : (b.outlier || 0) - (a.outlier || 0)).slice(0, 25)
     : rv.virales.slice(0, 20);
-  if (PESTANA_RIV === "virales") f.append(el("p", "nota", "Los Shorts de los últimos 30 días que sacaron 5 veces o más lo normal de su canal. Lo normal de un canal nunca cuenta como menos de 10,000 vistas: así ninguno tiene menos de 50,000."));
+  if (PESTANA_RIV === "virales") f.append(el("p", "nota", "Los Shorts de los últimos 30 días que sacaron 5 veces o más lo normal de su canal. Lo normal de un canal nunca cuenta como menos de 10,000 vistas: así ninguno tiene menos de 50,000. Solo de canales de tu nicho."));
   const l = el("div", "riv-lista"); for (const x of items) l.append(tarjetaRival(x, rv));
   if (!items.length) l.append(el("p", "nota", "Nada por ahora.")); f.append(l);
   if (rv.errores && rv.errores.length) f.append(el("p", "nota", "No se pudieron leer: " + rv.errores.join(", ")));
@@ -4545,7 +4547,8 @@ function tarjetaRival(x, rv) {
   veces.append(medidorH(nivelDeVeces(x.outlier)));
   const a = el("a", "tit", sinHashtags(x.titulo)); a.title = x.titulo; a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer";
   const canal = el("div", "canal"); canal.append(document.createTextNode(x.canal)); if (x.idioma === "en") canal.append(el("span", "pill en", "inglés"));
-  if (x.nuevo) { const p = el("span", "pill nuevo", "nuevo"); p.title = "Canal que encontró solo el radar en todo YouTube"; canal.append(p); }
+  if (x.fuera_de_nicho) { const p = el("span", "pill", "sin revisar"); p.title = "Canal que halló solo el radar. Todavía no se revisa si es de tu nicho: por eso sus videos no se recomiendan"; canal.append(p); }
+  else if (x.nuevo) { const p = el("span", "pill nuevo", "nuevo"); p.title = "Canal que encontró solo el radar en todo YouTube"; canal.append(p); }
   const datos = el("div", "datos");
   const dd = (n, txt) => { const s = el("span"); s.append(n, document.createTextNode(txt)); datos.append(s); };
   dd(cifra("b", "num", x.vistas), " vistas");

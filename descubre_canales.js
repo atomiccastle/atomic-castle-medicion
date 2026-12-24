@@ -2,6 +2,8 @@
 // Canales nuevos, solos: los canales que el radar en todo YouTube (datos/radar_global.json) encontró con un Short que le
 // ganó mucho a lo normal de su canal y que todavía no vigilas. Se agregan a rivales/canales-descubiertos.txt (español) y
 // rivales/canales-descubiertos-ingles.txt (inglés), y rivales.js los mide igual que a los de tu lista.
+// Entran «sin revisar»: se miden y se ven, pero sus videos no se recomiendan hasta que la revisión de nicho diga que sí
+// (rivales/canales-revisados.txt, nicho.js). Los que la revisión dejó fuera no vuelven a entrar.
 //
 //   node descubre_canales.js            agrega los que cumplan (sin llamadas a YouTube: lee lo que ya trajo el radar)
 //   node descubre_canales.js --probar   enseña cuáles entrarían, sin guardar
@@ -13,19 +15,21 @@
 // (canales.txt, canales-ingles.txt) no se tocan.
 const fs = require('fs');
 const path = require('path');
+const nicho = require('./nicho.js');
 
 const AQUI = __dirname, RIV = path.join(AQUI, 'rivales'), PROBAR = process.argv.includes('--probar');
 const TOPE = 50;
 const ARCH = { es: path.join(RIV, 'canales-descubiertos.txt'), en: path.join(RIV, 'canales-descubiertos-ingles.txt') };
 const CABEZA = {
-  es: '# Canales en español que encontró solo el radar en todo YouTube (descubre_canales.js). No los edites a mano: si uno no sirve, pásalo a canales.txt comentado con «#» o bórralo.\n',
-  en: '# Canales en inglés que encontró solo el radar en todo YouTube (descubre_canales.js). No los edites a mano: si uno no sirve, bórralo.\n',
+  es: '# Canales en español que encontró solo el radar en todo YouTube (descubre_canales.js). No los edites a mano: si uno no es de tu nicho, anótalo con «no» en canales-revisados.txt (node nicho.js revisa <ID> no "<por qué>").\n',
+  en: '# Canales en inglés que encontró solo el radar en todo YouTube (descubre_canales.js). No los edites a mano: si uno no es de tu nicho, anótalo con «no» en canales-revisados.txt (node nicho.js revisa <ID> no "<por qué>").\n',
 };
 const leeIds = f => { try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).map(l => (l.match(/^\s*#?\s*(UC[\w-]{22})/) || [])[1]).filter(Boolean); } catch { return []; } };
 const leeFilas = f => { try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(l => /^\s*UC[\w-]{22}/.test(l)); } catch { return []; } };
 
 let radar; try { radar = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos', 'radar_global.json'), 'utf8')); } catch { console.log('descubre canales: todavía no hay radar global'); process.exit(0); }
-const yaVigilados = new Set([...leeIds(path.join(RIV, 'canales.txt')), ...leeIds(path.join(RIV, 'canales-ingles.txt')), ...leeIds(ARCH.es), ...leeIds(ARCH.en)]);
+const fueraDelNicho = Object.entries(nicho.leeNicho(RIV).revision).filter(([, v]) => v === 'no').map(([id]) => id);
+const yaVigilados = new Set([...leeIds(path.join(RIV, 'canales.txt')), ...leeIds(path.join(RIV, 'canales-ingles.txt')), ...leeIds(ARCH.es), ...leeIds(ARCH.en), ...fueraDelNicho]);
 const hoy = new Date().toISOString().slice(0, 10);
 const limpio = s => String(s || '').replace(/[#()\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
 

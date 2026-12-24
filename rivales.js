@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { vecesJustas } = require('./veces_justas.js');
+const nicho = require('./nicho.js');
 
 const AQUI = __dirname, SALIDA = path.join(AQUI, 'datos', 'rivales.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -37,9 +38,12 @@ const leeLista = (f, idioma, nuevo = false) => {
   return fs.readFileSync(ruta, 'utf8').split(/\r?\n/)
     .map(l => l.match(/^\s*(UC[\w-]{22})\s*(?:#\s*([^(]*))?/)).filter(Boolean).map(m => ({ id: m[1], nombre: (m[2] || '').trim(), idioma, ...(nuevo ? { nuevo: true } : {}) }));
 };
-// Los de tu lista y los que encontró solo el radar (descubre_canales.js); si uno está en las dos, cuenta el de tu lista
+// Los de tu lista y los que encontró solo el radar (descubre_canales.js); si uno está en las dos, cuenta el de tu lista.
+// Los que la revisión de nicho dejó fuera (rivales/canales-revisados.txt, nicho.js) ya no se miden.
+const LISTAS = nicho.leeNicho(path.join(AQUI, 'rivales'));
 const canales = [...leeLista('canales.txt', 'es'), ...leeLista('canales-ingles.txt', 'en'), ...leeLista('canales-descubiertos.txt', 'es', true), ...leeLista('canales-descubiertos-ingles.txt', 'en', true)]
-  .filter((c, i, a) => a.findIndex(x => x.id === c.id) === i);
+  .filter((c, i, a) => a.findIndex(x => x.id === c.id) === i)
+  .filter(c => nicho.estadoDe(c.id, LISTAS) !== 'fuera');
 const banco = JSON.parse(fs.readFileSync(path.join(AQUI, 'rivales', 'banco.json'), 'utf8')).temas;
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();

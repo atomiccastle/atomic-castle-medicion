@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const seo = require('./radar_seo.js');
 const justas = require('./veces_justas.js');
+const nicho = require('./nicho.js'), LISTAS = nicho.leeNicho();
 
 const AQUI = __dirname, F_MD = path.join(AQUI, 'ideas', 'radar.md'), F_JSON = path.join(AQUI, 'ideas', 'radar.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -44,10 +45,12 @@ const deVistas = v => corto(v) + (v >= 1e6 ? ' de vistas' : ' vistas');
 const veces = v => v == null ? null : (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('es-MX') + '×';
 
 // Los candidatos: virales de los rivales y del radar en todo YouTube (sin repetir), los 40 que más le ganaron a su canal con las
-// veces justas (veces_justas.js: lo normal de un canal nunca cuenta como menos de 10,000 vistas) y solo desde 5 veces
+// veces justas (veces_justas.js: lo normal de un canal nunca cuenta como menos de 10,000 vistas) y solo desde 5 veces. De los
+// rivales, solo canales del nicho (nicho.js): los de las listas escritas a mano y los que halló el radar y ya pasaron la revisión.
+// De todo YouTube, todos menos los de canales que la revisión dejó fuera o todavía no revisa
 const vistos = new Map();
-for (const x of rivales.virales || []) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: justas.vecesJustas(x.vistas, x.outlier), publicado: x.publicado, de: 'rivales' });
-for (const x of global.videos || []) if (!vistos.has(x.id)) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: justas.vecesJustas(x.vistas, x.veces), publicado: x.publicado, de: 'todo YouTube' });
+for (const x of rivales.virales || []) if (nicho.delNicho(x.canal_id, LISTAS)) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: justas.vecesJustas(x.vistas, x.outlier), publicado: x.publicado, de: 'rivales' });
+for (const x of global.videos || []) if (!nicho.sinPase(x.canal_id, LISTAS) && !vistos.has(x.id)) vistos.set(x.id, { id: x.id, t: sinHashtags(x.titulo), canal: x.canal, idioma: x.idioma, vistas: x.vistas, veces: justas.vecesJustas(x.vistas, x.veces), publicado: x.publicado, de: 'todo YouTube' });
 const conVeces = [...vistos.values()].filter(x => x.veces != null), deVerdad = conVeces.filter(x => x.veces >= justas.VECES_PARA_RECOMENDAR);
 const candidatos = deVerdad.slice().sort((a, b) => b.veces - a.veces).slice(0, 40);
 
@@ -104,7 +107,7 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   const hoy = new Date(ahora).toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'long', year: 'numeric' });
   const entraron = PROBAR ? [] : await alBanco(temas, U, T, hoy);
   const linea = v => v.canal + ': «' + v.t.slice(0, 90) + '», ' + deVistas(v.vistas) + ', ' + veces(v.veces) + ' lo normal de su canal' + (v.idioma === 'en' ? ' (en inglés)' : '') + ' — https://youtu.be/' + v.id;
-  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos. Solo cuentan los videos que sacaron ' + justas.VECES_PARA_RECOMENDAR + ' veces o más lo normal de su canal, y lo normal de un canal nunca cuenta como menos de ' + justas.NORMAL_MINIMO.toLocaleString('es-MX') + ' vistas: así ninguno tiene menos de ' + (justas.VECES_PARA_RECOMENDAR * justas.NORMAL_MINIMO).toLocaleString('es-MX') + ', y ganarle muchas veces a un canal que casi no tiene vistas no cuenta.\n\n';
+  let md = '# Radar de temas — ' + hoy + '\n\nLo hizo el programa de los lunes, sin Claude, con los virales de tus rivales y del radar en todo YouTube. Los números salen de YouTube; la IA de Cloudflare solo agrupó los títulos por aparato. Los temas que ya hiciste o descartaste no salen. «Así lo busca la gente» es lo que YouTube sugiere al escribir «como funciona…» y el nombre del aparato; YouTube no dice cuántas veces se busca cada frase. «A tu canal ya llegó gente buscándolo» sale de las búsquedas con que la gente llegó a tus videos. Solo cuentan los videos que sacaron ' + justas.VECES_PARA_RECOMENDAR + ' veces o más lo normal de su canal, y lo normal de un canal nunca cuenta como menos de ' + justas.NORMAL_MINIMO.toLocaleString('es-MX') + ' vistas: así ninguno tiene menos de ' + (justas.VECES_PARA_RECOMENDAR * justas.NORMAL_MINIMO).toLocaleString('es-MX') + ', y ganarle muchas veces a un canal que casi no tiene vistas no cuenta. Tampoco cuentan los canales que el radar halló solo y que no son de tu nicho, o que todavía no se revisan.\n\n';
   md += '## Lo más importante\n\n' + temas.slice(0, 3).map((t, i) => (i + 1) + '. **' + t.aparato + '**: ' + deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ', y ' + (t.canales - 1) + ' canal' + (t.canales > 2 ? 'es' : '') + ' más' : '') + '.').join('\n') + '\n\n';
   md += '## Los temas, para escoger\n\n';
   temas.forEach((t, i) => {

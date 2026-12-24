@@ -2202,5 +2202,8 @@
 ["Desde hace {} días sigues en el mismo lugar: te pasó {}.","For the last {} days you're in the same place: {} passed you."],
 ["Desde hace {} días sigues en el mismo lugar: te pasaron {}.","For the last {} days you're in the same place: {} passed you."],
 ["Desde hace {} días sigues en el mismo lugar: pasaste a {} y te pasó {}.","For the last {} days you're in the same place: you passed {} and {} passed you."],
-["Desde hace {} días sigues en el mismo lugar: pasaste a {} y te pasaron {}.","For the last {} days you're in the same place: you passed {} and {} passed you."]
+["Desde hace {} días sigues en el mismo lugar: pasaste a {} y te pasaron {}.","For the last {} days you're in the same place: you passed {} and {} passed you."],
+["sin revisar","not reviewed"],
+["Canal que halló solo el radar. Todavía no se revisa si es de tu nicho: por eso sus videos no se recomiendan","A channel the radar found on its own. It hasn't been checked against your niche yet, so its videos are not recommended"],
+["Solo de canales de tu nicho.","Only from channels in your niche."]
 ]

@@ -687,6 +687,19 @@ test('valeRecomendar: desde 5 veces justas; nunca con menos de 50,000 vistas, y 
   assert.equal(p.valeRecomendar(null), false);
   assert.equal(p.valeRecomendar({ vistas: 60000, outlier: 30 }, 900000), true, 'lo que hagan tus videos ya no cuenta');
 });
+test('valeRecomendar: un video de un canal que no es de tu nicho no se recomienda, tenga las vistas que tenga', () => {
+  const p = paginaRivales();
+  assert.equal(p.valeRecomendar({ vistas: 6000000, outlier: 600, fuera_de_nicho: true }), false);
+  assert.equal(p.valeRecomendar({ vistas: 6000000, veces: 600, fuera_de_nicho: true }), false);
+  assert.equal(p.valeRecomendar({ vistas: 6000000, outlier: 600 }), true);
+  assert.equal(p.valeRecomendar({ vistas: 6000000, outlier: 600, fuera_de_nicho: false }), true);
+});
+test('quePegaHoy: deja fuera los videos de canales que no son de tu nicho, de tus rivales y de todo YouTube', () => {
+  const p = paginaRivales();
+  const rv = { virales: [vidR('ajeno', { outlier: 600, vistas: 6000000, fuera_de_nicho: true }), vidR('tuyo', { outlier: 20 })], recientes: [vidR('ajeno2', { outlier: 90, fuera_de_nicho: true }), vidR('tuyo2', { outlier: 8 })] };
+  const global = { videos: [vidR('g-ajeno', { veces: 80, outlier: undefined, fuera_de_nicho: true }), vidR('g-tuyo', { veces: 12, outlier: undefined })] };
+  assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, global, { max: 9 }).map(x => x.video.id))), ['tuyo', 'g-tuyo', 'tuyo2']);
+});
 test('quePegaHoy: no recomienda un video de pocas vistas aunque sea muchas veces lo de su canal, y enseña las veces justas', () => {
   const p = paginaRivales();
   const rv = { virales: [vidR('chico', { outlier: 900, vistas: 1800 }), vidR('bueno', { outlier: 20, vistas: 900000 }), vidR('tuyo', { outlier: 300, vistas: 3200, tema: 7 }), vidR('inflado', { outlier: 3742.9, vistas: 131000 })],
