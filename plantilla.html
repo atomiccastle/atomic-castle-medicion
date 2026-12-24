@@ -2204,6 +2204,18 @@
   .riv .portada { border-radius: 10px; }
   .rh-item { grid-template-columns: 3.6em 112px minmax(0, 1fr); align-items: start; }
   .rh-item > .mini-enlace .portada { width: 112px; border-radius: 9px; }
+  /* Los botones de cada fila de «Qué hacer hoy» (24-dic-2026). Iban dentro de la columna del texto y, cuando «Hacer con otra pieza»
+     y «Consejo» no cabían juntos, la columna crecía para darles lugar: el título y «Consejo» quedaban fuera de la tarjeta, cortados.
+     Ahora van en su propio renglón: debajo del texto y, en el teléfono, también debajo de la foto. Y si aun así no caben, se
+     acomodan uno debajo del otro en vez de salirse. */
+  .rh-item { row-gap: 7px; }
+  .rh-item > .rh-veces { grid-column: 1; grid-row: 1 / span 2; }
+  .rh-item > .mini-enlace { grid-column: 2; grid-row: 1 / span 2; }
+  .rh-item > .rh-cuerpo { grid-column: 3; grid-row: 1; grid-template-columns: minmax(0, 1fr); }
+  .rh-item > .rh-acc { grid-column: 3; grid-row: 2; margin-top: 0; }
+  .rh-acc { grid-template-columns: minmax(0, 1fr); }
+  .rh-bots { flex-wrap: wrap; justify-content: flex-end; }
+  .rh-meta { flex-wrap: wrap; row-gap: 2px; }   /* la etiqueta «inglés» baja de renglón si no cabe junto al canal */
   .tend.con-mini { grid-template-columns: 124px minmax(0, 1fr); column-gap: 12px; }
   .tend.con-mini > * { grid-column: 2; }
   .tend.con-mini > .mini-enlace { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
@@ -2214,6 +2226,8 @@
     .riv.con-mini .veces { font-size: 21px; }
     .rh-item { grid-template-columns: 3.2em 88px minmax(0, 1fr); }
     .rh-item > .mini-enlace .portada { width: 88px; }
+    .rh-item > .mini-enlace { grid-row: 1; }
+    .rh-item > .rh-acc { grid-column: 2 / -1; }
     .tend.con-mini { grid-template-columns: 96px minmax(0, 1fr); }
     .tend.con-mini > .mini-enlace .portada { width: 96px; }
   }
@@ -4186,8 +4200,9 @@ function seccionQueHacer(d, rv) {
     const cuerpo = el("div", "rh-cuerpo"), a = el("a", "rh-tit", sinHashtags(x.titulo));
     a.href = "https://www.youtube.com/shorts/" + encodeURIComponent(x.id); a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = x.titulo;
     const meta = el("div", "rh-meta"); meta.append(document.createTextNode(x.canal + " · " + compacto(x.vistas))); if (x.idioma === "en") meta.append(el("span", "pill en", "inglés"));
-    cuerpo.append(a, meta, accionesRival(d, x, rv, rec));
-    fila.append(ve, miniYouTube(x.id, a.href), cuerpo); s.append(fila);
+    cuerpo.append(a, meta);
+    // Los botones van sueltos en la fila, no dentro de la columna del texto: así en el teléfono también ocupan el ancho de la foto
+    fila.append(ve, miniYouTube(x.id, a.href), cuerpo, accionesRival(d, x, rv, rec)); s.append(fila);
   }
   return s;
 }
