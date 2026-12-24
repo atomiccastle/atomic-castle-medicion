@@ -143,6 +143,36 @@ function arribaDeTi(pos, red) {
   return Object.fromEntries(tabla.filter(x => !x.yo && x.lugar != null && x.lugar < yo.lugar).map(x => [x.nombre, x.lugar]));
 }
 
+// Si subiste o bajaste desde la medición anterior (la flecha de «Tu lugar en cada red»). «tabla» es la de hoy. Se compara solo
+// entre las cuentas que se midieron los dos días: una cuenta que se empezó a medir hoy no «te pasó». En un empate la otra cuenta va
+// arriba, como en lugarEn. Sin una medición anterior de esa red, o sin el número propio de ese día, no hay nada que decir (null).
+function movimiento(historia, red, tabla) {
+  const dias = Object.keys((historia && historia.dias) || {}).sort(), yo = (tabla || []).find(x => x.yo);
+  if (dias.length < 2 || !yo || yo.normal == null) return null;
+  const hoy = dias[dias.length - 1], dia = dias.slice(0, -1).reverse().find(k => (historia.dias[k] || {})[red]);
+  const ayer = dia ? historia.dias[dia][red] : null, mio = ayer && ayer[yo.nombre] ? ayer[yo.nombre][1] : null;
+  if (mio == null) return null;
+  const comunes = tabla.filter(x => !x.yo && x.normal != null && ayer[x.nombre] && ayer[x.nombre][1] != null);
+  const antes = comunes.filter(x => ayer[x.nombre][1] >= mio).map(x => x.nombre), ahora = comunes.filter(x => x.normal >= yo.normal).map(x => x.nombre);
+  return { dia, hace: Math.round((Date.parse(hoy) - Date.parse(dia)) / 864e5), cambio: antes.length - ahora.length,
+    pasaste: antes.filter(n => !ahora.includes(n)), te_pasaron: ahora.filter(n => !antes.includes(n)) };
+}
+
+// Lo que la página enseña en «Tu lugar en cada red»: de cada red con lugar, el lugar, lo normal propio, a quién hay que pasar, la
+// lista completa en su orden (para abrirla y jugar con el deslizador) y la flecha de la medición anterior. De YouTube también quién
+// va arriba, con su lugar: el Banco avisa cuando un tema ya lo sacó una de esas cuentas.
+function lugaresParaLaPagina(pos, historia) {
+  const redes = {};
+  for (const [red, x] of Object.entries((pos && pos.redes) || {})) {
+    if (!x || !x.lugar) continue;
+    const tabla = x.tabla || [], yo = tabla.find(y => y.yo); if (!yo || yo.normal == null) continue;
+    redes[red] = { lugar: x.lugar, de: x.de, normal: yo.normal, siguiente: x.siguiente || null, nota: x.nota || null,
+      tabla: tabla.map(y => ({ nombre: y.nombre, normal: y.normal, ...(y.yo ? { yo: true } : {}) })), mov: movimiento(historia, red, tabla),
+      ...(red === 'youtube' ? { arriba: arribaDeTi(pos, red) } : {}) };
+  }
+  return { leido: (pos || {}).leido, redes };
+}
+
 // Los videos que más le ganaron a lo normal de su cuenta (de 5 veces para arriba), de cuentas confirmadas y con lo normal medido.
 // Si se sabe cuándo se publicó el video y fue antes de «desdeMs», no entra.
 function ganadoresDe(red, items, cuentas, cuantos, desdeMs) {
@@ -299,5 +329,5 @@ async function principal() {
   for (const e of pos.errores) console.log('  ! ' + e);
 }
 
-module.exports = { lugarEn, normalPropio, idiomaDe, ganadoresDe, enTexto, cuentasDeYoutube, cuentasDeFacebook, cuentasDeInstagram, lecturasDe, avisosDeRed, conHistoria, crecen, arribaDeTi };
+module.exports = { lugarEn, normalPropio, idiomaDe, ganadoresDe, enTexto, cuentasDeYoutube, cuentasDeFacebook, cuentasDeInstagram, lecturasDe, avisosDeRed, conHistoria, crecen, arribaDeTi, movimiento, lugaresParaLaPagina };
 if (require.main === module) principal().catch(e => { console.error('posiciones: ' + (e.message || e)); process.exitCode = 1; });

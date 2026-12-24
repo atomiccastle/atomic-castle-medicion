@@ -466,3 +466,51 @@ test('arribaDeTi: las cuentas que van arriba de ti en la tabla de una red, cada 
   assert.equal(p.arribaDeTi(pos, 'tiktok'), null);   // sin tu lugar no se sabe quién va arriba
   assert.equal(p.arribaDeTi(pos, 'facebook'), null); assert.equal(p.arribaDeTi(null, 'youtube'), null);
 });
+
+// «Tu lugar en cada red» interactivo (24-dic-2026): la flecha de «subiste o bajaste desde ayer»
+test('movimiento: compara tu lugar de hoy con el de la medición anterior, solo entre las cuentas que estaban los dos días', () => {
+  const p = require('../posiciones.js');
+  const tabla = [{ nombre: 'Grande', normal: 9000 }, { nombre: 'Yo', normal: 500, yo: true }, { nombre: 'Vecina', normal: 450 }, { nombre: 'Recién agregada', normal: 700 }, { nombre: 'Chica', normal: 20 }];
+  const historia = { dias: {
+    '2026-01-01': { youtube: { Grande: [1, 9500], Yo: [1, 100], Vecina: [1, 400], Chica: [1, 300] } },
+    '2026-01-02': { youtube: { Grande: [1, 9200], Yo: [1, 380], Vecina: [1, 400], Chica: [1, 30], 'En inglés': [1, 99999] }, tiktok: { Yo: [1, 5] } },
+    '2026-01-03': { youtube: { Grande: [1, 9000], Yo: [1, 500], Vecina: [1, 450], 'Recién agregada': [1, 700], Chica: [1, 20] } } } };
+  // ayer (2 de enero) ibas detrás de Grande y de Vecina; hoy solo detrás de Grande. La recién agregada no cuenta: ayer no se medía
+  assert.deepStrictEqual(p.movimiento(historia, 'youtube', tabla), { dia: '2026-01-02', hace: 1, cambio: 1, pasaste: ['Vecina'], te_pasaron: [] });
+  // al revés: hoy te pasó la vecina
+  const baja = [{ nombre: 'Grande', normal: 9000 }, { nombre: 'Vecina', normal: 450 }, { nombre: 'Yo', normal: 390, yo: true }, { nombre: 'Chica', normal: 20 }];
+  const antes = { dias: { '2026-01-01': { youtube: { Grande: [1, 9000], Yo: [1, 500], Vecina: [1, 450], Chica: [1, 20] } }, '2026-01-03': { youtube: {} } } };
+  assert.deepStrictEqual(p.movimiento(antes, 'youtube', baja), { dia: '2026-01-01', hace: 2, cambio: -1, pasaste: [], te_pasaron: ['Vecina'] });
+  // sin cambio
+  const igual = { dias: { '2026-01-02': { youtube: { Grande: [1, 9100], Yo: [1, 480], Vecina: [1, 300], Chica: [1, 20] } }, '2026-01-03': {} } };
+  assert.deepStrictEqual(p.movimiento(igual, 'youtube', tabla), { dia: '2026-01-02', hace: 1, cambio: 0, pasaste: [], te_pasaron: [] });
+});
+test('movimiento: sin una medición anterior de esa red, o sin tu número de ese día, no hay flecha', () => {
+  const p = require('../posiciones.js'), tabla = [{ nombre: 'Grande', normal: 9000 }, { nombre: 'Yo', normal: 500, yo: true }];
+  assert.equal(p.movimiento(null, 'youtube', tabla), null);
+  assert.equal(p.movimiento({ dias: { '2026-01-03': { youtube: { Grande: [1, 9000], Yo: [1, 500] } } } }, 'youtube', tabla), null, 'un solo día');
+  assert.equal(p.movimiento({ dias: { '2026-01-02': { tiktok: { Yo: [1, 5] } }, '2026-01-03': {} } }, 'youtube', tabla), null, 'ese día no se midió esta red');
+  assert.equal(p.movimiento({ dias: { '2026-01-02': { youtube: { Grande: [1, 9000], Yo: [1, null] } }, '2026-01-03': {} } }, 'youtube', tabla), null, 'sin tu número de ese día');
+  assert.equal(p.movimiento({ dias: { '2026-01-02': { youtube: { Grande: [1, 9000], Yo: [1, 100] } }, '2026-01-03': {} } }, 'youtube', [{ nombre: 'Grande', normal: 9000 }]), null, 'sin ti en la tabla');
+  // se toma la medición anterior más cercana que sí tenga la red
+  const h = { dias: { '2026-01-01': { youtube: { Grande: [1, 9000], Yo: [1, 100] } }, '2026-01-02': { tiktok: {} }, '2026-01-03': {} } };
+  assert.equal(p.movimiento(h, 'youtube', tabla).dia, '2026-01-01'); assert.equal(p.movimiento(h, 'youtube', tabla).hace, 2);
+});
+test('lugaresParaLaPagina: de cada red con lugar pasa lo que la página enseña, con su lista completa y la flecha', () => {
+  const p = require('../posiciones.js');
+  const tabla = [{ lugar: 1, nombre: 'Grande', seguidores: 9, normal: 9000, videos: 4 }, { lugar: 2, nombre: 'Yo', seguidores: 5, normal: 500, yo: true }, { lugar: 3, nombre: 'Vecina', seguidores: 2, normal: 450 }];
+  const pos = { leido: '2026-01-03T10:00:00Z', redes: {
+    youtube: { lugar: 2, de: 3, siguiente: tabla[0], tabla, arriba: tabla, aparte: [{ nombre: 'En inglés', normal: 99999 }], nota: 'Ojo' },
+    facebook: { lugar: null, de: 2, tabla: [{ lugar: 1, nombre: 'Otra', normal: 10 }] },
+    tiktok: { lugar: 1, de: 1, siguiente: null, tabla: [{ lugar: 1, nombre: 'Yo', normal: 70, yo: true }] }, instagram: null } };
+  const historia = { dias: { '2026-01-02': { youtube: { Grande: [9, 9100], Yo: [5, 400], Vecina: [2, 450] } }, '2026-01-03': {} } };
+  const r = p.lugaresParaLaPagina(pos, historia);
+  assert.equal(r.leido, pos.leido); assert.deepStrictEqual(Object.keys(r.redes), ['youtube', 'tiktok'], 'sin lugar no pasa');
+  const y = r.redes.youtube;
+  assert.equal(y.lugar, 2); assert.equal(y.de, 3); assert.equal(y.normal, 500); assert.equal(y.siguiente.nombre, 'Grande'); assert.equal(y.nota, 'Ojo');
+  assert.deepStrictEqual(y.tabla, [{ nombre: 'Grande', normal: 9000 }, { nombre: 'Yo', normal: 500, yo: true }, { nombre: 'Vecina', normal: 450 }], 'la lista va en su orden, sin seguidores ni inglés');
+  assert.deepStrictEqual(y.mov, { dia: '2026-01-02', hace: 1, cambio: 1, pasaste: ['Vecina'], te_pasaron: [] });
+  assert.deepStrictEqual(y.arriba, p.arribaDeTi(pos, 'youtube'));
+  const t = r.redes.tiktok; assert.equal(t.mov, null); assert.equal(t.siguiente, null); assert.equal(t.nota, null); assert.ok(!('arriba' in t), 'quién va arriba solo se pasa de YouTube');
+  assert.deepStrictEqual(p.lugaresParaLaPagina(pos, null).redes.youtube.mov, null);
+});

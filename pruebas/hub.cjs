@@ -54,7 +54,7 @@ function pagina() {
   const ctx = vm.createContext({ REDES: ['facebook', 'instagram', 'tiktok', 'youtube'], memoria, registrosProduccion,
     valorProduccion: (k, d) => registrosProduccion.get(k)?.valor ?? d, cambiaProduccion: (k, valor) => registrosProduccion.set(k, { valor }), fechaProduccion: () => '2026-11-29' });
   // las «const» del bloque no quedan en el contexto: se pasan a mano
-  vm.runInContext(tramo('// ───────── Video Hub ─────────', '// ───────── fin del Video Hub (lógica) ─────────') + '\nObject.assign(globalThis, { ETAPAS, textoEstado, avanzaEtapa, regresaEtapa });', ctx);
+  vm.runInContext(tramo('// ───────── Video Hub ─────────', '// ───────── fin del Video Hub (lógica) ─────────') + '\nObject.assign(globalThis, { ETAPAS, textoEstado, avanzaEtapa, regresaEtapa, PASOS_LUGAR });', ctx);
   return ctx;
 }
 const banco = temas => ({ ideas: { temas } });
@@ -587,6 +587,68 @@ test('temaParecido: reconoce un tema que ya hiciste o descartaste por sus palabr
   assert.equal(p.recomiendaRival(vidR('m', { outlier: 251 }), { descartado: 'La alarma de la ropa' }).accion, 'descartado');
   const rv = { virales: [vidR('m', { outlier: 251, titulo: '¿Cómo sabe una máquina si tu moneda es de verdad?' }), vidR('ok', { outlier: 20 })], recientes: [] };
   assert.deepEqual(JSON.parse(JSON.stringify(p.quePegaHoy(rv, null, { hechos }).map(x => x.video.id))), ['ok']);
+});
+
+// «Tu lugar en cada red» interactivo (24-dic-2026): tocar una red abre su lista, tocar una cuenta dice cuánto falta, y un deslizador
+const TABLA_L = [{ nombre: 'Grande', normal: 900000 }, { nombre: 'Mediana', normal: 45000 }, { nombre: 'Yo', normal: 30000, yo: true }, { nombre: 'Vecina', normal: 29999.5 }, { nombre: 'Chica', normal: 200 }];
+test('lugarCon: tu lugar si tus videos hicieran otro número de vistas', () => {
+  const p = pagina(), l = v => JSON.parse(JSON.stringify(p.lugarCon(TABLA_L, v)));
+  assert.deepEqual(l(30000), { lugar: 3, de: 5, pasas: ['Vecina', 'Chica'] });
+  assert.deepEqual(l(45000), { lugar: 2, de: 5, pasas: ['Mediana', 'Vecina', 'Chica'] }, 'al empatar con una cuenta ya la alcanzaste');
+  assert.deepEqual(l(1000000), { lugar: 1, de: 5, pasas: ['Grande', 'Mediana', 'Vecina', 'Chica'] });
+  assert.deepEqual(l(100), { lugar: 5, de: 5, pasas: [] });
+  assert.deepEqual(JSON.parse(JSON.stringify(p.lugarCon([], 5))), { lugar: 1, de: 1, pasas: [] });
+});
+test('contraCuenta: cuántas vistas por video te faltan para pasar a una cuenta, o por cuántas le ganas', () => {
+  const p = pagina(), c = (mio, n) => JSON.parse(JSON.stringify(p.contraCuenta(mio, { nombre: 'Otra', normal: n })));
+  assert.deepEqual(c(14500, 22000), { faltan: 7500 });        // el mismo número que ya dice la tarjeta cerrada
+  assert.deepEqual(c(14500, 14500.5), { faltan: 1 });
+  assert.deepEqual(c(30000, 200), { ganas: 29800 });
+  assert.deepEqual(c(30000, 29999.5), { ganas: 1 });
+  assert.deepEqual(c(500, 500), { empate: true });
+});
+test('fraseContra: lo que se lee al tocar una cuenta de la lista', () => {
+  const p = pagina();
+  assert.equal(p.fraseContra({ faltan: 15286 }), 'Hoy te faltan 15,286 vistas por video para pasarla.');
+  assert.equal(p.fraseContra({ faltan: 1 }), 'Hoy te falta 1 vista por video para pasarla.');
+  assert.equal(p.fraseContra({ ganas: 29800 }), 'Hoy le ganas por 29,800 vistas por video.');
+  assert.equal(p.fraseContra({ ganas: 1 }), 'Hoy le ganas por 1 vista por video.');
+  assert.equal(p.fraseContra({ empate: true }), 'Hoy van empatados.');
+});
+test('la regla del deslizador: de la cuenta más chica a más que la más grande, y cada paso multiplica', () => {
+  const p = pagina(), e = p.escalaDeLugares(TABLA_L);
+  assert.ok(e.min > 0 && e.min < 200, 'empieza abajo de la cuenta más chica'); assert.ok(e.max > 900000, 'llega más arriba que la más grande');
+  assert.equal(p.pasoDeValor(e.min, e), 0); assert.equal(p.pasoDeValor(e.max, e), p.PASOS_LUGAR);
+  assert.equal(p.pasoDeValor(1, e), 0, 'un valor fuera de la regla se queda en la orilla'); assert.equal(p.pasoDeValor(9e9, e), p.PASOS_LUGAR);
+  for (const v of [200, 5000, 30000, 45000, 900000]) { const de = p.valorDePaso(p.pasoDeValor(v, e), e); assert.ok(Math.abs(de - v) / v < 0.02, 'ida y vuelta de ' + v + ' dio ' + de); }
+  assert.ok(p.pasoDeValor(45000, e) > p.pasoDeValor(30000, e) && p.pasoDeValor(30000, e) > p.pasoDeValor(200, e));
+  // en la mitad de la regla no está la mitad de las vistas, sino la media «de veces»: caben cuentas chicas y enormes
+  const medio = p.valorDePaso(p.PASOS_LUGAR / 2, e); assert.ok(medio > 5000 && medio < 30000, 'la mitad cae en ' + medio);
+  const una = p.escalaDeLugares([{ nombre: 'Yo', normal: 300, yo: true }]); assert.ok(una.min < 300 && una.max > 300);
+});
+test('redondoDeLugar: el número del deslizador sale redondo, con dos cifras', () => {
+  const p = pagina();
+  assert.equal(p.redondoDeLugar(29714), 30000); assert.equal(p.redondoDeLugar(45499), 45000); assert.equal(p.redondoDeLugar(1076868), 1100000);
+  assert.equal(p.redondoDeLugar(238.4), 240); assert.equal(p.redondoDeLugar(44.4), 44); assert.equal(p.redondoDeLugar(7.6), 8);
+});
+test('fraseDeLugar: lo que dice el deslizador al moverlo', () => {
+  const p = pagina();
+  assert.equal(p.fraseDeLugar(15, { lugar: 12, de: 47 }), 'Subirías al lugar 12 de 47: pasarías a 3 cuentas.');
+  assert.equal(p.fraseDeLugar(15, { lugar: 14, de: 47 }), 'Subirías al lugar 14 de 47: pasarías a 1 cuenta.');
+  assert.equal(p.fraseDeLugar(15, { lugar: 1, de: 47 }), 'Serías el primer lugar de 47: pasarías a 14 cuentas.');
+  assert.equal(p.fraseDeLugar(15, { lugar: 15, de: 47 }), 'Seguirías en el lugar 15 de 47.');
+  assert.equal(p.fraseDeLugar(15, { lugar: 19, de: 47 }), 'Bajarías al lugar 19 de 47.');
+});
+test('fraseDeMovimiento: subiste o bajaste desde la medición anterior, y a quién pasaste', () => {
+  const p = pagina();
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: 1, pasaste: ['Vecina'], te_pasaron: [] }), 'Desde ayer subiste 1 lugar: pasaste a Vecina.');
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: 2, pasaste: ['Vecina', 'Otra'], te_pasaron: [] }), 'Desde ayer subiste 2 lugares: pasaste a Vecina y Otra.');
+  assert.equal(p.fraseDeMovimiento({ hace: 3, cambio: -1, pasaste: [], te_pasaron: ['Vecina'] }), 'Desde hace 3 días bajaste 1 lugar: te pasó Vecina.');
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: -2, pasaste: [], te_pasaron: ['Vecina', 'Otra'] }), 'Desde ayer bajaste 2 lugares: te pasaron Vecina y Otra.');
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: 0, pasaste: [], te_pasaron: [] }), 'Desde ayer sigues en el mismo lugar.');
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: 0, pasaste: ['Una'], te_pasaron: ['Otra'] }), 'Desde ayer sigues en el mismo lugar: pasaste a Una y te pasó Otra.');
+  assert.equal(p.fraseDeMovimiento({ hace: 1, cambio: 4, pasaste: ['A', 'B', 'C', 'D'], te_pasaron: [] }), 'Desde ayer subiste 4 lugares: pasaste a A, B, C y D.');
+  assert.equal(p.fraseDeMovimiento(null), null);
 });
 
 // El piso de vistas (24-dic-2026): el Studio recomendó videos de 2 mil vistas de un canal que normalmente hace 35 («52 veces lo

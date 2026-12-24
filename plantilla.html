@@ -1318,6 +1318,35 @@
   .lugar { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); min-width: 0; }
   .lugar h4 { font-size: 14px; color: var(--texto2); } .lugar-n b { font-size: 30px; line-height: 1; color: var(--texto); } .lugar-n small { margin-left: 6px; color: var(--texto2); } .lugar-y, .lugar summary { font-size: 12px; color: var(--texto2); } .lugar summary { cursor: pointer; }
   .lugar-b { height: 6px; border-radius: 3px; background: var(--hundido); overflow: hidden; } .lugar-b i { display: block; height: 100%; background: var(--amarillo); }
+  /* Tu lugar en cada red, interactivo (24-dic-2026): la tarjeta se toca y abre la lista de esa red, con su deslizador */
+  .lugar.tocable { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s ease, transform .1s ease; }
+  .lugar.tocable:active { transform: scale(.985); } .lugar.tocable:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+  .lugar.abierta { border-color: var(--amarillo); }
+  .lugar.tocable h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lugar-ch { font-size: 12px; color: var(--texto3); transition: rotate .15s ease; } .lugar.abierta .lugar-ch { rotate: 180deg; color: var(--amarillo); }
+  .lugar-mov { margin-left: 8px; font-size: 12.5px; font-weight: 800; white-space: nowrap; } .lugar-mov.sube, .lp-mov.sube { color: var(--led-verde); } .lugar-mov.baja, .lp-mov.baja { color: var(--led-rojo); }
+  .lugar-panel { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--amarillo); border-radius: 12px; background: var(--panel); scroll-margin: 72px 0 96px; }
+  .lugar-panel p, .lugar-panel h4 { margin: 0; }
+  .lp-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .lp-cab h4 { min-width: 0; font-size: 15px; color: var(--texto); }
+  .lp-x, .lp-volver { flex: none; min-height: 32px; padding: 4px 11px; border: 1px solid var(--borde-claro); border-radius: 8px; background: var(--panel2); color: var(--texto2); font: inherit; font-size: 13px; cursor: pointer; }
+  .lp-mov { font-size: 13px; color: var(--texto2); }
+  .simula.lp-sim { gap: 6px; margin-top: 0; min-width: 0; }
+  .lp-sim-a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; } .lp-preg { font-size: 12.5px; font-weight: 700; color: var(--texto3); }
+  .lp-num { font-size: 17px; color: var(--texto); font-variant-numeric: tabular-nums; } .lugar-panel.prueba .lp-num { color: var(--naranja-claro, #FFB24A); }
+  .lp-sim-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; } .lp-frase { min-width: 0; font-size: 13px; color: var(--texto2); }
+  .lp-pista { font-size: 12px; }
+  .lp-lista { position: relative; display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; max-height: min(46vh, 380px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .lp-li { display: block; min-width: 0; }
+  .lp-fila { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 3px 8px; align-items: baseline; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--texto2); font: inherit; font-size: 13.5px; text-align: left; }
+  button.lp-fila { cursor: pointer; -webkit-tap-highlight-color: transparent; } button.lp-fila:focus-visible { outline: 2px solid var(--amarillo); outline-offset: -2px; }
+  .lp-l { color: var(--texto3); font-variant-numeric: tabular-nums; text-align: right; } .lp-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lp-v { color: var(--texto3); font-variant-numeric: tabular-nums; }
+  .lp-b { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: var(--hundido); overflow: hidden; } .lp-b i { display: block; height: 100%; border-radius: 3px; background: var(--borde-claro); }
+  .lp-d { grid-column: 2 / -1; font-size: 12.5px; color: var(--texto); }
+  .lp-li.sel .lp-fila { border-color: var(--borde-claro); background: var(--panel2); } .lp-li.sel .lp-b i { background: var(--texto2); }
+  .lp-li.yo .lp-fila { border-color: var(--amarillo); background: rgba(238, 138, 14, .1); color: var(--texto); } .lp-li.yo .lp-b i { background: var(--amarillo); transition: width .12s linear; }
+  .lp-li.yo .lp-v, .lp-li.yo .lp-l { color: var(--amarillo); } .lp-li.yo .lp-n small { margin-left: 6px; color: var(--texto3); }
+  .lugar-panel.prueba .lp-li.yo .lp-fila { border-style: dashed; }
+  @media (prefers-reduced-motion: reduce) { .lugar.tocable, .lugar-ch, .lp-li.yo .lp-b i { transition: none; } }
   .hub-idea-ok { color: var(--led-verde) !important; }
   .hub-sigue-espera { color: #8FC4FF; font: 600 12.5px var(--lectura); }
   .hub-filtro, .hed-filtro { display: flex; align-items: center; gap: 7px; margin: 0; font: 700 12.5px/1.35 var(--lectura); }
@@ -4296,23 +4325,112 @@ function sonarRivales(d, rv) {
   lee(inicial);
   return s;
 }
-// Tu lugar en cada red, por vistas por video, y cuánto falta para subir uno (posiciones.js, cada mañana)
+// Tu lugar en cada red, por vistas por video, y cuánto falta para subir uno (posiciones.js, cada mañana).
+// Desde el 24-dic-2026 es interactivo: tocar una red abre su lista completa (panelDeLugar) con un deslizador de «¿y si tus videos
+// hicieran…?», tocar una cuenta de la lista dice cuánto falta para pasarla, y junto al lugar sale una flecha si subiste o bajaste
+// desde la medición anterior. La red abierta se recuerda (LUGARES_UI.red) para que la lista no se cierre sola al redibujar.
+const LUGARES_UI = { red: null };
+// La lista va justo debajo de la fila de su tarjeta, a todo lo ancho. Con las tarjetas en una sola fila se pone después de la
+// rejilla y no dentro: dentro ocuparía también las columnas vacías y las tarjetas se encogerían.
+function colocaPanelDeLugar(rej, caja, panel) {
+  const cajas = [...rej.children].filter(c => c.classList.contains("lugar")), fila = cajas.filter(c => c.offsetTop === caja.offsetTop);
+  const despuesDe = fila.length === cajas.length ? rej : fila[fila.length - 1];
+  if (despuesDe.nextElementSibling !== panel) despuesDe.after(panel);
+}
+// La lista de una red: todas las cuentas en su orden, cada una con su barra, y tú en naranja. «x» es la red de d.posiciones.redes
+function panelDeLugar(red, x, cierra) {
+  const yo = x.tabla.find(t => t.yo), otras = x.tabla.filter(t => !t.yo && t.normal != null), e = escalaDeLugares(x.tabla), hoy = yo.normal;
+  // Las barras van con la raíz de las vistas contra la cuenta más grande: con las vistas tal cual, casi todas serían una rayita
+  // junto a la primera; así se ve quién va lejos y también la diferencia entre vecinas. El número exacto va al lado.
+  const tope = Math.max(...x.tabla.map(t => t.normal || 0)), ancho = v => Math.min(100, Math.max(2, Math.sqrt(v / tope) * 100)) + "%";
+  const panel = el("div", "lugar-panel"); panel.dataset.red = red;
+  const cab = el("div", "lp-cab"), cerrar = el("button", "lp-x", "Cerrar"); cerrar.type = "button"; cerrar.addEventListener("click", cierra);
+  cab.append(el("h4", null, NOMBRE[red] + ": vas en el lugar " + x.lugar + " de " + x.de), cerrar); panel.append(cab);
+  const mov = fraseDeMovimiento(x.mov); if (mov) panel.append(el("p", "lp-mov" + (x.mov.cambio > 0 ? " sube" : x.mov.cambio < 0 ? " baja" : ""), mov));
+  // El deslizador: «¿y si tus videos hicieran…?»
+  const sim = el("div", "simula lp-sim"), arriba = el("div", "lp-sim-a"), abajo = el("div", "lp-sim-b"), num = el("b", "lp-num"), frase = el("p", "lp-frase"), volver = el("button", "lp-volver", "Volver a hoy");
+  const regla = document.createElement("input"); regla.type = "range"; regla.min = "0"; regla.max = String(PASOS_LUGAR); regla.step = "1"; regla.setAttribute("aria-label", "¿Y si tus videos hicieran…?");
+  volver.type = "button"; arriba.append(el("span", "lp-preg", "¿Y si tus videos hicieran…?"), num); abajo.append(frase, volver); sim.append(arriba, regla, abajo); panel.append(sim);
+  // La lista
+  panel.append(el("p", "pub-sub lp-pista", "Toca una cuenta para ver cuánto te falta para pasarla."));
+  const lista = el("ol", "lp-lista");
+  const hazFila = (t, mia) => {
+    const li = el("li", "lp-li" + (mia ? " yo" : "")), f = el(mia ? "div" : "button", "lp-fila"), l = el("span", "lp-l"), n = el("span", "lp-n"), v = el("span", "lp-v", compacto(t.normal)), b = el("span", "lp-b"), i = el("i");
+    if (mia) n.append(el("b", null, "Tú"), el("small", null, t.nombre)); else { n.textContent = t.nombre; f.type = "button"; f.setAttribute("aria-expanded", "false"); }
+    i.style.width = ancho(t.normal); b.append(i); f.append(l, n, v, b); li.append(f);
+    return { li, f, l, v, i, t, d: null };
+  };
+  const filas = otras.map(t => hazFila(t, false)), mia = hazFila(yo, true); let elegida = null;
+  for (const r of filas) {
+    lista.append(r.li);
+    r.f.addEventListener("click", () => {
+      const era = elegida === r;
+      if (elegida) { elegida.li.classList.remove("sel"); elegida.d.remove(); elegida.f.setAttribute("aria-expanded", "false"); elegida = null; }
+      if (era) return;
+      r.d = r.d || el("span", "lp-d", fraseContra(contraCuenta(hoy, r.t)));
+      r.f.append(r.d); r.li.classList.add("sel"); r.f.setAttribute("aria-expanded", "true"); elegida = r;
+    });
+  }
+  const centra = () => { lista.scrollTop = mia.li.offsetTop - (lista.clientHeight - mia.li.offsetHeight) / 2; };
+  // «arribaDeTi»: cuántas cuentas quedan arriba de ti. Hoy es tu lugar medido; al mover el deslizador, el que tendrías
+  const pinta = (valor, esHoy) => {
+    const con = lugarCon(x.tabla, valor), arribaDeTi = esHoy ? x.tabla.indexOf(yo) : con.lugar - 1, antes = filas[arribaDeTi] ? filas[arribaDeTi].li : null;
+    num.textContent = Math.round(valor).toLocaleString("es-MX") + " vistas por video";
+    frase.textContent = esHoy ? "Es lo que hacen normalmente tus videos hoy." : fraseDeLugar(x.lugar, { lugar: arribaDeTi + 1, de: con.de });
+    volver.hidden = esHoy; panel.classList.toggle("prueba", !esHoy); regla.style.setProperty("--p", (+regla.value / PASOS_LUGAR * 100) + "%");
+    if (mia.li.parentNode !== lista || mia.li.nextElementSibling !== antes) lista.insertBefore(mia.li, antes);
+    filas.forEach((r, k) => { r.l.textContent = String(k < arribaDeTi ? k + 1 : k + 2); });
+    mia.l.textContent = String(arribaDeTi + 1); mia.v.textContent = compacto(valor); mia.i.style.width = ancho(valor);
+    centra();
+  };
+  regla.addEventListener("input", () => pinta(redondoDeLugar(valorDePaso(+regla.value, e)), false));
+  volver.addEventListener("click", () => { regla.value = String(pasoDeValor(hoy, e)); pinta(hoy, true); });
+  regla.value = String(pasoDeValor(hoy, e)); pinta(hoy, true);
+  panel.append(lista); panel.alAbrir = centra;   // ya puesta en la página, la lista se corre hasta tu fila
+  return panel;
+}
 function seccionLugares(d) {
   const p = d.posiciones; if (!p || !p.redes) return null;
-  const s = el("section", "lugares"); s.append(el("h3", null, "Tu lugar en cada red"), el("p", "pub-sub", "Por las vistas que hace normalmente cada video, contra las cuentas en español del nicho."));
-  const rej = el("div", "lugares-r"); let hay = false;
+  const s = el("section", "lugares"); s.append(el("h3", null, "Tu lugar en cada red"), el("p", "pub-sub", "Por las vistas que hace normalmente cada video, contra las cuentas en español del nicho. Toca una red para ver su lista completa."));
+  const rej = el("div", "lugares-r"), cajas = {}; let hay = false, panel = null;
+  const cierra = () => { if (panel) panel.remove(); panel = null; LUGARES_UI.red = null; for (const c of Object.values(cajas)) { c.classList.remove("abierta"); c.setAttribute("aria-expanded", "false"); } };
+  const abre = (red, mover) => {
+    cierra(); const caja = cajas[red]; if (!caja) return;
+    panel = panelDeLugar(red, p.redes[red], cierra); LUGARES_UI.red = red;
+    caja.classList.add("abierta"); caja.setAttribute("aria-expanded", "true");
+    colocaPanelDeLugar(rej, caja, panel); panel.alAbrir();
+    if (mover) panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
   for (const red of ["facebook", "instagram", "tiktok", "youtube"]) {
     const x = p.redes[red], l = lugarEnRed(x); if (!l) continue; hay = true;
-    const caja = el("div", "lugar"), num = el("p", "lugar-n"); num.append(el("b", null, String(l.lugar)), el("small", null, "de " + l.de));
+    const caja = el("div", "lugar"), tit = el("h4", null, NOMBRE[red]), num = el("p", "lugar-n"); num.append(el("b", null, String(l.lugar)), el("small", null, "de " + l.de));
+    caja.dataset.red = red;
+    if (x.mov && x.mov.cambio) {   // la flecha: subiste o bajaste desde la medición anterior
+      const flecha = el("span", "lugar-mov " + (x.mov.cambio > 0 ? "sube" : "baja"), (x.mov.cambio > 0 ? "▲ " : "▼ ") + Math.abs(x.mov.cambio));
+      flecha.title = fraseDeMovimiento(x.mov); flecha.setAttribute("aria-label", flecha.title); num.append(flecha);
+    }
     const barra = el("div", "lugar-b"), lleno = el("i"); lleno.style.width = Math.round(l.parte * 100) + "%"; barra.append(lleno);
-    caja.append(el("h4", null, NOMBRE[red]), num, barra);
+    caja.append(tit, num, barra);
     caja.append(el("p", "pub-sub", l.siguiente ? "Para pasar a " + l.siguiente + " te faltan " + l.faltan.toLocaleString("es-MX") + " vistas por video." : "Vas en primer lugar."));
     caja.append(el("p", "lugar-y", "Lo normal en tus videos: " + l.normal.toLocaleString("es-MX") + " vistas."));
     if (x.nota) { const det = el("details"); det.append(el("summary", null, "Ojo con este número"), el("p", "pub-sub", x.nota)); caja.append(det); }
+    if ((x.tabla || []).some(t => t.yo)) {   // con su lista, la tarjeta se toca
+      cajas[red] = caja; caja.classList.add("tocable"); caja.tabIndex = 0; caja.setAttribute("role", "button"); caja.setAttribute("aria-expanded", "false");
+      const ch = el("span", "lugar-ch", "▾"); ch.setAttribute("aria-hidden", "true"); tit.append(ch);
+      const alterna = () => LUGARES_UI.red === red && panel ? cierra() : abre(red, true);
+      caja.addEventListener("click", ev => { if (!ev.target.closest("details")) alterna(); });
+      caja.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === caja) { ev.preventDefault(); alterna(); } });
+    }
     rej.append(caja);
   }
   if (!hay) return null;
-  s.append(rej, el("p", "pub-sub", "Última vez: " + hora(p.leido))); return s;
+  s.append(rej, el("p", "pub-sub", "Última vez: " + hora(p.leido)));
+  // Si cambia el ancho (girar el teléfono), la lista abierta se vuelve a poner debajo de su fila
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (panel && cajas[LUGARES_UI.red]) colocaPanelDeLugar(rej, cajas[LUGARES_UI.red], panel); }).observe(rej);
+  // La red que estaba abierta antes de redibujar se abre otra vez, ya con la sección puesta en la página
+  const antes = LUGARES_UI.red;
+  if (antes && cajas[antes]) requestAnimationFrame(() => { if (rej.isConnected && LUGARES_UI.red === antes && !panel) abre(antes, false); }); else LUGARES_UI.red = null;
+  return s;
 }
 function dibujaRivales(d) {
   const f = $("vista-rivales"); f.replaceChildren();
@@ -5880,6 +5998,46 @@ function lugarEnRed(p) {
   if (!p || !p.lugar) return null;
   const s = p.siguiente, faltan = s && p.normal != null && s.normal != null ? Math.max(0, Math.ceil(s.normal - p.normal)) : null;
   return { lugar: p.lugar, de: p.de, normal: p.normal, siguiente: s ? s.nombre : null, faltan, parte: s && s.normal ? Math.min(1, p.normal / s.normal) : 1 };
+}
+// «Tu lugar en cada red», interactivo (24-dic-2026): la lógica de la lista que se abre al tocar una red
+// Tu lugar si tus videos hicieran «valor» vistas: arriba quedan las cuentas que hacen más (a la que empatas ya la alcanzaste)
+function lugarCon(tabla, valor) {
+  const otras = (tabla || []).filter(x => !x.yo && x.normal != null);
+  return { lugar: otras.filter(x => x.normal > valor).length + 1, de: otras.length + 1, pasas: otras.filter(x => x.normal <= valor).map(x => x.nombre) };
+}
+// Contra una cuenta: las vistas por video que te faltan para pasarla (el mismo número de la tarjeta cerrada), o por cuántas le ganas
+function contraCuenta(mio, cuenta) {
+  const d = cuenta.normal - mio;
+  return d > 0 ? { faltan: Math.max(1, Math.ceil(d)) } : d < 0 ? { ganas: Math.max(1, Math.round(-d)) } : { empate: true };
+}
+function fraseContra(c) {
+  const vistas = n => n === 1 ? "1 vista" : n.toLocaleString("es-MX") + " vistas";
+  return c.empate ? "Hoy van empatados." : c.faltan ? (c.faltan === 1 ? "Hoy te falta " : "Hoy te faltan ") + vistas(c.faltan) + " por video para pasarla." : "Hoy le ganas por " + vistas(c.ganas) + " por video.";
+}
+// La regla del deslizador: de un poco menos que la cuenta más chica a un poco más que la más grande. Cada paso
+// multiplica (no suma), para que quepan en la misma regla una cuenta de 200 vistas por video y una de un millón.
+const PASOS_LUGAR = 1000;
+function escalaDeLugares(tabla) {
+  const ns = (tabla || []).map(x => x.normal).filter(n => n > 0);
+  return ns.length ? { min: Math.max(1, Math.min(...ns) * 0.7), max: Math.max(...ns) * 1.3 } : { min: 1, max: 10 };
+}
+function pasoDeValor(valor, e) { return Math.round(PASOS_LUGAR * Math.log(Math.min(e.max, Math.max(e.min, valor)) / e.min) / Math.log(e.max / e.min)); }
+function valorDePaso(paso, e) { return e.min * Math.pow(e.max / e.min, paso / PASOS_LUGAR); }
+// El número del deslizador, redondo: con dos cifras (29,714 es «30,000»)
+function redondoDeLugar(v) { if (v < 100) return Math.round(v); const m = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / m) * m; }
+// Lo que dice el deslizador al moverlo: «hoy» es tu lugar de hoy; «con», el que tendrías
+function fraseDeLugar(hoy, con) {
+  const n = hoy - con.lugar;
+  if (n > 0) return (con.lugar === 1 ? "Serías el primer lugar de " + con.de : "Subirías al lugar " + con.lugar + " de " + con.de) + ": pasarías a " + (n === 1 ? "1 cuenta" : n + " cuentas") + ".";
+  return (n < 0 ? "Bajarías al lugar " : "Seguirías en el lugar ") + con.lugar + " de " + con.de + ".";
+}
+// Subiste o bajaste desde la medición anterior, y a quién pasaste («m» viene de movimiento(), en posiciones.js)
+function fraseDeMovimiento(m) {
+  if (!m) return null;
+  const lista = xs => xs.length > 1 ? xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1] : xs[0];
+  const n = Math.abs(m.cambio), lugares = n === 1 ? "1 lugar" : n + " lugares";
+  const detalle = [m.pasaste.length ? "pasaste a " + lista(m.pasaste) : "", m.te_pasaron.length ? (m.te_pasaron.length > 1 ? "te pasaron " : "te pasó ") + lista(m.te_pasaron) : ""].filter(Boolean).join(" y ");
+  return (m.hace === 1 ? "Desde ayer" : "Desde hace " + m.hace + " días") + (m.cambio > 0 ? " subiste " + lugares : m.cambio < 0 ? " bajaste " + lugares : " sigues en el mismo lugar") + (detalle ? ": " + detalle : "") + ".";
 }
 // ───────── fin del Video Hub (lógica) ─────────
 // La pantalla del Video Hub: «En camino» (cada video con su barra de etapas) y la tarjeta abierta (#hub/<n>)

@@ -321,12 +321,13 @@ try {
   // Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario: de 7 temas que «pasaban», ninguno pegó)
   ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => t), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
 } catch { /* sin ideas */ }
-// El sistema SEO (23-dic-2026): tu lugar en cada red. De las posiciones solo pasa lo que se enseña
-// (de YouTube también quién va arriba de ti, con su lugar: el Banco avisa cuando un tema ya lo sacó una de esas cuentas)
+// El sistema SEO (23-dic-2026): tu lugar en cada red. De las posiciones solo pasa lo que se enseña (lugaresParaLaPagina, en
+// posiciones.js): desde el 24-dic-2026 también la lista completa de cada red y si subiste o bajaste desde la medición anterior
 let posiciones = null;
 try {
   const p = JSON.parse(fs.readFileSync(path.join(DATOS, 'posiciones.json'), 'utf8'));
-  posiciones = { leido: p.leido, redes: Object.fromEntries(Object.entries(p.redes || {}).filter(([, x]) => x && x.lugar).map(([red, x]) => [red, { lugar: x.lugar, de: x.de, normal: (x.tabla || []).find(y => y.yo)?.normal ?? null, siguiente: x.siguiente || null, nota: x.nota || null, ...(red === 'youtube' ? { arriba: require('./posiciones.js').arribaDeTi(p, red) } : {}) }]).filter(([, x]) => x.normal != null)) };
+  let historiaPos = null; try { historiaPos = JSON.parse(fs.readFileSync(path.join(DATOS, 'posiciones_historia.json'), 'utf8')); } catch { /* sin historia no hay flecha */ }
+  posiciones = require('./posiciones.js').lugaresParaLaPagina(p, historiaPos);
 } catch { /* todavía no se miden */ }
 // El sistema SEO: lo aprendido de lo publicado (aprende.js, cada mañana en la compu). Solo pasa lo que enseña «¿Acierta?»
 let aprendido = null;
