@@ -10,23 +10,27 @@
 // Solo uno a la vez: un candado del sistema (tubería con nombre) que Windows suelta solo si el proceso muere.
 // Si al terminar un trabajo Ultron no contesta, el resultado se guarda (también en disco) y se entrega en el siguiente latido.
 const fs = require('fs'), os = require('os'), path = require('path'), net = require('net');
-const VERSION = 'despertador-6';   // 4: conoce los trabajos de la entrega (texto y miniaturas); 5: se pueden cancelar; 6: sube en la fila ligera el borrador ya armado
+const VERSION = 'despertador-7';   // 4: conoce los trabajos de la entrega (texto y miniaturas); 5: se pueden cancelar; 6: sube en la fila ligera el borrador ya armado; 7: regresa a la fila las miniaturas que no caben junto al render
 const CADA_MS = 60000, MAX_LINEAS = 2000;
 const CARPETA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'AtomicHub');
 const AYUDANTE = process.argv.includes('--ayudante');
 const F_LOG = path.join(CARPETA, AYUDANTE ? 'ayudante.log' : 'despertador.log'), F_FIN = path.join(CARPETA, 'fin-pendiente.json');
 
 // Hace el trabajo y entrega su fin a Ultron. Si no se pudo entregar tras 3 intentos, lanza un error con .fin para reintentar.
-async function ejecutaTrabajo(trabajo, manejadores, api, esperaMs = 3000) {
+async function ejecutaTrabajo(trabajo, manejadores, api, esperaMs = 3000, extra = {}) {
   let fin;
   const m = Object.hasOwn(manejadores, trabajo.tipo) ? manejadores[trabajo.tipo] : null;
   if (!m) fin = { estado: 'error', mensaje: 'No sé hacer este tipo de trabajo: ' + trabajo.tipo };
   else {
     try {
-      const ayuda = { avance: (avance, mensaje) => api('/hub/avance', { id: trabajo.id, avance, mensaje }).catch(() => {}) };
+      const ayuda = { avance: (avance, mensaje) => api('/hub/avance', { id: trabajo.id, avance, mensaje }).catch(() => {}), pesado: extra.pesado || (() => null) };
       // Dentro de su registro: si lo cancelas, se detienen los programas que lanzó (hub/trabajos.js, cancelaTrabajo)
       const T = require('./trabajos.js');
       const r = await (T.enTrabajo ? T.enTrabajo(trabajo.id, () => m(trabajo, ayuda), ayuda) : m(trabajo, ayuda));
+      if (r.estado === 'aplazar') {   // no cabe junto al render: regresa a la fila de Ultron y la fila ligera queda libre
+        await api('/hub/aplazar', { id: trabajo.id, mensaje: String(r.mensaje || '').slice(0, 200) });
+        extra.aplazado?.(); return;
+      }
       fin = { estado: r.estado, mensaje: String(r.mensaje || '').slice(0, 500) };
       if (r.resultado) fin.resultado = r.resultado;
     } catch (e) { fin = { estado: 'error', mensaje: String(e.message || e).slice(0, 300) }; }
@@ -54,7 +58,11 @@ async function ciclo(estado, manejadores, api) {
     // Dos filas: la pesada (render, corregir, subir: usan la tarjeta de video) y la ligera (guiones), una de cada una a la vez
     const enCurso = estado.corriendo ? estado.corriendo.id : estado.finPendiente ? estado.finPendiente.id : null;
     const ligero = estado.ligero ? estado.ligero.id : estado.finLigero ? estado.finLigero.id : null;
-    const r = await api('/hub/latido', estado.ayudante ? { version: VERSION, ayudante: true, ligero } : { version: VERSION, trabajo: enCurso, ligero });
+    // Miniaturas aplazadas: no se vuelven a pedir mientras siga el mismo render (o 10 min, si el Blender no es del hub)
+    const ap = estado.aplazado;
+    if (ap && (ap.por ? ap.por !== estado.corriendo?.id : Date.now() >= ap.hasta)) estado.aplazado = null;
+    const sin = estado.aplazado ? { aplaza: true } : {};
+    const r = await api('/hub/latido', estado.ayudante ? { version: VERSION, ayudante: true, ligero, ...sin } : { version: VERSION, trabajo: enCurso, ligero, ...sin });
     estado.ultimoError = null; estado.fallasSeguidas = 0;
     // Lo que cancelaste en el hub mientras corría: se detiene aquí (su fin llega a Ultron como cancelado)
     for (const id of (r && r.cancelar) || []) {
@@ -67,7 +75,10 @@ async function ciclo(estado, manejadores, api) {
     }
     const empieza = (t, fila) => {
       anota('empieza ' + t.tipo + ' (tarjeta ' + t.n + ', ' + t.id + (fila === 'ligero' ? ', fila ligera' : '') + ')');
-      return ejecutaTrabajo(t, manejadores, api, estado.esperaFin ?? 3000)
+      return ejecutaTrabajo(t, manejadores, api, estado.esperaFin ?? 3000, {
+        pesado: () => estado.corriendo?.id || null,
+        aplazado: () => { estado.aplazado = { por: estado.corriendo?.id || null, hasta: Date.now() + 10 * 60000 }; anota('aplaza ' + t.id + ': espera a que acabe el render'); },
+      })
         .then(() => anota('termina ' + t.id), e => {
           if (e.fin) {
             if (fila === 'ligero') estado.finLigero = e.fin; else { estado.finPendiente = e.fin; estado.guardaFin?.(e.fin); }

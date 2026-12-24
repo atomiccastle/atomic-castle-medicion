@@ -5420,7 +5420,7 @@ function textoTrabajo(tr, latido, ahoraMs) {
 const PASOS_TRABAJO = {
   guardar_guion: { que: "Guardando tu guion en tu compu", pasos: [[0, "Revisa que el guion no haya cambiado"], [0.4, "Escribe tus cambios en el archivo"], [0.7, "Sube la versión nueva al hub"]], fin: "Pasa a Voz" },
   guardar_texto: { que: "Guardando tu texto en tu compu", pasos: [[0, "Revisa que el texto no haya cambiado"], [0.4, "Escribe tus cambios en texto.json"], [0.7, "Sube la versión nueva al hub"]], fin: "Queda guardado" },
-  escribir_guion: { que: "Claude escribe el guion", tarda: "15 a 20 min", pasos: [[0, "Ve cómo lo busca la gente"], [0.05, "Despierta a Claude"], [0.1, "Lee la guía de guiones"], [0.15, "Revisa cómo empezaron los últimos guiones"], [0.2, "Investiga cada dato con su fuente"], [0.7, "Escribe el guion"], [0.8, "Lo revisa"], [0.9, "Lo sube al hub"]], fin: "Ultron lo califica" },
+  escribir_guion: { que: "Claude escribe el guion", tarda: "15 a 20 min", pasos: [[0, "Ve cómo lo busca la gente"], [0.05, "Despierta a Claude"], [0.1, "Lee lo que pides en tus guiones"], [0.15, "Revisa cómo empezaron los últimos guiones"], [0.2, "Investiga cada dato con su fuente"], [0.7, "Escribe el guion"], [0.8, "Lo revisa"], [0.9, "Lo sube al hub"]], fin: "Ultron lo califica" },
   subir_borrador: { que: "Tu compu hace el borrador", pasos: [[0, "Revisa la escena 3D"], [0.02, "Renderiza los cuadros que falten"], [0.81, "Arma el video con letreros y sonido"], [0.86, "Lo baja a 720p si pesa mucho"], [0.9, "Hace la tira de fotogramas"], [0.93, "Revisa planos quietos y la voz"], [0.96, "Sube el borrador"]], fin: "Listo para tus notas" },
   "corregir_borrador:guion": { que: "Claude corrige guion, voz y video", pasos: [[0, "Lee tus notas"], [0.06, "Corrige el guion con tus notas de Guion"], [0.3, "Genera la voz nueva (una toma)"], [0.5, "Ajusta el video a la voz nueva y tus demás notas"], [0.85, "Sube el borrador nuevo"]], fin: "Borrador nuevo en el hub" },
   corregir_borrador: { que: "Claude corrige con tus notas", pasos: [[0, "Lee tus notas"], [0.15, "Corrige el video"], [0.85, "Sube el borrador nuevo"]], fin: "Borrador nuevo en el hub" },
@@ -6355,7 +6355,7 @@ function cajaInicio(d, t, ver, datos, acciones) {
     const voz = fraseInicio(datos?.words);
     if (voz) caja.append(el("p", "hub-inicio-voz", "«" + voz + "»"));
     if (Array.isArray(datos?.revision?.inicio_quieto)) caja.append(el("p", "error-busca", "Ojo: de " + fmtTramo(datos.revision.inicio_quieto) + " casi no se mueve nada (lo midió tu compu)."));
-    caja.append(el("p", "u-ayuda", "¿El primer cuadro causa un «¿qué es eso?» en el primer segundo y medio, y en estos " + SEG_INICIO + " segundos se ve la pieza haciendo algo? De preferencia, el resultado primero. Sin empezar con una cifra ni con algo que calma (regla E de la guía, pregunta 4)."));
+    caja.append(el("p", "u-ayuda", "¿El primer cuadro causa un «¿qué es eso?» en el primer segundo y medio, y en estos " + SEG_INICIO + " segundos se ve la pieza haciendo algo? De preferencia, el resultado primero. Sin empezar con una cifra ni con algo que calma."));
     if (!conUltron()) return;
     const bots = el("div", "hub-botones");
     const si = el("button", "boton-accion" + (est === "aprobado" ? "" : " principal"), est === "aprobado" ? "Sí, ya lo aprobé" : "Sí, el inicio está bien"); si.type = "button"; si.disabled = est === "aprobado";
@@ -7482,7 +7482,7 @@ function dibujaTarjetaHub(d, f, t) {
     escribe = botonHub(escribiendo ? (escribiendo.estado === "tomado" ? "Claude escribiendo el guion…" : "Guion en fila…") : "Escribir guion", () => {
       panelRender.hidden = !panelRender.hidden; if (panelRender.hidden) return;
       const hay = !!GUION_HUB.get(t.n)?.guion;
-      panelRender.replaceChildren(el("p", "hed-render-t", "Claude escribe en tu compu el guion de «" + t.nombre + "»: lee la guía, investiga cada dato con su fuente y lo sube aquí. Unos 15 a 20 min."),
+      panelRender.replaceChildren(el("p", "hed-render-t", "Claude escribe en tu compu el guion de «" + t.nombre + "»: investiga cada dato con su fuente y lo sube aquí. Unos 15 a 20 min."),
         el("p", "u-ayuda", (hay ? "Ya hay un guion: el nuevo queda como otra versión y el de ahora no se borra. " : "") + "Se escribe aunque tu compu esté renderizando. No genera la voz ni publica nada."));
       const dos = el("div", "hub-botones");
       const si = botonHub("Escribir guion", async () => {

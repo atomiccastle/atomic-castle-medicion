@@ -1464,7 +1464,7 @@ export default {
       const r = await pideHub(env, { accion: "archivo", clave, n, tipo, bytes });
       return json({ clave, version: r.j.version }, r.status);
     }
-    if (["/hub/latido", "/hub/avance", "/hub/fin", "/hub/tarjetas"].includes(ruta)) {
+    if (["/hub/latido", "/hub/avance", "/hub/aplazar", "/hub/fin", "/hub/tarjetas"].includes(ruta)) {
       if (!(await llaveValida(req, env.HUB_TOKEN))) return json({ error: "Llave no válida" }, 401);
       if (ruta === "/hub/tarjetas") return json({ tarjetas: await tarjetasHub(env) });
       const b = await leeJSON(req) || {};

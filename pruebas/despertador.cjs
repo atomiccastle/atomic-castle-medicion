@@ -592,13 +592,14 @@ test('escribir_guion: si la ficha SEO falla, el guion se escribe igual y dice po
   const r = await trabajos.MANEJADORES.escribir_guion({ id: 'x', n: 2, tipo: 'escribir_guion', datos: { nombre: 'La alarma de la ropa' } }, ayuda);
   assert.equal(r.estado, 'hecho'); assert.match(r.mensaje, /No pude ver cómo lo busca la gente.*YouTube tardó demasiado/);
 });
-test('escribir_guion: Claude escribe el guion con la guía y sus fuentes, sin correr programas, y la compu lo sube a la tarjeta', async () => {
+test('escribir_guion: Claude escribe el guion con sus fuentes, sin correr programas, y la compu lo sube a la tarjeta', async () => {
   const g = escribirFalso(); let orden = null, op = null;
   trabajos.configura({ claude: async (o, opciones) => { orden = o; op = opciones; fs.writeFileSync(path.join(g.dirGuiones, 'alarma-de-la-ropa.md'), GUION_MD); return 'Listo, con 12 datos y sus fuentes.\nARCHIVO: alarma-de-la-ropa.md'; } });
   const r = await trabajos.MANEJADORES.escribir_guion({ id: 'x', n: 2, tipo: 'escribir_guion', datos: { nombre: 'La alarma de la ropa' } }, ayuda);
   assert.equal(r.estado, 'hecho');
   assert.match(r.mensaje, /guion de La alarma de la ropa está listo/);
-  for (const re of [/La alarma de la ropa/, /tema 2/, /el sensor de humedad/, /guias\/Guia de guiones\.md/, /Lo que pides en los guiones/, /fuente/, /<!-- narración -->/, /ARCHIVO:/, /no publiques/]) assert.match(orden, re);
+  for (const re of [/La alarma de la ropa/, /tema 2/, /el sensor de humedad/, /Lo que pides en los guiones/, /fuente/, /<!-- narración -->/, /ARCHIVO:/, /no publiques/]) assert.match(orden, re);
+  for (const o of [orden, trabajos.ordenCorregirGuion?.('x.md', 'n.md') || '']) assert.doesNotMatch(o, /Guia de guiones|versión 1\.6/);   // la quitó el usuario el 22-dic-2026
   assert.ok(!/Bash/.test(op.herramientas), 'sin correr programas');
   assert.match(op.herramientas, /WebSearch/);
   const sub = g.llamadas.find(l => l[0] === '/hub/guion/subir');
@@ -645,7 +646,7 @@ test('escribir_guion pide investigar los datos al mismo tiempo con ayudantes y d
   assert.match(r.mensaje, /en \d+(\.\d)? min/);
 });
 // ── El guion dice en qué paso va (como la barra del render), con lo que Claude va haciendo ──
-test('escribir_guion dice su paso y su avance: la guía, las búsquedas, escribiendo y revisando, sin regresarse nunca', async () => {
+test('escribir_guion dice su paso y su avance: lo que pides, las búsquedas, escribiendo y revisando, sin regresarse nunca', async () => {
   const g = escribirFalso(), avances = [];
   const ayudaV = { avance: async (a, m) => { avances.push([a, m]); } };
   let vivo = false;
@@ -653,11 +654,11 @@ test('escribir_guion dice su paso y su avance: la guía, las búsquedas, escribi
     vivo = typeof op.alEvento === 'function';
     const usa = (name, input, padre) => op.alEvento({ type: 'assistant', parent_tool_use_id: padre || null, message: { content: [{ type: 'tool_use', name, input }] } });
     op.alEvento({ type: 'system', subtype: 'init' });
-    usa('Read', { file_path: 'C:\\Users\\x\\Atomic\\guias\\Guia de guiones.md' });
+    usa('Read', { file_path: 'C:\\Users\\x\\Atomic\\guias\\Lo que pides en los guiones.md' });
     usa('Glob', { pattern: 'guiones/*.md' });
     usa('Agent', { description: 'datos 1' }); usa('Agent', { description: 'datos 2' });
     usa('WebSearch', { query: 'a' }, 'ag1'); usa('WebFetch', { url: 'https://x' }, 'ag2');   // las búsquedas de los ayudantes también cuentan
-    usa('Read', { file_path: 'C:/Users/x/Atomic/guias/Guia de guiones.md' });            // releer la guía no lo regresa
+    usa('Read', { file_path: 'C:/Users/x/Atomic/guias/Lo que pides en los guiones.md' });            // releerlo no lo regresa
     usa('Write', { file_path: 'C:/Users/x/Atomic/guiones/alarma-de-la-ropa.md' });
     fs.writeFileSync(path.join(g.dirGuiones, 'alarma-de-la-ropa.md'), GUION_MD);
     usa('Edit', { file_path: 'C:/Users/x/Atomic/guiones/alarma-de-la-ropa.md' });
@@ -667,7 +668,7 @@ test('escribir_guion dice su paso y su avance: la guía, las búsquedas, escribi
   assert.equal(r.estado, 'hecho');
   assert.ok(vivo, 'Claude corre contando lo que hace');
   const textos = avances.map(x => x[1]);
-  for (const re of [/^Leyendo la guía de guiones/, /^Revisando cómo empezaron/, /^Investigando los datos en internet · 2 ayudantes · 2 búsquedas/, /^Escribiendo el guion/, /^Revisando el guion/, /^Subiendo el guion/])
+  for (const re of [/^Leyendo lo que pides en tus guiones/, /^Revisando cómo empezaron/, /^Investigando los datos en internet · 2 ayudantes · 2 búsquedas/, /^Escribiendo el guion/, /^Revisando el guion/, /^Subiendo el guion/])
     assert.ok(textos.some(t => re.test(t)), 'falta ' + re + ' en ' + textos.join(' | '));
   for (let i = 1; i < avances.length; i++) assert.ok(avances[i][0] >= avances[i - 1][0], 'el avance bajó: ' + JSON.stringify(avances));
   assert.ok(avances.every(([a]) => a > 0 && a < 1));
@@ -919,6 +920,39 @@ test('avanceEscenas cuenta fotos, cambios al código y pruebas en Blender', () =
   assert.equal(l.mensaje, 'Claude armando la escena 3D · 1 búsqueda de fotos · 1 cambio al código · 1 prueba en Blender · 5 min');
   assert.ok(l.avance > 0.06 && l.avance <= 0.78);
 });
+// 22-dic-2026 (tarjeta 71): a los 10 min el hub decía «30 pruebas en Blender · 78 %» y Blender no había corrido: eran búsquedas en BlenderKit
+const usoBash = c => ({ type: 'tool_use', name: 'Bash', input: { command: c } });
+const eventoDe = (...usos) => ({ type: 'assistant', message: { content: usos } });
+const BL = '"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python animar.py -- borrador';
+test('avanceEscenas: buscar en una biblioteca no es una prueba en Blender (va aparte), ni mirar la carpeta de Blender', () => {
+  const av = trabajos.avanceEscenas(0);
+  av.evento(eventoDe(usoBash('C:/films/.venv/Scripts/python.exe C:/films/_biblioteca/blenderkit.py buscar "laser level"'), usoBash('python _biblioteca/sketchfab.py buscar "shelf"'), usoBash('python _biblioteca/polyhaven.py modelo measuring_tape'),
+    usoBash('ls "C:/Program Files/Blender Foundation/Blender 5.3"'), usoBash(BL)));
+  assert.equal(av.lectura(2 * 60000).mensaje, 'Claude armando la escena 3D · 3 búsquedas en bibliotecas · 1 prueba en Blender · 2 min');
+  const una = trabajos.avanceEscenas(0); una.evento(eventoDe(usoBash('python _biblioteca/tornilleria.py tornillo M4')));
+  assert.equal(una.lectura(0).mensaje, 'Claude armando la escena 3D · 1 búsqueda en bibliotecas');
+  // Blender también cuenta si abre primero el .blend, o si el comando va por PowerShell
+  const otra = trabajos.avanceEscenas(0);
+  otra.evento(eventoDe(usoBash('"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" "C:/films/x/animacion.blend" -b --python tools/cuadros_escenas.py'), { type: 'tool_use', name: 'PowerShell', input: { command: '& "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" -b --python animar.py' } }));
+  assert.equal(otra.lectura(0).mensaje, 'Claude armando la escena 3D · 2 pruebas en Blender');
+});
+test('avanceEscenas: el porcentaje sube por lo que ya está hecho, no por buscar mucho ni por el reloj', () => {
+  const av = trabajos.avanceEscenas(0);
+  for (let i = 0; i < 30; i++) av.evento(eventoDe(usoBash('python _biblioteca/blenderkit.py buscar x')));
+  for (let i = 0; i < 11; i++) av.evento(eventoDe({ type: 'tool_use', name: 'WebSearch', input: {} }));
+  const buscando = av.lectura(10 * 60000).avance;
+  assert.ok(buscando <= 0.2, 'con puras búsquedas a los 10 min no pasa de 20 %: ' + buscando);
+  assert.equal(av.lectura(200 * 60000).avance, buscando, 'el reloj solo no lo sube');
+  av.evento(eventoDe({ type: 'tool_use', name: 'Write', input: { file_path: 'x/piezas.py' } }, { type: 'tool_use', name: 'Write', input: { file_path: 'x/animar.py' } }));
+  const escrito = av.lectura(25 * 60000).avance; assert.ok(escrito > buscando && escrito < 0.45, 'con el código escrito: ' + escrito);
+  av.evento(eventoDe(usoBash(BL), usoBash('C:/films/.venv/Scripts/python.exe C:/films/_biblioteca/tools/hoja_escenas.py "x/revisar/prueba" "x/revisar/hoja_prueba.jpg" 6 360')));
+  const l1 = av.lectura(31 * 60000); assert.ok(l1.avance > escrito && l1.avance < 0.78, 'con la primera hoja: ' + l1.avance);
+  assert.match(l1.mensaje, / · 2 cambios al código · 1 prueba en Blender · 1 hoja revisada · 31 min$/);
+  for (let i = 0; i < 5; i++) av.evento(eventoDe(usoBash('python C:/films/_biblioteca/tools/hoja_escenas.py a b 6 360')));
+  const seis = av.lectura(90 * 60000); assert.ok(seis.avance > l1.avance && seis.avance < 0.78, 'con seis hojas todavía falta medir: ' + seis.avance); assert.match(seis.mensaje, / · 6 hojas revisadas · /);
+  av.evento(eventoDe(usoBash('C:/films/.venv/Scripts/python.exe C:/films/_biblioteca/tools/medir_final.py "x"')));
+  assert.equal(av.lectura(97 * 60000).avance, 0.78, 'ya midió el render final: llega al tope de este paso');
+});
 
 // ── Cancelar (2-dic-2026) ──
 test('cancelaTrabajo detiene el programa que corre en ese trabajo y lo que intente lanzar después', async () => {
@@ -1086,7 +1120,7 @@ test('la ficha SEO llega sola a la orden del texto y de las miniaturas; sin fich
 });
 test('la orden de miniaturas pide dejar el texto en la zona que YouTube no recorta', () => {
   const o = trabajos.ordenMiniaturas('x', 'C:/x');
-  assert.match(o, /se recorta a 2:3/); assert.match(o, /entre y=380 y y=2050/);
+  assert.match(o, /recorta la miniatura a 2:3/); assert.match(o, /entre y=380 y y=2050/);
 });
 test('las reglas H, J y K, retiradas de la guía, ya no salen en la revisión ni en la orden de escenas (22-dic-2026)', () => {
   const R = require('../hub/revision.js'), o = trabajos.ordenEscenas('x', 'C:/x');
@@ -1171,4 +1205,21 @@ test('render_final: si la escena cambió y no se puede comparar, aparta los cuad
   trabajos.configura({ render: async () => {}, componer: async () => { throw new Error('alto'); }, noDormir: () => () => {} });
   await trabajos.MANEJADORES.render_final({ id: 'x', n: 7, tipo: 'render_final' }, ayuda).catch(() => {});
   assert.ok(fs.readdirSync(dir).some(f => f.startsWith('frames_final_antes_')));
+});
+
+test('miniaturas aplazadas: avisa a Ultron que las regrese y no las pide hasta que acabe ese render', async () => {
+  const D = require('../hub/despertador.js'), envios = []; let sueltaRender, respuesta = { trabajo: { id: 'R', n: 1, tipo: 'render' }, ligero: null };
+  const api = async (ruta, c) => { envios.push([ruta, c]); if (ruta === '/hub/latido') { const r = respuesta; respuesta = {}; return r; } return { ok: true }; };
+  let vio;
+  const M = { render: () => new Promise(ok => { sueltaRender = () => ok({ estado: 'hecho', mensaje: 'x' }); }), hacer_miniaturas: async (t, ayuda) => { vio = ayuda.pesado(); return { estado: 'aplazar', mensaje: 'espera' }; } };
+  const estado = { esperaFin: 0 }, latidos = () => envios.filter(e => e[0] === '/hub/latido').map(e => e[1]);
+  await D.ciclo(estado, M, api);
+  respuesta = { trabajo: null, ligero: { id: 'M', n: 1, tipo: 'hacer_miniaturas' } };
+  await D.ciclo(estado, M, api); await estado.promesaLigero;
+  assert.equal(vio, 'R');
+  assert.deepEqual(envios.find(e => e[0] === '/hub/aplazar')[1], { id: 'M', mensaje: 'espera' });
+  assert.ok(!envios.some(e => e[0] === '/hub/fin')); assert.equal(estado.ligero, null);
+  await D.ciclo(estado, M, api); assert.equal(latidos().at(-1).aplaza, true);
+  sueltaRender(); await estado.promesa;
+  await D.ciclo(estado, M, api); assert.equal(latidos().at(-1).aplaza, undefined);
 });

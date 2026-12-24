@@ -25,7 +25,7 @@ function entregaFalsa({ permisosTexto = true, permisosClaude = true, srt = true,
   fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ titulo: '¿Qué pasa si se funde una luz?', salida: 'serie.mp4', duracion: 10, fps: 30 }));
   if (srt) fs.writeFileSync(path.join(dir, 'serie.es.srt'), SRT);
   const envios = [], subidas = [];
-  trabajos.configura({ dirHub, films, memLibre: () => 8 * 1024 ** 3, esperaMemoria: async () => {}, claude: null, reducir: null,
+  trabajos.configura({ dirHub, films, memLibre: () => 8 * 1024 ** 3, esperaMemoria: async () => {}, hayBlender: async () => true, claude: null, reducir: null,
     api: async (ruta, cuerpo) => { envios.push([ruta, cuerpo]); if (ruta.startsWith('/hub/entrega-de')) return typeof entrega === 'function' ? entrega() : { entrega, notas: [] }; if (ruta === '/hub/califica-miniatura') return { puntos: 4, de: 5 }; return { ok: true, version: 1 }; },
     subir: async (n, tipo, f) => { subidas.push([n, tipo, path.basename(f)]); return { clave: n + '/' + tipo + '/' + path.basename(f), version: subidas.length }; } });
   return { dirHub, films, dir, envios, subidas };
@@ -196,7 +196,7 @@ test('buscaMiniaturas encuentra A, B y C (la de inglés ya no hace falta) y dice
   assert.deepEqual(trabajos.buscaMiniaturas(h3.dir).faltan, ['B', 'C']);
 });
 
-test('hacer_miniaturas: Claude las hace con el procesador desde una copia y la compu sube las 6 con su calificación', async () => {
+test('hacer_miniaturas: Claude las hace con el procesador desde una copia y la compu sube las 6', async () => {
   const h = entregaFalsa();
   fs.writeFileSync(path.join(h.dir, 'animacion_final.blend'), 'escena del render');
   let orden, op;
@@ -204,16 +204,15 @@ test('hacer_miniaturas: Claude las hace con el procesador desde una copia y la c
   const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas', datos: { nombre: 'La serie' } }, ayuda);
   assert.equal(r.estado, 'hecho', r.mensaje);
   assert.match(r.mensaje, /Tus miniaturas de La serie están listas/);
-  for (const regla of ['usar_cpu', 'copia', 'animacion_final.blend', 'frames_final', 'por dentro', '#EE8A0E', 'Solo en español', 'No hagas versiones en inglés', 'revisar/mini']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
+  for (const regla of ['usar_cpu', 'copia', 'animacion_final.blend', 'frames_final', 'Solo en español', 'No hagas versiones en inglés', 'revisar/mini']) assert.ok(orden.includes(regla), 'la orden dice: ' + regla);
   assert.ok(!orden.includes('(ingles)'), 'la orden ya no pide las de inglés');
   assert.deepEqual(op.dirs, [h.dir]);
   assert.equal(h.subidas.length, 6);
   assert.ok(h.subidas.every(s => s[1] === 'miniatura'));
   const [, cuerpo] = h.envios.find(e => e[0] === '/hub/entrega/miniaturas');
   assert.deepEqual(cuerpo.opciones.map(o => o.id), ['A', 'B', 'C']);
-  assert.deepEqual(cuerpo.opciones[0].calif, { puntos: 4, de: 5 });
-  assert.equal(h.envios.filter(e => e[0] === '/hub/califica-miniatura').length, 3);
-  assert.match(h.envios.find(e => e[0] === '/hub/califica-miniatura')[1].imagen, /^data:image\/jpeg;base64,/);
+  assert.equal(cuerpo.opciones[0].calif, null);   // Ultron ya no las califica (22-dic-2026)
+  assert.equal(h.envios.filter(e => e[0] === '/hub/califica-miniatura').length, 0);
 });
 
 test('hacer_miniaturas solo en español: sube 3, sin huella de inglés, y «en» lleva la misma de español', async () => {
@@ -261,8 +260,8 @@ test('hacer_miniaturas sin los permisos de corregir pregunta', async () => {
   assert.equal(r.estado, 'pregunta');
 });
 
-test('hacer_miniaturas no arranca con poca memoria libre (para no tumbar el render) y lo dice', async () => {
-  entregaFalsa();
+test('hacer_miniaturas sin render y con poca memoria libre no arranca y lo dice', async () => {
+  entregaFalsa(); trabajos.configura({ hayBlender: async () => false });
   let abierto = false;
   trabajos.configura({ memLibre: () => 1.5 * 1024 ** 3, claude: async () => { abierto = true; return ''; } });
   const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, ayuda);
@@ -313,7 +312,7 @@ test('hacer_miniaturas espera a que el render cargue su escena y mide la memoria
   trabajos.configura({ esperaMemoria: async ms => { esperado = ms; }, memLibre: () => lecturas.shift() ?? 8 * 1024 ** 3, claude: async () => { abierto = true; return ''; } });
   const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, ayuda);
   assert.ok(esperado >= 120000, 'espera al menos 2 min');
-  assert.equal(r.estado, 'error'); assert.match(r.mensaje, /2\.6 GB libres/);
+  assert.equal(r.estado, 'aplazar'); assert.match(r.mensaje, /Espera a que acabe el render/);
   assert.equal(abierto, false);
 });
 test('las miniaturas suben con la huella de cada archivo', async () => {
@@ -333,4 +332,30 @@ test('corregir_miniaturas para si Claude cambió una miniatura sin notas', async
   const r = await trabajos.MANEJADORES.corregir_miniaturas({ id: 'x', n: 15, tipo: 'corregir_miniaturas' }, ayuda);
   assert.equal(r.estado, 'error'); assert.match(r.mensaje, /cambió la miniatura A/);
   assert.equal(h.subidas.length, 0);
+});
+
+// ── 23-dic-2026: sin render, de inmediato y con la tarjeta; con render y sin memoria, regresa a la fila ──
+test('hacer_miniaturas sin render: no espera y usa la tarjeta de video', async () => {
+  const h = entregaFalsa(); let espero = false, orden;
+  trabajos.configura({ hayBlender: async () => false, esperaMemoria: async () => { espero = true; }, claude: async o => { orden = o; ponMinis(h.dir); return 'listo'; } });
+  const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, ayuda);
+  assert.equal(r.estado, 'hecho', r.mensaje); assert.equal(espero, false);
+  assert.match(orden, /llama usar_tarjeta\(\)/); assert.doesNotMatch(orden, /hace el render final/);
+  assert.match(orden, /vuelve a sacar SOLO el cuadro que cambió/);
+});
+test('hacer_miniaturas con render y memoria: usa el procesador; si el render acaba en la espera, la tarjeta', async () => {
+  const h = entregaFalsa(); let orden;
+  trabajos.configura({ hayBlender: async () => false, claude: async o => { orden = o; ponMinis(h.dir); return 'listo'; } });
+  await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, { ...ayuda, pesado: () => 'render' });
+  assert.match(orden, /llama usar_cpu\(\)/);
+  let corre = 'render';
+  trabajos.configura({ esperaMemoria: async () => { corre = null; } });
+  await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, { ...ayuda, pesado: () => corre });
+  assert.match(orden, /llama usar_tarjeta\(\)/);
+});
+test('hacer_miniaturas con render y sin memoria se aplaza de inmediato, sin abrir a Claude', async () => {
+  entregaFalsa(); let abierto = false, espero = false;
+  trabajos.configura({ memLibre: () => 1024 ** 3, esperaMemoria: async () => { espero = true; }, claude: async () => { abierto = true; return ''; } });
+  const r = await trabajos.MANEJADORES.hacer_miniaturas({ id: 'x', n: 15, tipo: 'hacer_miniaturas' }, ayuda);
+  assert.equal(r.estado, 'aplazar'); assert.equal(abierto, false); assert.equal(espero, false);
 });

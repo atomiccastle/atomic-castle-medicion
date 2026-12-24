@@ -232,6 +232,7 @@ export class MemoriaHub {
         // ni los toma ni los corta.
         const esAyudante = b.ayudante === true;
         if (!texto(b.version, 40) || !(esAyudante ? b.trabajo === undefined : (b.trabajo === null || texto(b.trabajo, 60))) || !(b.ligero === undefined || b.ligero === null || texto(b.ligero, 60))) return json({ error: "Latido inválido" }, 400);
+        if (!(b.aplaza === undefined || typeof b.aplaza === "boolean")) return json({ error: "Latido inválido" }, 400);
         const vivo = l => !!l && ahora - l.cuando < 5 * 60000;
         const esLigero = t => LIGEROS.has(t.tipo), lista = [...LIGEROS].map(x => "'" + x + "'").join(", "), entrega = [...ENTREGA].map(x => "'" + x + "'").join(", ");
         // Los trabajos de la entrega solo los toma quien ya los conoce (despertador-4 o más): uno que arrancó antes los terminaría en error
@@ -240,7 +241,8 @@ export class MemoriaHub {
         const sabeLista = !esAyudante && numVersion >= 6, L = "tipo IN (" + lista + ")", LS = sabeLista ? "(" + L + " OR " + SQL_LISTA + ")" : L;
         const toma = cual => {   // 'ligero', 'pesado', 'lista' (solo subidas listas) o 'cualquiera': el pendiente más viejo de esa fila, ya tomado
           if (cual === "lista" && !sabeLista) return null;
-          const filtro = ({ cualquiera: "", ligero: " AND " + LS, lista: " AND " + SQL_LISTA, pesado: " AND NOT " + LS })[cual] + (sabeEntrega ? "" : " AND tipo NOT IN (" + entrega + ")") + (esDeNoche(ahora) ? "" : " AND NOT " + SQL_NOCHE);
+          const filtro = ({ cualquiera: "", ligero: " AND " + LS, lista: " AND " + SQL_LISTA, pesado: " AND NOT " + LS })[cual] + (sabeEntrega ? "" : " AND tipo NOT IN (" + entrega + ")") + (esDeNoche(ahora) ? "" : " AND NOT " + SQL_NOCHE)
+            + (b.aplaza ? " AND tipo <> 'hacer_miniaturas'" : "");   // 23-dic-2026: no caben junto al render que corre; las demás de la fila sí salen
           const sig = this.uno("SELECT * FROM trabajos WHERE estado = 'pendiente'" + filtro + " ORDER BY CASE WHEN tipo IN (" + entrega + ") THEN 0 WHEN " + SQL_NOCHE + " THEN 2 ELSE 1 END, creado, rowid LIMIT 1");
           if (!sig) return null;
           this.sql.exec("UPDATE trabajos SET estado = 'tomado', tomado = ? WHERE id = ?", ahora, sig.id);
@@ -288,6 +290,18 @@ export class MemoriaHub {
         else if (t.estado === "tomado") this.sql.exec("UPDATE trabajos SET estado = 'cancelando', mensaje = ? WHERE id = ?", "Cancelando: tu compu lo detiene en menos de un minuto.", b.id);
         else return json({ error: "Ese trabajo ya terminó" }, 409);
         return json({ trabajo: trabajoDe(this.uno("SELECT * FROM trabajos WHERE id = ?", b.id)) });
+      }
+      case "aplazar": {   // la compu no pudo empezarlo ahora: regresa a la fila con su lugar (creado), sin aviso al celular
+        if (!texto(b.id, 60) || !(b.mensaje === undefined || texto(b.mensaje, 200))) return json({ error: "Trabajo inválido" }, 400);
+        const t = this.uno("SELECT * FROM trabajos WHERE id = ? AND estado IN ('tomado', 'cancelando')", b.id);
+        if (!t) return json({ error: "Ese trabajo no está corriendo" }, 404);
+        this.storage.transactionSync(() => {
+          if (t.estado === "cancelando") this.sql.exec("UPDATE trabajos SET estado = 'cancelado', mensaje = ?, terminado = ? WHERE id = ?", CANCELADO, ahora, b.id);
+          else this.sql.exec("UPDATE trabajos SET estado = 'pendiente', tomado = NULL, avance = 0, mensaje = ? WHERE id = ?", b.mensaje ?? null, b.id);
+          this.sql.exec("UPDATE latido SET trabajo = NULL WHERE id = 1 AND trabajo = ?", b.id);
+          this.sql.exec("UPDATE latido SET ligero = NULL WHERE id IN (1, 2) AND ligero = ?", b.id);
+        });
+        return json({ ok: true });
       }
       case "avance": {
         if (!texto(b.id, 60) || typeof b.avance !== "number" || !(b.avance >= 0 && b.avance <= 1) || !(b.mensaje === undefined || texto(b.mensaje, 200))) return json({ error: "Avance inválido" }, 400);

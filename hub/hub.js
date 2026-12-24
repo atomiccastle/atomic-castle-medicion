@@ -79,7 +79,7 @@ function mdGuiones(resumen, fecha) {
   const cuerpo = resumen && resumen.texto ? resumen.texto : '- Todavía no hay cambios ni decisiones tuyas en los guiones del Video Hub.';
   return '# Lo que pides en los guiones\n\n' +
     'Lo escribe solo el despertador del Video Hub con lo que Ultron aprendió de tus guiones: lo que cambias en el hub, los avisos que aceptas o quitas y cómo le fue a cada video. Al día: ' + fecha + '\n\n' +
-    'Antes de escribir un guion, léelo junto con la guía (guias/Guia de guiones.md) y adelántate: lo que el usuario suele cambiar ya debe venir así.\n\n' + cuerpo + '\n';
+    'Antes de escribir un guion, léelo y adelántate: lo que el usuario suele cambiar ya debe venir así.\n\n' + cuerpo + '\n';
 }
 // El corpus para Ultron: el gancho de cada guion de guiones/ con cómo le fue a su video en el tablero (node tablero.js --evaluacion)
 async function subeCorpusGuiones() {

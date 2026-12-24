@@ -733,3 +733,29 @@ test('«Empezar ahora» adelanta el render que esperaba la noche sin duplicarlo;
     assert.equal((await late()).id, a.id);
   });
 });
+
+test('aplazar: las miniaturas regresan a la fila, no estorban a los guiones y salen al acabar el render', async () => {
+  const pide = await memoria(), late = (trabajo, extra = {}) => pide({ accion: 'latido', version: 'despertador-7', trabajo, ligero: null, ...extra }).then(r => r.j);
+  const render = (await pide({ accion: 'crear', n: 1, tipo: 'render_final' })).j.trabajo;
+  const mini = (await pide({ accion: 'crear', n: 1, tipo: 'hacer_miniaturas' })).j.trabajo;
+  const guion = (await pide({ accion: 'crear', n: 2, tipo: 'escribir_guion' })).j.trabajo;
+  assert.equal((await late(null)).ligero.id, mini.id);
+  const a = await pide({ accion: 'aplazar', id: mini.id, mensaje: 'Espera al render' });
+  assert.equal(a.status, 200); assert.equal(a.j.aviso, undefined);
+  const e = (await pide({ accion: 'estado' })).j, enFila = e.trabajos.find(t => t.id === mini.id);
+  assert.equal(enFila.estado, 'pendiente'); assert.equal(enFila.mensaje, 'Espera al render'); assert.equal(e.latido.ligero, null);
+  const l = await late(render.id, { aplaza: true });
+  assert.equal(l.ligero.id, guion.id); assert.deepEqual(l.avisos, []);
+  await pide({ accion: 'fin', id: guion.id, estado: 'hecho', mensaje: 'x' });
+  assert.equal((await late(render.id, { aplaza: true })).ligero, null);
+  await pide({ accion: 'fin', id: render.id, estado: 'hecho', mensaje: 'x' });
+  assert.equal((await late(null)).ligero.id, mini.id);
+});
+test('aplazar uno que cancelaste lo deja cancelado; uno que no corre, 404', async () => {
+  const pide = await memoria(), mini = (await pide({ accion: 'crear', n: 1, tipo: 'hacer_miniaturas' })).j.trabajo;
+  assert.equal((await pide({ accion: 'aplazar', id: mini.id })).status, 404);
+  await pide({ accion: 'latido', version: 'despertador-7', trabajo: null, ligero: null });
+  await pide({ accion: 'cancelar', id: mini.id });
+  await pide({ accion: 'aplazar', id: mini.id });
+  assert.equal((await pide({ accion: 'estado' })).j.trabajos.find(t => t.id === mini.id).estado, 'cancelado');
+});
