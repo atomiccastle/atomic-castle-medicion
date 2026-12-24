@@ -189,7 +189,9 @@ function lugarEnBusqueda(resultados, id) {
   return { lugar: i < 0 ? null : i + 1, de: l.length };
 }
 
-// Las filas de yt_privado.js busquedas → el total de vistas que llegaron por búsqueda con palabra y las n primeras.
+// Las filas de yt_privado.js busquedas → la suma de sus vistas y las n primeras. YouTube da solo las 25 búsquedas que más
+// vistas trajeron, así que «total» no es todo lo que llegó por búsqueda: no se le enseña a nadie y solo sirve para comparar
+// dos lecturas del mismo video (conLoLeido). El porcentaje que llegó por búsqueda sale aparte (busqueda_pct).
 // Las palabras las escribió otra gente: se guardan en un solo renglón y nunca se toman como órdenes.
 function palabrasDe(filas, n = 10) {
   const l = (filas || []).map(f => ({ palabra: c.unRenglon(f && f.palabra), vistas: f && Number.isFinite(f.vistas) ? f.vistas : null })).filter(f => f.palabra && f.vistas != null).sort((x, y) => y.vistas - x.vistas);
@@ -230,7 +232,10 @@ function frasesABuscar(f, palabras, minimo = MIN_VISTAS_FRASE) {
 // Lee de YouTube lo de un video. dep.privado(args) y dep.yt(args) contestan { ok } o { error } (ficha.corre). Lo que falla se anota y no tumba lo demás.
 // Las palabras se piden desde un día antes de publicado (YouTube cuenta los días en hora del Pacífico): con «los últimos N días» un video
 // viejo iría perdiendo sus primeras palabras. Una página de resultados vacía cuenta como falla: no borra el lugar guardado y se reintenta.
-async function leeVideo(v, f, dep) {
+// Con sinBuscar no se pide la página de búsqueda (leeVarios lo usa cuando esa página viene fallando): si había frase que buscar,
+// el lugar queda pendiente igual que si hubiera fallado.
+const FALTA_PALABRAS = 'Las palabras con que llegó la gente: ', FALTA_LUGAR = 'El lugar al buscar «';
+async function leeVideo(v, f, dep, { sinBuscar = false } = {}) {
   const yt = v && v.redes && v.redes.youtube, id = yt && yt.id, falto = [];
   if (!id) return { palabras: null, busqueda: null, falto, busqueda_falta: false };
   const ahora = dep.ahora || (() => new Date().toISOString()), avisos = r => { for (const x of (r && r.avisos) || []) falto.push('Aviso del lector: ' + x); };
@@ -238,30 +243,40 @@ async function leeVideo(v, f, dep) {
   let palabras = null, faltaBusqueda = false;
   const r = await dep.privado(['busquedas', id, ...(desde ? ['--desde', desde] : ['--dias', String(DIAS_PALABRAS)])]);
   if (r && Array.isArray(r.ok)) palabras = { leido: ahora(), ...(desde ? { desde } : { dias: DIAS_PALABRAS }), ...palabrasDe(r.ok, MAX_PALABRAS) };
-  else falto.push('Las palabras con que llegó la gente: ' + ((r && r.error) || 'no vino una lista'));
+  else falto.push(FALTA_PALABRAS + ((r && r.error) || 'no vino una lista'));
   avisos(r);
-  const frases = frasesABuscar(f, palabras), busqueda = frases.length ? [] : null;
-  for (const fr of frases) {
+  const frases = frasesABuscar(f, palabras), busqueda = frases.length && !sinBuscar ? [] : null;
+  if (sinBuscar) faltaBusqueda = frases.length > 0;
+  else for (const fr of frases) {
     if (dep.pausa) await dep.pausa();
     const b = await dep.yt(['buscar', fr.frase, '--max', String(MAX_RESULTADOS)]), lugar = b && Array.isArray(b.ok) ? lugarEnBusqueda(b.ok, id) : null;
     if (lugar && lugar.de) busqueda.push({ ...fr, ...lugar, leido: ahora() });
-    else { faltaBusqueda = true; falto.push('El lugar al buscar «' + fr.frase + '»: ' + (lugar ? 'la página de resultados vino vacía' : (b && b.error) || 'no vino una lista')); }
+    else { faltaBusqueda = true; falto.push(FALTA_LUGAR + fr.frase + '»: ' + (lugar ? 'la página de resultados vino vacía' : (b && b.error) || 'no vino una lista')); }
     avisos(b);
   }
   return { palabras, busqueda, falto, busqueda_falta: faltaBusqueda };
 }
 
-// Lee varios videos, uno por uno. Si dos seguidos fallan (YouTube frenó, el permiso ya no sirve), deja de leer y lo dice.
+// Lee varios videos, uno por uno. Las dos lecturas se cuentan aparte (desde el 24-dic-2026; antes cualquier falla contaba y con
+// la página de búsqueda caída se leían 2 videos y se dejaban los demás):
+//   - si las palabras fallan en dos videos seguidos (YouTube frenó, el permiso ya no sirve), deja de leer y lo dice;
+//   - si lo que falla dos veces seguidas es la página de búsqueda, deja de pedir esa página y sigue leyendo las palabras de
+//     los demás; su lugar al buscar queda pendiente y se intenta en la siguiente corrida. Un video sin frase que buscar no
+//     cuenta ni como falla ni como acierto.
 async function leeVarios(lista, fichaDeVideo, dep, { fallasSeguidas = FALLAS_SEGUIDAS } = {}) {
   const leidos = new Map(), falto = [], cola = (lista || []).filter((v, i, l) => l.findIndex(x => x.clave === v.clave) === i);
-  let seguidas = 0;
+  let sinPalabras = 0, sinLugar = 0, sinPedir = 0;
   for (const [i, v] of cola.entries()) {
-    const r = await leeVideo(v, fichaDeVideo(v), dep);
+    const sinBuscar = sinLugar >= fallasSeguidas, r = await leeVideo(v, fichaDeVideo(v), dep, { sinBuscar });
     leidos.set(v.clave, r);
     for (const x of r.falto) { const linea = x.startsWith('Aviso del lector') ? x : (v.nombre || v.clave) + ': ' + x; if (!falto.includes(linea)) falto.push(linea); }
-    seguidas = r.falto.some(x => !x.startsWith('Aviso del lector')) ? seguidas + 1 : 0;
-    if (seguidas >= fallasSeguidas && i < cola.length - 1) { falto.push(`Se dejó de leer después de ${fallasSeguidas} videos seguidos con fallas: faltaron ${cola.length - 1 - i} (se leen en la siguiente corrida).`); break; }
+    if (sinBuscar) { if (r.busqueda_falta) sinPedir++; }
+    else if (r.falto.some(x => x.startsWith(FALTA_LUGAR))) sinLugar++;
+    else if (r.busqueda && r.busqueda.length) sinLugar = 0;
+    sinPalabras = r.falto.some(x => x.startsWith(FALTA_PALABRAS)) ? sinPalabras + 1 : 0;
+    if (sinPalabras >= fallasSeguidas && i < cola.length - 1) { falto.push(`Se dejó de leer después de ${fallasSeguidas} videos seguidos con fallas: faltaron ${cola.length - 1 - i} (se leen en la siguiente corrida).`); break; }
   }
+  if (sinPedir) falto.push(`La página de búsqueda falló en ${fallasSeguidas} videos seguidos: ${sinPedir === 1 ? 'al que faltaba se le leyeron' : `a los ${sinPedir} que faltaban se les leyeron`} las palabras, pero no su lugar al buscar (se intenta en la siguiente corrida).`);
   return { leidos, falto };
 }
 

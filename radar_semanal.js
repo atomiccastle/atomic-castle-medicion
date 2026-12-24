@@ -116,12 +116,12 @@ const enBanco = (aparato, titulos) => (banco.temas || []).find(t => parecido(t.t
   const info = { archivo: 'radar_semanal.js', cambiado: new Date(ahora).toISOString(), autor: 'ultron',
     temas: temas.map(t => ({ aparato: t.aparato, mecanismo: t.mecanismo, en_banco: t.en_banco, entro_solo: !!t.entro_solo,
       numero: deVistas(t.mejor.vistas) + ', ' + veces(t.mejor.veces) + ' lo normal (' + t.mejor.canal + ')' + (t.canales > 1 ? ' y ' + (t.canales - 1) + ' canal(es) más' : ''),
-      busquedas: t.busquedas, te_buscan: t.te_buscan,
+      busquedas: t.busquedas, tal_cual: t.tal_cual, mas_corto: t.mas_corto, te_buscan: t.te_buscan,
       videos: t.videos.slice(0, 3).map(v => ({ id: v.id, titulo: v.t.slice(0, 120), canal: v.canal, vistas: v.vistas, veces: v.veces, idioma: v.idioma })) })) };
   if (PROBAR) { console.log(md); return; }
   fs.mkdirSync(path.dirname(F_MD), { recursive: true });
   fs.writeFileSync(F_MD, md); fs.writeFileSync(F_JSON, JSON.stringify(info, null, 1) + '\n');
   console.log('radar semanal: ' + temas.length + ' temas (' + temas.filter(t => t.mecanismo).length + ' con mecanismo escondido); al banco: ' +
     (entraron.length ? entraron.map(t => (t.en_banco ? '#' + t.en_banco + ' ' : '') + t.aparato).join(', ') : 'ninguno') +
-    '; con sus búsquedas: ' + temas.filter(t => t.busquedas != null).length + ' de ' + temas.length + '; ya te buscan: ' + temas.filter(t => (t.te_buscan || []).length).length);
+    '; con sus búsquedas: ' + temas.filter(t => t.busquedas != null).length + ' de ' + temas.length + ' (con un nombre más corto: ' + temas.filter(t => t.mas_corto).length + '; solo con su mismo nombre: ' + temas.filter(t => t.tal_cual).length + '); ya te buscan: ' + temas.filter(t => (t.te_buscan || []).length).length);
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });

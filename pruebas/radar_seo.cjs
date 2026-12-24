@@ -85,3 +85,70 @@ test('avisoDe: dice de cuántos temas no se pudo leer cómo se buscan; si se ley
   assert.equal(r.avisoDe([{ busquedas: ['a'] }, { busquedas: null }, { busquedas: null }]), 'De 2 de los 3 temas no se pudo leer cómo los busca la gente (YouTube no contestó).');
   assert.equal(r.avisoDe([{ busquedas: null }]), 'No se pudo leer cómo busca la gente este tema (YouTube no contestó).');
 });
+
+// ---------- 24-dic-2026, segunda vuelta: el nombre tal cual y el nombre más corto ----------
+// En el primer radar con búsquedas, 4 de 12 temas salieron «YouTube no sugiere búsquedas con ese nombre». En uno no era
+// cierto (YouTube contestaba ese mismo nombre) y en otro YouTube sugería el nombre recortado por el final.
+const sinAcentos = q => q.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+test('talCual: YouTube contestó el mismo nombre del aparato (sin fijarse en acentos ni mayúsculas)', () => {
+  assert.equal(r.talCual('El cohete de agua con paracaídas', [['cohete de agua con paracaidas'], null]), true);
+  assert.equal(r.talCual('El cohete de agua con paracaídas', [null, ['Cohete de Agua con Paracaídas']]), true);
+  assert.equal(r.talCual('El cohete de agua con paracaídas', [['cohete de agua'], ['cohete de agua con paracaidas casero']]), false);
+  assert.equal(r.talCual('El cohete', null), false); assert.equal(r.talCual('', [['']]), false);
+});
+
+test('masCorto: el nombre recortado por el final que sugiere YouTube, si conserva más de la mitad de las palabras con contenido (el más largo)', () => {
+  assert.equal(r.masCorto('La máquina peladora de papas de feria', [['maquina peladora', 'Máquina peladora de papas', 'maquinas de feria antiguas'], null, []]), 'Máquina peladora de papas');
+  assert.equal(r.masCorto('La máquina peladora de papas de feria', [['maquina peladora', 'papas de feria', 'peladora de papas de feria']]), null);   // la mitad o menos, o no empieza igual
+  assert.equal(r.masCorto('El asador', [['asador']]), null);            // el nombre entero no es «más corto»
+  assert.equal(r.masCorto('El cohete de agua', [['cohete']]), null);    // una sola palabra con contenido no basta
+  assert.equal(r.masCorto('El cohete de agua', null), null);
+});
+
+test('leeTemas: si con el nombre completo no sale nada y YouTube sugiere el nombre recortado, vuelve a preguntar con ese', async () => {
+  const pedidas = [];
+  const pide = async q => { pedidas.push(q); return ({
+    'maquina peladora de papas de feria': ['maquina peladora de papas', 'ferias de pueblo'],
+    'maquina peladora de papas': ['maquina peladora de papas', 'maquina peladora de papas casera'],
+    'maquina peladora de papas ': ['maquina peladora de papas industrial'],
+    'como funciona la maquina peladora de papas': ['como funciona la maquina peladora de papas'],
+  })[sinAcentos(q)] || []; };
+  const t = await r.leeTemas(['La máquina peladora de papas de feria'], { pide, espera: async () => {} });
+  assert.deepEqual(t, { 'La máquina peladora de papas de feria': { busquedas: ['como funciona la maquina peladora de papas', 'maquina peladora de papas casera', 'maquina peladora de papas industrial'], tal_cual: false, mas_corto: 'maquina peladora de papas' } });
+  assert.deepEqual(pedidas.map(sinAcentos), ['maquina peladora de papas de feria', 'maquina peladora de papas de feria ', 'como funciona la maquina peladora de papas de feria',
+    'maquina peladora de papas', 'maquina peladora de papas ', 'como funciona la maquina peladora de papas']);
+});
+
+test('leeTemas: si YouTube contesta solo el mismo nombre queda dicho (tal_cual) y no se pregunta con otro; lo normal no pide de más', async () => {
+  const pedidas = [];
+  const pide = async q => { pedidas.push(q); return q === 'cohete de agua con paracaidas' ? ['cohete de agua con paracaidas', 'cohete de agua'] : q === 'licuadora' ? ['licuadora', 'licuadora oster'] : []; };
+  const t = await r.leeTemas(['El cohete de agua con paracaidas', 'La licuadora', 'El elevador'], { pide, espera: async () => {} });
+  assert.deepEqual(t, { 'El cohete de agua con paracaidas': { busquedas: [], tal_cual: true, mas_corto: null },
+    'La licuadora': { busquedas: ['licuadora oster'], tal_cual: true, mas_corto: null }, 'El elevador': { busquedas: [], tal_cual: false, mas_corto: null } });
+  assert.equal(pedidas.length, 9);
+});
+
+test('leeTemas: lo que no contestó YouTube queda sin leer (null); si la segunda vuelta falla, vale el nombre más corto que ya había sugerido', async () => {
+  const pide = async q => { if (/asador/.test(q) || q.startsWith('maquina peladora de papas') && !q.includes('feria') || q.startsWith('como funciona la maquina peladora de papas') && !q.includes('feria')) throw new Error('HTTP 429');
+    return q === 'maquina peladora de papas de feria' ? ['maquina peladora de papas'] : []; };
+  const t = await r.leeTemas(['El asador', 'La maquina peladora de papas de feria'], { pide, espera: async () => {} });
+  assert.deepEqual(t, { 'El asador': null, 'La maquina peladora de papas de feria': { busquedas: [], tal_cual: false, mas_corto: 'maquina peladora de papas' } });
+});
+
+test('conSeo: el nombre tal cual y el más corto se anotan en el tema solo cuando los hay', async () => {
+  const temas = [{ aparato: 'El cohete de agua con paracaidas' }, { aparato: 'La maquina peladora de papas de feria' }, { aparato: 'La licuadora' }];
+  const pide = async q => q === 'cohete de agua con paracaidas' ? ['cohete de agua con paracaidas'] : q === 'maquina peladora de papas de feria' ? ['maquina peladora de papas'] : q === 'maquina peladora de papas ' ? ['maquina peladora de papas casera'] : q === 'licuadora' ? ['licuadora', 'licuadora oster'] : [];
+  await r.conSeo(temas, { pide, espera: async () => {} });
+  assert.deepEqual(temas, [{ aparato: 'El cohete de agua con paracaidas', busquedas: [], tal_cual: true, te_buscan: [] },
+    { aparato: 'La maquina peladora de papas de feria', busquedas: ['maquina peladora de papas casera'], mas_corto: 'maquina peladora de papas', te_buscan: [] },
+    { aparato: 'La licuadora', busquedas: ['licuadora oster'], te_buscan: [] }]);
+});
+
+test('lineasDe: dice cuando la gente lo busca con ese mismo nombre y cuando lo busca con uno más corto', () => {
+  assert.deepEqual(r.lineasDe({ busquedas: [], tal_cual: true }), ['   - Así lo busca la gente en YouTube: con ese mismo nombre. YouTube no sugiere ninguna otra frase con él.']);
+  assert.deepEqual(r.lineasDe({ busquedas: ['licuadora oster'], tal_cual: true }), ['   - Así lo busca la gente en YouTube: «licuadora oster».']);   // con otras frases, el nombre solo no dice nada nuevo
+  assert.deepEqual(r.lineasDe({ busquedas: ['maquina peladora de papas casera'], mas_corto: 'maquina peladora de papas' }),
+    ['   - Así lo busca la gente en YouTube, con un nombre más corto: «maquina peladora de papas», «maquina peladora de papas casera».']);
+  assert.deepEqual(r.lineasDe({ busquedas: [], mas_corto: 'maquina peladora de papas' }), ['   - Así lo busca la gente en YouTube, con un nombre más corto: «maquina peladora de papas».']);
+});

@@ -667,3 +667,30 @@ test('resumen: dice las palabras completas de cada rasgo, que lo normal mezcla �
   // lo que escribió otra gente (o un título) no mete HTML ni código en el resumen
   assert.doesNotMatch(t, /<!--|<b>|`/); assert.match(t, /Licuadora ‹!-- 'oculta'/); assert.match(t, /«Tu licuadora ‹b›NO‹\/b› corta»/);
 });
+
+// ---------- 24-dic-2026: si lo único que falla es la página de búsqueda, las palabras de los demás videos se siguen leyendo ----------
+test('leeVarios: si solo falla la página de búsqueda, lee las palabras de todos y deja de pedir esa página (antes leía 2 videos y se detenía)', async () => {
+  const v = k => ({ clave: k, redes: { youtube: { id: k } } }), buscadas = [];
+  const dep = { privado: args => ({ ok: [{ palabra: 'frase de ' + args[1], vistas: 9 }] }), yt: args => { buscadas.push(args[1]); return { error: 'la página no cargó' }; }, ahora: () => 'h' };
+  const r = await a.leeVarios([v('a'), v('b'), v('c'), v('d')], () => null, dep);
+  assert.deepEqual([...r.leidos.keys()], ['a', 'b', 'c', 'd']);
+  assert.deepEqual([...r.leidos.values()].map(x => x.palabras.total), [9, 9, 9, 9]);   // las palabras de los cuatro
+  assert.deepEqual(buscadas, ['frase de a', 'frase de b']);                             // a la página de búsqueda ya no se le pidió más
+  assert.deepEqual([...r.leidos.values()].map(x => [x.busqueda, x.busqueda_falta]), [[[], true], [[], true], [null, true], [null, true]]);   // quedan pendientes: se reintenta en la siguiente corrida
+  assert.deepEqual(r.falto, ['a: El lugar al buscar «frase de a»: la página no cargó', 'b: El lugar al buscar «frase de b»: la página no cargó',
+    'La página de búsqueda falló en 2 videos seguidos: a los 2 que faltaban se les leyeron las palabras, pero no su lugar al buscar (se intenta en la siguiente corrida).']);
+});
+
+test('leeVarios: una búsqueda que sí sale vuelve a empezar la cuenta; un video sin frase que buscar no cuenta ni como falla ni como acierto', async () => {
+  const v = k => ({ clave: k, redes: { youtube: { id: k } } }), buscadas = [];
+  const hazDep = (sinFrase, buenas) => ({ privado: args => ({ ok: sinFrase.includes(args[1]) ? [] : [{ palabra: 'frase de ' + args[1], vistas: 9 }] }), ahora: () => 'h',
+    yt: args => { buscadas.push(args[1]); const k = args[1].slice(-1); return buenas.includes(k) ? { ok: [{ id: k }] } : { error: 'la página no cargó' }; } });
+  const r = await a.leeVarios([v('a'), v('b'), v('c'), v('d')], () => null, hazDep([], ['b']));   // falla, sale, falla: no son dos seguidas
+  assert.deepEqual(buscadas, ['frase de a', 'frase de b', 'frase de c', 'frase de d']);
+  assert.ok(!r.falto.some(x => x.startsWith('La página de búsqueda falló')));
+  buscadas.length = 0;
+  const s = await a.leeVarios([v('a'), v('b'), v('c'), v('d'), v('e')], () => null, hazDep(['b', 'e'], []));   // falla, sin frase, falla: sí son dos seguidas
+  assert.deepEqual(buscadas, ['frase de a', 'frase de c']);
+  assert.deepEqual([...s.leidos.values()].map(x => x.busqueda_falta), [true, false, true, true, false]);   // «e» no tenía frase que buscar: no queda pendiente
+  assert.equal(s.falto[s.falto.length - 1], 'La página de búsqueda falló en 2 videos seguidos: al que faltaba se le leyeron las palabras, pero no su lugar al buscar (se intenta en la siguiente corrida).');
+});

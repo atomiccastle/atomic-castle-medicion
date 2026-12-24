@@ -2299,6 +2299,12 @@
   }
   @media (max-width: 340px) { .nucleo-caja .nucleo-lado.der { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (prefers-reduced-motion: reduce) { .j-preguntar { transition: none; } }
+
+  /* La pantalla corrida del iPhone (acomodaBarras, 24-dic-2026): después de cerrar el teclado, el iPhone a veces deja lo que se ve
+     más abajo que la página; la barra de arriba se esconde y el menú de abajo flota a media pantalla. Aquí regresan a su orilla. */
+  html.corrida .barra { translate: 0 var(--corrida-arriba, 0px); }
+  html.corrida .pestanas { translate: 0 var(--corrida-abajo, 0px); }
+  @media (min-width: 700px) { html.corrida .pestanas { translate: 0 var(--corrida-arriba, 0px); } }
 </style>
 </head>
 <body>
@@ -2777,7 +2783,40 @@ async function refresca() {
 }
 setInterval(() => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); }, 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !window.DATOS) return; pintaHace(); if (viejoYa()) refresca(); });
-addEventListener("scroll", () => $("barra").classList.toggle("pegada", scrollY > 4), { passive: true });
+addEventListener("scroll", () => { $("barra").classList.toggle("pegada", scrollY > 4); acomodaBarras(); }, { passive: true });
+// El iPhone a veces deja la pantalla corrida después de cerrar el teclado (o al volver a la app guardada en la pantalla de inicio):
+// lo que se ve queda más abajo que la página, así que la barra de arriba se esconde y el menú de abajo flota a media pantalla
+// (24-dic-2026, foto del usuario). corridaDePantalla dice cuántos puntos hay que bajar cada barra para regresarla a su orilla:
+// «abajo» es lo que la orilla de abajo de lo que se ve rebasa a la de la página, y «arriba», lo que se corrió lo que se ve.
+// Con el teclado abierto (lo que se ve cabe en la página) o la página agrandada con los dedos no se mueve nada.
+function corridaDePantalla(vv, altoVentana) {
+  const nada = { arriba: 0, abajo: 0 };
+  if (!vv || !(Math.abs((vv.scale || 1) - 1) < 0.01)) return nada;
+  const abajo = vv.offsetTop + vv.height - altoVentana;
+  return Number.isFinite(abajo) && abajo >= 1 ? { arriba: vv.offsetTop >= 1 ? Math.min(vv.offsetTop, abajo) : 0, abajo } : nada;
+}
+// Pone (o quita) el corrimiento de las barras; contesta si la pantalla está corrida
+function acomodaBarras(vv = window.visualViewport) {
+  const c = corridaDePantalla(vv, innerHeight), corrida = c.abajo >= 1, raiz = document.documentElement;
+  if (!corrida && !raiz.classList.contains("corrida")) return false;
+  raiz.classList.toggle("corrida", corrida);
+  for (const k of ["arriba", "abajo"]) { if (corrida) raiz.style.setProperty("--corrida-" + k, c[k] + "px"); else raiz.style.removeProperty("--corrida-" + k); }
+  return corrida;
+}
+// Además de acomodar las barras, un empujón a la página (un punto de ida y vuelta): suele bastar para que el iPhone se destrabe.
+// Solo cuando no se está escribiendo, para no pelear con el teclado.
+let empujonDePantalla = 0;
+function destrabaPantalla() {
+  clearTimeout(empujonDePantalla);
+  empujonDePantalla = setTimeout(() => {
+    const a = document.activeElement;
+    if ((a && a.matches && a.matches("input, textarea, select, [contenteditable]")) || !acomodaBarras()) return;
+    const y = scrollY; scrollTo(scrollX, y + 1); requestAnimationFrame(() => { scrollTo(scrollX, y); acomodaBarras(); });
+  }, 350);
+}
+if (window.visualViewport) for (const que of ["resize", "scroll"]) visualViewport.addEventListener(que, () => acomodaBarras());
+for (const que of ["focusout", "pageshow", "orientationchange"]) addEventListener(que, destrabaPantalla);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") destrabaPantalla(); });
 // Jalar hacia abajo para recargar, cuando el tablero está guardado como app en la pantalla de inicio (el navegador ya lo trae)
 if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
   const tira = el("div", "tirar", "Jala para recargar"); tira.setAttribute("aria-hidden", "true"); document.body.append(tira);
