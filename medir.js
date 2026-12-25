@@ -104,8 +104,16 @@ async function tiktok() {
   if (!t.access_token) throw new Error('TikTok no dio acceso: ' + (t.error_description || t.error || 'sin motivo') + ' (hay que dar el permiso otra vez: tiktok_permiso.js)');
   const H = { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, G = 'https://open.tiktokapis.com/v2/';
   const u = (await json(G + 'user/info/?fields=follower_count,likes_count,video_count', { headers: H })).data.user;
-  const d = (await json(G + 'video/list/?fields=id,title,create_time,cover_image_url,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20 }) })).data;
-  const videos = (d.videos || []).filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
+  // TikTok entrega 20 videos por página: se piden todas. Si una página falla, la red queda «sin dato», nunca con un total a medias.
+  const lista = new Map(); let cursor;
+  for (let i = 0; ; i++) {
+    if (i >= 100) throw new Error('TikTok no terminó de entregar la lista de videos');
+    const d = (await json(G + 'video/list/?fields=id,title,create_time,cover_image_url,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20, ...(cursor ? { cursor } : {}) }) })).data;
+    for (const v of d.videos || []) lista.set(v.id, v);
+    if (!d.has_more) break;
+    cursor = d.cursor;
+  }
+  const videos = [...lista.values()].filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
     vistas: v.view_count, me_gusta: v.like_count, comentarios: v.comment_count, compartidos: v.share_count }));
   // Si TikTok cambió el permiso de fondo al renovarlo, la nube no puede guardarlo: se avisa para darlo otra vez.
   return { seguidores: u.follower_count, vistas: suma(videos), videos, aviso: t.refresh_token && t.refresh_token !== RT ? 'TikTok entregó un permiso nuevo: hay que actualizar TIKTOK_REFRESH_TOKEN' : null };
