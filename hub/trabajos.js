@@ -378,6 +378,16 @@ function textoAvance(hechos, total, segPorCuadro, ahoraMs) {
   const hora = fin.toLocaleTimeString('es-MX', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).replace(/[\u00a0\u202f]/g, ' ');
   return 'Cuadro ' + hechos.toLocaleString('es-MX') + ' de ' + total.toLocaleString('es-MX') + ' · termina ' + diaRelativo(fin.getTime(), ahoraMs) + 'hacia las ' + hora;
 }
+// Segundos por cuadro desde que salen los primeros cuadros nuevos (24-dic-2026): antes contaba también los minutos de preparar la escena
+// y al principio la hora de término salía horas tarde. null mientras no haya dos cuentas que comparar.
+function ritmoRender(ya) {
+  let inicio = null, seg = null;
+  return (hechos, ahoraMs) => {
+    if (hechos > ya && !inicio) inicio = { hechos, ms: ahoraMs };
+    else if (inicio && hechos > inicio.hechos && ahoraMs > inicio.ms) seg = (ahoraMs - inicio.ms) / 1000 / (hechos - inicio.hechos);
+    return seg;
+  };
+}
 // Blender en calidad final; cada 30 s cuenta los cuadros hechos. Los que ya existen no se repiten (un render cortado sigue donde iba).
 // Dos pasos (3-dic-2026): animar.py guarda la escena en calidad final (animacion_final.blend; animacion.blend se queda en modo borrador para las
 // correcciones por tramos) y render_planos.py la renderiza plano por plano, cargando solo lo que sale: misma imagen en mucho menos tiempo
@@ -479,9 +489,10 @@ async function renderFinal(trabajo, ayuda) {
     fs.mkdirSync(path.join(dir, 'frames_final'), { recursive: true });
     limpiaVacios(dir);
     const ya = cuentaCuadros(dir), t0 = Date.now(), motor = motorFinal(dir);
+    const ritmo = ritmoRender(ya);
     let seg = null;
     const alAvanzar = async hechos => {
-      if (hechos > ya) seg = (Date.now() - t0) / 1000 / (hechos - ya);
+      seg = ritmo(hechos, Date.now());
       await ayuda.avance(Math.min(0.95, 0.02 + 0.93 * hechos / total), textoAvance(hechos, total, seg || SEG_CUADRO[motor] || SEG_CUADRO.CYCLES, Date.now()));
     };
     await ayuda.avance(0.01, ya ? 'Sigue el render: ya hay ' + ya + ' de ' + total + ' cuadros' : 'Preparando la escena en calidad final');
@@ -1627,4 +1638,4 @@ const MANEJADORES = {
   },
 };
 
-module.exports = { ordenGuion, motorFinal, msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, ordenTexto, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };
+module.exports = { ordenGuion, motorFinal, msHastaReinicio, conEsperaDeLimite, revisaPiezasCalcadas, buscaMiniaturas, MANEJADORES, ORDENES, correClaude, argsClaude, ordenCorregir, CARPETA_ATOMIC, entornoLimpio, explicaError, configura, carpetaDe, escribeNotas, devuelveHechas, limpiaVacios, cuentaCuadros, textoAvance, ritmoRender, partesDelFinal, subeGuion, avanceGuion, enTrabajo, cancelaTrabajo, vigila, palabrasDeAlineacion, narracionDe, carpetaParaVoz, generarVoz, ritmoVoz, guionDesdeNotasBorrador, tablaDelVideo, pistaDe, escenasDeGuion, armarEscenas, cuadrosEscenas, ordenEscenas, avanceEscenas, renglonesSinVoz, ordenMiniaturas, ordenTexto, corregirGuion, ordenCorregirGuion, audioIngles, frasesConTiempo, acomodaIngles, tramosDeAlineacion };

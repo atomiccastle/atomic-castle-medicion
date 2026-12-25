@@ -463,6 +463,35 @@ test('textoAvance dice cuadro, total y la hora de fin en hora del Pacífico', ()
   assert.equal(trabajos.textoAvance(1234, 5055, 6, Date.parse('2026-11-29T21:00:00Z')), 'Cuadro 1,234 de 5,055 · termina hacia las 7:22 p.m.');
 });
 
+// 24-dic-2026: contaba desde que se empieza a preparar la escena; con 279 cuadros hechos el hub decía 6:22 y acabó a las 3:11
+test('ritmoRender mide desde que salen los cuadros: la preparación no cuenta', () => {
+  const min = 60000, ritmo = trabajos.ritmoRender(0);
+  assert.equal(ritmo(0, 0), null);
+  assert.equal(ritmo(0, 5 * min), null, 'preparando la escena: todavía no hay ritmo');
+  assert.equal(ritmo(40, 6 * min), null, 'los primeros cuadros solo marcan el arranque');
+  assert.equal(ritmo(100, 6 * min + 30000), 0.5);
+  assert.equal(ritmo(160, 7 * min), 0.5);
+});
+test('ritmoRender al seguir un render cortado no cuenta los cuadros de antes', () => {
+  const ritmo = trabajos.ritmoRender(900);
+  assert.equal(ritmo(900, 0), null);
+  assert.equal(ritmo(910, 300000), null);
+  assert.equal(ritmo(940, 330000), 1);
+});
+test('render_final: la hora de término no se infla con los minutos de preparación', async () => {
+  const { films } = hubFalso({ carpetas: { 7: 'serie' } });
+  const dir = path.join(films, 'serie'), avances = [], reloj = Date.now;
+  fs.writeFileSync(path.join(dir, 'animar.py'), '#'); fs.writeFileSync(path.join(dir, 'video.json'), JSON.stringify({ fps: 30, duracion: 100, salida: 'serie.mp4' }));
+  let ahora = Date.parse('2026-12-24T22:33:00Z'); Date.now = () => ahora;
+  trabajos.configura({ render: async (d, total, alAvanzar) => {
+    ahora += 6 * 60000; await alAvanzar(40);            // 6 min preparando la escena
+    ahora += 30000; await alAvanzar(100);               // y luego 0.5 s por cuadro
+  }, componer: async () => {}, noDormir: () => () => {} });
+  try { await trabajos.MANEJADORES.render_final({ id: 'x', n: 7, tipo: 'render_final' }, { avance: async (a, m) => { avances.push(m); } }); }
+  finally { Date.now = reloj; }
+  assert.ok(avances.includes('Cuadro 100 de 3,000 · termina hacia las 3:03 p.m.'), avances.join(' | '));
+});
+
 // ── El guion: subirlo y guardar tus cambios en la compu ──
 const GUION_MD = '# T\n\n## Narración seguida (para ElevenLabs)\n\nVoz Montero, una toma.\n\nCada foco esconde un alambrito. No hace nada.\nTu foquito aguanta dos volts.\n\n## Para el video\n\n| a | b |\n';
 function guionFalso() {
