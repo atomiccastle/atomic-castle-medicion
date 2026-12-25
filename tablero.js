@@ -11,6 +11,7 @@
 // sin la contraseña solo ve una caja para escribirla.
 const fs = require('fs');
 const path = require('path');
+const { llenaHuecos } = require('./huecos.js');
 const nicho = require('./nicho.js'), LISTAS_NICHO = nicho.leeNicho();   // qué canales son del nicho: solo esos se recomiendan
 const zlib = require('zlib');
 const crypto = require('crypto');
@@ -113,6 +114,10 @@ for (const f of leeCsv(path.join(DATOS, 'antes.csv'))) serie.push({ t: Date.pars
 for (const f of leeCsv(path.join(DATOS, 'historial.csv'))) serie.push({ t: Date.parse(f.fecha_utc), ...Object.fromEntries(REDES.map(r => [r, num(f[r + '_vistas'])])),
   seguidores: { facebook: num(f.facebook_seguidores), instagram: num(f.instagram_seguidores), tiktok: num(f.tiktok_seguidores), youtube: num(f.youtube_suscriptores) } });
 serie.sort((a, b) => a.t - b.t);
+// TikTok del 20 al 25-dic-2026: a esas mediciones les faltan los videos viejos (solo se pedían 20). Se completan aquí, sin tocar datos/ (huecos.js).
+{ const nubeT = serie.filter(p => !p.antes), lecturas = {};
+  for (const k in historia) if (k.startsWith('tiktok:')) lecturas[k] = historia[k];
+  llenaHuecos(nubeT.map(p => [p.t, p.tiktok]), lecturas).forEach((x, i) => { nubeT[i].tiktok = x[1]; }); }
 // Los cambios («última hora», «24 horas») salen solo de las mediciones de la nube, todas hechas igual;
 // las de antes (desde la compu) se ven en las gráficas pero no se usan para comparar.
 const serieDe = (r, campo) => serie.filter(p => !p.antes).map(p => [p.t, campo ? (p.seguidores || {})[r] ?? null : p[r]]).filter(p => p[1] != null);

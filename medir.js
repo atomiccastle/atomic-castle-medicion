@@ -13,6 +13,7 @@
 //   YOUTUBE_API_KEY · META_PAGE_TOKEN · META_PAGE_ID · META_IG_ID · TIKTOK_CLIENT_KEY · TIKTOK_CLIENT_SECRET · TIKTOK_REFRESH_TOKEN
 const fs = require('fs');
 const path = require('path');
+const { todas, grupos, deMeta } = require('./paginas.js');
 
 const CANAL_YT = 'UCfNobrYrrtwt64cy_PFHhJg';
 const INICIO_DEL_CANAL = Date.parse('2026-11-01');     // lo anterior (los TikTok de 2023) no se cuenta
@@ -48,10 +49,12 @@ async function youtube() {
   const K = llave('YOUTUBE_API_KEY'); if (!K) throw new Error('falta YOUTUBE_API_KEY');
   const H = { headers: { 'x-goog-api-key': K } }, G = 'https://www.googleapis.com/youtube/v3/';
   const c = (await json(G + 'channels?part=statistics&id=' + CANAL_YT, H)).items[0];
-  let pl; try { pl = await json(G + 'playlistItems?part=contentDetails&maxResults=50&playlistId=UUSH' + CANAL_YT.slice(2), H); }
-  catch { pl = await json(G + 'playlistItems?part=contentDetails&maxResults=50&playlistId=UU' + CANAL_YT.slice(2), H); }
-  const ids = (pl.items || []).map(x => x.contentDetails.videoId);
-  const vs = ids.length ? (await json(G + 'videos?part=snippet,statistics&maxResults=50&id=' + ids.join(','), H)).items : [];
+  // YouTube entrega 50 videos por página: se piden todas. La lista de Shorts (UUSH) puede no existir: ahí se usa la general (UU).
+  const pagina = lista => async c => { const p = await json(G + 'playlistItems?part=contentDetails&maxResults=50&playlistId=' + lista + CANAL_YT.slice(2) + (c ? '&pageToken=' + encodeURIComponent(c) : ''), H); return { cosas: p.items, sigue: p.nextPageToken }; };
+  let lista = 'UUSH', primera; try { primera = await pagina(lista)(); } catch { lista = 'UU'; primera = await pagina(lista)(); }
+  const ids = (await todas(c => c ? pagina(lista)(c) : primera, x => x.contentDetails.videoId)).map(x => x.contentDetails.videoId);
+  const vs = [];
+  for (const g of grupos(ids, 50)) vs.push(...((await json(G + 'videos?part=snippet,statistics&maxResults=50&id=' + g.join(','), H)).items || []));
   const videos = vs.map(v => ({ id: v.id, titulo: v.snippet.title, publicado: v.snippet.publishedAt, portada: ((v.snippet.thumbnails || {}).high || (v.snippet.thumbnails || {}).medium || {}).url || null, vistas: Number(v.statistics.viewCount || 0), me_gusta: Number(v.statistics.likeCount || 0), comentarios: Number(v.statistics.commentCount || 0) }));
   return { seguidores: Number(c.statistics.subscriberCount), vistas: suma(videos), videos };
 }
@@ -64,8 +67,8 @@ async function meta() {
   const out = { facebook: null, instagram: null, errores: [] };
   try {
     const p = await json(G + PAG + '?fields=followers_count', H);
-    const l = await json(G + PAG + '/video_reels?limit=50&fields=id,description,created_time,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', H);
-    const videos = (l.data || []).map(r => ({ id: r.id, titulo: (r.description || '').split('\n')[0].slice(0, 110), publicado: r.created_time, portada: r.picture || null, vistas: r.views ?? null,
+    const l = await todas(async c => deMeta(await json(G + PAG + '/video_reels?limit=50&fields=id,description,created_time,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)' + (c ? '&after=' + encodeURIComponent(c) : ''), H)));
+    const videos = l.map(r => ({ id: r.id, titulo: (r.description || '').split('\n')[0].slice(0, 110), publicado: r.created_time, portada: r.picture || null, vistas: r.views ?? null,
       me_gusta: ((r.likes || {}).summary || {}).total_count ?? null, comentarios: ((r.comments || {}).summary || {}).total_count ?? null }));
     out.facebook = { seguidores: p.followers_count, vistas: suma(videos), videos };
     // Por día: las vistas de todo lo de la página (Meta no da vistas por día de cada reel). Días de la hora del Pacífico.
@@ -75,9 +78,9 @@ async function meta() {
   try {
     if (!IG) throw new Error('falta META_IG_ID');
     const p = await json(G + IG + '?fields=followers_count', H);
-    const l = await json(G + IG + '/media?limit=50&fields=id,caption,media_product_type,timestamp,thumbnail_url,like_count,comments_count', H);
+    const l = await todas(async c => deMeta(await json(G + IG + '/media?limit=50&fields=id,caption,media_product_type,timestamp,thumbnail_url,like_count,comments_count' + (c ? '&after=' + encodeURIComponent(c) : ''), H)));
     const videos = [];
-    for (const m of (l.data || []).filter(x => x.media_product_type === 'REELS')) {
+    for (const m of l.filter(x => x.media_product_type === 'REELS')) {
       let v = {}; try { v = Object.fromEntries(((await json(G + m.id + '/insights?metric=views,reach,saved,shares', H)).data || []).map(x => [x.name, x.values[0].value])); } catch {}
       videos.push({ id: m.id, titulo: (m.caption || '').split('\n')[0].slice(0, 110), publicado: m.timestamp, portada: m.thumbnail_url || null, vistas: v.views ?? null, personas: v.reach ?? null,
         me_gusta: m.like_count ?? null, comentarios: m.comments_count ?? null, compartidos: v.shares ?? null, guardados: v.saved ?? null });
@@ -104,8 +107,16 @@ async function tiktok() {
   if (!t.access_token) throw new Error('TikTok no dio acceso: ' + (t.error_description || t.error || 'sin motivo') + ' (hay que dar el permiso otra vez: tiktok_permiso.js)');
   const H = { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, G = 'https://open.tiktokapis.com/v2/';
   const u = (await json(G + 'user/info/?fields=follower_count,likes_count,video_count', { headers: H })).data.user;
-  const d = (await json(G + 'video/list/?fields=id,title,create_time,cover_image_url,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20 }) })).data;
-  const videos = (d.videos || []).filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
+  // TikTok entrega 20 videos por página: se piden todas. Si una página falla, la red queda «sin dato», nunca con un total a medias.
+  const lista = new Map(); let cursor;
+  for (let i = 0; ; i++) {
+    if (i >= 100) throw new Error('TikTok no terminó de entregar la lista de videos');
+    const d = (await json(G + 'video/list/?fields=id,title,create_time,cover_image_url,view_count,like_count,comment_count,share_count', { method: 'POST', headers: H, body: JSON.stringify({ max_count: 20, ...(cursor ? { cursor } : {}) }) })).data;
+    for (const v of d.videos || []) lista.set(v.id, v);
+    if (!d.has_more) break;
+    cursor = d.cursor;
+  }
+  const videos = [...lista.values()].filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
     vistas: v.view_count, me_gusta: v.like_count, comentarios: v.comment_count, compartidos: v.share_count }));
   // Si TikTok cambió el permiso de fondo al renovarlo, la nube no puede guardarlo: se avisa para darlo otra vez.
   return { seguidores: u.follower_count, vistas: suma(videos), videos, aviso: t.refresh_token && t.refresh_token !== RT ? 'TikTok entregó un permiso nuevo: hay que actualizar TIKTOK_REFRESH_TOKEN' : null };
