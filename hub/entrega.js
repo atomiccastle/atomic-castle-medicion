@@ -60,7 +60,7 @@ function horaSanDiego(fecha) {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)).replace(/[  ]/g, ' ');
 }
 // deps: { api (Ultron con la llave de la compu), dir (carpeta del video en films), atomic (carpeta Atomic), guion (archivo en guiones/) }
-async function paquete(n, { api, dir, atomic, guion }) {
+async function paquete(n, { api, dir, atomic, guion, candado = null }) {
   const { entrega: e } = await api('/hub/entrega-de?n=' + n);
   const video = JSON.parse(fs.readFileSync(path.join(dir, 'video.json'), 'utf8')), final = path.join(dir, 'render', video.salida || 'final.mp4');
   const faltan = [];
@@ -69,6 +69,7 @@ async function paquete(n, { api, dir, atomic, guion }) {
   if (!e?.aprobado?.texto) faltan.push('el texto');
   if (!e?.texto?.srt) faltan.push('los subtítulos');
   if (faltan.length) throw new Error('Falta: ' + faltan.join(', ') + '. Apruébalo en el hub antes de publicar.');
+  if (candado) await candado(dir);   // 25-dic-2026: con una flecha que no señala su pieza no hay paquete (_biblioteca/candado_flechas.py)
   const { opcion, idioma } = e.aprobado.miniatura, dm = path.join(dir, 'miniaturas');
   // La que aprobaste: por su nombre exacto y, si el hub tiene su huella, solo si es el mismo archivo que viste
   const op = (e.miniaturas?.opciones || []).find(o => o.id === opcion);

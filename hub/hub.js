@@ -179,7 +179,10 @@ if (require.main === module) (async () => {
     if (!/^\d+$/.test(a || '')) throw new Error('Usa: paquete <tarjeta>');
     const path = require('path'), T = require('./trabajos.js'), { dir } = T.carpetaDe(Number(a));
     const guiones = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'guiones.json'), 'utf8')); } catch { return {}; } })();
-    const r = await require('./entrega.js').paquete(Number(a), { api: ultronHub, dir, atomic: path.join(__dirname, '..', '..'), guion: guiones[a] });
+    const films = 'C:/Users/ev3re/Documents/VideoHub/films';
+    const revisaFlechas = d => new Promise((ok, mal) => require('child_process').execFile(films + '/.venv/Scripts/python.exe', [films + '/_biblioteca/candado_flechas.py', d, 'estricto'],
+      { windowsHide: true, timeout: 600000 }, (e, so, se) => e ? mal(new Error(String(se || so || e.message).trim().split('\n').pop())) : ok()));
+    const r = await require('./entrega.js').paquete(Number(a), { api: ultronHub, dir, atomic: path.join(__dirname, '..', '..'), guion: guiones[a], candado: revisaFlechas });
     console.log(r.resumen);
   } else if (cmd === 'publicado') {
     const enlaces = [b, ...resto].filter(Boolean);

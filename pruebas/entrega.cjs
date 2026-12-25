@@ -121,3 +121,8 @@ test('paquete no publica una miniatura que cambió en la compu después de aprob
   fs.writeFileSync(path.join(dir, 'miniaturas', 'miniatura B - x.jpg'), 'otra');
   await assert.rejects(E.paquete(15, deps), /La miniatura B cambió en tu compu/);
 });
+test('paquete no sale si una flecha no señala su pieza (25-dic-2026)', async () => {
+  const { deps, dir } = paqueteFalso(); let visto = null;
+  await assert.rejects(E.paquete(15, { ...deps, candado: async () => { throw new Error('CANDADO DE FLECHAS: no señalan su pieza: RESORTE.'); } }), /no señalan su pieza: RESORTE/);
+  await E.paquete(15, { ...deps, candado: async d => { visto = d; } }); assert.equal(visto, dir);
+});
