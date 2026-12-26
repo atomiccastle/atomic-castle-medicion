@@ -8753,6 +8753,8 @@ const textoProb = x => x.p + " %, entre " + x.p10 + " y " + x.p90 + " %, de " + 
 const textoPrueba = t => t.prueba ? "Pegó en español: " + compacto(t.prueba.vistas) : t.prueba === null ? "Sin prueba en español" : "";
 // Primero el escogido, luego los que ya pegaron en español, y en cada grupo los más nuevos. Sin filtro ni puesto (20-dic-2026).
 const ordenBanco = (a, b) => (b.estado === "escogido") - (a.estado === "escogido") || !!b.prueba - !!a.prueba || b.n - a.n;
+// Los botones «Con prueba» y «Sin prueba» dicen lo mismo que la etiqueta (antes «Sin sacar» y «Ya sacados», que solo veían lo de estos días)
+const pasaFiltro = (t, filtro) => filtro === "todos" || (filtro === "con") === !!t.prueba;
 // Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
 // rivales/banco.json en la siguiente medición. Mientras, se ven aquí con lo que guardó este aparato (ams-banco).
 const BANCO_GUARDA = "ams-banco";
@@ -8823,11 +8825,10 @@ function dibujaIdeas(d) {
       f.append(s);
     }
     const enBanco = sinTarjeta(id.temas, tarjetaHub);   // los que ya se están haciendo se ven en el Video Hub
-    const sacado = t => !!ya[t.n] || !!t.prueba;   // el que ya pegó en español ya lo sacó alguien, aunque no sea de estos días
-    const libres = enBanco.filter(t => !sacado(t)).length;
-    f.append(pestanasH([["todos", "Todos"], ["libres", "Sin sacar", libres], ["sacados", "Ya sacados", enBanco.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
+    const conPrueba = enBanco.filter(t => pasaFiltro(t, "con")).length;
+    f.append(pestanasH([["todos", "Todos"], ["con", "Con prueba", conPrueba], ["sin", "Sin prueba", enBanco.length - conPrueba]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
     const lista = el("div", "ideas-lista");
-    const temas = enBanco.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !sacado(t) : sacado(t)))
+    const temas = enBanco.filter(t => pasaFiltro(t, IDEAS_FILTRO))
       .sort(ordenBanco);
     for (const t of temas) {
       const det = el("details", "idea-fila" + (ya[t.n] ? " sacado" : "")), sum = el("summary");

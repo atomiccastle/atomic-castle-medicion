@@ -37,7 +37,7 @@ test('pruebaDe da el más visto, y null si no hay: la nota sola no es prueba', (
 // La página
 const html = fs.readFileSync(path.join(__dirname, '..', 'plantilla.html'), 'utf8');
 const saca = n => { const i = html.indexOf('\nconst ' + n + ' = '); assert.ok(i > 0, 'falta ' + n); return html.slice(i + 1, html.indexOf('\n', i + 1)); };
-const pagina = new Function('compacto', saca('textoPrueba') + '\n' + saca('ordenBanco') + '\nreturn { textoPrueba, ordenBanco };')(n => n / 1000 + 'K');
+const pagina = new Function('compacto', saca('textoPrueba') + '\n' + saca('ordenBanco') + '\n' + saca('pasaFiltro') + '\nreturn { textoPrueba, ordenBanco, pasaFiltro };')(n => n / 1000 + 'K');
 test('la etiqueta dice cuánto pegó, o que no hay prueba; un tema recién agregado todavía no la trae', () => {
   assert.equal(pagina.textoPrueba({ prueba: { vistas: 300000 } }), 'Pegó en español: 300K');
   assert.equal(pagina.textoPrueba({ prueba: null }), 'Sin prueba en español');
@@ -47,6 +47,11 @@ test('la etiqueta dice cuánto pegó, o que no hay prueba; un tema recién agreg
 test('primero el escogido, luego los que tienen prueba, y en cada grupo los más nuevos', () => {
   const p = { vistas: 1 }, temas = [{ n: 1, prueba: p }, { n: 2, prueba: null }, { n: 3, prueba: null, estado: 'escogido' }, { n: 4, prueba: p }, { n: 5, prueba: null }, { n: 6 }];
   assert.deepEqual([...temas].sort(pagina.ordenBanco).map(t => t.n), [3, 4, 1, 6, 5, 2]);
+});
+test('«Con prueba» y «Sin prueba» parten el banco igual que la etiqueta', () => {
+  const temas = [{ n: 1, prueba: { vistas: 1 } }, { n: 2, prueba: null }, { n: 3 }], ve = f => temas.filter(t => pagina.pasaFiltro(t, f)).map(t => t.n);
+  assert.deepEqual([ve('todos'), ve('con'), ve('sin')], [[1, 2, 3], [1], [2, 3]]);
+  assert.ok(!/"(Sin sacar|Ya sacados)"/.test(html));
 });
 test('tablero.js le pone la prueba a cada tema', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'tablero.js'), 'utf8'), /prueba: pruebaDe\(/);

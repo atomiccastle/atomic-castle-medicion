@@ -32,7 +32,7 @@ test('el reparto de lo ganado sale completo en inglés', () => {
   for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
 });
 test('la prueba de cada tema del Banco sale completa en inglés', () => {
-  const casos = { 'Pegó en español: 591K': 'Hit in Spanish: 591K', 'Sin prueba en español': 'No proof in Spanish', 'Dónde pegó': 'Where it hit',
+  const casos = { 'Pegó en español: 591K': 'Hit in Spanish: 591K', 'Sin prueba en español': 'No proof in Spanish', 'Dónde pegó': 'Where it hit', 'Con prueba': 'With proof', 'Sin prueba': 'No proof',
     'Taller Inventado: «Un molino inventado», 300K vistas en YouTube, 6 veces lo normal de su canal': "Taller Inventado: “Un molino inventado”, 300K views on YouTube, 6 times its channel's normal" };
   for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
 });
