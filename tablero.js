@@ -462,31 +462,17 @@ for (const v of videos) {
   v.evaluacion = evalua({ ...yo(v), otros: videos.filter(o => o !== v).map(yo) });
 }
 // ───────── ¿Qué tan seguido acierta? (la sección «Aciertos») ─────────
-// 1. Las primeras horas: si a las 3 o 6 horas un video iba arriba de lo normal (a esa edad), ¿terminó arriba a los 3 días?
-//    Y si a las 24 horas o a los 3 días iba arriba, ¿terminó arriba a los 7 días? Cada red por separado, solo con 3 o más
-//    videos para comparar en las dos edades. Nunca vistas acumuladas.
+// 1. «¿Le creo a cómo va?» (25-dic-2026): cómo va cada video nuevo y cómo terminaron los que iban igual. La cuenta está en le_creo.js.
 // 2. Los temas: las fotos de probabilidades que revisa aciertos.js a los 14 días, y su prueba hacia atrás.
 // (Los títulos que calificaba Ultron salieron el 23-dic-2026: dejó de calificarlos el 18-dic. En su lugar la página enseña
 // lo aprendido de lo publicado, que va aparte en «aprendido».)
 const aciertos = (() => {
-  const PARES = [[3, 72], [6, 72], [24, 168], [72, 168]];
-  const vecesA = (r, v, e) => { const mio = (v.redes[r].edades || {})[e]; if (mio == null) return null;
-    const otros = videos.filter(o => o !== v && o.redes[r] && (o.redes[r].edades || {})[e] != null).map(o => o.redes[r].edades[e]);
-    const m = mediana(otros); return otros.length >= MIN_COMPARABLES && m ? mio / m : null; };
-  const primeras = PARES.map(([e, F]) => {
-    const casos = [];
-    for (const r of REDES) for (const v of videos) {
-      if (!v.redes[r]) continue;
-      const a = vecesA(r, v, e), b = vecesA(r, v, F); if (a == null || b == null) continue;
-      casos.push({ video: v.nombre, red: r, antes: r1(a), despues: r1(b), ok: (a >= 1) === (b >= 1) });
-    }
-    return { de: e, a: F, n: casos.length, aciertos: casos.filter(c => c.ok).length, casos: casos.slice(0, 30) };
-  });
+  const { pares, videos: nuevos } = require('./le_creo.js').leCreo(videos.map(v => v.nuevo && v.nombre.length >= 40 ? { ...v, nombre: v.nombre.trim() + '…' } : v), REDES);
   let temas = null;
   try { temas = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_temas.json'), 'utf8')); temas.revisiones = (temas.revisiones || []).slice(-6); } catch {}
   let enRivales = null;
   try { enRivales = JSON.parse(fs.readFileSync(path.join(DATOS, 'aciertos_rivales.json'), 'utf8')); } catch {}
-  return { primeras, temas, rivales: enRivales };
+  return { pares, videos: nuevos, temas, rivales: enRivales };
 })();
 
 // node tablero.js --evaluacion → solo enseña la calificación de cada video (no arma nada ni pide contraseña).

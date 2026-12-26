@@ -31,3 +31,19 @@ test('el reparto de lo ganado sale completo en inglés', () => {
       "This is each one's share; you make the card payment yourself. Enter any interest the card charges as an expense: it's deducted automatically." };
   for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
 });
+// «¿Le creo a cómo va?» (25-dic-2026): la respuesta y las bolitas salen completas en inglés, y el nombre del video no se toca
+test('«¿Le creo a cómo va?» sale completo en inglés', () => {
+  const casos = {
+    'A las 6 horas iba a 2.6× lo normal': 'At 6 hours it was at 2.6× normal', 'A los 3 días iba a más de 20× lo normal': 'At 3 days it was at more than 20× normal',
+    'Créele: va bien': "Trust it: it's doing well", 'No lo des por perdido': "Don't give up on it",
+    '15 de 18 veces que ibas así, a los 3 días estabas arriba de lo normal.': '15 of 18 times you were here, at 3 days you were above normal.',
+    '7 de 7 veces que ibas así, a los 7 días seguías abajo de lo normal. Son pocos casos.': "7 of 7 times you were here, at 7 days you were still below normal. That's only a few cases.",
+    'Instagram: a las 3 horas iba a 1.1× y a los 3 días llegó a 1.4× lo normal.': 'Instagram: at 3 hours it was at 1.1× and at 3 days it reached 1.4× normal.',
+    'Cada bolita es una vez que ibas así: verde, terminó arriba; hueca, abajo. Tócala para ver qué video fue. Salen de 9 videos: cada red cuenta aparte.':
+      'Each dot is one time you were here: green ended above; hollow, below. Tap it to see which video it was. They come from 9 videos: each network counts separately.',
+    'Un aparato inventado, Instagram: terminó arriba': 'Un aparato inventado, Instagram: ended above',
+    'Cómo le fue a cada video · 2 propuestas': 'How each video did · 2 proposals',
+    'A las 24 horas: 1,585 de 1,589 terminaron arriba a los 3 días.': 'At 24 hours: 1,585 of 1,589 ended above at 3 days.',
+    'El 12 ene dijo que pegarían 25 de cada 100 y pegaron 18 (se compararon 17 Shorts).': 'On 12 ene it said 25 of every 100 would hit, and 18 did (17 Shorts compared).' };
+  for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
+});

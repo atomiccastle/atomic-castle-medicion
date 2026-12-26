@@ -209,16 +209,41 @@
   .pill.nuevo { background: var(--acento); color: #111; }
   /* ¿Qué tan seguido acierta? */
   .ac-sub { margin: 10px 0 0; font-weight: 800; color: var(--texto2); font-size: 13.5px; }
-  .ac-fila { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--borde); }
-  .ac-que { font-weight: 700; color: var(--texto2); font-size: 13.5px; }
-  .ac-marcador { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-  .ac-marcador b { font-size: 26px; font-weight: 900; line-height: 1; }
-  .ac-marcador span { font-weight: 600; }
+  .ac-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+  .ac-pide { margin: 0; font: 700 14.5px var(--letra); color: var(--texto2); }
+  .ac-botones { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ac-boton { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 48px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); color: var(--texto2); font: 700 14px/1.25 var(--letra); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .ac-boton span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ac-redes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ac-redes .ac-boton { padding: 6px 4px; font-size: 13px; text-align: center; overflow-wrap: normal; }
+  @media (max-width: 359px) { .ac-redes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ac-boton small { font: 600 12.5px var(--letra); color: var(--texto3); }
+  .ac-boton[aria-pressed="true"] { background: rgba(238, 138, 14, .14); border-color: rgba(238, 138, 14, .55); color: #fff; }
+  .ac-boton[aria-pressed="true"] small { color: #F5B964; }
+  .ac-boton:focus-visible, .ac-bola:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+  .ac-respuesta { display: grid; gap: 8px; margin-top: 8px; padding: 16px; scroll-margin: 90px 0 110px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); }
+  .ac-respuesta > div:first-child { display: grid; gap: 8px; }
+  .ac-respuesta p { margin: 0; }
+  .ac-va { color: var(--texto2); font-weight: 600; }
+  .ac-dice { font: 700 26px/1.15 var(--letra); color: var(--texto); }
+  .ac-dice.va-bien { color: var(--led-verde); } .ac-dice.va-flojo { color: #FF9A8F; } .ac-dice.no-se-sabe, .ac-dice.puede-subir { color: #F5B964; }
+  .ac-porque { font: 500 16px/1.45 var(--lectura); color: var(--texto); }
+  .ac-bolas { display: flex; flex-wrap: wrap; margin: 2px -8px; }
+  .ac-bola { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .ac-bola i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #FF9A8F; }
+  .ac-bola.arr i { background: var(--led-verde); border-color: var(--led-verde); }
+  .ac-bola[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px #fff; }
+  .ac-cual { min-height: 44px; font: 500 14.5px/1.5 var(--lectura); color: var(--texto2); }
+  .ac-cual b { color: var(--texto); }
   .ac-caso { display: grid; gap: 2px; padding: 8px 12px; border-left: 3px solid var(--borde); }
   .ac-caso small { color: var(--texto3); font-weight: 600; }
-  .ac-temas { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); }
-  .ac-dijo { margin: 0; font-weight: 700; }
-  .ac-dijo .u-seguro { margin-left: 8px; }
+  .ac-pliegue { border-top: 1px solid var(--borde); }
+  .ac-pliegue > summary { display: flex; align-items: center; gap: 8px; min-height: 52px; font: 700 16px var(--letra); color: var(--texto); cursor: pointer; list-style: none; }
+  .ac-pliegue > summary::-webkit-details-marker { display: none; }
+  .ac-pliegue > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 4px auto; border: solid var(--texto3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .ac-pliegue[open] > summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+  .ac-dentro { display: grid; gap: 8px; padding-bottom: 16px; }
+  .ac-dentro p { margin: 0; }
   .ac-caso .hub-veces { margin: 4px 0 2px; }
   .ac-lista { display: grid; gap: 8px; }
   details.ac-mas > summary { cursor: pointer; padding: 6px 0; font: 700 13.5px var(--letra); color: var(--texto2); }
@@ -5060,49 +5085,106 @@ async function buscaEnYouTube(d, q, caja, boton) {
   boton.disabled = false; boton.textContent = "Buscar en todo YouTube";
 }
 
-// ───────── ¿Qué tan seguido acierta? Lo que predice la página, contra lo que de verdad pasó ─────────
-// Las cuentas las hacen tablero.js (tus videos), aciertos.js (los rivales y los temas) y aprende.js (lo aprendido de lo publicado). Con menos de 10 casos,
-// «por probar»: un acierto de 3 no dice nada todavía.
+// ───────── «¿Acierta?»: ¿le creo a cómo va mi video? (25-dic-2026) ─────────
+// Escoges un video y una red, y te contesta con una frase según cómo terminaron tus videos que iban igual. La cuenta la hace le_creo.js;
+// aciertos.js, la de los rivales y los temas; aprende.js, la de tus videos publicados. Lo escogido y lo abierto se recuerdan al redibujar.
+const ACIERTA_UI = { video: null, red: null, mas: false, abiertos: new Set() };
+const edadAcierta = e => e < 48 ? "las " + e + " horas" : "los " + e / 24 + " días";
+// La respuesta: { dice, titulo, porque }
+function respuestaAcierta(x, par) {
+  if (!x || x.estado === "sin-dato") return { dice: "", titulo: "No hay datos", porque: "Faltan medidas de este video en esta red, o videos con qué compararlo." };
+  if (x.estado === "pronto") return { dice: "", titulo: "Todavía es pronto", porque: "Se puede saber cuando cumpla 3 horas." };
+  if (x.estado === "termino") return { dice: x.zona === "abajo" ? "va-flojo" : "va-bien", titulo: x.zona === "abajo" ? "Así terminó: abajo de lo normal" : "Así terminó: arriba de lo normal", porque: "Ya cumplió 7 días." };
+  const z = par.zonas[x.zona], abajo = z.n - z.arriba, fin = edadAcierta(par.a), pocos = z.n < 10 ? " Son pocos casos." : "";
+  if (!z.n) return { dice: "no-se-sabe", titulo: "Aún no se sabe", porque: "Ningún otro video tuyo ha ido así." };
+  if (z.dice === "va-bien") return { dice: z.dice, titulo: "Créele: va bien", porque: z.arriba + " de " + z.n + " veces que ibas así, a " + fin + " estabas arriba de lo normal." + pocos };
+  if (z.dice === "va-flojo") return { dice: z.dice, titulo: "Créele: va flojo", porque: abajo + " de " + z.n + " veces que ibas así, a " + fin + " seguías abajo de lo normal." + pocos };
+  return { dice: z.dice, titulo: z.dice === "puede-subir" ? "No lo des por perdido" : "Aún no se sabe", porque: z.arriba + " de " + z.n + " veces que ibas así, a " + fin + " estabas arriba de lo normal." + pocos };
+}
+function seccionLeCreo(ac) {
+  const U = ACIERTA_UI, s = el("section", "u-bloque"); s.append(el("h3", null, "¿Le creo a cómo va?"));
+  if (!ac.videos || !ac.videos.length) { s.append(el("p", "nota", "Todavía no hay videos medidos.")); return s; }
+  const A_LA_VISTA = 4, listo = v => Object.values(v.redes).some(x => x.estado === "va");
+  if (!ac.videos.some(v => v.nombre === U.video)) U.video = (ac.videos.find(listo) || ac.videos[0]).nombre;
+  if (ac.videos.findIndex(v => v.nombre === U.video) >= A_LA_VISTA) U.mas = true;
+  const video = () => ac.videos.find(v => v.nombre === U.video);
+  const boton = (texto, chico, toca) => { const b = el("button", "ac-boton"); b.type = "button"; b.append(el("span", null, texto)); if (chico) b.append(el("small", null, chico)); b.addEventListener("click", toca); return b; };
+  const marca = (caja, vale) => { for (const b of caja.children) if (b.dataset.vale) b.setAttribute("aria-pressed", String(b.dataset.vale === vale)); };
+  const cajaV = el("div", "ac-botones"), cajaR = el("div", "ac-botones ac-redes"), resp = el("div", "ac-respuesta");
+  const dicho = el("div"), va = el("p", "ac-va"), titulo = el("p"), porque = el("p", "ac-porque"), bolas = el("div", "ac-bolas"), cual = el("p", "ac-cual");
+  dicho.setAttribute("aria-live", "polite"); dicho.setAttribute("aria-atomic", "true"); dicho.append(va, titulo, porque);
+  cual.setAttribute("aria-live", "polite"); resp.append(dicho, bolas, cual);
+  // Si la respuesta quedó tapada (con la lista larga abierta), se acerca sola
+  const acerca = () => { if (dicho.getBoundingClientRect().bottom > innerHeight - 100) resp.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const ponRespuesta = () => {
+    const x = video().redes[U.red], par = x && x.estado === "va" ? ac.pares.find(p => p.de === x.edad) : null, r = respuestaAcierta(x, par);
+    marca(cajaV, U.video); marca(cajaR, U.red);
+    va.hidden = !x || x.veces == null; va.textContent = va.hidden ? "" : "A " + edadAcierta(x.edad) + " iba a " + vecesCorto(x.veces) + " lo normal";
+    titulo.className = "ac-dice " + r.dice; titulo.textContent = r.titulo; porque.textContent = r.porque;
+    const z = par && par.zonas[x.zona], casos = z ? z.casos.slice().sort((a, b) => b.arriba - a.arriba) : [];
+    bolas.replaceChildren(); bolas.hidden = cual.hidden = !casos.length; if (!casos.length) return;
+    const deCuantos = z.videos < z.n ? " Salen de " + z.videos + (z.videos === 1 ? " video" : " videos") + ": cada red cuenta aparte." : "";
+    cual.textContent = "Cada bolita es una vez que ibas así: verde, terminó arriba; hueca, abajo. Tócala para ver qué video fue." + deCuantos;
+    for (const c of casos) {
+      const b = el("button", "ac-bola" + (c.arriba ? " arr" : "")); b.type = "button"; b.append(el("i")); b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", c.video + ", " + NOMBRE[c.red] + ": " + (c.arriba ? "terminó arriba" : "terminó abajo"));
+      b.addEventListener("click", () => {
+        for (const o of bolas.children) o.setAttribute("aria-pressed", String(o === b));
+        cual.replaceChildren(el("b", null, c.video), el("br"), el("span", null, NOMBRE[c.red] + ": a " + edadAcierta(par.de) + " iba a " + vecesCorto(c.antes) + " y a " + edadAcierta(par.a) + " llegó a " + vecesCorto(c.despues) + " lo normal."));
+      });
+      bolas.append(b);
+    }
+  };
+  const ponRedes = () => {
+    const rs = REDES.filter(r => video().redes[r]); cajaR.replaceChildren();
+    if (!rs.includes(U.red)) U.red = rs.find(r => video().redes[r].estado === "va") || rs[0];
+    for (const r of rs) { const x = video().redes[r], b = boton(NOMBRE[r], x.veces != null ? vecesCorto(x.veces) : null, () => { U.red = r; ponRespuesta(); acerca(); }); b.dataset.vale = r; cajaR.append(b); }
+    ponRespuesta();
+  };
+  const ponVideos = () => {
+    cajaV.replaceChildren();
+    for (const v of U.mas ? ac.videos : ac.videos.slice(0, A_LA_VISTA)) { const b = boton(v.nombre, null, () => { U.video = v.nombre; ponRedes(); acerca(); }); b.dataset.vale = b.title = v.nombre; cajaV.append(b); }
+    marca(cajaV, U.video);
+  };
+  const cab = el("div", "ac-cab"); cab.append(el("p", "ac-pide", "1. Escoge un video")); s.append(cab, cajaV);
+  if (ac.videos.length > A_LA_VISTA && !U.mas) {
+    const b = el("button", "boton-mini", "Ver más videos"); b.type = "button";
+    b.addEventListener("click", () => { U.mas = true; ponVideos(); b.remove(); cajaV.children[A_LA_VISTA].focus(); }); cab.append(b);
+  }
+  s.append(el("p", "ac-pide", "2. Escoge la red"), cajaR, resp);
+  ponVideos(); ponRedes(); return s;
+}
+// Lo que va cerrado, abajo. Se recuerda cuál dejaste abierto
+function pliegueAcierta(clave, titulo, ...dentro) {
+  const D = el("details", "ac-pliegue"), caja = el("div", "ac-dentro"); caja.append(...dentro); D.dataset.pliegue = clave;
+  D.append(el("summary", null, titulo), caja); D.open = ACIERTA_UI.abiertos.has(clave);
+  D.addEventListener("toggle", () => { if (D.isConnected) ACIERTA_UI.abiertos[D.open ? "add" : "delete"](clave); });
+  return D;
+}
+function rivalesAcierta(rv) {
+  const con = rv && rv.pares ? rv.pares.filter(p => p.doble) : [], a3 = con.filter(p => p.a === 72), pares = a3.length ? a3 : con;
+  if (!pares.length) return [el("p", "nota", "Todavía sin casos.")];
+  return [el("p", "u-ayuda", "Lo mismo, en los Shorts de " + rv.canales + " canales. De los que iban al doble de lo normal de su canal:"),
+    ...pares.map(p => el("p", "u-ayuda", "A " + edadAcierta(p.de) + ": " + fmt(p.doble_arriba) + " de " + fmt(p.doble) + " terminaron arriba a " + edadAcierta(p.a) + "."))];
+}
+function temasAcierta(tm) {
+  const revs = ((tm && tm.revisiones) || []).slice().reverse(), con = revs.map(r => r.resumen).filter(x => x.shorts && x.dijo != null && x.paso != null);
+  const n = con.reduce((a, x) => a + x.shorts, 0), dijo = con.reduce((a, x) => a + x.dijo * x.shorts, 0) / n, paso = con.reduce((a, x) => a + x.paso * x.shorts, 0) / n;
+  const sale = [el("p", "u-ayuda", "Cada tema del banco trae su «probabilidad de pegar». A los 14 días se compara con los Shorts de ese tema que sacaron otros canales."),
+    el("p", "ac-porque", n < 30 ? "Todavía no se sabe: hay muy pocos Shorts para comparar." : paso > dijo + 10 ? "Se queda corta: pegan más Shorts de los que dice." : paso < dijo - 10 ? "Se pasa: pegan menos Shorts de los que dice." : "Sí le atina, en conjunto.")];
+  for (const r of revs) if (r.resumen.shorts) sale.push(el("p", "nota", "El " + dia(r.fecha_prediccion + "T12:00:00Z") + " dijo que pegarían " + r.resumen.dijo + " de cada 100 y pegaron " + r.resumen.paso + " (se compararon " + r.resumen.shorts + " Shorts)."));
+  if (tm && tm.proxima) sale.push(el("p", "nota", "La próxima revisión es el " + dia(tm.proxima + "T12:00:00Z") + "."));
+  return sale;
+}
 function dibujaAciertos(d) {
   const f = $("vista-aciertos"); f.replaceChildren();
   f.append(el("h2", "titulo-vista", "¿Qué tan seguido acierta?"));
-  f.append(el("p", "bajada", "Aquí se comprueba si lo que el Studio te dice se cumple después, y lo que van enseñando tus videos ya publicados. Se llena solo. Donde dice «por probar» hay menos de 10 casos: todavía no alcanza para confiar."));
   const ac = d.aciertos;
-  if (!ac) { f.append(el("p", "nota", "Sale con la siguiente medición.")); return; }
-  const seguro = n => n >= 30 ? "seguro" : n >= 10 ? "casi seguro" : "por probar";
-  const marcador = (ok, n, txt) => {
-    const c = el("div", "ac-marcador");
-    if (!n) { c.append(el("b", "num", "—"), el("span", null, txt.vacio)); return c; }
-    c.append(el("b", "num", Math.round(ok / n * 100) + " %"), el("span", null, txt.lleno.replace("{ok}", ok).replace("{n}", n)), el("span", "u-seguro" + (n >= 30 ? " alto" : ""), seguro(n)));
-    return c;
-  };
-  const etq = e => e < 48 ? e + " h" : (e / 24) + " días";
-  const alas = e => (e < 48 ? "las " : "los ") + etq(e);
-
-  // 1. Las primeras horas
-  const s1 = el("section", "u-bloque"); s1.append(el("h3", null, "¿Las primeras horas avisan?"));
-  s1.append(el("p", "u-ayuda", "A las pocas horas de publicar, el Studio te dice si un video va arriba o abajo de lo normal (contra tus otros videos a esa misma edad). Aquí se revisa si días después seguía igual: si acierta seguido, puedes confiar en lo que ves las primeras horas."));
-  const filaPar = (p, deQue) => { const r = el("div", "ac-fila"); r.append(el("span", "ac-que", "A " + alas(p.de) + " → a " + alas(p.a)), marcador(p.aciertos, p.n, { lleno: "acertó {ok} de {n} " + deQue, vacio: "todavía sin casos" })); return r; };
-  s1.append(el("p", "ac-sub", "Tus videos (cada red por separado)"));
-  if (ac.primeras.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La nube mide tus videos desde su primera hora desde el 27 de noviembre, y hacen falta 3 videos medidos a cada edad: se llena con tus próximos videos."));
-  else for (const p of ac.primeras) s1.append(filaPar(p, "veces"));
-  if (ac.rivales) {
-    s1.append(el("p", "ac-sub", "Lo mismo, probado en los Shorts de tus rivales (" + ac.rivales.canales + " canales, cada uno contra lo normal de su canal)"));
-    if (ac.rivales.pares.every(p => !p.n)) s1.append(el("p", "nota", "Todavía sin casos. La historia de los rivales se guarda desde el 27 de noviembre: en 2 o 3 días ya salen los primeros."));
-    else for (const p of ac.rivales.pares) {
-      s1.append(filaPar(p, "Shorts"));
-      if (p.doble) s1.append(el("p", "nota", "De los que a " + alas(p.de) + " iban al doble de lo normal, " + p.doble_arriba + " de " + p.doble + " terminaron arriba a " + alas(p.a) + "."));
-      // Contra qué comparar: un pronóstico que no mira las primeras horas y siempre dice lo que más pasa
-      if (p.tonto != null && p.n) { const pr = Math.round(p.aciertos / p.n * 100), pt = Math.round(p.tonto / p.n * 100), dif = pr - pt;
-        s1.append(el("p", "nota", "Adivinando sin mirar (decir siempre «" + p.tonto_dice + "») se acertaría el " + pt + " %. " + (dif >= 5 ? "Mirar las primeras horas acierta " + dif + " puntos más: sí sirve." : dif > -5 ? "Mirar las primeras horas casi no mejora eso (" + (dif >= 0 ? "+" : "") + dif + " puntos): todavía no sirve." : "Mirar las primeras horas acierta " + (-dif) + " puntos menos: no sirve."))); }
-    }
-  }
-  f.append(s1);
-
-  // 2. Lo que enseñan los videos ya publicados (aprende.js, cada mañana en la compu; llega en «aprendido»). Aquí estaban los títulos
-  //    que calificaba Ultron: salieron el 23-dic-2026 (dejó de calificarlos el 18-dic). Las búsquedas las escribió otra gente: van como texto.
-  const ap = d.aprendido, s2 = el("section", "u-bloque"); s2.append(el("h3", null, "Lo que enseñan tus videos publicados"));
-  s2.append(el("p", "u-ayuda", "A los 3 días de cada video se mira cómo le fue en cada red contra lo normal de tu canal: 1× es lo normal y 2× es el doble. De YouTube se ve además qué escribió la gente en el buscador para llegar al video y cuántas vistas trajo cada búsqueda. Las otras redes no dan ese dato."));
+  if (!ac || !ac.pares) { f.append(el("p", "nota", "Sale con la siguiente medición.")); return; }
+  f.append(seccionLeCreo(ac));
+  // Lo aprendido de lo publicado (aprende.js, cada mañana en la compu). Las búsquedas las escribió otra gente: van como texto.
+  const ap = d.aprendido, s2 = el("div", "ac-lista");
+  s2.append(el("p", "u-ayuda", "A los 3 días, contra lo normal de tu canal: 1× es lo normal y 2× es el doble."));
   if (!ap) s2.append(el("p", "nota", "Sale con la siguiente medición."));
   else {
     // Lo que se repite: nada se vuelve costumbre sin tu sí (se le dice a Claude, que lo anota en datos/costumbres.json)
@@ -5131,7 +5213,6 @@ function dibujaAciertos(d) {
       for (const b of v.lugar || []) r.append(el("small", null, "Al buscar «" + b.frase + "» " + (b.lugar != null ? "sale en el lugar " + b.lugar + " de los primeros " + b.de + "." : "no sale en los primeros " + b.de + ".")));
       return r;
     };
-    s2.append(el("p", "ac-sub", "Video por video, a los 3 días"));
     if (!ap.videos.length) s2.append(el("p", "nota", "Todavía no hay videos medidos."));
     const ALA_VISTA = 6, lista = el("div", "ac-lista"); for (const v of ap.videos.slice(0, ALA_VISTA)) lista.append(filaVideo(v)); s2.append(lista);
     if (ap.videos.length > ALA_VISTA) {
@@ -5140,28 +5221,10 @@ function dibujaAciertos(d) {
     }
     s2.append(el("p", "nota", "Algunas búsquedas no tienen que ver con el video: no se sabe por qué le salió a esa gente. Se pone al día cada mañana" + (ap.leido ? " (lo último: " + hora(ap.leido) + ")." : ".")));
   }
-  f.append(s2);
-
-  // 3. Los temas
-  const tm = ac.temas, s3 = el("section", "u-bloque"); s3.append(el("h3", null, "La probabilidad de los temas"));
-  s3.append(el("p", "u-ayuda", "En el banco, cada tema trae su «probabilidad de pegar» (por ejemplo, 38 %). Cada semana se guarda lo que dijo y a los 14 días se compara con los Shorts de ese tema que salieron después en otros canales. Con pocos Shorts no se mira el porcentaje (2 Shorts solo pueden dar 0, 50 o 100 %), sino si pegaron más o menos los que esperaba."));
-  const veredicto = x => x.paso == null || x.dijo == null ? "" : x.paso > x.dijo + 10 ? "Se está quedando corta: en el nicho pegan más Shorts de los que esperaba." : x.paso < x.dijo - 10 ? "Se está pasando: pegan menos Shorts de los que esperaba." : "En conjunto le atina.";
-  const bloqueTemas = (x, titulo) => {
-    const b = el("div", "ac-temas"); b.append(el("p", "ac-sub", titulo));
-    // Primero lo que más dice: en conjunto, lo que dijo contra lo que pegó (cuenta cada Short)
-    if (x.shorts) { const p = el("p", "ac-dijo", "En conjunto dijo " + x.dijo + " % y pegó el " + x.paso + " % (" + x.shorts + " Shorts). " + veredicto(x)); p.append(el("span", "u-seguro" + (x.shorts >= 30 ? " alto" : ""), seguro(x.shorts))); b.append(p); }
-    // Tema por tema solo cuentan los que tuvieron 3 Shorts o más: con 1 o 2, casi cualquier resultado cae en «lo esperado»
-    b.append(marcador(x.temas_con_3_dentro, x.temas_con_3, { lleno: "{ok} de {n} temas con 3 Shorts o más salieron como se esperaba", vacio: "Ningún tema tuvo 3 Shorts o más: tema por tema todavía no se puede juzgar" }));
-    for (const t2 of (x.temas || []).slice(0, 6)) {
-      const r = el("div", "ac-caso"); r.append(el("b", null, t2.tema), el("small", null, "Dijo " + t2.p + " %: esperaba de " + t2.esperado.de + " a " + t2.esperado.a + " de " + t2.shorts + " · pegaron " + t2.pegaron + (t2.lado === "mas" ? " (más de lo esperado)" : t2.lado === "menos" ? " (menos de lo esperado)" : ""))); b.append(r);
-    }
-    return b;
-  };
-  if (tm && tm.revisiones && tm.revisiones.length) for (const r of tm.revisiones.slice().reverse()) s3.append(bloqueTemas({ ...r.resumen, temas: r.temas }, "Lo que dijo el " + dia(r.fecha_prediccion + "T12:00:00Z") + ", revisado a los 14 días"));
-  else s3.append(el("p", "nota", "La primera revisión de verdad es el " + (tm && tm.proxima ? dia(tm.proxima + "T12:00:00Z") : "próximo mes") + ". Mientras, la prueba hacia atrás:"));
-  if (tm && tm.hacia_atras) for (const x of tm.hacia_atras) s3.append(bloqueTemas(x, "Prueba hacia atrás: lo que habría dicho el " + dia(x.desde + "T12:00:00Z") + " con los " + x.nicho_antes + " Shorts que ya existían"));
-  f.append(s3);
-
+  const nProp = ap ? ap.propuestas.length : 0, pliegues = el("div");
+  pliegues.append(pliegueAcierta("videos", "Cómo le fue a cada video" + (nProp ? " · " + nProp + (nProp === 1 ? " propuesta" : " propuestas") : ""), s2),
+    pliegueAcierta("rivales", "¿También pasa con tus rivales?", ...rivalesAcierta(ac.rivales)), pliegueAcierta("temas", "¿Le atina a los temas?", ...temasAcierta(ac.temas)));
+  f.append(pliegues);
 }
 
 // ───────── Cuánto se busca una palabra (por Ultron: sugerencias de YouTube + vistas de los Shorts de 90 días) ─────────
