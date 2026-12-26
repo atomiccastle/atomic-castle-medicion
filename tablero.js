@@ -325,8 +325,12 @@ let ideas = null;
 try {
   const radar = fs.existsSync(path.join(AQUI, 'ideas', 'radar.md')) ? fs.readFileSync(path.join(AQUI, 'ideas', 'radar.md'), 'utf8') : null;
   const radarInfo = fs.existsSync(path.join(AQUI, 'ideas', 'radar.json')) ? JSON.parse(fs.readFileSync(path.join(AQUI, 'ideas', 'radar.json'), 'utf8')) : null;
+  // Si el tema ya pegó en español en un canal del nicho, con qué video (prueba_banco.js, 25-dic-2026)
+  const { videosQuePegaron, pruebaDe } = require('./prueba_banco.js');
+  const leeD = f => { try { return JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8')); } catch { return null; } };
+  const pegaron = videosQuePegaron({ archivo: leeD('shorts_nicho.json'), canales: (leeD('rivales.json') || {}).canales, global: leeD('radar_global.json'), listas: LISTAS_NICHO });
   // Sin filtro de temas desde el 20-dic-2026 (lo quitó el usuario: de 7 temas que «pasaban», ninguno pegó)
-  ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => t), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
+  ideas = { actualizado: bancoTodo.actualizado || null, ultimo_n: bancoTodo.ultimo_n || 0, temas: bancoTodo.temas.map(({ palabras, ...t }) => ({ ...t, prueba: pruebaDe({ palabras, ...t }, pegaron) })), hechos: bancoTodo.hechos || [], descartados: bancoTodo.descartados || [], radar, radar_info: radarInfo };
 } catch { /* sin ideas */ }
 // El sistema SEO (23-dic-2026): tu lugar en cada red. De las posiciones solo pasa lo que se enseña (lugaresParaLaPagina, en
 // posiciones.js): desde el 24-dic-2026 también la lista completa de cada red y si subiste o bajaste desde la medición anterior

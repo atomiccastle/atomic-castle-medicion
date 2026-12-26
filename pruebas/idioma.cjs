@@ -31,6 +31,11 @@ test('el reparto de lo ganado sale completo en inglés', () => {
       "This is each one's share; you make the card payment yourself. Enter any interest the card charges as an expense: it's deducted automatically." };
   for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
 });
+test('la prueba de cada tema del Banco sale completa en inglés', () => {
+  const casos = { 'Pegó en español: 591K': 'Hit in Spanish: 591K', 'Sin prueba en español': 'No proof in Spanish', 'Dónde pegó': 'Where it hit',
+    'Taller Inventado: «Un molino inventado», 300K vistas en YouTube, 6 veces lo normal de su canal': "Taller Inventado: “Un molino inventado”, 300K views on YouTube, 6 times its channel's normal" };
+  for (const [es, en] of Object.entries(casos)) assert.equal(t(es), en, es);
+});
 // «¿Le creo a cómo va?» (25-dic-2026): la respuesta y las bolitas salen completas en inglés, y el nombre del video no se toca
 test('«¿Le creo a cómo va?» sale completo en inglés', () => {
   const casos = {

@@ -8749,6 +8749,10 @@ let IDEAS_TAB = "banco", IDEAS_FILTRO = "todos";
 // La probabilidad de un tema (del motor de estadística): «40 %, entre 19 y 62 %, de 2 videos · por probar»
 const probTema = (d, n, nombre) => { const e = d.estadistica; if (!e) return null; return e.temas.find(x => (n != null && x.n === n) || x.tema.toLowerCase() === String(nombre).toLowerCase()) || null; };
 const textoProb = x => x.p + " %, entre " + x.p10 + " y " + x.p90 + " %, de " + x.videos + (x.videos === 1 ? " video" : " videos") + " de rivales (" + x.pegaron + (x.pegaron === 1 ? " pegó)" : " pegaron)") + (x.canales_30d ? "; " + x.canales_30d + (x.canales_30d === 1 ? " canal lo sacó" : " canales lo sacaron") + " en 30 días" : "") + " · " + x.seguro;
+// La prueba de cada tema la pone tablero.js (prueba_banco.js): el video que ya pegó en español, o null. Uno recién agregado aún no la trae.
+const textoPrueba = t => t.prueba ? "Pegó en español: " + compacto(t.prueba.vistas) : t.prueba === null ? "Sin prueba en español" : "";
+// Primero el escogido, luego los que ya pegaron en español, y en cada grupo los más nuevos. Sin filtro ni puesto (20-dic-2026).
+const ordenBanco = (a, b) => (b.estado === "escogido") - (a.estado === "escogido") || !!b.prueba - !!a.prueba || b.n - a.n;
 // Los botones del banco (Escoger, Descartar, Volver a propuesto, Agregar al banco) van a Ultron (/banco) y GitHub los pasa a
 // rivales/banco.json en la siguiente medición. Mientras, se ven aquí con lo que guardó este aparato (ams-banco).
 const BANCO_GUARDA = "ams-banco";
@@ -8819,12 +8823,12 @@ function dibujaIdeas(d) {
       f.append(s);
     }
     const enBanco = sinTarjeta(id.temas, tarjetaHub);   // los que ya se están haciendo se ven en el Video Hub
-    const libres = enBanco.filter(t => !ya[t.n]).length;
+    const sacado = t => !!ya[t.n] || !!t.prueba;   // el que ya pegó en español ya lo sacó alguien, aunque no sea de estos días
+    const libres = enBanco.filter(t => !sacado(t)).length;
     f.append(pestanasH([["todos", "Todos"], ["libres", "Sin sacar", libres], ["sacados", "Ya sacados", enBanco.length - libres]], IDEAS_FILTRO, k => { IDEAS_FILTRO = k; dibujaIdeas(DATOS); }, "Filtro"));
     const lista = el("div", "ideas-lista");
-    // Sin filtro de temas ni puesto desde el 20-dic-2026 (lo quitó el usuario): primero el escogido, luego los más nuevos.
-    const temas = enBanco.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !ya[t.n] : !!ya[t.n]))
-      .sort((a, b) => (b.estado === "escogido") - (a.estado === "escogido") || b.n - a.n);
+    const temas = enBanco.filter(t => IDEAS_FILTRO === "todos" || (IDEAS_FILTRO === "libres" ? !sacado(t) : sacado(t)))
+      .sort(ordenBanco);
     for (const t of temas) {
       const det = el("details", "idea-fila" + (ya[t.n] ? " sacado" : "")), sum = el("summary");
       const num = el("span", "idea-n", String(t.n)); num.title = "Tema #" + t.n;
@@ -8836,11 +8840,13 @@ function dibujaIdeas(d) {
       const marcas = el("span", "idea-marcas");
       if (t.llegando) marcas.append(el("span", "chip-h fuerte", "Recién agregado"));
       if (t.estado && !/^(pendiente|propuesto)$/i.test(t.estado)) marcas.append(el("span", "chip-h" + (t.estado === "escogido" ? " fuerte" : ""), t.estado));
+      const prueba = textoPrueba(t);
+      if (prueba) { const c = el("span", "chip-h" + (t.prueba ? " libre" : "")); if (t.prueba) c.append(el("i")); c.append(document.createTextNode(prueba)); marcas.append(c); }
       if (ya[t.n]) { const c = el("span", "chip-h aviso"); c.append(el("i"), document.createTextNode([...ya[t.n].values()].some(x => arriba[x.canal] != null) ? "Ya lo sacó uno que va arriba de ti" : "Ya lo sacaron")); marcas.append(c); }
-      else { const c = el("span", "chip-h libre"); c.append(el("i"), document.createTextNode("Nadie lo ha sacado")); marcas.append(c); }
       sum.append(marcas); det.append(sum);
       const cuerpo = el("div", "idea-cuerpo");
       const dato = (etq, txt) => { if (!txt) return; const p = el("div", "idea-dato"); p.append(el("span", null, etq), el("p", null, txt)); cuerpo.append(p); };
+      if (t.prueba) dato("Dónde pegó", t.prueba.canal + ": «" + sinHashtags(t.prueba.titulo) + "», " + compacto(t.prueba.vistas) + " vistas en YouTube, " + t.prueba.veces + " veces lo normal de su canal");
       dato("Por qué", t.numero); dato("Ojo", t.ojo); dato("De dónde salió", t.de_donde);
       const es = probTema(d, t.n, t.tema); if (es) dato("Probabilidad de pegar en el nicho", textoProb(es));
       if (d.chat) {
