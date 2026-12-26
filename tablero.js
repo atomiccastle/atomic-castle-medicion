@@ -34,6 +34,7 @@ const leeCsv = f => {
 };
 const num = x => (x === '' || x == null || isNaN(Number(x))) ? null : Number(x);
 const ultima = JSON.parse(fs.readFileSync(path.join(DATOS, 'ultima.json'), 'utf8'));
+const { slug, nombreDeTitulo, claveDespegue } = require('./clave_aviso.js');
 const nombres = JSON.parse(fs.readFileSync(path.join(AQUI, 'nombres.json'), 'utf8')).videos;
 
 // ───────── emparejar cada video entre las cuatro redes ─────────
@@ -65,7 +66,7 @@ for (const { r, v } of sueltos.sort((a, b) => REDES.indexOf(a.r) - REDES.indexOf
     if ((p >= 5 || cerca < 1.5) && cerca < 48 && (!mejor || p > puntos)) { mejor = g; puntos = p; }
   }
   if (mejor) mejor.redes[r] = v;
-  else grupos.push({ nombre: (v.titulo || 'Video nuevo').replace(/[#].*$/, '').trim().slice(0, 42), redes: { [r]: v }, nuevo: true });
+  else grupos.push({ nombre: nombreDeTitulo(v.titulo), redes: { [r]: v }, nuevo: true });
 }
 
 // ───────── historia ─────────
@@ -577,11 +578,11 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
 // Cada aviso lleva una clave; el Worker no repite la misma clave en 7 días. El archivo no se guarda en git ni se publica.
 {
   const RED = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', total: 'Las cuatro redes' };
-  const sl = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const sl = slug;
   const n = x => Math.round(x).toLocaleString('es-MX');
   const eventos = [];
   for (const x of despegues.filter(x => x.nivel === 'despegando').slice(0, 3))
-    eventos.push({ clave: 'despegue-' + sl(x.video) + '-' + x.red, titulo: '¡Despegó «' + x.video + '»!',
+    eventos.push({ clave: claveDespegue(videos.find(v => v.nombre === x.video), x.red, REDES), titulo: '¡Despegó «' + x.video + '»!',
       cuerpo: 'En ' + RED[x.red] + ' va a ' + n(x.por_hora) + ' vistas por hora, ' + (x.veces >= 10 ? n(x.veces) : x.veces) + ' veces lo normal.', url: './#video/' + sl(x.video) });
   // Solo los logros de las últimas 3 horas (los de antes ya pasaron)
   for (const l of logros.filter(l => ahoraMs - Date.parse(l.cuando) < 3 * 36e5).slice(0, 3))
