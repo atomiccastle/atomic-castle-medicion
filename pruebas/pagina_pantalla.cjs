@@ -82,3 +82,37 @@ test('el acomodo sabe si se está escribiendo, se revisa al tocar un campo y sol
   assert.match(html, /setTimeout\(\(\) => \{ if \(!corridaAnotada && document\.documentElement\.classList\.contains\("corrida"\)\) \{ corridaAnotada = true; guardaCorrida\(\); \} \}, 1500\)/);
   assert.match(html, /<p class="pie-dx" id="pantalla-dx" hidden><\/p>/);
 });
+
+// 28-dic-2026, otra foto del usuario: el menú ya estaba en su orilla, pero la barra «Aceptar video final» flotaba encima del video.
+// Las barras pegadas de adentro (y el fondo) también tienen que bajar lo que se corrió la pantalla. Se mide en un navegador con el
+// estilo de verdad: con la pantalla corrida, cada cosa debe quedar exactamente esos puntos más abajo que sin correr.
+function playwright() {
+  for (const d of ['playwright', process.env.PLAYWRIGHT_DIR, 'C:/Users/ev3re/Documents/VideoHub/films/node_modules/playwright'].filter(Boolean)) { try { return require(d); } catch { /* el siguiente */ } }
+  return null;
+}
+const pw = playwright();
+test('pantalla corrida: las barras pegadas, los avisos y el fondo bajan igual que el menú, y al final de la página no se salen de su lugar', { skip: pw ? false : 'esta compu no tiene Playwright: no se pudo medir en un navegador' }, async () => {
+  const css = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>')), CORRE = 346;
+  const navegador = await pw.chromium.launch();
+  try {
+    for (const [width, height] of [[390, 844], [440, 956], [1280, 900]]) for (const barra of ['hed-barra', 'b-acciones', 'u-forma']) {
+      const pagina = await navegador.newPage({ viewport: { width, height } });
+      await pagina.setContent('<style>' + css + '*{animation:none!important;transition:none!important}</style><div id="fondo-fx"></div><main style="display:block"><div id="caja"><div style="height:3000px"></div><div class="' + barra + '" id="b"><button>Uno</button></div></div><div style="height:900px"></div></main>'
+        + '<nav class="pestanas"><a>Inicio</a></nav><div class="aviso-deslizar">a</div><div class="hed-aviso">a</div><div class="hed-comp">a</div><div class="fiesta">a</div>');
+      const mide = (corre, y) => pagina.evaluate(([corre, y]) => {
+        const raiz = document.documentElement; raiz.classList.toggle('corrida', corre > 0);
+        for (const k of ['arriba', 'abajo']) { if (corre) raiz.style.setProperty('--corrida-' + k, corre + 'px'); else raiz.style.removeProperty('--corrida-' + k); }
+        scrollTo(0, y); const c = s => document.querySelector(s).getBoundingClientRect(), lleno = s => [c(s).top, c(s).bottom].map(Math.round);
+        return { barra: Math.round(c('#b').bottom), cajaAbajo: Math.round(c('#caja').bottom), menu: Math.round(c('.pestanas').top), avisos: [Math.round(c('.aviso-deslizar').bottom), Math.round(c('.hed-aviso').bottom)], llenos: ['#fondo-fx', '.hed-comp', '.fiesta'].map(lleno) };
+      }, [corre, y]);
+      const bien = await mide(0, 500), corrida = await mide(CORRE, 500), donde = barra + ' a ' + width;
+      assert.equal(corrida.menu - bien.menu, CORRE, 'menú: ' + donde);
+      assert.equal(corrida.barra - bien.barra, CORRE, 'barra: ' + donde);
+      assert.deepEqual(corrida.avisos.map((v, i) => v - bien.avisos[i]), [CORRE, CORRE], 'avisos: ' + donde);
+      for (const l of corrida.llenos) assert.deepEqual(l, [CORRE, height + CORRE], 'lo que llena la pantalla: ' + donde);
+      const fin = await mide(CORRE, 3400);   // ya se pasó la barra: se queda al final de su caja, no baja más
+      assert.equal(fin.barra, fin.cajaAbajo, 'al final: ' + donde);
+      await pagina.close();
+    }
+  } finally { await navegador.close(); }
+});

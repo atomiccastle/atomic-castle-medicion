@@ -190,7 +190,7 @@
   .vista.desliza-entra { animation: desliza-entra .28s ease-out; }
   @keyframes desliza-entra { from { transform: translateX(var(--desde, 40px)); opacity: .35; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .vista.desliza-entra { animation: none; } }
-  .aviso-deslizar { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; background: rgba(20, 22, 26, .94); border: 1px solid var(--borde); color: var(--texto); font: 700 13.5px/1.3 var(--lectura); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: aparece .25s ease-out; }
+  .aviso-deslizar { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom) - var(--corrida-abajo, 0px)); z-index: 40; transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; background: rgba(20, 22, 26, .94); border: 1px solid var(--borde); color: var(--texto); font: 700 13.5px/1.3 var(--lectura); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: aparece .25s ease-out; }
   .vista > * { min-width: 0; }
   .titulo-vista { margin: 6px 0 0; font-weight: 900; font-size: clamp(28px, 7.5vw, 40px); line-height: 1.05; letter-spacing: -.01em; text-shadow: var(--contorno); }
   .bajada { margin: -12px 0 0; color: var(--texto3); font-size: 13.5px; max-width: 64ch; }
@@ -740,8 +740,8 @@
   .b-ver { justify-self: start; color: var(--texto3); font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
   .b-estado { margin: 0; color: var(--amarillo); font-size: 13px; font-weight: 800; }
   .b-estado:empty { display: none; }
-  .b-acciones { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 4; display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; padding: 10px 0 4px; background: linear-gradient(to bottom, transparent, var(--fondo) 35%); }
-  @media (min-width: 700px) { .b-acciones { bottom: 12px; max-width: 560px; } }
+  .b-acciones { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom) - var(--corrida-abajo, 0px)); z-index: 4; display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; padding: 10px 0 4px; background: linear-gradient(to bottom, transparent, var(--fondo) 35%); }
+  @media (min-width: 700px) { .b-acciones { bottom: calc(12px - var(--corrida-abajo, 0px)); max-width: 560px; } }
   .b-btn { min-height: 48px; border-radius: 14px; border: 1px solid var(--borde); background: #1A1C21; color: var(--texto2); font-size: 15px; font-weight: 900; cursor: pointer; }
   .b-btn.principal { border-color: transparent; background: #EE8A0E; color: #111; }
   .b-btn.principal.confirmar { background: var(--tinta); color: var(--amarillo); border-color: var(--amarillo); }
@@ -1222,8 +1222,8 @@
   .u-chip { background: #15171B; border: 1px solid var(--borde); color: #E9EAEE; border-radius: 12px; padding: 11px 14px; font: 700 14px/1.35 var(--lectura); cursor: pointer; text-align: left; }
   .u-chip:hover { border-color: rgba(238, 138, 14, .5); }
   /* la caja para escribir: siempre a la vista, encima de las pestañas de abajo */
-  .u-forma { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 4; display: grid; gap: 4px; padding: 8px 0 4px; background: linear-gradient(to bottom, transparent, var(--fondo) 30%); }
-  @media (min-width: 700px) { .u-forma { bottom: 12px; } }
+  .u-forma { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom) - var(--corrida-abajo, 0px)); z-index: 4; display: grid; gap: 4px; padding: 8px 0 4px; background: linear-gradient(to bottom, transparent, var(--fondo) 30%); }
+  @media (min-width: 700px) { .u-forma { bottom: calc(12px - var(--corrida-abajo, 0px)); } }
   .u-caja-texto { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 22px; background: #121418; border: 1px solid var(--borde); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
   .u-caja-texto:focus-within { border-color: rgba(238, 138, 14, .7); }
   .u-caja-texto textarea { flex: 1; min-height: 24px; max-height: 168px; padding: 7px 0; border: 0; background: none; color: #fff; font: 600 16px/1.45 var(--lectura); resize: none; }
@@ -1400,7 +1400,7 @@
   .hub-atajos .ico svg { width: 21px; height: 21px; }
   .hub-atajos b { display: block; font: 800 14px/1.2 var(--letra); }
   .hub-atajos small { display: block; margin-top: 3px; color: var(--texto3); font: 600 12px/1.25 var(--lectura); }
-  .hed-barra { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 6; display: grid; gap: 8px; margin: 4px -16px 0; padding: 10px 16px 12px;
+  .hed-barra { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom) - var(--corrida-abajo, 0px)); z-index: 6; display: grid; gap: 8px; margin: 4px -16px 0; padding: 10px 16px 12px;
     background: var(--pared); border-top: 1px solid var(--borde); box-shadow: 0 -12px 26px rgba(0, 0, 0, .5), 0 10px 0 var(--pared); isolation: isolate; }
   .hed-barra-t { margin: 0; font: 700 12.5px var(--letra); color: var(--amarillo); }
   .hed-barra-t.trabaja { color: #8FC4FF; }
@@ -1741,7 +1741,7 @@
   .hed-etapas-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
   .hed-etapas-chips span { padding: 7px 8px; border-radius: 8px; background: var(--hundido); font: 700 12px var(--letra); color: var(--texto3); }
   .hed-etapas-chips span.hecha { color: #C99045; } .hed-etapas-chips span.ahora { background: var(--amarillo); color: var(--tinta); }
-  .hed-aviso { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 95; padding: 10px 14px; border-radius: 12px; background: #2A2116; border: 1px solid var(--amarillo); color: var(--texto); font: 700 13.5px var(--lectura); box-shadow: 0 8px 24px rgba(0,0,0,.5); max-width: 88vw; text-align: center; }
+  .hed-aviso { position: fixed; left: 50%; bottom: calc(120px - var(--corrida-abajo, 0px)); transform: translateX(-50%); z-index: 95; padding: 10px 14px; border-radius: 12px; background: #2A2116; border: 1px solid var(--amarillo); color: var(--texto); font: 700 13.5px var(--lectura); box-shadow: 0 8px 24px rgba(0,0,0,.5); max-width: 88vw; text-align: center; }
   /* Horizontal: el editor a pantalla completa, el video a la izquierda y todo lo demás a la derecha */
   html:has(#vista-hub:not([hidden]) .hub-editor.horizontal), html:has(#vista-hub:not([hidden]) .hub-editor.horizontal) body { overflow: hidden; }
   .hub-editor.horizontal { position: fixed; inset: 0; z-index: 70; background: var(--pared); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
@@ -2383,6 +2383,9 @@
   html.corrida .barra { translate: 0 var(--corrida-arriba, 0px); }
   html.corrida .pestanas { translate: 0 var(--corrida-abajo, 0px); }
   @media (min-width: 700px) { html.corrida .pestanas { translate: 0 var(--corrida-arriba, 0px); } }
+  /* Lo que llena la pantalla (el fondo, el editor de lado, las ventanas) también se corre. Las barras pegadas de adentro y los avisos
+     (28-dic-2026: «Aceptar video final» flotaba encima del video) restan --corrida-abajo en su propio «bottom»: con translate se saldrían de su lugar al llegar al final de su caja. */
+  html.corrida :is(#fondo-fx, .fiesta, .confeti, .hed-comp, .hub-editor.horizontal) { top: var(--corrida-arriba, 0px); bottom: calc(0px - var(--corrida-abajo, 0px)); }
 </style>
 </head>
 <body>
