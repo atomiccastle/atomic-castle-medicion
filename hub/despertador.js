@@ -14,7 +14,7 @@ const VERSION = 'despertador-7';   // 4: conoce los trabajos de la entrega (text
 const CADA_MS = 60000, MAX_LINEAS = 2000;
 const CARPETA = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'AtomicHub');
 const AYUDANTE = process.argv.includes('--ayudante');
-const F_LOG = path.join(CARPETA, AYUDANTE ? 'ayudante.log' : 'despertador.log'), F_FIN = path.join(CARPETA, 'fin-pendiente.json');
+const F_LOG = path.join(CARPETA, AYUDANTE ? 'ayudante.log' : 'despertador.log');
 
 // Hace el trabajo y entrega su fin a Ultron. Si no se pudo entregar tras 3 intentos, lanza un error con .fin para reintentar.
 async function ejecutaTrabajo(trabajo, manejadores, api, esperaMs = 3000, extra = {}) {
@@ -47,11 +47,11 @@ async function ejecutaTrabajo(trabajo, manejadores, api, esperaMs = 3000, extra 
 async function ciclo(estado, manejadores, api) {
   const anota = estado.anota || (() => {});
   if (estado.finPendiente) {
-    try { await api('/hub/fin', estado.finPendiente); anota('entregado el resultado de ' + estado.finPendiente.id); estado.finPendiente = null; estado.guardaFin?.(null); }
+    try { await api('/hub/fin', estado.finPendiente); anota('entregado el resultado de ' + estado.finPendiente.id); estado.finPendiente = null; estado.guardaFin?.(null, 'pesado'); }
     catch { /* se reintenta en el siguiente latido */ }
   }
   if (estado.finLigero) {
-    try { await api('/hub/fin', estado.finLigero); anota('entregado el resultado de ' + estado.finLigero.id); estado.finLigero = null; }
+    try { await api('/hub/fin', estado.finLigero); anota('entregado el resultado de ' + estado.finLigero.id); estado.finLigero = null; estado.guardaFin?.(null, 'ligero'); }
     catch { /* se reintenta en el siguiente latido */ }
   }
   try {
@@ -81,7 +81,8 @@ async function ciclo(estado, manejadores, api) {
       })
         .then(() => anota('termina ' + t.id), e => {
           if (e.fin) {
-            if (fila === 'ligero') estado.finLigero = e.fin; else { estado.finPendiente = e.fin; estado.guardaFin?.(e.fin); }
+            if (fila === 'ligero') estado.finLigero = e.fin; else estado.finPendiente = e.fin;
+            estado.guardaFin?.(e.fin, fila);
             anota('sin entregar el resultado de ' + t.id + ': se reintenta en cada latido');
           } else anota('no se pudo terminar ' + t.id + ': ' + e.message);
         });
@@ -114,7 +115,15 @@ function tomaCandado(nombre = 'atomic-despertador') {
   });
 }
 
-module.exports = { ejecutaTrabajo, ciclo, tomaCandado, debeReiniciarse, VERSION };
+// Los resultados que Ultron no recibió, uno por fila, en disco: si el proceso se reinicia, el nuevo los entrega
+function guardaFines(carpeta, prefijo = '') {
+  const archivo = fila => path.join(carpeta, prefijo + (fila === 'ligero' ? 'fin-pendiente-ligero.json' : 'fin-pendiente.json'));
+  const lee = fila => { try { return JSON.parse(fs.readFileSync(archivo(fila), 'utf8')); } catch { return null; } };
+  return { finPendiente: lee('pesado'), finLigero: lee('ligero'),
+    guardaFin: (f, fila) => { try { if (f) fs.writeFileSync(archivo(fila), JSON.stringify(f)); else fs.unlinkSync(archivo(fila)); } catch {} } };
+}
+
+module.exports = { ejecutaTrabajo, ciclo, tomaCandado, debeReiniciarse, guardaFines, VERSION };
 
 if (require.main === module) (async () => {
   fs.mkdirSync(CARPETA, { recursive: true });
@@ -133,8 +142,8 @@ if (require.main === module) (async () => {
   process.on('unhandledRejection', e => { anota('se cayó (promesa): ' + ((e && e.stack) || e)); process.exit(1); });
   const { ultronHub } = require('./hub.js');
   const { MANEJADORES } = require('./trabajos.js');
-  const estado = AYUDANTE ? { anota, ayudante: true } : { anota, guardaFin: f => { try { if (f) fs.writeFileSync(F_FIN, JSON.stringify(f)); else fs.unlinkSync(F_FIN); } catch {} } };
-  if (!AYUDANTE) try { estado.finPendiente = JSON.parse(fs.readFileSync(F_FIN, 'utf8')); anota('hay un resultado sin entregar de ' + estado.finPendiente.id); } catch {}
+  const estado = { anota, ...guardaFines(CARPETA, AYUDANTE ? 'ayudante-' : ''), ...(AYUDANTE ? { ayudante: true } : {}) };
+  for (const f of [estado.finPendiente, estado.finLigero]) if (f) anota('hay un resultado sin entregar de ' + f.id);
   anota('arranca ' + VERSION + (AYUDANTE ? ' como ayudante de guiones' : '') + ' (proceso ' + process.pid + ')');
   const vuelta = () => ciclo(estado, MANEJADORES, ultronHub).then(() => { if (debeReiniciarse(estado)) { anota('cinco latidos sin Ultron: me reinicio (la tarea de Windows me vuelve a abrir)'); process.exit(2); } });
   vuelta(); setInterval(vuelta, CADA_MS);

@@ -77,6 +77,8 @@ export class MemoriaHub {
     try { this.sql.exec("ALTER TABLE latido ADD COLUMN ligero TEXT"); } catch { /* ya la tiene */ }   // el trabajo de la fila ligera
     this.sql.exec("CREATE TABLE IF NOT EXISTS notas (id TEXT PRIMARY KEY, n INTEGER NOT NULL, version INTEGER NOT NULL, t REAL NOT NULL, frame INTEGER NOT NULL, para TEXT NOT NULL, texto TEXT NOT NULL, zona TEXT, foto TEXT, estado TEXT NOT NULL, respuesta TEXT, creado INTEGER NOT NULL, actualizado INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS archivos (clave TEXT PRIMARY KEY, n INTEGER NOT NULL, tipo TEXT NOT NULL, version INTEGER NOT NULL, bytes INTEGER NOT NULL, creado INTEGER NOT NULL)");
+    // Sin este índice, cada /hub/estado recorría toda la lista por cada archivo (unas 370,000 filas; 28-dic-2026 el hub se cayó por eso)
+    this.sql.exec("CREATE INDEX IF NOT EXISTS archivos_ultimo ON archivos (n, tipo, version)");
     // El guion: cada versión que sube la compu (partida en frases), tus ediciones por frase y tus notas para Claude
     this.sql.exec("CREATE TABLE IF NOT EXISTS guiones (n INTEGER NOT NULL, version INTEGER NOT NULL, huella TEXT NOT NULL, archivo TEXT NOT NULL, datos TEXT NOT NULL, creado INTEGER NOT NULL, PRIMARY KEY (n, version))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS guion_ediciones (id TEXT PRIMARY KEY, n INTEGER NOT NULL, version INTEGER NOT NULL, frase TEXT NOT NULL, antes TEXT NOT NULL, despues TEXT NOT NULL, quien TEXT NOT NULL, creado INTEGER NOT NULL, aplicada INTEGER NOT NULL DEFAULT 0)");

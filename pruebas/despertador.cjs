@@ -1252,3 +1252,29 @@ test('miniaturas aplazadas: avisa a Ultron que las regrese y no las pide hasta q
   sueltaRender(); await estado.promesa;
   await D.ciclo(estado, M, api); assert.equal(latidos().at(-1).aplaza, undefined);
 });
+
+// 27-dic-2026: Ultron se cayó mientras terminaba el guion de la #82; el despertador se reinició y el aviso se perdió (solo se guardaba el de la fila pesada)
+test('el resultado sin entregar de cada fila se guarda en disco, sobrevive a un reinicio y se borra al entregarse', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { guardaFines } = require('../hub/despertador.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fines-'));
+  try {
+    for (const [fila, campo, tipo] of [['pesado', 'finPendiente', 'render_final'], ['ligero', 'finLigero', 'escribir_guion']]) {
+      let caido = false; const entregados = [];
+      const api = async (ruta, cuerpo) => {
+        if (caido) throw new Error('Ultron contestó 500');
+        if (ruta === '/hub/fin') { entregados.push(cuerpo.id); return {}; }
+        return { trabajo: null, ligero: null, avisos: [], cancelar: [], ...(cuerpo.trabajo || cuerpo.ligero || entregados.length ? {} : { [fila === 'pesado' ? 'trabajo' : 'ligero']: { id: 'x-' + fila, n: 82, tipo } }) };
+      };
+      const manejadores = { [tipo]: async () => { caido = true; return { estado: 'hecho', mensaje: 'listo' }; } };
+      const antes = { esperaFin: 0, ...guardaFines(dir) };
+      await ciclo(antes, manejadores, api); await (antes.promesa || antes.promesaLigero);
+      assert.equal(antes[campo].id, 'x-' + fila);
+      const nuevo = { ...guardaFines(dir) };   // el proceso nuevo, después del reinicio
+      assert.equal(nuevo[campo]?.id, 'x-' + fila, 'la fila ' + fila + ' recuerda su resultado');
+      caido = false; await ciclo(nuevo, manejadores, api);
+      assert.deepEqual(entregados, ['x-' + fila]);
+      assert.equal(guardaFines(dir)[campo], null, 'ya entregado, no se vuelve a mandar');
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

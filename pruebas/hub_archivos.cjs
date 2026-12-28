@@ -108,3 +108,19 @@ test('subir-foto pide la llave del sitio y rechaza más de 2 MB', async () => {
   assert.equal((await pide('despertador', 10)).status, 401);
   assert.equal((await pide('sitio', 3 * 1024 * 1024)).status, 413);
 });
+
+// 28-dic-2026: cada /hub/estado leía unas 370,000 filas (por cada archivo recorría toda la lista) y el hub se cayó al pasar el tope de Cloudflare
+test('el estado busca la última versión de cada archivo con el índice, sin recorrer toda la lista por cada uno', async () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const { MemoriaHub } = await import('../ultron-worker/src/hub.js');
+  const db = new DatabaseSync(':memory:'), consultas = [];
+  const storage = { sql: { exec: (q, ...a) => { consultas.push(q); const f = db.prepare(q).all(...a); return { toArray: () => f }; } }, transactionSync: fn => fn() };
+  const m = new MemoriaHub({ storage }, {});
+  for (const [n, tipo, version] of [[1, 'borrador', 1], [1, 'borrador', 2], [1, 'datos', 1], [2, 'borrador', 1]])
+    db.prepare('INSERT INTO archivos (clave, n, tipo, version, bytes, creado) VALUES (?, ?, ?, ?, 1, 1)').run(n + tipo + version, n, tipo, version);
+  const r = await (await m.fetch(new Request('https://local/hub', { method: 'POST', body: JSON.stringify({ accion: 'estado' }) }))).json();
+  assert.deepEqual(r.archivos.map(x => x.clave), ['1borrador2', '1datos1', '2borrador1']);
+  const q = consultas.find(x => /^SELECT \* FROM archivos a/.test(x));
+  const plan = db.prepare('EXPLAIN QUERY PLAN ' + q).all().map(x => x.detail).join(' / ');
+  assert.match(plan, /SEARCH b USING COVERING INDEX archivos_ultimo/);
+});
