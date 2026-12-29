@@ -5,13 +5,17 @@
 //   node comentarios.js            lee si la última vez fue hace más de 110 minutos
 //   node comentarios.js --forzar   lee ya
 //
+// Con «Ultron contesta solo» prendido en el Studio (29-dic-2026), después de leer publica, descarta o te deja cada comentario
+// (comentarios_auto.js). Eso solo pasa en GitHub: correrlo en la compu nunca publica.
+//
 // Gasta en YouTube 1 unidad por video (unos 8). No guarda nombres de quien comenta: solo el texto, los me gusta y la fecha.
 // Marca «contestado» cuando ya hay una respuesta del canal; esos ya no llevan borrador.
 // Facebook pide el permiso «pages_read_user_content»: mientras no esté, se salta.
 const fs = require('fs');
 const path = require('path');
+const Auto = require('./comentarios_auto.js');
 
-const AQUI = __dirname, SALIDA = path.join(AQUI, 'datos', 'comentarios.json'), F_BORRADORES = path.join(AQUI, 'datos', 'borradores.json');
+const AQUI = __dirname, SALIDA = path.join(AQUI, 'datos', 'comentarios.json'), F_BORRADORES = path.join(AQUI, 'datos', 'borradores.json'), F_AUTO = path.join(AQUI, 'datos', 'auto_comentarios.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
 let ENV_LOCAL = ''; try { ENV_LOCAL = fs.readFileSync(F_ENV_LOCAL, 'utf8'); } catch {}
 const llave = n => (process.env[n] || (ENV_LOCAL.match(new RegExp('^' + n + '=(.*)$', 'm')) || [, ''])[1] || '').trim().replace(/^["']|["']$/g, '');
@@ -124,8 +128,32 @@ const meta = async (ruta, T) => { const r = await (await fetch(G + ruta, { heade
   const total = todos.length, preg = todos.filter(c => c.pregunta).length, cont = todos.filter(c => c.contestado).length;
   console.log('comentarios: ' + total + ' de ' + videos.length + ' videos (' + preg + ' preguntas, ' + cont + ' ya contestados)' + (errores.length ? '; errores: ' + errores.join(' · ') : ''));
 
-  await borradores(todos, new Set(videos.map(v => v.red)));
+  const auto = await automatico(todos, videos).catch(e => { console.error('comentarios automáticos: ' + e.message); return null; });
+  // Lo que Ultron contestó o descartó solo ya no necesita borrador
+  const resuelto = c => auto && auto.prendido && ['publica', 'publicada', 'descarta'].includes((auto.decisiones[Auto.clave(c)] || {}).d);
+  await borradores(todos.filter(c => c.contestado || !resuelto(c)), new Set(videos.map(v => v.red)));
 })().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });
+
+// ───────── Ultron contesta solo ─────────
+// Con el interruptor apagado no decide ni publica nada: solo guarda que está apagado, para que la página lo diga.
+async function automatico(todos, videos) {
+  const URL_ = llave('ULTRON_URL').replace(/\/+$/, ''), TOKEN = llave('ULTRON_SITIO_TOKEN');
+  let antes = null; try { antes = JSON.parse(fs.readFileSync(F_AUTO, 'utf8')); } catch {}
+  if (!URL_ || !TOKEN || !process.env.GITHUB_ACTIONS) return antes;
+  const pide = async (ruta, cuerpo) => { const r = await fetch(URL_ + ruta, { method: cuerpo ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: AbortSignal.timeout(90000) }); return { status: r.status, j: await r.json().catch(() => ({})) }; };
+  const it = await pide('/comentarios/auto');
+  if (it.status !== 200) throw new Error((it.j && it.j.error) || 'Ultron contestó ' + it.status);
+  const guarda = (e, res) => { const s = { cuando: new Date().toISOString(), prendido: it.j.prendido === true, ultima: res || (antes && antes.ultima) || null, historial: e.historial, decisiones: e.decisiones }; fs.writeFileSync(F_AUTO, JSON.stringify(s, null, 1)); return s; };
+  if (!it.j.prendido) return antes ? guarda(Auto.nuevoEstado(antes)) : null;
+  const tituloDe = (red, id) => (((ultima[red] && ultima[red].videos) || []).find(x => String(x.id) === String(id)) || {}).titulo || '';
+  const { estado, res } = await Auto.vuelta({ todos, estado: antes, tituloDe, pide, guarda });
+  // Los que acaba de contestar quedan marcados desde ya
+  const listos = new Set(todos.filter(c => c.contestado).map(Auto.clave));
+  for (const v of videos) for (const c of v.comentarios) if (listos.has(v.red + ':' + c.id)) c.contestado = true;
+  const lectura = JSON.parse(fs.readFileSync(SALIDA, 'utf8')); lectura.videos = videos; fs.writeFileSync(SALIDA, JSON.stringify(lectura, null, 1));
+  console.log('automáticos: ' + res.publicadas + ' publicadas, ' + res.descartadas + ' descartadas, ' + res.revisa + ' para ti, ' + res.fila + ' en la fila' + (res.error ? '; aviso: ' + res.error : ''));
+  return guarda(estado, res);
+}
 
 // ───────── Borradores de Ultron ─────────
 // Uno por comentario sin contestar, las preguntas primero (y luego los de más me gusta). Se quitan los ya contestados.

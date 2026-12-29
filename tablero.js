@@ -363,9 +363,16 @@ try {
   const nombreDe = (red, id) => (videos.find(v => v.redes[red] && String(v.redes[red].id) === String(id)) || {}).nombre || null;
   // Los borradores que escribe Ultron (comentarios.js → datos/borradores.json)
   let bor = {}; try { bor = JSON.parse(fs.readFileSync(path.join(DATOS, 'borradores.json'), 'utf8')).borradores || {}; } catch {}
-  comentarios = { leido: cm.leido, errores: cm.errores || [], no_se_leen: cm.no_se_leen || [],
+  // Lo que Ultron hizo solo (comentarios_auto.js → datos/auto_comentarios.json)
+  let au = null; try { au = JSON.parse(fs.readFileSync(path.join(DATOS, 'auto_comentarios.json'), 'utf8')); } catch {}
+  const dec = (au && au.decisiones) || {}, diaSD = f => new Date(f).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const deHoy = Object.values(dec).filter(x => diaSD(x.cuando) === diaSD(Date.now()));
+  comentarios = { auto: au && { prendido: au.prendido, cuando: au.cuando, contestoHoy: deHoy.filter(x => x.d === 'publicada').length, descartoHoy: deHoy.filter(x => x.d === 'descarta').length,
+      fila: Object.values(dec).filter(x => x.d === 'publica').length, aviso: (au.ultima && au.ultima.error) || null,
+      historial: (au.historial || []).slice(0, 80).map(h => ({ ...h, video: nombreDe(h.red, h.video_id) })) },
+    leido: cm.leido, errores: cm.errores || [], no_se_leen: cm.no_se_leen || [],
     lista: cm.videos.flatMap(v => v.comentarios.map(c => { const b = bor[v.red + ':' + c.id];
-      return { ...c, red: v.red, video_id: String(v.id), video: nombreDe(v.red, v.id) || v.titulo || String(v.id), enlace: c.enlace || v.enlace || null, borrador: b && !c.contestado ? b.texto : null }; })) };
+      return { ...c, red: v.red, video_id: String(v.id), video: nombreDe(v.red, v.id) || v.titulo || String(v.id), enlace: c.enlace || v.enlace || null, borrador: b && !c.contestado ? b.texto : null, auto: (dec[v.red + ':' + c.id] || {}).d || null, auto_motivo: (dec[v.red + ':' + c.id] || {}).motivo || null }; })) };
 } catch { /* todavía no hay comentarios.json */ }
 
 // Las recomendaciones mantienen su identidad aunque cambien las cifras que las acompañan.

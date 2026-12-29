@@ -6,7 +6,7 @@
 //  GET  /tiktok-mcp/regreso   (TikTok)            adonde regresa TikTok con el código; guarda el permiso
 //  GET  /tiktok-mcp/estado    (tablero o GitHub)  si ya está conectado, desde cuándo y qué deja hacer
 //  POST /tiktok-mcp/llamar    (tablero o GitHub)  usa una herramienta de SOLO LECTURA: { herramienta, argumentos }
-//  responderEnTikTok(...)     contesta un comentario (solo desde «Publicar» del tablero, con el toque del dueño)
+//  responderEnTikTok(...)     contesta un comentario (desde «Publicar» del tablero, o solo si el dueño prendió «Ultron contesta solo»)
 //
 // Lo que se guarda en la memoria de Ultron (KV COLA): tiktokmcp:cliente (el registro, no es secreto),
 // tiktokmcp:token (los permisos; nunca salen de Ultron) y tiktokmcp:estado:<n> (de paso, 15 minutos).
@@ -140,7 +140,7 @@ export async function estado(env, cors) {
   return jsonR({ conectado: true, desde: t.conectado, renovado: t.renovado, vence_el_permiso_largo: new Date(t.refresh_vence).toISOString(), permisos: String(t.scope).split(/\s+/).filter(Boolean) }, 200, cors);
 }
 
-// Contestar un comentario en TikTok (lo llama «Publicar» del tablero, después del toque del dueño)
+// Contestar un comentario en TikTok (lo llama /publicar: con el toque del dueño, o solo si él prendió «Ultron contesta solo»)
 export async function responderEnTikTok(env, comentarioId, videoId, mensaje) {
   const r = await usaHerramienta(env, "account_user_comment_reply_create", { comment_id: comentarioId, video_id: videoId, text: mensaje });
   const codigo = r.datos && typeof r.datos === "object" ? r.datos.code : null;

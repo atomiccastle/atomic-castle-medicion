@@ -83,7 +83,7 @@ for (const l of (d.logros || []).filter(l => Date.now() - Date.parse(l.cuando) <
 for (const e of (d.errores || []).slice(0, 2)) mal.push({ peso: 70, titulo: 'Una red no se pudo medir', detalle: String(e).slice(0, 200), seguro: 'alto' });
 
 // 6. Preguntas en los comentarios sin contestar
-const preguntas = ((d.comentarios && d.comentarios.lista) || []).filter(c => c.pregunta && !c.contestado);
+const preguntas = ((d.comentarios && d.comentarios.lista) || []).filter(c => c.pregunta && !c.contestado && c.auto !== 'descarta' && c.auto !== 'publica');
 if (preguntas.length >= 15) mal.push({ peso: 20, titulo: 'Tienes ' + preguntas.length + ' preguntas sin contestar en los comentarios', detalle: 'Las que tienen borrador de respuesta están en la sección Comentarios, listas para revisar y copiar.', seguro: 'alto' });
 
 // ── Qué hacer hoy ──
@@ -152,7 +152,7 @@ const fijo = (B[0] ? B[0].titulo + '.' : 'Hoy no hay nada que destaque con datos
       if (r.ok && j.texto) { resumen = j.texto.replace(/(\d)[\s   ](?=\d{3}(?!\d))/g, '$1,'); deIA = true; } else console.log('ultron del día: resumen fijo (' + (j.motivo || j.error || 'HTTP ' + r.status) + ')');
     } catch (e) { console.log('ultron del día: resumen fijo (' + e.message + ')'); }
   }
-  const salida = { _nota: 'Lo escribe ultron_dia.js en GitHub una vez al día, con los números ya medidos (sin Claude). La IA de Cloudflare solo redacta el resumen. Los borradores de respuesta están en la sección Comentarios y NUNCA se publican solos.',
+  const salida = { _nota: 'Lo escribe ultron_dia.js en GitHub una vez al día, con los números ya medidos (sin Claude). La IA de Cloudflare solo redacta el resumen. Los borradores de respuesta están en la sección Comentarios y solo se publican solos si el usuario prendió «Ultron contesta solo» (29-dic-2026).',
     autor: 'ultron', fecha: new Date().toISOString(), con_datos_de: d.leido, resumen, resumen_ia: deIA, titular, bien: B.map(({ por_hora, red, rango, ...x }) => x), mal: M, hoy: H, hoy_acciones: H.map((_, i) => acciones[i] || null), casillas_anteriores: d.ultron?.casillas_anteriores || null, borradores: [] };
   if (PROBAR) { console.log(JSON.stringify(salida, null, 1)); return; }
   fs.mkdirSync(path.dirname(SALIDA), { recursive: true });

@@ -97,7 +97,7 @@ function worker() {
   const cripto = { subtle: sutil, getRandomValues: x => crypto.getRandomValues(x), randomUUID: () => crypto.randomUUID() };
   const w = vm.createContext({ crypto: cripto, TextEncoder, Response, Request, URL });
   vm.runInContext(js.replace(/^export \{ MemoriaProduccion .*$/m, '').replace(/^export \{ MemoriaHub .*$/m, '').replace(/^import HABILIDAD .*$/m, 'const HABILIDAD = "";')
-    .replace(/^import \* as TikTokMCP .*$/m, 'const TikTokMCP = {};').replace(/^import \* as Archivos .*$/m, 'const Archivos = {};').replace(/^import \* as Opina .*$/m, 'const Opina = {};').replace(/^import [*] as HubMem .*$/m, 'const HubMem = { siguienteEtapa: e => e && e.aprobado && e.aprobado.miniatura ? (e.aprobado.texto ? "publicar" : "texto") : "miniatura" };').replace('export default {', 'const api = {'), w);
+    .replace(/^import \* as TikTokMCP .*$/m, 'const TikTokMCP = {};').replace(/^import \* as Archivos .*$/m, 'const Archivos = {};').replace(/^import \* as Opina .*$/m, 'const Opina = {};').replace(/^import \* as ComAuto .*$/m, 'const ComAuto = {};').replace(/^import [*] as HubMem .*$/m, 'const HubMem = { siguienteEtapa: e => e && e.aprobado && e.aprobado.miniatura ? (e.aprobado.texto ? "publicar" : "texto") : "miniatura" };').replace('export default {', 'const api = {'), w);
   const api = vm.runInContext('api', w); api.__ctx = w;
   return api;
 }

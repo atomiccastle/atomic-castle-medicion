@@ -51,7 +51,7 @@ function worker() {
     }
   } };
   const w = vm.createContext({ crypto:webcrypto, TextEncoder, Response, URL });
-  vm.runInContext(jsWorker.replace(/^export \{ MemoriaProduccion .*$/m, '').replace(/^export \{ MemoriaHub .*$/m, '').replace(/^import HABILIDAD .*$/m, 'const HABILIDAD = "";').replace(/^import \* as TikTokMCP .*$/m, 'const TikTokMCP = {};').replace(/^import \* as Archivos .*$/m, 'const Archivos = {};').replace(/^import \* as Opina .*$/m, 'const Opina = {};').replace(/^import [*] as HubMem .*$/m, 'const HubMem = { siguienteEtapa: e => e && e.aprobado && e.aprobado.miniatura ? (e.aprobado.texto ? "publicar" : "texto") : "miniatura" };').replace('export default {', 'const api = {'), w);
+  vm.runInContext(jsWorker.replace(/^export \{ MemoriaProduccion .*$/m, '').replace(/^export \{ MemoriaHub .*$/m, '').replace(/^import HABILIDAD .*$/m, 'const HABILIDAD = "";').replace(/^import \* as TikTokMCP .*$/m, 'const TikTokMCP = {};').replace(/^import \* as Archivos .*$/m, 'const Archivos = {};').replace(/^import \* as Opina .*$/m, 'const Opina = {};').replace(/^import \* as ComAuto .*$/m, 'const ComAuto = {};').replace(/^import [*] as HubMem .*$/m, 'const HubMem = { siguienteEtapa: e => e && e.aprobado && e.aprobado.miniatura ? (e.aprobado.texto ? "publicar" : "texto") : "miniatura" };').replace('export default {', 'const api = {'), w);
   return { kv, env, w };
 }
 test('Ultron y el banco conservan originales y toleran reenvíos y un push fallido', async t => {

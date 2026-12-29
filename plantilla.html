@@ -717,6 +717,21 @@
   .com-resp { color: var(--texto3); font-size: 12.5px; font-weight: 700; }
   .com-mas { justify-self: center; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--borde); background: #15171B; color: var(--texto2); font-weight: 800; cursor: pointer; }
   .com-pie { margin-top: 8px; }
+  /* ── «Ultron contesta solo» (29-dic-2026): el interruptor y lo que hizo ── */
+  .au-caja { display: grid; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); }
+  .au-boton { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--texto); text-align: left; cursor: pointer; }
+  .au-boton b { display: block; font-size: 17px; font-weight: 900; }
+  .au-boton small { display: block; margin-top: 2px; color: var(--texto3); font: 600 13px/1.4 var(--lectura); }
+  .au-boton[aria-checked="true"] > .interruptor { background: #EE8A0E; }
+  .au-boton.confirmar small { color: #F5B964; }
+  .au-boton:disabled { opacity: .6; cursor: default; }
+  .au-ver { justify-self: start; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde); background: #15171B; color: var(--texto2); font-size: 13px; font-weight: 800; cursor: pointer; }
+  .au-lista { display: grid; gap: 8px; }
+  .au-fila { display: grid; gap: 5px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .035); overflow-wrap: anywhere; }
+  .au-fila p { margin: 0; font: 600 14.5px/1.45 var(--lectura); }
+  .au-fila p.au-resp { color: var(--texto2); padding-left: 10px; border-left: 2px solid #EE8A0E; }
+  .au-fila .b-ver { min-height: 24px; }
+  .b-porque { margin: 0; color: #F5B964; font: 700 13px/1.4 var(--lectura); }
   /* ── La bandeja: contestar uno por uno ── */
   .bandeja { display: grid; gap: 12px; padding-bottom: 8px; }
   .b-avance { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--borde); }
@@ -9150,7 +9165,12 @@ function alLlegarEstadoCom() {
   const D = window.DATOS; if (!D) return;
   dibujaComentarios(D); dibujaMas(D); pintaAtajoCom(D);
 }
+// «Ultron contesta solo»: lo que dice Ultron ahora mismo; mientras no conteste, lo de la última lectura
+const AUTO_COM = { prendido: null, cargando: false, intento: 0, confirmar: null, ocupado: false, error: "", ver: false, tipo: "publicada" };
+const autoPrendido = d => AUTO_COM.prendido ?? !!d.comentarios?.auto?.prendido;
 const pendientesCom = d => ((d.comentarios && d.comentarios.lista) || [])
+  // Lo que Ultron descartó solo ya no sale; lo que tiene en la fila para contestar, solo si lo apagaste
+  .filter(c => c.auto !== "descarta" && c.auto !== "publicada" && !(c.auto === "publica" && autoPrendido(d)))
   .filter(c => !c.contestado && !COM_ESTADO.publicadas.has(c.red + ":" + c.id) && !COM_ESTADO.descartados.has(c.red + ":" + c.id))
   .sort((a, b) => (!!b.borrador - !!a.borrador) || (b.pregunta - a.pregunta) || (b.me_gusta - a.me_gusta) || (b.fecha || "").localeCompare(a.fecha || ""));
 function porAprobarCom(d) { return pendientesCom(d).filter(c => c.borrador).length; }
@@ -9573,6 +9593,58 @@ function metaCom(c) {
   if (c.pregunta) meta.append(el("span", "pill media", "pregunta"));
   return meta;
 }
+// ───────── «Ultron contesta solo» (29-dic-2026) ─────────
+// Prenderlo pide dos toques (publica en tus redes con tu nombre); apagarlo, uno. Lo revisa Ultron en cada respuesta que va a salir.
+const AUTO_MOTIVO = { riesgo: "toca un tema delicado", queja: "parece una queja", correccion: "corrige o contradice el video", duda_tecnica: "es una duda técnica", pregunta: "es una pregunta", pregunta_vieja: "es una pregunta de hace más de 14 días",
+  sin_respuesta: "no encontró una respuesta segura", no_salio: "la red no dejó publicar la respuesta", no_se: "no estaba seguro" };
+function cajaAuto(d) {
+  const s = el("section", "au-caja"), A = AUTO_COM, a = d.comentarios.auto, si = autoPrendido(d);
+  const redibuja = () => dibujaComentarios(window.DATOS || d);
+  if (A.prendido === null && !A.cargando && Date.now() - A.intento > 60e3) {
+    A.cargando = true; A.intento = Date.now();
+    llamaUltron(d, "/comentarios/auto").then(r => { if (typeof r?.prendido === "boolean" && A.prendido === null) { A.prendido = r.prendido; if (r.prendido !== si) redibuja(); } }).catch(() => {}).finally(() => { A.cargando = false; });
+  }
+  const b = el("button", "au-boton" + (A.confirmar ? " confirmar" : "")); b.type = "button"; b.disabled = A.ocupado;
+  b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(si));
+  const hizo = a && (a.contestoHoy || a.descartoHoy);
+  const sub = A.error ? A.error : A.ocupado ? "Guardando…" : A.confirmar ? "Va a publicar en tus redes sin preguntarte. Toca otra vez para prenderlo."
+    : !si ? "Apagado: tú apruebas cada respuesta" : hizo ? "Hoy contestó " + a.contestoHoy + " y descartó " + a.descartoHoy : "Prendido: empieza en la próxima lectura, cada 2 horas";
+  const t = el("span"), peq = el("small", null, sub); peq.setAttribute("role", "status"); t.append(el("b", null, "Ultron contesta solo"), peq);
+  const pal = el("span", "interruptor"); pal.setAttribute("aria-hidden", "true"); b.append(t, pal);
+  b.addEventListener("click", async () => {
+    A.error = "";
+    if (!si && !A.confirmar) { A.confirmar = setTimeout(() => { A.confirmar = null; redibuja(); }, 6000); return redibuja(); }
+    clearTimeout(A.confirmar); A.confirmar = null; A.ocupado = true; redibuja();
+    try { const r = await llamaUltron(d, "/comentarios/auto", { prendido: !si }); A.prendido = r.prendido === true; }
+    catch (e) { A.error = "No se pudo cambiar. " + e.message; }
+    A.ocupado = false; redibuja(); cuentaPorContestar();
+  });
+  s.append(b);
+  if (si && a?.aviso) s.append(el("p", "b-porque", "Aviso de la última lectura: " + a.aviso));
+  const h = a?.historial || [];
+  if (h.length) {
+    const v = el("button", "au-ver", A.ver ? "Cerrar" : "Ver lo que hizo"); v.type = "button"; v.setAttribute("aria-expanded", String(A.ver));
+    v.addEventListener("click", () => { A.ver = !A.ver; redibuja(); }); s.append(v);
+    if (A.ver) {
+      const f = el("div", "com-filtros");
+      for (const [k, txt] of [["publicada", "Contestó"], ["descarta", "Descartó"]]) {
+        const c = el("button", "chip-filtro"); c.type = "button"; c.setAttribute("aria-pressed", String(A.tipo === k));
+        c.append(document.createTextNode(txt), el("span", "chip-n", String(h.filter(x => x.d === k).length))); c.addEventListener("click", () => { A.tipo = k; redibuja(); }); f.append(c);
+      }
+      const l = el("div", "au-lista"), vis = h.filter(x => x.d === A.tipo).slice(0, 40);
+      for (const x of vis) {
+        const r = el("div", "au-fila"); r.append(metaCom({ red: x.red, video: x.video, fecha: x.cuando }), el("p", null, x.comentario || "(sin texto)"));
+        if (x.respuesta) r.append(el("p", "au-resp", x.respuesta));
+        const e = botonResponder(x.enlace, x.red); if (e) { e.className = "b-ver"; e.textContent = "Ver el comentario en " + NOMBRE[x.red]; r.append(e); }
+        l.append(r);
+      }
+      if (!vis.length) l.append(el("p", "nota", "Todavía nada aquí."));
+      s.append(f, l);
+    }
+  }
+  return s;
+}
+
 // ───────── La bandeja de comentarios (rediseño 28-nov-2026) ─────────
 // Contestar uno por uno, como vaciar el correo: un comentario a la vez, grande, con la respuesta que sugiere Ultron lista para
 // cambiarla; abajo una barra fija con «Descartar», «Saltar» y «Publicar». Al publicar o descartar pasa solo al siguiente.
@@ -9621,7 +9693,7 @@ function bandeja(d) {
   const hoy = contestadosHoy();
   // El avance
   const av = el("div", "b-avance"), txt = el("div", "b-avance-txt");
-  txt.append(el("b", null, fila.length ? fila.length + (fila.length === 1 ? " por contestar" : " por contestar") : "Todo contestado"), el("span", null, hoy ? "Hoy contestaste " + hoy : "Ultron ya escribió las respuestas; tú decides"));
+  txt.append(el("b", null, fila.length ? fila.length + (fila.length === 1 ? " por contestar" : " por contestar") : "Todo contestado"), el("span", null, hoy ? "Hoy contestaste " + hoy : autoPrendido(d) ? "Los que Ultron te dejó a ti" : "Ultron ya escribió las respuestas; tú decides"));
   const barra = el("div", "b-barra"), lleno = el("i"); lleno.style.width = (fila.length + hoy ? Math.round(hoy / (fila.length + hoy) * 100) : 100) + "%"; barra.append(lleno);
   const bLista = el("button", "b-ver-lista", BANDEJA_LISTA ? "Uno por uno" : "Ver la lista"); bLista.type = "button";
   bLista.addEventListener("click", () => { BANDEJA_LISTA = !BANDEJA_LISTA; redibuja(); });
@@ -9650,6 +9722,7 @@ function bandeja(d) {
   const c = fila[i], clave = c.red + ":" + c.id; BANDEJA_ACTUAL = clave;
   const k = el("article", "b-tarjeta"); k.style.setProperty("--color", `var(--${c.red})`);
   k.append(el("div", "b-pos", (i + 1) + " de " + fila.length), metaCom(c), el("blockquote", "b-comentario", c.texto));
+  if (c.auto === "revisa" && autoPrendido(d) && AUTO_MOTIVO[c.auto_motivo]) k.append(el("p", "b-porque", "Te lo dejó a ti: " + AUTO_MOTIVO[c.auto_motivo]));
   const resp = el("div", "b-resp"), etq = el("label", "b-etq", c.borrador ? "Ultron sugiere · tócala para cambiarla" : "Ultron no le escribió respuesta (spam o sin pregunta). Escribe una si quieres.");
   const caja = el("textarea", "b-texto"); caja.rows = 3; caja.maxLength = 1000; caja.value = edicionesCom.get(clave) ?? c.borrador ?? ""; caja.setAttribute("aria-label", "Respuesta para el comentario");
   const ajusta = () => { caja.style.height = "auto"; caja.style.height = Math.min(caja.scrollHeight + 2, 360) + "px"; };
@@ -9694,6 +9767,7 @@ function dibujaComentarios(d) {
   if (!cm) { f.append(el("p", "nota", "Todavía no hay comentarios: se leen cada 2 horas en GitHub.")); return; }
   const redesCom = [...new Set(cm.lista.map(c => NOMBRE[c.red]))].join(", ");
   f.append(el("p", "com-leido", "Leídos " + hora(cm.leido) + " · " + (redesCom || "tus redes")));
+  if (d.chat) f.append(cajaAuto(d));
   // Las tres pestañas, con su número grande
   const tabs = el("div", "com-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Comentarios");
   const nPend = porAprobarCom(d), nRep = gruposRepetidos(d).grupos.length;   // por contestar = los que tienen respuesta lista
