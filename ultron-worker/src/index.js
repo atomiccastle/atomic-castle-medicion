@@ -15,6 +15,7 @@ export { MemoriaProduccion } from "./produccion.js";
 export { MemoriaHub } from "./hub.js";
 import * as HubMem from "./hub.js";
 import * as TikTokMCP from "./tiktok_mcp.js";
+import * as TikTokPermiso from "./tiktok_permiso.js";
 import * as Archivos from "./archivos.js";
 import * as Opina from "./guion_opina.js";
 import * as ComAuto from "./comentarios_auto.js";
@@ -1512,7 +1513,7 @@ export default {
     }
 
     // Lo que usa el tablero
-    if (["/produccion","/a-fondo/descartar", "/a-fondo/visto","/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/comentarios/auto", "/comentarios/decide", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/rival-consejo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida", "/tiktok-mcp/enlace", "/tiktok-mcp/estado", "/tiktok-mcp/llamar"].includes(ruta)) {
+    if (["/produccion","/a-fondo/descartar", "/a-fondo/visto","/titulos-calificados","/cambios-video","/resultados-canal", "/ideas-publico","/pruebas-canal", "/preguntar", "/a-fondo", "/borradores", "/publicar", "/descartar", "/estado-comentarios", "/comentarios/auto", "/comentarios/decide", "/aprende", "/lo-que-sabe", "/avisos/llave", "/avisos/suscribir", "/avisos/quitar", "/avisos/prueba", "/avisos/enviar", "/buscar-youtube", "/califica-titulo", "/rival-consejo", "/cuanto-se-busca", "/califica-miniatura", "/miniatura-publicada", "/plugin/video", "/tiktok-texto", "/historia-canales", "/redactar", "/banco", "/cuaderno-ahora", "/ejemplos", "/habilidad-aprendida", "/tiktok-mcp/enlace", "/tiktok-mcp/estado", "/tiktok-mcp/llamar", "/tiktok-permiso"].includes(ruta)) {
       if (!(await llaveValida(req, env.SITIO_TOKEN))) return json({ error: "Llave no válida" }, 401, cors);
       if (ruta === "/produccion") {
         if (req.method !== "POST") return json({ error: "Se requiere POST" }, 405, cors);
@@ -1553,6 +1554,7 @@ export default {
       if (ruta === "/habilidad-aprendida") return habilidadAprendida(req, env, cors);
       if (ruta === "/cuaderno-ahora" && req.method === "POST") return json(await ordenaCuaderno(env, true) || {}, 200, cors);
       if (ruta === "/tiktok-texto") return tiktokTexto(req, env, cors, false);
+      if (ruta === "/tiktok-permiso") return TikTokPermiso.permiso(req, env, cors);
       if (ruta === "/tiktok-mcp/enlace" && req.method === "POST") return TikTokMCP.enlace(req, env, cors);
       if (ruta === "/tiktok-mcp/estado" && req.method === "GET") return TikTokMCP.estado(env, cors);
       if (ruta === "/tiktok-mcp/llamar" && req.method === "POST") return TikTokMCP.llamar(req, env, cors);

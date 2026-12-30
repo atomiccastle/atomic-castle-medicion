@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { todas, grupos, deMeta } = require('./paginas.js');
+const { ficha: fichaTikTok } = require('./tiktok_llave.js');
 
 const CANAL_YT = 'UCfNobrYrrtwt64cy_PFHhJg';
 const INICIO_DEL_CANAL = Date.parse('2026-11-01');     // lo anterior (los TikTok de 2023) no se cuenta
@@ -98,15 +99,13 @@ async function meta() {
   return out;
 }
 
-// ───────── TikTok (permiso de un año; la ficha del día se pide en cada corrida) ─────────
+// ───────── TikTok (la ficha del día y la llave que cambia las cuida tiktok_llave.js) ─────────
 async function tiktok() {
-  const CK = llave('TIKTOK_CLIENT_KEY'), CS = llave('TIKTOK_CLIENT_SECRET'), RT = llave('TIKTOK_REFRESH_TOKEN');
-  if (!CK || !CS || !RT) throw new Error('faltan las llaves de TikTok');
-  const t = await json('https://open.tiktokapis.com/v2/oauth/token/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_key: CK, client_secret: CS, grant_type: 'refresh_token', refresh_token: RT }) });
-  if (!t.access_token) throw new Error('TikTok no dio acceso: ' + (t.error_description || t.error || 'sin motivo') + ' (hay que dar el permiso otra vez: tiktok_permiso.js)');
-  const H = { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, G = 'https://open.tiktokapis.com/v2/';
-  const u = (await json(G + 'user/info/?fields=follower_count,likes_count,video_count', { headers: H })).data.user;
+  const G = 'https://open.tiktokapis.com/v2/';
+  let f = await fichaTikTok(), H, u;
+  const cuenta = async () => { H = { authorization: 'Bearer ' + f.access, 'content-type': 'application/json' }; return (await json(G + 'user/info/?fields=follower_count,likes_count,video_count', { headers: H })).data.user; };
+  try { u = await cuenta(); }
+  catch (e) { if (!/access.?token/i.test(e.message)) throw e; f = await fichaTikTok({ forzar: true }); u = await cuenta(); }   // la guardada ya no servía: se renueva una vez
   // TikTok entrega 20 videos por página: se piden todas. Si una página falla, la red queda «sin dato», nunca con un total a medias.
   const lista = new Map(); let cursor;
   for (let i = 0; ; i++) {
@@ -118,8 +117,7 @@ async function tiktok() {
   }
   const videos = [...lista.values()].filter(v => v.create_time * 1000 >= INICIO_DEL_CANAL).map(v => ({ id: v.id, titulo: (v.title || '').split('\n')[0].slice(0, 110), publicado: new Date(v.create_time * 1000).toISOString(), portada: v.cover_image_url || null,
     vistas: v.view_count, me_gusta: v.like_count, comentarios: v.comment_count, compartidos: v.share_count }));
-  // Si TikTok cambió el permiso de fondo al renovarlo, la nube no puede guardarlo: se avisa para darlo otra vez.
-  return { seguidores: u.follower_count, vistas: suma(videos), videos, aviso: t.refresh_token && t.refresh_token !== RT ? 'TikTok entregó un permiso nuevo: hay que actualizar TIKTOK_REFRESH_TOKEN' : null };
+  return { seguidores: u.follower_count, vistas: suma(videos), videos, aviso: f.aviso };
 }
 
 (async () => {

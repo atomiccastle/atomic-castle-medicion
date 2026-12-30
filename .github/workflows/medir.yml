@@ -47,7 +47,9 @@ jobs:
           META_IG_ID: ${{ secrets.META_IG_ID }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
-          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}   # solo la de arranque: la de ahora vive cifrada en Ultron (tiktok_llave.js)
+          ULTRON_URL: ${{ secrets.ULTRON_URL }}
+          ULTRON_SITIO_TOKEN: ${{ secrets.ULTRON_SITIO_TOKEN }}
       # Rivales y virales del nicho: cada hora (el programa se salta las corridas de en medio). Si falla, no detiene nada.
       - name: Rivales y virales
         continue-on-error: true
