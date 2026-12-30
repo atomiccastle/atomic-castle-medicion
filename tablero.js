@@ -35,6 +35,7 @@ const leeCsv = f => {
 const num = x => (x === '' || x == null || isNaN(Number(x))) ? null : Number(x);
 const ultima = JSON.parse(fs.readFileSync(path.join(DATOS, 'ultima.json'), 'utf8'));
 const { slug, nombreDeTitulo, claveDespegue } = require('./clave_aviso.js');
+const { vecesDespegue, lecturaMala } = require('./despegue.js');
 const nombres = JSON.parse(fs.readFileSync(path.join(AQUI, 'nombres.json'), 'utf8')).videos;
 
 // ───────── emparejar cada video entre las cuatro redes ─────────
@@ -243,7 +244,7 @@ for (const r of REDES) {
   for (const v of videos) {
     const x = ph(v); if (x == null || x < UMBRAL_HORA[r] || !normal || x < 3 * normal) continue;
     const k = porLugar.findIndex(o => o.v === v), sig = porLugar[k + 1], pico = Math.max(x, picoDe(v.redes[r].id));
-    despegues.push({ video: v.nombre, red: r, por_hora: Math.round(x), veces: Math.round(x / normal * 10) / 10, rango: orden.indexOf(x) + 1, nivel: x >= 10 * normal ? 'despegando' : 'subiendo bien',
+    despegues.push({ video: v.nombre, red: r, por_hora: Math.round(x), veces: Math.round(x / normal * 10) / 10, rango: orden.indexOf(x) + 1, nivel: 'subiendo bien',   // «despegando» se decide más abajo, con las vistas que ya juntó
       pico: Math.round(pico), pct: Math.round(x / pico * 100), siguiente: sig ? sig.v.nombre : null, ventaja: sig && sig.x > 0 ? Math.round(x / sig.x * 10) / 10 : null,
       anterior: k > 0 ? porLugar[k - 1].v.nombre : null });
   }
@@ -431,6 +432,13 @@ for (const v of videos) for (const r of REDES) {
   }
   x.edades = edades;
 }
+// ¿Cuáles de los que suben rápido de verdad despegaron? Los que ya juntaron 3 veces lo que tus otros videos juntan en 3 días (despegue.js)
+for (const d of despegues) {
+  const v = videos.find(v => v.nombre === d.video), x = v.redes[d.red];
+  if (lecturaMala(historia[d.red + ':' + x.id] || [], { ahora: ahoraMs, vistas: x.vistas, ...x.hora })) continue;
+  const k = vecesDespegue({ vistas: x.vistas, normales: videos.filter(o => o !== v).map(o => o.redes[d.red]?.edades?.[72]) });
+  if (k) Object.assign(d, { nivel: 'despegando', vistas: x.vistas, veces_3dias: k });
+}
 
 // ───────── La evaluación: cuántas veces lo normal va cada video (y cuándo todavía no se puede decir) ─────────
 // Siempre se comparan periodos iguales, nunca vistas acumuladas: un video se compara a la misma edad (7, 3 o 2 días, 24, 12,
@@ -594,7 +602,7 @@ for (const f of fs.readdirSync(path.join(AQUI, 'estaticos'))) fs.copyFileSync(pa
   const eventos = [];
   for (const x of despegues.filter(x => x.nivel === 'despegando').slice(0, 3))
     eventos.push({ clave: claveDespegue(videos.find(v => v.nombre === x.video), x.red, REDES), titulo: '¡Despegó «' + x.video + '»!',
-      cuerpo: 'En ' + RED[x.red] + ' va a ' + n(x.por_hora) + ' vistas por hora, ' + (x.veces >= 10 ? n(x.veces) : x.veces) + ' veces lo normal.', url: './#video/' + sl(x.video) });
+      cuerpo: 'En ' + RED[x.red] + ' ya lleva ' + n(x.vistas) + ' vistas, ' + (x.veces_3dias >= 10 ? n(x.veces_3dias) : x.veces_3dias) + ' veces lo que tus videos juntan en 3 días, y sigue subiendo: ' + n(x.por_hora) + ' por hora.', url: './#video/' + sl(x.video) });
   // Solo los logros de las últimas 3 horas (los de antes ya pasaron)
   for (const l of logros.filter(l => ahoraMs - Date.parse(l.cuando) < 3 * 36e5).slice(0, 3))
     eventos.push({ clave: 'logro-' + l.id, titulo: '¡Meta cumplida!',
