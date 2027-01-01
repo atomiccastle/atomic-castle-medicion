@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { todas, grupos, deMeta } = require('./paginas.js');
 const { ficha: fichaTikTok } = require('./tiktok_llave.js');
+const cuota = require('./cuota_youtube.js');
 
 const CANAL_YT = 'UCfNobrYrrtwt64cy_PFHhJg';
 const INICIO_DEL_CANAL = Date.parse('2026-11-01');     // lo anterior (los TikTok de 2023) no se cuenta
@@ -123,7 +124,7 @@ async function tiktok() {
 (async () => {
   const ahora = new Date().toISOString();
   const m = { leido: ahora, youtube: null, facebook: null, instagram: null, tiktok: null, errores: [] };
-  try { m.youtube = await youtube(); } catch (e) { m.errores.push('YouTube: ' + e.message); }
+  try { m.youtube = await youtube(); } catch (e) { m.errores.push(cuota.esCuota(e) ? cuota.AVISO : 'YouTube: ' + e.message); }
   try { const x = await meta(); m.facebook = x.facebook; m.instagram = x.instagram; m.errores.push(...x.errores); } catch (e) { m.errores.push('Meta: ' + e.message); }
   try { m.tiktok = await tiktok(); if (m.tiktok.aviso) m.errores.push('TikTok: ' + m.tiktok.aviso); } catch (e) { m.errores.push('TikTok: ' + e.message); }
 

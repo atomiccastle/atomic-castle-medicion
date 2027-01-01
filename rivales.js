@@ -5,8 +5,9 @@
 //   node rivales.js            mide si la última vez fue hace más de 55 minutos (cada hora, desde el plan de paga de Cloudflare)
 //   node rivales.js --forzar   mide ya
 //
-// Gasta unas 50 unidades de la llave de YouTube por vuelta (de las 10,000 del día): 1 por los datos de todos los canales,
-// 1 por la lista de Shorts de cada canal y 1 por cada 50 videos. Cada 2 horas son unas 600 al día.
+// Gasta unas 103 unidades de la llave de YouTube por vuelta (65 canales, 31-dic-2026): 1 por cada 50 canales, 1 por la lista de
+// Shorts de cada canal y 1 por cada 50 videos. Cada hora son unas 2,500 de las 10,000 del día; sube con cada canal nuevo.
+// Si se acaba el permiso del día, para ahí mismo y deja la lista de antes (el 29-dic-2026 guardó una vacía encima).
 // «Outlier» (como en vidIQ): las vistas de un video entre las vistas normales (la mediana) de su propio canal. Desde el
 // 24-dic-2026, en «lo que subieron» y en los virales del mes ese número son las veces justas (veces_justas.js): lo normal de un
 // canal nunca cuenta como menos de 10,000 vistas, para que un canal que casi no tiene vistas no llene la lista de virales con
@@ -15,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { vecesJustas } = require('./veces_justas.js');
 const nicho = require('./nicho.js');
+const cuota = require('./cuota_youtube.js');
 
 const AQUI = __dirname, SALIDA = path.join(AQUI, 'datos', 'rivales.json');
 const F_ENV_LOCAL = 'C:/Users/ev3re/Documents/VideoHub/films/.env';
@@ -57,28 +59,30 @@ const mediana = l => { const s = l.filter(x => x != null).sort((a, b) => a - b);
   let unidades = 0;
   const pide = async url => { unidades++; const r = await fetch(G + url, H); const j = await r.json().catch(() => ({})); if (j.error) throw new Error(String(j.error.message || j.error.code).slice(0, 140)); return j; };
   const errores = [], ahora = Date.now();
+  const sinCuota = e => { if (cuota.esCuota(e)) throw new Error(cuota.AVISO + ' Se queda la lista de rivales de antes.'); };
 
   // 1. Datos de todos los canales (de 50 en 50: 1 unidad cada tanda)
   const info = {};
   for (let i = 0; i < canales.length; i += 50) {
     try { for (const c of (await pide('channels?part=snippet,statistics&id=' + canales.slice(i, i + 50).map(c => c.id).join(','))).items || [])
       info[c.id] = { nombre: c.snippet.title, subs: c.statistics.hiddenSubscriberCount ? null : Number(c.statistics.subscriberCount), vistas: Number(c.statistics.viewCount || 0), videos: Number(c.statistics.videoCount || 0) }; }
-    catch (e) { errores.push('canales: ' + e.message); }
+    catch (e) { sinCuota(e); errores.push('canales: ' + e.message); }
   }
   // 2. La lista de Shorts de cada canal (los últimos 30)
   const idsPorCanal = {};
   for (const c of canales) {
     try { idsPorCanal[c.id] = ((await pide('playlistItems?part=contentDetails&maxResults=30&playlistId=UUSH' + c.id.slice(2))).items || []).map(x => x.contentDetails.videoId); }
     catch (e) {
+      sinCuota(e);
       try { idsPorCanal[c.id] = ((await pide('playlistItems?part=contentDetails&maxResults=30&playlistId=UU' + c.id.slice(2))).items || []).map(x => x.contentDetails.videoId); }
-      catch (e2) { errores.push((c.nombre || c.id) + ': ' + e2.message); idsPorCanal[c.id] = []; }
+      catch (e2) { sinCuota(e2); errores.push((c.nombre || c.id) + ': ' + e2.message); idsPorCanal[c.id] = []; }
     }
   }
   // 3. Los datos de esos videos (de 50 en 50)
   const todos = Object.values(idsPorCanal).flat(), vids = {};
   for (let i = 0; i < todos.length; i += 50) {
     try { for (const v of (await pide('videos?part=snippet,statistics,contentDetails&id=' + todos.slice(i, i + 50).join(','))).items || []) vids[v.id] = v; }
-    catch (e) { errores.push('videos: ' + e.message); }
+    catch (e) { sinCuota(e); errores.push('videos: ' + e.message); }
   }
 
   const salidaCanales = [], recientes = [], virales = [], catalogo = [];
